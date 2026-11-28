@@ -7,3 +7,8 @@ An overview of the archetypes and spectra that go with winning, **weighted towar
 - **Spectra:** for each axis, weighted win rate by score (1-5) and the score range most common among 1800+ players.
 - **Combinations:** the most and least successful spectrum combinations with enough data (e.g. Elastic + Steady).
 - **Profile of a consistent winner:** a written summary (from sf6-meta-description.md in the shotokan-sf6/meta-docs repo), with the current numbers next to each claim so it can be checked.
+
+## Layout (2026-11-28)
+- **Table of contents** on the left: Return to top, What stands out, each stat group (Offense, Defense, Drive, Neutral, Damage taken, Spectra) and Archetypes; the wins-vs-losses view lists only its groups.
+- **Charts:** each stat row has a bar from the 50% line showing how often the winner was higher (bold stat names are the clear differences under What stands out); in the wins-vs-losses view the bar is the difference relative to the larger side (right: higher in wins). The Archetypes table has a bar of the MR-weighted set win rate with a 50% line.
+- A dated note under What stands out names the newest measures (anti-air rate when free, whiff-punish chances taken, own whiffs punished) and links obs-0040.

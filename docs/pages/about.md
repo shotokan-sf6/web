@@ -10,3 +10,5 @@ Since 23 Nov 2026 the page also has a **What the data says** section (winner vs 
 27 Nov 2026: "What it measures" adds corner time; "How well the reviews predict" recounted (72% of 223 graded sets; High 39 of 41, Medium 78%, Low 60%; higher MR 71%); the "Learning a character" card points to obs-0031 to obs-0033 (Broski's meaty throw loop, Zastorial a day later, Moke's Mai).
 
 27 Nov 2026 (later): "Winner vs loser" adds Space, Cash-in and the new Adaptability; new cards "Archetypes" (How I evaluate players) and "What notable players do" (What the data says, obs-0039).
+
+28 Nov 2026: "Winner vs loser" adds the anti-air rate (when free), whiff-punish chances taken and own whiffs punished (291 sets, obs-0040); "Punish everything that is punishable" adds whiff-punish chances by result and at 2000+ MR. "The lenses" no longer names E.X. Dojo, DoctaAfrikan or Coosco: their material stays local and isn't part of a public release (Juzzy and Maj, which can be shared, stay).

@@ -7,15 +7,17 @@ How players differ by MR band. Named "MR bands" until 2026-11-26. Bands are defi
 ## Sections (built 2026-11-26)
 - **What changes with MR:** hand-written notes on button economy, Drive economy, offense / pressure / oki, defense, spectra and archetypes. They're dated and come with the sample size; text in `web/src/lib/mrBandsNotes.ts`. Rewrite a note when the live tables stop matching it.
 - **Biggest differences between neighbouring bands:** every measure and spectrum, change between adjacent bands (both with 15+ player-sets) in units of the measure's spread across all player-sets, top 12.
-- **By band:** player-sets and players per band.
+- **By band:** removed 2026-11-28; each table's column headers now show the band's player-sets (hover for players), and the note under Biggest differences gives the dimming threshold and the player-sets left out.
 - **Tables (bands as columns):**
   - Button economy: decision presses per round, damage per decision press, share of the set's decision presses, damage dealt per round.
   - Drive economy: raw / pressure / combo Drive Rushes, Drive Reversals and burnouts per game; Drive spent, OD, lost blocking and gained on block per round; super spent per round; lost rounds ending with 3 super bars. The round's loser is taken as the player who took its last hit, so time-outs can miss.
   - Offense, pressure and oki: throws, counter hits and punish counters per game; share of damage dealt in neutral, pressure, oki and punishes.
   - Defense: anti-airs, throw techs and perfect parries per game; hold-block and press rates after blocking and on wake-up; close punish windows punished; jump-ins anti-aired and stopped when the player was free to anti-air (%), and jump-ins that hit or were blocked while free, per game (since 2026-11-27); damage taken per round.
   - Neutral (since 2026-11-27): whiff-punish chances taken (%) and own whiffs punished per game.
+- **Charts** (2026-11-28): every band table has a **Low → high MR** column: a trend line of the row's band means from low MR to high (hollow markers: bands under the threshold; hover a marker for its value). Biggest differences has a bar per row from the middle (right is up, left is down, scaled to the biggest change shown).
+- **Table of contents** (2026-11-28) on the left: Return to top, What changes with MR, Biggest differences, each table group, Damage taken, Spectra, Archetype mix.
 - **Damage taken by lens:** share of damage taken by how it was taken. The analyzer only computes lenses for the reviewed (focus) player, so these come from fewer player-sets.
-- **Spectra (1-5)** and **archetype mix** (share and set win rate per archetype) per band.
+- **Spectra (1-5)** and **archetype mix** (share and set win rate per archetype) per band. Archetype mix has a 100% stacked bar per band (fixed colour per archetype, with a legend; hover a segment for its share and set win rate) above the per-band tables (2026-11-28).
 - A toggle leaves out the site owner (settings `me`), whose sets are most of the data.
 - **Sets filter** (added 2026-11-26): Ranked (default), Other (casual, custom room, local, tournament, unknown) or All, on `player_set.context`. Custom room and casual sets are often training and can be lopsided, so the notes are written from ranked sets.
 

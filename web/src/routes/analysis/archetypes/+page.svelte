@@ -3,6 +3,8 @@
   import { api } from '$lib/api';
   import { num } from '$lib/format';
   import Loading from '$lib/components/Loading.svelte';
+  import TocLayout from '$lib/components/TocLayout.svelte';
+  import Bar from '$lib/components/Bar.svelte';
   import BandFilter from '$lib/components/BandFilter.svelte';
   import ContextFilter from '$lib/components/ContextFilter.svelte';
   import { ARCH_NOTES, ARCH_GENERAL, ARCH_NOTES_AS_OF } from '$lib/archetypeNotes';
@@ -12,12 +14,20 @@
   let data = $derived(api('/analysis/archetypes', { band: band === 'all' ? undefined : band, context }));
   const MAIN = ['Aggressive', 'Balanced', 'Defensive', 'Fundamentalist'];
   const cell = (m: any[], a: string, b: string) => m.find((x) => x.archetype === a && x.opp_archetype === b);
+  const TOC: [string, string][] = [['top', 'Return to top'], ['four', 'The four archetypes'], ['by-mr', 'By MR'], ['head-to-head', 'Head to head'], ['spectra', 'Spectra by archetype']];
+  // fixed colour per archetype (categorical slots 1-4, validated as adjacent pairs, light and dark), for the spectra dots
+  const ARCH_C: Record<string, string> = { Aggressive: 'var(--am-1)', Balanced: 'var(--am-2)', Defensive: 'var(--am-3)', Fundamentalist: 'var(--am-4)' };
+  // head to head heat: green above 50%, red below, stronger further from 50 (5+ sets only)
+  const heat = (c: any) => (!c || c.sets < 5 || c.win_pct == null ? 'transparent'
+    : `color-mix(in srgb, var(${c.win_pct >= 50 ? '--ok' : '--bad'}) ${Math.round(Math.min(1, Math.abs(c.win_pct - 50) / 30) * 38)}%, transparent)`);
+  const sx = (v: number) => 8 + ((v - 1) / 4) * 164;   // spectrum 1-5 on a 180px strip
 </script>
 
-<h1>Archetypes</h1>
+<h1 id="top">Archetypes</h1>
+<TocLayout items={TOC}>
 <p class="muted">Every reviewed set reads each player as one of four archetypes. What each one looks like, why players lean that way, and how each does, overall and against the others.</p>
 
-<h2>The four archetypes</h2>
+<h2 id="four">The four archetypes</h2>
 <p class="muted small">Notes as of {ARCH_NOTES_AS_OF}, from ranked sets in all MR bands. The tables below follow the set and MR filters.</p>
 <div class="grid">{#each ARCH_NOTES as n}
   <div class="card"><h3>{n.archetype}</h3><p>{n.body}</p><p class="small"><b>Why players lean this way:</b> {n.why}</p></div>
@@ -26,36 +36,54 @@
 
 {#await data}<Loading />{:then r}
   {@const d = r.data}
-  <h2>By MR</h2>
+  <h2 id="by-mr">By MR</h2>
   <ContextFilter bind:value={context} />
   <BandFilter bands={r.bands} bind:value={band} />
   <p class="muted small">{d.player_sets} player-sets with an archetype read{band === 'all' ? '' : ' in this band'}.</p>
 
   <div class="wrap card" style="padding:0"><table>
-    <thead><tr><th>Archetype</th><th class="n">Share</th><th class="n">Player-sets</th><th class="n">Players</th><th class="n">Sets won</th><th>Most common characters</th><th>Most common leans</th></tr></thead>
+    <thead><tr><th>Archetype</th><th class="n">Share</th><th style="width:12%"><span class="sr">Share chart</span></th><th class="n">Player-sets</th><th class="n">Players</th><th class="n">Sets won</th><th style="width:12%"><span class="sr">Win rate chart</span></th><th>Most common characters</th><th>Most common leans</th></tr></thead>
     <tbody>{#each d.summary as s}
-      <tr><td>{s.archetype}</td><td class="n">{s.share_pct == null ? '—' : s.share_pct + '%'}</td><td class="n">{s.player_sets}</td><td class="n">{s.players}</td>
+      <tr><td>{s.archetype}</td><td class="n">{s.share_pct == null ? '—' : s.share_pct + '%'}</td>
+        <td><Bar value={s.share_pct} title={`${s.share_pct ?? 0}% of player-sets read as ${s.archetype}`} /></td><td class="n">{s.player_sets}</td><td class="n">{s.players}</td>
         <td class="n">{s.win_pct == null ? '—' : `${s.win_pct}% (${s.won} of ${s.decided})`}</td>
+        <td><Bar value={s.win_pct} mid={50} title={`Set win rate ${s.win_pct ?? '—'}% (line: 50%)`} /></td>
         <td class="small">{s.top_characters.map((c: any) => `${c.character} ${c.n}`).join(', ') || '—'}</td>
         <td class="small">{s.top_leans.slice(0, 3).map((l: any) => `${l.lean} (${l.n})`).join('; ') || '—'}</td></tr>
     {/each}</tbody></table></div>
 
-  <h3 style="margin-top:18px">Head to head</h3>
+  <h2 id="head-to-head">Head to head</h2>
   <div class="wrap card" style="padding:0"><table>
     <thead><tr><th>Row vs column</th>{#each MAIN as b}<th class="n">{b}</th>{/each}</tr></thead>
     <tbody>{#each MAIN as a}
       <tr><td>{a}</td>{#each MAIN as b}{@const c = cell(d.matrix, a, b)}
-        <td class="n" class:dim={!c || c.sets < 5} title={c ? `${a} won ${c.won} of ${c.sets} sets against ${b}` : 'no sets'}>{c ? `${c.win_pct}% (${c.won}/${c.sets})` : '—'}</td>{/each}</tr>
+        <td class="n" class:dim={!c || c.sets < 5} style:background={heat(c)} title={c ? `${a} won ${c.won} of ${c.sets} sets against ${b}` : 'no sets'}>{c ? `${c.win_pct}% (${c.won}/${c.sets})` : '—'}</td>{/each}</tr>
     {/each}</tbody></table></div>
-  <p class="muted small">Set win rate of the row archetype against the column archetype. The MR filter applies to the row player. Dimmed: fewer than 5 sets.</p>
+  <p class="muted small">Set win rate of the row archetype against the column archetype; green above 50%, red below, stronger the further from 50%. The MR filter applies to the row player. Dimmed and unshaded: fewer than 5 sets.</p>
 
-  <h3 style="margin-top:18px">Spectra by archetype (1-5)</h3>
-  <div class="wrap card" style="padding:0"><table>
-    <thead><tr><th>Spectrum</th>{#each d.summary as s}<th class="n">{s.archetype}</th>{/each}</tr></thead>
+  <h2 id="spectra">Spectra by archetype (1-5)</h2>
+  <div class="legend small am">{#each d.summary as s}<span><span class="key" style:background={ARCH_C[s.archetype] ?? 'var(--muted)'}></span>{s.archetype}</span>{/each}</div>
+  <div class="wrap card am" style="padding:0"><table>
+    <thead><tr><th>Spectrum</th>{#each d.summary as s}<th class="n">{s.archetype}</th>{/each}<th>1 · · · 5</th></tr></thead>
     <tbody>{#each d.summary[0].spectra as ax, i}
       <tr><td>{ax.axis} <span class="muted small">(high = {ax.high_end})</span></td>
-        {#each d.summary as s}{@const x = s.spectra[i]}<td class="n" class:dim={!x.n || x.n < 5}>{x.mean == null ? '—' : num(x.mean, 2)}</td>{/each}</tr>
+        {#each d.summary as s}{@const x = s.spectra[i]}<td class="n" class:dim={!x.n || x.n < 5}>{x.mean == null ? '—' : num(x.mean, 2)}</td>{/each}
+        <td><svg viewBox="0 0 180 18" width="180" height="18" role="img" aria-label={`${ax.axis}: ${d.summary.map((s: any) => `${s.archetype} ${s.spectra[i].mean == null ? 'no data' : num(s.spectra[i].mean, 2)}`).join(', ')}`}>
+          <line x1="8" x2="172" y1="9" y2="9" stroke="var(--line)" stroke-width="2" /><line x1={sx(3)} x2={sx(3)} y1="3" y2="15" stroke="var(--muted)" stroke-width="1" />
+          {#each d.summary as s}{@const x = s.spectra[i]}{#if x.mean != null}
+            <circle cx={sx(x.mean)} cy="9" r="5" fill={ARCH_C[s.archetype] ?? 'var(--muted)'} stroke="var(--panel)" stroke-width="2" opacity={!x.n || x.n < 5 ? 0.45 : 1}><title>{s.archetype}: {num(x.mean, 2)}</title></circle>
+          {/if}{/each}
+        </svg></td></tr>
     {/each}</tbody></table></div>
 {:catch e}<Loading error={e} />{/await}
+</TocLayout>
 
-<style>.dim { opacity: .5; }</style>
+<style>
+  .dim { opacity: .5; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .am { --am-1: #257de0; --am-2: #f47230; --am-3: #00b894; --am-4: #f2a600; }
+  @media (prefers-color-scheme: dark) { .am { --am-1: #338ced; --am-2: #e76624; --am-3: #00a888; --am-4: #d28e05; } }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 4px 0 8px; }
+  .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  svg { display: block; }
+</style>

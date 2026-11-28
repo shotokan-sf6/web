@@ -86,10 +86,10 @@ Game win rates of every character against every other, filtered by set type (ran
 ### General analysis
 | View | What it shows |
 |---|---|
-| **Stats by MR** | How players differ by skill band (Under Master, below 1400, 1400-1599, 1600-1699, 1700-1799, 1800-1999, 2000+): button economy, Drive economy, offense / pressure / oki, defense, damage taken, spectra and archetype mix, with dated notes. Ranked sets by default. |
-| **What winning players do** | Typical archetypes and spectra of successful players, weighted toward higher MR. |
-| **Observations** | Written notes on what makes a winning or struggling player, dated, so changes in the model over time stay visible. |
-| **Archetypes** | What each archetype looks like and why players lean that way; share, set win rate, common characters, head to head and spectra by archetype, filtered by set type (ranked by default) and MR band. The predicted-edge matrix is still planned. |
+| **Stats by MR** | How players differ by skill band (Under Master, below 1400, 1400-1599, 1600-1699, 1700-1799, 1800-1999, 2000+): button economy, Drive economy, offense / pressure / oki, defense, damage taken, spectra and archetype mix, with dated notes, a low-to-high-MR trend line beside every row and a section menu on the left. Ranked sets by default. |
+| **What winning players do** | The winner and loser of each set compared stat by stat (MR-weighted), with a bar of how often the winner was higher, what stands out, and win rate by archetype; a section menu on the left. |
+| **Observations** | Written notes on what makes a winning or struggling player, dated, so changes in the model over time stay visible. 10 a page. |
+| **Archetypes** | What each archetype looks like and why players lean that way; share, set win rate, common characters, head to head (shaded by win rate) and spectra by archetype (dot strips), filtered by set type (ranked by default) and MR band. The predicted-edge matrix is still planned. |
 
 ## How it fits together
 

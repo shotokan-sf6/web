@@ -4,11 +4,20 @@
   import { api } from '$lib/api';
   import { rank } from '$lib/format';
   import Loading from '$lib/components/Loading.svelte';
+  import Pager from '$lib/components/Pager.svelte';
 
   const data = api('/players');
   let filter = $state('');
   let pick = $state('');
   const chars = (p: any) => (p.characters ?? []).map((c: any) => c[0]).join(' / ');
+  // the table shows 25 players a page (2026-11-28); a new filter goes back to page 1
+  const PER = 25;
+  let pageNo = $state(1);
+  $effect(() => { filter; pageNo = 1; });
+  const paged = (list: any[]) => {
+    const pages = Math.max(1, Math.ceil(list.length / PER)), page = Math.min(pageNo, pages);
+    return { rows: list.slice((page - 1) * PER, page * PER), page: { page, per_page: PER, total: list.length, pages } };
+  };
   const shown = (list: any[]) => {
     const f = filter.trim().toLowerCase();
     return f ? list.filter((p) => p.name.toLowerCase().includes(f) || chars(p).toLowerCase().includes(f) || p.cfn_id === filter.trim()) : list;
@@ -19,6 +28,7 @@
 <p class="muted">Every player with a reviewed set. Pick one to open their overview: record, archetype, spectra, habits and sets.</p>
 
 {#await data}<Loading />{:then r}
+  {@const pg = paged(shown(r.data))}
   <div class="filters">
     <label class="small" for="player-pick">Player</label>
     <select id="player-pick" bind:value={pick} onchange={() => pick && goto(`/players/${pick}`)}>
@@ -29,11 +39,12 @@
   </div>
   <div class="wrap card" style="padding:0"><table>
     <thead><tr><th>Player</th><th>Characters</th><th>Sets</th><th>Games</th><th>Rank</th><th>Archetype</th><th>Last set</th></tr></thead>
-    <tbody>{#each shown(r.data) as p}
+    <tbody>{#each pg.rows as p}
       <tr><td><a href={`/players/${p.player_id}`}>{p.name}</a>{#each p.flags ?? [] as f}<FlagBadge flag={f} compact />{/each}</td><td>{chars(p)}</td>
         <td>{p.sets_won}-{p.sets - p.sets_won}</td><td>{p.games_won}-{p.games_lost}</td>
         <td>{rank(p.latest_mr, p.latest_league)}</td><td>{p.archetype ?? '—'}</td><td>{p.last_date ?? '—'}</td></tr>
     {/each}</tbody></table></div>
-  <p class="muted small">{shown(r.data).length} of {r.data.length} players.</p>
+  <Pager page={pg.page} onpage={(n) => (pageNo = n)} />
+  <p class="muted small">{shown(r.data).length} of {r.data.length} players{filter.trim() ? ' match the filter' : ''}.</p>
 {:catch e}<Loading error={e} />{/await}
 

@@ -9,6 +9,8 @@ Renamed from "Archetype matchups" on 2026-11-26; `/analysis/archetype-prediction
 - **Head to head:** set win rate of the row archetype against the column archetype (the filter applies to the row player).
 - **Spectra by archetype:** mean of each spectrum.
 
+**Layout (2026-11-28):** a table of contents on the left (Return to top, The four archetypes, By MR, Head to head, Spectra by archetype). Charts: share and set-win-rate bars in the summary table (win rate with a 50% line); the head-to-head grid is shaded green above 50% and red below, stronger further from 50% (cells under 5 sets unshaded); Spectra by archetype has a 1-5 strip per axis with a dot per archetype (fixed colours, legend above; faded under 5 player-sets).
+
 API: `GET /api/v1/analysis/archetypes?band=` returns `summary` (per archetype), `matrix` and `player_sets`, plus `bands`.
 
 ## Still planned: predictions

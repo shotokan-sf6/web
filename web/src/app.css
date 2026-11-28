@@ -8,6 +8,8 @@
   :root { --bg: #161614; --panel: #201f1c; --fg: #ecebe6; --muted: #a3a199; --line: #34332e; --chip: #2a2925; --accent: #e07a5f; --ok: #6fbf8b; --bad: #e07065; }
 }
 * { box-sizing: border-box; }
+/* anchor targets clear the sticky site nav */
+[id] { scroll-margin-top: 72px; }
 body { margin: 0; }
 a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 3px; }
 a:hover { color: var(--accent); }

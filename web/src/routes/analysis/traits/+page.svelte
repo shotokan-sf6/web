@@ -1,6 +1,8 @@
 <script lang="ts">
   import { api } from '$lib/api';
   import Loading from '$lib/components/Loading.svelte';
+  import TocLayout from '$lib/components/TocLayout.svelte';
+  import Bar from '$lib/components/Bar.svelte';
 
   // view: every decided set, the sets without the configured player, or the configured player's own wins vs losses
   let view = $state('all');
@@ -12,9 +14,16 @@
   // a row "stands out" when the winner was higher (or lower) in at least 62% of the sets that weren't ties, with 20+ such sets
   const stands = (r: any) => r.winner_higher != null && r.n - r.ties >= 20 && Math.abs(r.winner_higher - 0.5) >= 0.12;
   const lean = (r: any) => (r.winner_higher > 0.5 ? 'more' : 'less');
+  const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  // table of contents: the paired views have "What stands out" and Archetypes; the wins-vs-losses view only the groups
+  const toc = (v: string): [string, string][] => [['top', 'Return to top'], ...(v === 'me' ? [] : [['stands-out', 'What stands out'] as [string, string]]),
+    ...GROUPS.map((g): [string, string] => [slug(g), g]), ...(v === 'me' ? [] : [['archetypes', 'Archetypes'] as [string, string]])];
+  // wins vs losses: the difference relative to the larger side, as a bar from the middle (-100%..+100%)
+  const rel = (x: any) => { const m = Math.max(Math.abs(x.winner), Math.abs(x.loser)); return m ? 50 + (50 * x.diff) / m : 50; };
 </script>
 
-<h1>What winning players do</h1>
+<h1 id="top">What winning players do</h1>
+<TocLayout items={toc(view)}>
 <div style="margin:6px 0 10px">
   {#each VIEWS as [v, label]}
     <button class="chip" style={view === v ? 'font-weight:700;outline:2px solid currentColor' : ''} onclick={() => (view = v)}>{label}</button>
@@ -36,12 +45,13 @@
     {#each GROUPS as g}
       {@const rows = d.rows.filter((x: any) => x.group === g)}
       {#if rows.length}
-        <h2>{g}</h2>
+        <h2 id={slug(g)}>{g}</h2>
         <div class="wrap card" style="padding:0"><table>
-          <thead><tr><th>Stat</th><th>In wins</th><th>In losses</th><th>Difference</th><th>Sets (won / lost)</th></tr></thead>
+          <thead><tr><th>Stat</th><th>In wins</th><th>In losses</th><th>Difference</th><th style="width:20%">Wins vs losses</th><th>Sets (won / lost)</th></tr></thead>
           <tbody>{#each rows as x}
             <tr><td>{x.label} <span class="muted small">({x.unit})</span></td><td>{fmt(x, x.winner)}</td><td>{fmt(x, x.loser)}</td>
-              <td>{x.diff > 0 ? '+' : ''}{fmt(x, x.diff)}</td><td>{x.n_won} / {x.n_lost}</td></tr>
+              <td>{x.diff > 0 ? '+' : ''}{fmt(x, x.diff)}</td>
+              <td><Bar value={rel(x)} from={50} title={`In wins ${fmt(x, x.winner)} vs in losses ${fmt(x, x.loser)}: right means higher in wins`} /></td><td>{x.n_won} / {x.n_lost}</td></tr>
           {/each}</tbody></table></div>
       {/if}
     {/each}
@@ -52,7 +62,8 @@
     <div class="card tile"><div class="muted small">Clear differences</div><div class="v">{top.length}</div><div class="muted small">of {d.rows.length} stats</div></div>
   </div>
 
-  <h2>What stands out</h2>
+  <h2 id="stands-out">What stands out</h2>
+  <p class="muted small">Newest measures (28 Nov 2026): the anti-air rate on jump-ins a player was free to answer, whiff-punish chances taken, and own whiffs punished. What they show so far: <a href="/analysis/observations#obs-0040">obs-0040</a>.</p>
   {#if !top.length}<div class="notice">No stat separates winners from losers clearly yet. More sets will sharpen this.</div>{/if}
   <div class="grid">
     {#each top as t}
@@ -67,23 +78,32 @@
   {#each GROUPS as g}
     {@const rows = d.rows.filter((x: any) => x.group === g)}
     {#if rows.length}
-      <h2>{g}</h2>
+      <h2 id={slug(g)}>{g}</h2>
       <div class="wrap card" style="padding:0"><table>
-        <thead><tr><th>Stat</th><th>Winner</th><th>Loser</th><th>Difference</th><th>Winner higher in</th><th>Sets</th></tr></thead>
+        <thead><tr><th>Stat</th><th>Winner</th><th>Loser</th><th>Difference</th><th>Winner higher in</th><th style="width:20%"><span class="sr">Chart</span></th><th>Sets</th></tr></thead>
         <tbody>{#each rows as x}
-          <tr><td>{x.label} <span class="muted small">({x.unit})</span></td><td>{fmt(x, x.winner)}</td><td>{fmt(x, x.loser)}</td>
-            <td>{x.diff > 0 ? '+' : ''}{fmt(x, x.diff)}</td><td>{hi(x.winner_higher)}</td><td>{x.n}{x.ties ? ` (${x.ties} ties)` : ''}</td></tr>
+          <tr class:standout={stands(x)}><td>{x.label} <span class="muted small">({x.unit})</span></td><td>{fmt(x, x.winner)}</td><td>{fmt(x, x.loser)}</td>
+            <td>{x.diff > 0 ? '+' : ''}{fmt(x, x.diff)}</td><td>{hi(x.winner_higher)}</td>
+            <td><Bar value={x.winner_higher == null ? null : x.winner_higher * 100} from={50} title={`The winner was higher in ${hi(x.winner_higher)} of the sets (line: 50%)`} /></td>
+            <td>{x.n}{x.ties ? ` (${x.ties} ties)` : ''}</td></tr>
         {/each}</tbody></table></div>
     {/if}
   {/each}
 
-  <h2>Archetypes</h2>
+  <h2 id="archetypes">Archetypes</h2>
   <div class="wrap card" style="padding:0"><table>
-    <thead><tr><th>Archetype</th><th>Player-sets</th><th>Win rate</th><th>MR-weighted win rate</th></tr></thead>
+    <thead><tr><th>Archetype</th><th>Player-sets</th><th>Win rate</th><th>MR-weighted win rate</th><th style="width:24%"><span class="sr">Chart</span></th></tr></thead>
     <tbody>{#each d.archetypes as a}
-      <tr><td>{a.archetype}</td><td>{a.n}</td><td>{hi(a.win_rate)}</td><td>{hi(a.weighted_win_rate)}</td></tr>
+      <tr><td>{a.archetype}</td><td>{a.n}</td><td>{hi(a.win_rate)}</td><td>{hi(a.weighted_win_rate)}</td>
+        <td><Bar value={a.weighted_win_rate == null ? null : a.weighted_win_rate * 100} mid={50} title={`MR-weighted set win rate ${hi(a.weighted_win_rate)} (line: 50%)`} /></td></tr>
     {/each}</tbody></table></div>
 
   {/if}
-  <p class="muted small" style="margin-top:16px">{view === 'all' ? 'Many reviewed sets include the configured player, so these numbers lean on their matches (the Everyone else view leaves them out); treat small differences as hints.' : 'Treat small differences as hints.'} Spectra are 1-5 (for Composure, higher means tilts more). Damage-taken rows are shares of each player's own damage taken, so lower is better.</p>
+  <p class="muted small" style="margin-top:16px">{view === 'all' ? 'Many reviewed sets include the configured player, so these numbers lean on their matches (the Everyone else view leaves them out); treat small differences as hints.' : 'Treat small differences as hints.'} Spectra are 1-5 (for Composure, higher means tilts more). Damage-taken rows are shares of each player's own damage taken, so lower is better.{view === 'me' ? ' The bar shows the difference relative to the larger side: right means higher in wins.' : ' The bar shows how often the winner was higher, from the 50% line; bold stat names are the clear differences listed under What stands out.'}</p>
 {:catch e}<Loading error={e} />{/await}
+</TocLayout>
+
+<style>
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  tr.standout td:first-child { font-weight: 600; }
+</style>

@@ -2,6 +2,16 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-28 (analysis pages: navigation and charts; paging)
+- Stats by MR, What winning players do and Archetypes: a table of contents on the left with anchors to every section (shared `TocLayout`).
+- Stats by MR: a Low → high MR trend line beside every band table row (`Spark`), a bar per biggest difference, and a stacked bar of the archetype mix per band; the By band table is gone (counts move into the column headers).
+- What winning players do: a "winner higher in" bar from the 50% line on every stat (wins-vs-losses view: the relative difference), clear differences in bold, a win-rate bar per archetype, and a dated note on the newest measures.
+- Archetypes: share and win-rate bars, a green / red head-to-head heatmap, and a 1-5 dot strip per spectrum by archetype.
+- Observations: 10 a page; Players: 25 a page.
+- Content: obs-0040 (anti-air rate when free and whiff-punish chances, winner vs loser and by MR), a Neutral note on Stats by MR, and the About cards "Winner vs loser" and "Punish everything that is punishable".
+- About, "The lenses": no longer names E.X. Dojo, DoctaAfrikan or Coosco (local-only material).
+- Global: anchor targets clear the sticky site nav (`[id] { scroll-margin-top }`).
+
 ## 2026-11-28 (summary navigation, recent sets, windows)
 - Player Summary: a table of contents on the left (Return to top, MR over time, Per game average, Damage taken by situation, Strengths and weaknesses).
 - The set buttons move above the tiles, under the character filter: All N sets (that character's sets when filtered) and the 5 most recent sets on the filter's character, each "vs <opponent> <games>" opening the set, green border for a win, red for a loss.

@@ -14,7 +14,7 @@ export const ABOUT: AboutItem[] = [
  {
   "section": "SHOTOKAN as a model",
   "title": "The lenses",
-  "body": "E.X. Dojo's seminars for structure, Coach DoctaAfrikan's sessions for player types and matchup knowledge, Coach Juzzy and Coach Coosco for practical habits, Maj's Footsies Handbook for neutral, character notes for what is normal for each character, and .shog's own coaching rules and theories on top (Plant and Harvest, the Economy of Buttons, read or react)."
+  "body": "Coach Juzzy for practical habits, Maj's Footsies Handbook for neutral, the FGC glossary for shared terms, character notes for what is normal for each character, and .shog's own coaching rules and theories on top (Plant and Harvest, the Economy of Buttons, read or react)."
  },
  {
   "section": "How I view the game",
@@ -64,7 +64,7 @@ export const ABOUT: AboutItem[] = [
  {
   "section": "Top player habits",
   "title": "Punish everything that is punishable",
-  "body": "Consistent players take every free punish and beat the opponent's buttons with their own: winners land more counter hits (5.9 a game to 4.7) and nearly twice the punish counters (0.8 to 0.4). It's the cheapest damage in the game and it changes what the opponent dares to do."
+  "body": "Consistent players take every free punish and beat the opponent's buttons with their own: winners land more counter hits (5.9 a game to 4.7) and nearly twice the punish counters (0.8 to 0.4). It's the cheapest damage in the game and it changes what the opponent dares to do. The same goes for whiffs: winners take 58% of the whiff-punish chances they get (a whiff with 15+ frames of recovery, in reach) against 48% for losers, and at 2000+ MR it's 61%."
  },
  {
   "section": "Top player habits",
@@ -89,7 +89,7 @@ export const ABOUT: AboutItem[] = [
  {
   "section": "What the data says",
   "title": "Winner vs loser, set by set",
-  "body": "The traits page compares the winner and the loser of the same set, stat by stat, weighted by MR, so the opponent, matchup and day stay the same. As of 25 November 2026 that's 154 complete sets. The steadiest signals: resource use (winners are the bigger spender in 86% of sets, and they spend after hits), throws landed, combo Drive Rush cancels, counter hits and punish counters. Anti-airs, throw techs, burnouts and how often players hold block barely separate them; those track the matchup and the player more than winning. Three newer measures (27 November 2026, 268 finished sets) separate them as well: the set winner took more ground (the Space spectrum: more time cornering than cornered) in 76% of sets, put more of their Drive and super into hits that landed (Cash-in) in 68%, and adjusted more when the opponent's best weapon was working (Adaptability) in 53% against 29% the other way."
+  "body": "The traits page compares the winner and the loser of the same set, stat by stat, weighted by MR, so the opponent, matchup and day stay the same. As of 25 November 2026 that's 154 complete sets. The steadiest signals: resource use (winners are the bigger spender in 86% of sets, and they spend after hits), throws landed, combo Drive Rush cancels, counter hits and punish counters. Anti-airs, throw techs, burnouts and how often players hold block barely separate them; those track the matchup and the player more than winning. Three newer measures (27 November 2026, 268 finished sets) separate them as well: the set winner took more ground (the Space spectrum: more time cornering than cornered) in 76% of sets, put more of their Drive and super into hits that landed (Cash-in) in 68%, and adjusted more when the opponent's best weapon was working (Adaptability) in 53% against 29% the other way. Two defensive measures followed (28 November 2026, 291 sets): winners anti-aired 40% of the jump-ins they were free to answer against 31%, and took 58% of their whiff-punish chances against 48%, but the clearer split is the other side: winners had their own whiffs punished less (1.3 a game against 1.9) in 65% of sets (obs-0040)."
  },
  {
   "section": "What the data says",
