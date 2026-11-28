@@ -17,6 +17,8 @@
   let game = $derived($page.url.searchParams.get('game') ?? '');
   const TOC: [string, string][] = [['top', 'Return to top'], ['pokes', 'Buttons that won neutral'], ['lenses', 'Damage taken by lens'],
     ['air', 'Jump-ins and anti-airs'], ['space', 'Space'], ['whiffs', 'Whiff punishing']];
+  // seconds cornering the opponent (frames / 60); per game on All games
+  const secs = (p: any) => { const f = st(p, 'cornering_frames'); return f == null ? null : f / 60; };
   const frac = (p: any, k: string) => { const t = st(p, 'active_frames'); return t ? (100 * (st(p, k) ?? 0)) / t : null; };
   // damage taken by lens as pie slices: top 5 plus Other, as % of the hits the analyzer could place
   const lensPie = (d: any, pid: number): [string, number][] => {
@@ -80,6 +82,7 @@
   <h2 id="space">Space</h2>
   <Versus {names} rows={[
     { label: 'Time cornering the opponent', a: frac(a, 'cornering_frames'), b: frac(b, 'cornering_frames'), fmt: pct0, note: 'of live time' },
+    { label: 'Time cornering the opponent (seconds)', a: c(secs(a)), b: c(secs(b)), fmt: (v: number) => `${v.toFixed(1)} s`, note: d.game ? 'seconds in this game' : 'seconds per game' },
     { label: 'Cornered the opponent', a: c(st(b, 'cornered_entries')), b: c(st(a, 'cornered_entries')), note: 'times' },
   ]} />
 
@@ -87,13 +90,13 @@
   {#if c(st(a, 'whiff_chances')) == null && c(st(b, 'whiff_chances')) == null}<p class="muted">This set was reviewed before whiff punishes were measured.</p>
   {:else}
     <Versus {names} rows={[
-      { label: 'Whiff-punish chances', a: c(st(a, 'whiff_chances')), b: c(st(b, 'whiff_chances')), note: '15+ frames of recovery, in reach, while free' },
-      { label: 'Chances converted', a: c(st(a, 'whiff_punishes')), b: c(st(b, 'whiff_punishes')) },
-      { label: 'Whiff-punish rate', a: rate(a, 'whiff_punishes', 'whiff_chances'), b: rate(b, 'whiff_punishes', 'whiff_chances'), fmt: pct0 },
-      { label: 'Own whiffs', a: c(st(a, 'whiffs')), b: c(st(b, 'whiffs')) },
-      { label: 'Own whiffs punished', a: c(st(a, 'whiffs_punished')), b: c(st(b, 'whiffs_punished')) },
+      { label: 'Reactable whiff-punish chances', a: c(st(a, 'whiff_chances')), b: c(st(b, 'whiff_chances')), note: 'the opponent whiffed with 15+ frames of recovery, in reach, while this player was free' },
+      { label: 'Reactable chances converted', a: c(st(a, 'whiff_punishes')), b: c(st(b, 'whiff_punishes')) },
+      { label: 'Reactable conversion rate', a: rate(a, 'whiff_punishes', 'whiff_chances'), b: rate(b, 'whiff_punishes', 'whiff_chances'), fmt: pct0 },
+      { label: 'Opponent whiffs (<15f recovery)', a: c(st(a, 'whiff_short_chances')), b: c(st(b, 'whiff_short_chances')), note: "too quick to react to reliably, but in range of this player's normals" },
+      { label: '<15f whiffs converted', a: rate(a, 'whiff_short_punishes', 'whiff_short_chances'), b: rate(b, 'whiff_short_punishes', 'whiff_short_chances'), fmt: pct0, note: 'spacing traps and pre-pressed buttons' },
     ]} />
-    <p class="muted small">Winners convert more of their whiff-punish chances, but the clearer split is having fewer of their own whiffs punished (obs-0040).</p>
+    <p class="muted small">Reactable chances are whiffs a player could punish on reaction; short whiffs (under 15 frames) can only be punished with a spacing trap or a button already pressed.</p>
   {/if}
   </TocLayout>
 {:catch e}<Loading error={e} />{/await}

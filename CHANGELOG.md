@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-28 (corner time in seconds, short whiffs)
+- Set page, Whiff punishing: rows renamed to Reactable whiff-punish chances / Reactable chances converted / Reactable conversion rate; own whiffs replaced by **Opponent whiffs (<15f recovery)** in reach and the share of them **converted** (new set_stats `whiff_short_chances` / `whiff_short_punishes` from the tools, backfilled for older sets).
+- Set page, Neutral / Footsies, Space: time cornering the opponent in seconds (per game on All games) as well as the share of live time.
+
 ## 2026-11-28 (supers used fix)
 - Set page, Drive efficiency: **Supers used** counted correctly (the per-round `supers` field is a list of the supers used, not a number; it was being added up as text). Adds a Level 3 / Critical Art row.
 
