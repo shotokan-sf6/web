@@ -8,7 +8,7 @@
   import TocLayout from '$lib/components/TocLayout.svelte';
   import Versus from '$lib/components/Versus.svelte';
   import StackBar from '$lib/components/StackBar.svelte';
-  import { st, res, rounds, eventCount, lostRoundsWithSuper, f1, int, scope, per } from '$lib/setStats';
+  import { st, res, rounds, eventCount, lostRoundsWithSuper, supersUsed, f1, int, scope, per } from '$lib/setStats';
   import GameFilter from '$lib/components/GameFilter.svelte';
 
   let key = $derived($page.params.setKey);
@@ -64,7 +64,8 @@
   <h2 id="super">Super</h2>
   <Versus {names} rows={[
     { label: 'Super bars spent', a: c(res(d, a.player_id, 'super_bars')), b: c(res(d, b.player_id, 'super_bars')), fmt: f1 },
-    { label: 'Supers used', a: c(res(d, a.player_id, 'supers')), b: c(res(d, b.player_id, 'supers')), fmt: f1 },
+    { label: 'Supers used', a: c(supersUsed(d, a.player_id).total), b: c(supersUsed(d, b.player_id).total), fmt: d.k === 1 ? int : f1 },
+    { label: '… Level 3 / Critical Art', a: c(supersUsed(d, a.player_id)[3]), b: c(supersUsed(d, b.player_id)[3]), fmt: d.k === 1 ? int : f1 },
     { label: 'Lost rounds ending with 3 bars unused', a: la.full, b: lb.full, note: d.game ? 'in this game' : 'in the whole set', fmt: int },
   ]} />
   <p class="muted small">Lost rounds: {a.name} {la.lost}, {b.name} {lb.lost}. Super left unused in a lost round is damage that was never cashed in.</p>

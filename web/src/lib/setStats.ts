@@ -15,6 +15,21 @@ export const int = (v: number) => Math.round(v).toLocaleString();
 export function res(d: any, pid: number, k: string) {
   return d.resources.filter((x: any) => x.player_id === pid).reduce((a: number, x: any) => a + (x[k] || 0), 0);
 }
+// supers used: resources.supers is a JSON list per round ([{move, level, bars, round_timer, ...}]), not a number
+export function supersUsed(d: any, pid: number) {
+  const by = { total: 0, 1: 0, 2: 0, 3: 0 } as Record<string | number, number>;
+  for (const r of d.resources) {
+    if (r.player_id !== pid || !r.supers) continue;
+    let xs: any[] = [];
+    try { xs = typeof r.supers === 'string' ? JSON.parse(r.supers) : r.supers; } catch { xs = []; }
+    for (const x of Array.isArray(xs) ? xs : []) {
+      by.total++;
+      const lv = x.level ?? Math.min(3, Math.max(1, Math.round(x.bars ?? 1)));
+      by[lv] = (by[lv] ?? 0) + 1;
+    }
+  }
+  return by;
+}
 export const rounds = (d: any, pid: number) => d.resources.filter((x: any) => x.player_id === pid).length || 1;
 
 // damage dealt (attacker) or taken (victim) grouped by a hit field

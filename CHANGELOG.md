@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-28 (supers used fix)
+- Set page, Drive efficiency: **Supers used** counted correctly (the per-round `supers` field is a list of the supers used, not a number; it was being added up as text). Adds a Level 3 / Critical Art row.
+
 ## 2026-11-28 (set tabs: game filter, both players' lenses)
 - Set stat tabs: a sticky **Game** filter, All games (counts as per-game averages) or one game (`?game=`, kept across the tabs). API: `GET /sets/{key}` returns each player's `game_stats` per replay.
 - Neutral / Footsies: damage taken by lens for both players (the analyzer now keeps lenses for both; older sets backfilled in the tools).
