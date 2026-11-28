@@ -4,6 +4,7 @@ Aggregates every set a player is in. Sentences are built from the numbers only (
 the tools repo's profiles_from_db.py)."""
 import collections, datetime, json, re, statistics
 from common import AXES, ENDS, spectrum_label, confidence_for
+from .player_character import taken_pie
 
 RULES = {
     ("Temperament (defense)", 1): "they act on reversal timing after blocking and on wake-up: frame trap and meaty them, and block-then-punish their reversal",
@@ -183,14 +184,8 @@ def build(con, cfg):
         for r in con.execute(f"select metric, value from set_stats where player_id=? and set_key in ({ph}) and metric like 'taken_share:%'", [pid, *keys]):
             k = r["metric"].split(": ", 1)[1]
             if k != "Unclear / super": share[k].append(r["value"])
-        sh = sorted(((statistics.mean(v), k) for k, v in share.items()), reverse=True)
-        # damage taken by situation for the page's pie: top 5 plus Other, as shares of the classified damage (sums to 100)
-        tot = sum(v for v, k in sh)
-        if tot:
-            pie = [[k, round(100 * v / tot, 1)] for v, k in sh[:5]]
-            rest = round(100 - sum(x[1] for x in pie), 1)
-            if len(sh) > 5 and rest > 0: pie.append(["Other", rest])
-            per_game["taken_share"] = pie
+        pie = taken_pie(share)   # damage taken by situation, for the page's pie
+        if pie: per_game["taken_share"] = pie
 
         # summary + how to beat
         opps = sorted({s["opp_id"] for s in sets})

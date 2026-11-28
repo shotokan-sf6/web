@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-28 (player subpages)
+- Player page split into three tabs: **Summary**, **Win rate stats** (the win-rate tables) and **Player Behavioral Profile** (archetype by result beside the spectra, a new archetype by character, and spectra in won vs lost sets with a character picker).
+- Summary: one character filter at the top drives the record tiles, MR over time, Per game and the damage pie; a new **Win rate** tile (games, with sets under it); the summary paragraph is no longer shown; MR over time moves above Per game.
+- Removed: the By character table, When they deviate and Archetype by set.
+- Publish: `player_character` adds the per-character damage pie (`per_game.taken_share`) and won vs lost spectra on each axis.
+
 ## 2026-11-28 (recent opponents)
 - Player profile: the head-to-head links next to "All N sets" show the opponents of the 5 most recent sets, newest first (one link per opponent), instead of 4 opponents ordered by set count.
 - Player profile: the Per game tiles (throws, anti-airs, whiff-punish chances taken and the rest) and the character picker moved up, right under the summary paragraph.

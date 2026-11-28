@@ -9,6 +9,17 @@ from common import AXES, ENDS, spectrum_label
 PG = ("throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries")
 
 
+def taken_pie(share):
+    """{lens: [per-set share, ...]} -> [[lens, pct], ...]: the top 5 plus Other, as shares of the classified damage (sums to 100)."""
+    sh = sorted(((statistics.mean(v), k) for k, v in share.items() if v), reverse=True)
+    tot = sum(v for v, k in sh)
+    if not tot: return None
+    pie = [[k, round(100 * v / tot, 1)] for v, k in sh[:5]]
+    rest = round(100 - sum(x[1] for x in pie), 1)
+    if len(sh) > 5 and rest > 0: pie.append(["Other", rest])
+    return pie
+
+
 def _has(con, table):
     return bool(con.execute("select 1 from sqlite_master where type='table' and name=?", (table,)).fetchone())
 
@@ -54,9 +65,19 @@ def build(con, cfg):
             continue
         key = (s["player_id"], s["character"])
         sets_n[key] += 1; sets_w[key] += int(s["won"] or 0)
-    for r in con.execute("""select sp.player_id, ps.character, sp.axis, sp.score from spectra sp
+    spw = collections.defaultdict(lambda: collections.defaultdict(list)); spl = collections.defaultdict(lambda: collections.defaultdict(list))
+    for r in con.execute("""select sp.player_id, ps.character, ps.won, sp.axis, sp.score from spectra sp
                             join player_set ps on ps.set_key = sp.set_key and ps.player_id = sp.player_id where sp.score is not null"""):
-        sp[(r["player_id"], r["character"])][r["axis"]].append(r["score"])
+        key = (r["player_id"], r["character"])
+        sp[key][r["axis"]].append(r["score"])
+        if r["won"] is not None:   # unfinished sets count in the overall spectra only
+            (spw if r["won"] else spl)[key][r["axis"]].append(r["score"])
+    # damage taken by situation under the set's character (the page's pie): mean of each set's shares
+    share = collections.defaultdict(lambda: collections.defaultdict(list))
+    for r in con.execute("""select ss.player_id, ps.character, ss.metric, ss.value from set_stats ss
+                            join player_set ps on ps.set_key = ss.set_key and ps.player_id = ss.player_id where ss.metric like 'taken_share:%'"""):
+        k = r["metric"].split(": ", 1)[1]
+        if k != "Unclear / super" and r["character"]: share[(r["player_id"], r["character"])][k].append(r["value"])
     keys = set(g_n) | set(sets_n)
     n = 0
     for key in sorted(keys, key=lambda k: (k[0], -g_n[k])):
@@ -67,13 +88,18 @@ def build(con, cfg):
         pg.update(after_block_attack_pct=pct("after_block_attack", "after_block_n"), wake_up_attack_pct=pct("wake_up_attack", "wake_up_n"),
                   anti_air_pct=pct("jump_ins_anti_aired", "jump_ins_free"), jump_ins_free=int(m.get("jump_ins_free", 0)),
                   whiff_punish_pct=pct("whiff_punishes", "whiff_chances"), whiff_chances=int(m.get("whiff_chances", 0)), games=int(gms))
+        pie = taken_pie(share[key])
+        if pie: pg["taken_share"] = pie
         spectra = []
         for a in AXES:
             v = sp[key].get(a) or []
             if v:
-                mean = statistics.mean(v); sc = int(round(mean))
+                mean = statistics.mean(v); sc = int(round(mean)); w, l_ = spw[key].get(a) or [], spl[key].get(a) or []
                 spectra.append(dict(axis=a, left=ENDS[a][0], right=ENDS[a][1], score=sc, label=spectrum_label(a, sc), mean=round(mean, 2), n=len(v),
-                                    evidence=f"mean of {len(v)} set{'s' if len(v) != 1 else ''} on {ch}"))
+                                    evidence=f"mean of {len(v)} set{'s' if len(v) != 1 else ''} on {ch}",
+                                    # won vs lost, for the behavioral profile's "Spectra in won vs lost sets" on one character
+                                    mean_win=round(statistics.mean(w), 2) if w else None, n_win=len(w),
+                                    mean_loss=round(statistics.mean(l_), 2) if l_ else None, n_loss=len(l_), sd_all=round(statistics.pstdev(v), 2)))
             else:
                 spectra.append(dict(axis=a, left=ENDS[a][0], right=ENDS[a][1], score=None, label=None, n=0, evidence="not enough data"))
         con.execute("insert into player_character values (?,?,?,?,?,?,?,?,?,?)",

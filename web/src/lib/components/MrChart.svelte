@@ -3,7 +3,8 @@
   // character), colours in fixed categorical order by first-played character, so a filter never repaints a line.
   import { api } from '$lib/api';
 
-  let { pid }: { pid: number | string } = $props();
+  // character: set by the page's own character filter (then this chart hides its picker); undefined = the chart's own picker
+  let { pid, character = undefined }: { pid: number | string; character?: string } = $props();
 
   type Pt = { replay_id: string; set_key: string; at: string; character: string; mr: number; mr_after: number; change: number;
               source: string; opponent: string | null; opp_mr: number; won: boolean };
@@ -15,6 +16,7 @@
   let from = $state('');
   let to = $state('');
   let char = $state('');
+  $effect(() => { if (character !== undefined) char = character; });
   let all: Pt[] = $state([]);
   let chars: string[] = $state([]);
   let phases: { name?: string; start: string }[] = $state([]);
@@ -116,7 +118,7 @@
   {/each}
   <label class="small" for="mr-from">From</label><input id="mr-from" type="date" bind:value={from} oninput={() => (preset = 'custom')} />
   <label class="small" for="mr-to">To</label><input id="mr-to" type="date" bind:value={to} oninput={() => (preset = 'custom')} />
-  {#if chars.length > 1}
+  {#if chars.length > 1 && character === undefined}
     <select bind:value={char} aria-label="Character"><option value="">All characters</option>{#each chars as c}<option value={c}>{c}</option>{/each}</select>
   {/if}
 </div>
