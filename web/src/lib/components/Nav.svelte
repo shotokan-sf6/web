@@ -4,6 +4,7 @@
 
   const links = [
     { href: '/players', label: 'Players' },
+    { href: '/sets', label: 'Sets' },
     { href: '/analysis/mr-bands', label: 'Stats by MR' },
     { href: '/matchups', label: 'Stats by Character' },
     { href: '/analysis/archetypes', label: 'Archetypes' },
@@ -11,10 +12,13 @@
     { href: '/analysis/observations', label: 'Observations' },
     { href: '/about', label: 'About' }
   ];
+  // publish the header's height as --nav-h, so sticky page bars (filters, tables of contents) sit right under it
+  let navH = $state(0);
+  $effect(() => { if (navH) document.documentElement.style.setProperty('--nav-h', `${navH}px`); });
   const active = (href: string) => page.url.pathname === href || page.url.pathname.startsWith(href + '/');
 </script>
 
-<header>
+<header bind:clientHeight={navH}>
   <a class="brand" href="/">SHOTOKAN</a>
   <nav aria-label="Main">
     {#each links as l}

@@ -6,6 +6,15 @@ from ..queries import players as P
 router = APIRouter(tags=["sets"])
 
 
+@router.get("/replays/{replay_id}")
+def replay(replay_id: str):
+    """Look up a replay ID (one game): which set it's in and its game number, for the Sets page's replay search."""
+    r = Q.by_replay(replay_id)
+    if not r:
+        not_found("replay")
+    return wrap(r)
+
+
 @router.get("/sets")
 def list_sets(q: str | None = Query(None, description="player name, past name or CFN ID"),
               player: int | None = Query(None, description="player_id (wins over q)"),

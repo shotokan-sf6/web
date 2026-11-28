@@ -32,7 +32,7 @@
   {@const rows = wl(a, pc)}
   <PlayerHeader {p} active="profile" />
   {#if (p.by_character ?? []).length > 1}
-    <div class="filters"><label class="small" for="bp-char">Character</label>
+    <div class="filters sticky-filter"><label class="small" for="bp-char">Character</label>
       <select id="bp-char" bind:value={char}><option value="">All characters</option>{#each p.by_character as c}<option value={c.character}>{c.character} ({c.sets} sets)</option>{/each}</select></div>
   {/if}
 

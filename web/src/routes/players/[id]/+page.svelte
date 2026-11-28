@@ -58,13 +58,13 @@
   {@const hb = beatOf(p.how_to_beat)}
   <div id="top" class="anchor"></div>
   <PlayerHeader {p} active="summary" />
-  <div class="layout">
+  <div class="layout with-sticky">
   <aside class="toc" aria-label="On this page">
     {#each TOC as [k, l]}{#if k !== 'damage' || pg?.taken_share?.length}<a href={`#${k}`}>{l}</a>{/if}{/each}
   </aside>
   <div class="content">
   {#if (p.by_character ?? []).length > 1}
-    <div class="filters"><label class="small" for="char-pick">Character</label>
+    <div class="filters sticky-filter"><label class="small" for="char-pick">Character</label>
       <select id="char-pick" bind:value={char}><option value="">All characters</option>{#each p.by_character as c}<option value={c.character}>{c.character} ({c.games} games)</option>{/each}</select>
       <span class="muted small">Filters the sets, the record, MR over time, Per game average and Strengths and weaknesses.</span></div>
   {/if}
@@ -140,10 +140,9 @@
 <style>
   /* table of contents left of the page's sections; above them on narrow screens */
   .layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: start; }
-  .toc { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 2px; border-left: 2px solid var(--line); padding-left: 10px; }
+  .toc { position: sticky; top: calc(var(--nav-h, 56px) + 16px); display: flex; flex-direction: column; gap: 2px; border-left: 2px solid var(--line); padding-left: 10px; }
   .toc a { text-decoration: none; color: var(--muted); font-size: .88rem; padding: 4px 0; }
   .toc a:hover, .toc a:focus-visible { color: var(--accent); }
-  .anchor { scroll-margin-top: 72px; }
   @media (max-width: 820px) {
     .layout { grid-template-columns: 1fr; gap: 8px; }
     .toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 4px 14px; border-left: 0; padding-left: 0; }

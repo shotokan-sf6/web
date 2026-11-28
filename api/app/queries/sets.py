@@ -64,3 +64,11 @@ def recent(limit=12):
                    from set_summary ss join players a on a.player_id=ss.p1_id join players b on b.player_id=ss.p2_id
                    left join sets s on s.set_key = ss.set_key
                    order by coalesce({rev}, ss.played_date) desc, ss.played_date desc, ss.set_key desc limit :n""", n=limit)
+
+
+def by_replay(replay_id):
+    """The set a replay (one game) belongs to: {replay_id, set_key, game_no, played_time}, or None. Replay IDs are
+    matched without case or surrounding spaces."""
+    return one("""select g.replay_id, g.set_key, g.game_no, g.played_time from games g
+                  join set_summary ss on ss.set_key = g.set_key
+                  where upper(g.replay_id) = upper(:r)""", r=(replay_id or "").strip())

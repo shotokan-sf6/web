@@ -77,7 +77,7 @@
   const shown = $derived(pick ? chars.filter((c) => c.character === pick) : total ? [total] : chars);
 </script>
 
-<div class="filters">
+<div class="filters sticky-filter">
   <button class="preset" class:on={!ranked} onclick={() => (ranked = false)}>All reviewed games</button>
   <button class="preset" class:on={ranked} onclick={() => (ranked = true)}>Ranked only</button>
   {#if chars.length > 1}

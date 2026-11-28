@@ -172,3 +172,12 @@ def test_player_flags(client):
     lst = client.get("/api/v1/players").json()["data"]
     assert any(x["flags"] for x in lst if x["player_id"] == 1)
     assert all("flags" in x for x in lst)
+
+
+def test_replay_lookup(client):
+    w = client.get("/api/v1/players/1/archetypes").json()["data"]["timeline"]
+    key = w[-1]["set_key"]
+    first = key.split("_")[0]
+    r = client.get(f"/api/v1/replays/{first.lower()}").json()["data"]
+    assert r["set_key"] == key and r["replay_id"] == first
+    assert client.get("/api/v1/replays/NOTAREPLAY").status_code == 404

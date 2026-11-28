@@ -3,6 +3,7 @@
 **Header** (`PlayerHeader`, on every tab): name, badges for players flagged in the tools (`player_flags`, added 2026-11-26): "Boss Hog" with a drawn pig face for `admin` (the site admin, .shog; 2026-11-28, shown first), "★ Notable player" for `notable`, an Arizona state flag with "AZFGC" for `azfgc`, and a drawn country flag with the country's name for `jp`, `kr`, `no`, `gb` and `us` (2026-11-27). The API returns country / group flags first and the star last, so badges read the same everywhere. The Players list shows the same icons in compact form. Past names, CFN ID if known, main characters, current MR / league (raw MR, plus effective MR if JP; the highest MR among each character's latest rated set, as on the Players list).
 
 ## Tabs (2026-11-28)
+On every tab the filter bar (the character filter; on Win rate stats also All reviewed / Ranked only) **sticks just under the site navigation** while scrolling (2026-11-28, `.sticky-filter` in `app.css`; the nav publishes its height as `--nav-h`, and anchors on the page clear both).
 Three tabs under the header: **Summary** (`/players/{id}`), **Win rate stats** (`/players/{id}/winrates`) and **Player Behavioral Profile** (`/players/{id}/profile`). All sets stays at `/players/{id}/sets`.
 
 ## Summary

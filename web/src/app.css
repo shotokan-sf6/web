@@ -9,7 +9,11 @@
 }
 * { box-sizing: border-box; }
 /* anchor targets clear the sticky site nav */
-[id] { scroll-margin-top: 72px; }
+[id] { scroll-margin-top: calc(var(--nav-h, 56px) + 16px); }
+/* a filter bar that sticks under the site nav (player pages' character filter); its page's anchors clear it too */
+.sticky-filter { position: sticky; top: var(--nav-h, 56px); z-index: 5; background: var(--bg); margin: 0 0 12px; padding: 8px 0;
+  border-bottom: 1px solid var(--line); }
+.with-sticky [id] { scroll-margin-top: calc(var(--nav-h, 56px) + 72px); }
 body { margin: 0; }
 a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 3px; }
 a:hover { color: var(--accent); }

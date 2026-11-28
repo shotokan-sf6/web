@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-28 (Sets tab, replay search, sticky filters)
+- Player pages: the character filter (and Win rate stats' filter row) sticks under the site navigation while scrolling; the nav's height is published as `--nav-h` for sticky bars and anchor offsets.
+- Sets page: the all-sets table gets the **Set notes** cat icon column too.
+- Sets page: search by **replay ID** (one game) to open its set. API: `GET /api/v1/replays/{replay_id}`.
+- Main navigation: a **Sets** tab between Players and Stats by MR, opening the set search (`/sets`); it stays highlighted on a set's page.
+
 ## 2026-11-28 (set icon)
 - Set tables (a player's All sets, Sets search): a clickable cat-with-a-note icon in a Set notes column at the end of each row opens the set review.
 - Win rate stats, Head to head: the same icon in an **h2h notes** column opens the head-to-head page.
