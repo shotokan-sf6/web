@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-28 (set icon)
+- Set tables (a player's All sets, Sets search): a clickable cat-with-a-note icon at the start of each row opens the set review.
+
 ## 2026-11-28 (analysis pages: navigation and charts; paging)
 - Stats by MR, What winning players do and Archetypes: a table of contents on the left with anchors to every section (shared `TocLayout`).
 - Stats by MR: a Low → high MR trend line beside every band table row (`Spark`), a bar per biggest difference, and a stacked bar of the archetype mix per band; the By band table is gone (counts move into the column headers).

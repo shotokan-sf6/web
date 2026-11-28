@@ -15,3 +15,5 @@ A table of every set the player is in, newest first.
 | Prediction | ✓ / ✗ when there was one |
 
 Filters: date range, opponent, character, result, review level, ranked/casual/local, MR band. Totals at the top follow the filters: record, sets, games. 25 sets per page.
+
+Since 2026-11-28 each row starts with a clickable **set icon** (a cat holding a note, `web/static/catnote.png`) that opens the set review, so it's clear every row has one (the date and result still link there too). The same table (`SetTable`) is used on the Sets search page.
