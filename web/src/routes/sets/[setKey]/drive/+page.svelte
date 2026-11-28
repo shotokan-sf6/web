@@ -1,0 +1,73 @@
+<script lang="ts">
+  // Set page, Drive efficiency tab: what each player spent Drive and super on, what they lost and gained, burnouts,
+  // and what the spending returned. Data: resources (per round), events and players[].stats from GET /sets/{key}.
+  import { page } from '$app/stores';
+  import { api } from '$lib/api';
+  import Loading from '$lib/components/Loading.svelte';
+  import SetHeader from '$lib/components/SetHeader.svelte';
+  import TocLayout from '$lib/components/TocLayout.svelte';
+  import Versus from '$lib/components/Versus.svelte';
+  import StackBar from '$lib/components/StackBar.svelte';
+  import { st, res, rounds, eventCount, lostRoundsWithSuper, f1, int } from '$lib/setStats';
+
+  let key = $derived($page.params.setKey);
+  let data = $derived(api(`/sets/${key}`));
+  const TOC: [string, string][] = [['top', 'Return to top'], ['spent', 'Drive spent'], ['economy', 'Drive economy'], ['rush', 'Drive Rush'], ['super', 'Super'], ['return', 'What it returned']];
+  const SPEND: [string, string][] = [['drive_rush', 'Drive Rush'], ['drive_parry', 'Drive Parry'], ['drive_impact', 'Drive Impact'], ['drive_reversal', 'Drive Reversal'], ['od_specials', 'OD specials'], ['drive_other', 'Other']];
+  const pr = (d: any, p: any, k: string) => res(d, p.player_id, k) / rounds(d, p.player_id);
+  const gained = (d: any, p: any) => (res(d, p.player_id, 'gain_hit') + res(d, p.player_id, 'gain_block') + res(d, p.player_id, 'parry_regain')) / rounds(d, p.player_id);
+  const perBar = (d: any, p: any) => { const t = res(d, p.player_id, 'drive_total'); return t ? (st(p, 'damage_dealt') ?? 0) / t : null; };
+</script>
+
+{#await data}<Loading />{:then r}
+  {@const d = r.data}
+  {@const a = d.players[0]}
+  {@const b = d.players[1]}
+  {@const names = [`${a.name} (${a.character})`, `${b.name} (${b.character})`] as [string, string]}
+  {@const la = lostRoundsWithSuper(d, a)}
+  {@const lb = lostRoundsWithSuper(d, b)}
+  <SetHeader {d} active="drive" />
+  <TocLayout items={TOC}>
+  <h2 id="spent">Drive spent</h2>
+  <div class="card">
+    <StackBar parts={SPEND.map((x) => x[1])} unit=" bars" fmt={f1}
+              rows={d.players.map((p: any) => ({ name: p.name, values: SPEND.map(([k]) => res(d, p.player_id, k)) }))} />
+    <p class="muted small" style="margin-bottom:0">Bars of Drive spent over the set (6 bars to a full gauge), by what they went on. Drive Rush counts every kind (raw, pressure and combo cancels).</p>
+  </div>
+
+  <h2 id="economy">Drive economy (per round)</h2>
+  <Versus {names} rows={[
+    { label: 'Drive spent', a: pr(d, a, 'drive_total'), b: pr(d, b, 'drive_total'), fmt: f1, note: 'bars' },
+    { label: 'Lost blocking', a: pr(d, a, 'loss_block'), b: pr(d, b, 'loss_block'), fmt: f1, note: 'bars' },
+    { label: 'Lost getting hit', a: pr(d, a, 'loss_hit'), b: pr(d, b, 'loss_hit'), fmt: f1, note: 'bars' },
+    { label: 'Gained (hits, blocks, parries)', a: gained(d, a), b: gained(d, b), fmt: f1, note: 'bars' },
+    { label: 'Burnouts', a: eventCount(d, a.player_id, 'burnout'), b: eventCount(d, b.player_id, 'burnout'), note: 'in the set' },
+    { label: 'Burnouts into a kill', a: eventCount(d, a.player_id, 'lethal burnout'), b: eventCount(d, b.player_id, 'lethal burnout'), note: 'not counted as burnouts' },
+    { label: 'Perfect parries', a: eventCount(d, a.player_id, 'perfect parry'), b: eventCount(d, b.player_id, 'perfect parry') },
+  ]} />
+
+  <h2 id="rush">Drive Rush</h2>
+  <Versus {names} rows={[
+    { label: 'Raw Drive Rush', a: st(a, 'raw_drive_rush'), b: st(b, 'raw_drive_rush'), note: '1 bar, from neutral' },
+    { label: 'Pressure Drive Rush cancel', a: st(a, 'pressure_drive_rush_cancel'), b: st(b, 'pressure_drive_rush_cancel'), note: '3 bars, in a blockstring' },
+    { label: 'Combo Drive Rush cancel', a: st(a, 'combo_drive_rush_cancel'), b: st(b, 'combo_drive_rush_cancel'), note: '3 bars, in a combo' },
+    { label: 'Whiffed Drive Rush cancel', a: st(a, 'whiff_drive_rush_cancel'), b: st(b, 'whiff_drive_rush_cancel'), note: 'cancelled from a whiff' },
+  ]} />
+  <p class="muted small">Raw Drive Rush is cheap and a fine way to start pressure; it's a problem only when it keeps getting checked and the player doesn't adjust.</p>
+
+  <h2 id="super">Super</h2>
+  <Versus {names} rows={[
+    { label: 'Super bars spent', a: res(d, a.player_id, 'super_bars'), b: res(d, b.player_id, 'super_bars'), fmt: f1 },
+    { label: 'Supers used', a: res(d, a.player_id, 'supers'), b: res(d, b.player_id, 'supers'), fmt: int },
+    { label: 'Lost rounds ending with 3 bars unused', a: la.full, b: lb.full, note: 'of lost rounds', fmt: int },
+  ]} />
+  <p class="muted small">Lost rounds: {a.name} {la.lost}, {b.name} {lb.lost}. Super left unused in a lost round is damage that was never cashed in.</p>
+
+  <h2 id="return">What it returned</h2>
+  <Versus {names} rows={[
+    { label: 'Damage dealt', a: st(a, 'damage_dealt'), b: st(b, 'damage_dealt'), fmt: int },
+    { label: 'Damage per bar of Drive spent', a: perBar(d, a), b: perBar(d, b), fmt: int },
+  ]} />
+  <p class="muted small">Damage per bar is a rough return on Drive: it counts every damage, so meterless punishes raise it too.</p>
+  </TocLayout>
+{:catch e}<Loading error={e} />{/await}

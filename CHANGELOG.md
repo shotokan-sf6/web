@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-28 (set subpages)
+- Set page split into tabs: **Summary**, **Gameplans and Habits**, **Button Economy** (decision presses, damage per press, top starters), **Drive efficiency** (Drive spent by type, economy per round, Drive Rush classes, super, damage per bar), **Neutral / Footsies** (whiff punishing, jump-ins and anti-airs, space, neutral starters, damage taken by lens) and **Offense / Defense** (damage by situation, throws and counter hits, punishes, after-block and wake-up choices, defense). Shared `Versus` and `StackBar` components and `lib/setStats.ts`.
+- Summary: prediction first (what happened as bullet points; the "written before review" note dropped), then Story of the set, Players with a spectra radar for both players (breakdown under "Show the spectra breakdown"), fixes, every hit, and Games at the bottom; a table of contents on the left.
+- Gameplans and Habits: gameplans at the top, then each player's habits.
+
 ## 2026-11-28 (Sets tab, replay search, sticky filters)
 - Player pages: the character filter (and Win rate stats' filter row) sticks under the site navigation while scrolling; the nav's height is published as `--nav-h` for sticky bars and anchor offsets.
 - Sets page: the all-sets table gets the **Set notes** cat icon column too.
