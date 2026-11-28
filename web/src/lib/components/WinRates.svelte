@@ -118,11 +118,12 @@
       {#if c.by_opponent?.length}
         <div class="card">
           <h3>Head to head</h3>
-          <div class="wrap"><table><thead><tr><th>Opponent</th><th class="n">Sets W-L</th><th class="n">Games W-L</th><th class="n">Win %</th><th style="width:28%"></th></tr></thead>
+          <div class="wrap"><table><thead><tr><th>Opponent</th><th class="n">Sets W-L</th><th class="n">Games W-L</th><th class="n">Win %</th><th style="width:28%"></th><th class="icon">h2h notes</th></tr></thead>
             <tbody>{#each hp.rows as o (o.opp_id)}
               <tr class:dim={o.games < SMALL} title={`${o.sets_won} sets won, ${o.sets_lost} lost; ${o.won} games won, ${o.lost} lost vs ${o.name}${o.sets.length > o.sets_won + o.sets_lost ? ` (${o.sets.length - o.sets_won - o.sets_lost} unfinished)` : ''}`}>
                 <td><a href={`/h2h/${pid}/${o.opp_id}`}>{o.name}</a></td><td class="n">{o.sets_won}-{o.sets_lost}</td><td class="n">{o.won}-{o.lost}</td><td class="n">{o.win_pct}%</td>
-                <td><div class="bar"><div class="fill" style:width={`${o.win_pct}%`}></div><div class="mid"></div></div></td></tr>
+                <td><div class="bar"><div class="fill" style:width={`${o.win_pct}%`}></div><div class="mid"></div></div></td>
+                <td class="icon"><a class="open" href={`/h2h/${pid}/${o.opp_id}`} title={`Open the head to head with ${o.name}`}><img src="/catnote.png" width="28" height="27" alt={`Open the head to head with ${o.name}`} /></a></td></tr>
             {/each}</tbody></table></div>
           <Pager page={hp.page} onpage={(n) => (h2hPage = n)} />
           <p class="muted small">Opponents A-Z. Unfinished sets count in games but not in sets. Click a name for the full head to head.</p>
@@ -140,5 +141,10 @@
   .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); opacity: .75; }
   .mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--muted); }
   tr.dim td { opacity: .55; }
+  th.icon, td.icon { width: 1%; white-space: nowrap; text-align: center; padding: 3px 10px; }
+  tr.dim td.icon { opacity: 1; }
+  .open { display: inline-block; border-radius: 6px; line-height: 0; border: 1px solid transparent; transition: border-color .12s, transform .12s; }
+  .open img { display: block; border-radius: 5px; }
+  .open:hover, .open:focus-visible { border-color: var(--accent); transform: scale(1.08); }
   .pair { margin-top: var(--gap); align-items: start; }
 </style>
