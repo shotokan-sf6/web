@@ -203,7 +203,7 @@ def win_rates(pid, context=None):
 
 def _by_opponent(games, row):
     """Head to head per opponent player: games won-lost, and the sets ([set_key, won]) with sets won / lost counted
-    from the decided ones. Most recently played first."""
+    from the decided ones. Sorted by name, A-Z (2026-11-28; the page pages them 25 at a time)."""
     opp = {}
     for x in games:
         if x["opp_id"] is not None:
@@ -218,4 +218,4 @@ def _by_opponent(games, row):
         r["sets_won"] = sum(1 for v, _ in sets.values() if v == 1); r["sets_lost"] = sum(1 for v, _ in sets.values() if v == 0)
         r["last_played"] = max(v[1] for v in sets.values())
         out.append(r)
-    return sorted(out, key=lambda r: (r["last_played"], r["name"]), reverse=True)
+    return sorted(out, key=lambda r: (r["name"].casefold(), r["opp_id"]))

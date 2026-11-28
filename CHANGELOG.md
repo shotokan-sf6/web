@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-28 (head to head A-Z)
+- Win rate stats, Head to head: opponents A-Z, 25 a page with page controls (back to page 1 when the filters change). The API's `by_opponent` is sorted by name too.
+
 ## 2026-11-28 (strengths per character, combined win rates)
 - Player Summary: the score on each "vs <player>" button is the games won-lost in the last set against them (the set record moves to the tooltip).
 - Win rate stats: a **Head to head** table (sets and games won-lost per opponent, most recent first), following the All reviewed / Ranked only toggle and the character picker. API: `by_opponent` per character in `/players/{id}/winrates`.

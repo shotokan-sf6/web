@@ -3,6 +3,7 @@
   // 100-point bands (only bands with games) and against each opponent character. "All characters" sums every
   // character's games into one block (2026-11-28); picking a character shows that character's own tables.
   import { api } from '$lib/api';
+  import Pager from '$lib/components/Pager.svelte';
 
   let { pid }: { pid: number | string } = $props();
 
@@ -52,7 +53,7 @@
     return [...m.values()].map(({ _sets, ...r }) => {
       const v = [..._sets.values()];
       return { ...r, sets: [..._sets.entries()], sets_won: v.filter((x) => x === 1).length, sets_lost: v.filter((x) => x === 0).length, win_pct: pctOf(r.won, r.games) };
-    }).sort((a, b) => b.last_played.localeCompare(a.last_played) || a.name.localeCompare(b.name));
+    });
   }
   const total = $derived.by((): Char | null => {
     if (chars.length < 2) return null;
@@ -64,6 +65,15 @@
         .sort((a, b) => b.games - a.games || a.opp_character.localeCompare(b.opp_character)),
       by_opponent: mergeH2H(chars.map((c) => c.by_opponent ?? [])) };
   });
+  // head to head: opponents A-Z (case-insensitive), 25 a page; back to page 1 when the filters change
+  const H2H_PER = 25;
+  let h2hPage = $state(1);
+  $effect(() => { pid; ranked; pick; h2hPage = 1; });
+  const byName = (xs: H2H[]) => [...xs].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) || a.opp_id - b.opp_id);
+  const h2hPageOf = (xs: H2H[]) => {
+    const pages = Math.max(1, Math.ceil(xs.length / H2H_PER)), page = Math.min(h2hPage, pages);
+    return { rows: byName(xs).slice((page - 1) * H2H_PER, page * H2H_PER), page: { page, per_page: H2H_PER, total: xs.length, pages } };
+  };
   const shown = $derived(pick ? chars.filter((c) => c.character === pick) : total ? [total] : chars);
 </script>
 
@@ -106,15 +116,17 @@
       </div>
     </div>
     {#if c.by_opponent?.length}
+      {@const hp = h2hPageOf(c.by_opponent)}
       <div class="card" style="margin-top:var(--gap)">
         <h3>Head to head</h3>
         <div class="wrap"><table><thead><tr><th>Opponent</th><th class="n">Sets W-L</th><th class="n">Games W-L</th><th class="n">Win %</th><th style="width:28%"></th></tr></thead>
-          <tbody>{#each c.by_opponent as o (o.opp_id)}
+          <tbody>{#each hp.rows as o (o.opp_id)}
             <tr class:dim={o.games < SMALL} title={`${o.sets_won} sets won, ${o.sets_lost} lost; ${o.won} games won, ${o.lost} lost vs ${o.name}${o.sets.length > o.sets_won + o.sets_lost ? ` (${o.sets.length - o.sets_won - o.sets_lost} unfinished)` : ''}`}>
               <td><a href={`/h2h/${pid}/${o.opp_id}`}>{o.name}</a></td><td class="n">{o.sets_won}-{o.sets_lost}</td><td class="n">{o.won}-{o.lost}</td><td class="n">{o.win_pct}%</td>
               <td><div class="bar"><div class="fill" style:width={`${o.win_pct}%`}></div><div class="mid"></div></div></td></tr>
           {/each}</tbody></table></div>
-        <p class="muted small">Most recently played first. Unfinished sets count in games but not in sets. Click a name for the full head to head.</p>
+        <Pager page={hp.page} onpage={(n) => (h2hPage = n)} />
+        <p class="muted small">Opponents A-Z. Unfinished sets count in games but not in sets. Click a name for the full head to head.</p>
       </div>
     {/if}
   {/each}
