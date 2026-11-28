@@ -21,6 +21,11 @@ def detail(set_key):
         p["habits"] = rows("select kind, area, habit, seen, times, fix, confidence, source from habits where set_key=:k and player_id=:pid order by habit_row", k=k, pid=pid)
         p["stats"] = {r["metric"]: r["value"] for r in rows("select metric, value from set_stats where set_key=:k and player_id=:pid", k=k, pid=pid)}
         p["baseline"] = _baseline(k, pid)
+        # per game: {replay_id: {metric: value}} (game_stats; sets ingested before it existed have none), for the set tabs' game filter
+        p["game_stats"] = {}
+        if one("select 1 as x from sqlite_master where type='table' and name='game_stats'"):
+            for r in rows("select replay_id, metric, value from game_stats where set_key=:k and player_id=:pid", k=k, pid=pid):
+                p["game_stats"].setdefault(r["replay_id"], {})[r["metric"]] = r["value"]
     docs = {r["dataset"]: loads(r["rows"], []) for r in rows("select dataset, rows from review_docs where set_key=:k", k=k) if is_doc(r["dataset"])}
     return {
         "summary": s,

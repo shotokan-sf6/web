@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Set page, Summary tab: prediction, story of the set, players (spectra radar, reads, numbers), fixes, every hit and
-  // the games. Gameplans and habits are on their own tab. A table of contents on the left jumps to each section.
+  // Set page, Summary tab: prediction, story of the set, players (spectra radar, reads, numbers), the games, and every
+  // hit at the bottom. Gameplans and habits, and fixes and drills, are on their own tabs. A table of contents on the left jumps to each section.
   import { page } from '$app/stores';
   import { api } from '$lib/api';
   import SpectrumBar from '$lib/components/SpectrumBar.svelte';
@@ -39,7 +39,7 @@
   const toc = (d: any): [string, string][] => [['top', 'Return to top'], ...(d.predictions.length ? [['prediction', 'Prediction'] as [string, string]] : []),
     ...(d.docs.story?.length ? [['story', 'Story of the set'] as [string, string]] : []), ['players', 'Players'],
     ...(d.docs.tournament?.length ? [['tournament', 'Tournament review'] as [string, string]] : []),
-    ...(d.docs.fixes?.length ? [['fixes', 'Fixes and drills'] as [string, string]] : []), ['hits', 'Every hit'], ['games', 'Games']];
+    ['games', 'Games'], ['hits', 'Every hit']];
   let hitFilter = $state('');
 </script>
 
@@ -122,10 +122,16 @@
     {/each}
   {/if}
 
-  {#if d.docs.fixes?.length}
-    <h2 id="fixes">Fixes and drills</h2>
-    <div class="grid">{#each d.docs.fixes as f}<div class="card"><div class="muted small">#{f.rank} · {f.player}</div><h3>{f.fix}</h3><p class="small try">Drill: {f.drill}</p><p class="small">{f.why}</p></div>{/each}</div>
-  {/if}
+  <h2 id="games">Games</h2>
+  <div class="grid">
+    {#each d.games as g}
+      {@const sg = (d.docs.story_games || []).find((x: any) => x.game_id === g.replay_id || x.game_no === g.game_no)}
+      <div class="card"><h3>Game {g.game_no} · <span class="muted">{g.replay_id}</span></h3>
+        <p>{names[g.winner_player_id]} won {g.round_score} <span class="muted small">({g.round_winners})</span></p>
+        {#if sg}<p class="small">{sg.summary}</p>{#if sg.turning_point}<p class="small"><b>Turning point:</b> {sg.turning_point}</p>{/if}{/if}
+      </div>
+    {/each}
+  </div>
 
   <h2 id="hits">Every hit</h2>
   <details><summary>{d.hits.length} hits</summary>
@@ -137,17 +143,6 @@
           <td class="n">{h.hits_in_combo}</td><td>{h.hit_kind}{h.anti_air ? ' · AA' : ''}</td><td>{h.situation}</td><td>{h.lens ?? '—'}</td></tr>
       {/each}</tbody></table></div>
   </details>
-
-  <h2 id="games">Games</h2>
-  <div class="grid">
-    {#each d.games as g}
-      {@const sg = (d.docs.story_games || []).find((x: any) => x.game_id === g.replay_id || x.game_no === g.game_no)}
-      <div class="card"><h3>Game {g.game_no} · <span class="muted">{g.replay_id}</span></h3>
-        <p>{names[g.winner_player_id]} won {g.round_score} <span class="muted small">({g.round_winners})</span></p>
-        {#if sg}<p class="small">{sg.summary}</p>{#if sg.turning_point}<p class="small"><b>Turning point:</b> {sg.turning_point}</p>{/if}{/if}
-      </div>
-    {/each}
-  </div>
   </TocLayout>
 {:catch e}<Loading error={e} />{/await}
 

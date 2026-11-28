@@ -46,7 +46,7 @@ METRICS = [
     ("jump_in_stopped", "Jump-ins stopped (anti-air, parry or landing punish), when free to (%)", "Defense", "rate", ("jump_ins_stopped", "jump_ins_free")),
     ("jump_ins_hit", "Jump-ins that hit while free to anti-air", "Defense", "per_game", "jump_ins_hit"),
     ("jump_ins_blocked", "Jump-ins blocked while free to anti-air", "Defense", "per_game", "jump_ins_blocked"),
-    ("whiff_punish_rate", "Whiff-punish chances taken (%)", "Neutral", "rate", ("whiff_punishes", "whiff_chances")),
+    ("whiff_punish_rate", "Whiff-punish chances converted (%)", "Neutral", "rate", ("whiff_punishes", "whiff_chances")),
     ("whiffs_punished", "Own whiffs punished", "Neutral", "per_game", "whiffs_punished"),
     ("damage_taken_pr", "Damage taken per round", "Defense", "value", None),
 ]
@@ -143,7 +143,7 @@ def mr_bands(view="all", context="all"):
             elif kind == "rate" and s:
                 num, den = src
                 v[key] = 100 * s.get(num, 0) / s[den] if s.get(den) else None
-        has_lens = any(m.startswith("taken_share: ") for m in s)   # lenses are only computed for the reviewed (focus) player
+        has_lens = any(m.startswith("taken_share: ") for m in s)   # lenses: both players since 2026-11-28 (older sets backfilled); a set without them is skipped
         for lens in LENSES:
             v[f"lens:{lens}"] = 100 * s.get(f"taken_share: {lens}", 0) if has_lens else None
         return v

@@ -11,4 +11,4 @@ An overview of the archetypes and spectra that go with winning, **weighted towar
 ## Layout (2026-11-28)
 - **Table of contents** on the left: Return to top, What stands out, each stat group (Offense, Defense, Drive, Neutral, Damage taken, Spectra) and Archetypes; the wins-vs-losses view lists only its groups.
 - **Charts:** each stat row has a bar from the 50% line showing how often the winner was higher (bold stat names are the clear differences under What stands out); in the wins-vs-losses view the bar is the difference relative to the larger side (right: higher in wins). The Archetypes table has a bar of the MR-weighted set win rate with a 50% line.
-- A dated note under What stands out names the newest measures (anti-air rate when free, whiff-punish chances taken, own whiffs punished) and links obs-0040.
+- A dated note under What stands out names the newest measures (anti-air rate when free, whiff-punish chances converted, own whiffs punished) and links obs-0040.

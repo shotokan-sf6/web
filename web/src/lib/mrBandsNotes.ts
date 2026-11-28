@@ -24,12 +24,12 @@ export const NOTES: Note[] = [
   {
     topic: 'Neutral',
     title: 'Whiff punishing climbs with every band; anti-airs only at 2000+',
-    body: 'Added 28 Nov 2026 (548 ranked player-sets). The share of whiff-punish chances taken (a whiffed normal or throw with 15+ frames of recovery, in reach, while free) goes 38% at 1400-1599, 44-46% at 1600-1799, 53% at 1800-1999 and 61% at 2000+. The anti-air rate on jump-ins a player was free to answer stays at 28-38% below 2000 and jumps to 47% at 2000+, where jump-ins that hit a free player fall to 0.13 a game (0.28-0.41 below) and their own whiffs punished to 1.25 a game (1.45-1.87 below). See obs-0040.'
+    body: 'Added 28 Nov 2026 (548 ranked player-sets). The share of whiff-punish chances converted (a whiffed normal or throw with 15+ frames of recovery, in reach, while free) goes 38% at 1400-1599, 44-46% at 1600-1799, 53% at 1800-1999 and 61% at 2000+. The anti-air rate on jump-ins a player was free to answer stays at 28-38% below 2000 and jumps to 47% at 2000+, where jump-ins that hit a free player fall to 0.13 a game (0.28-0.41 below) and their own whiffs punished to 1.25 a game (1.45-1.87 below). See obs-0040.'
   },
   {
     topic: 'Defense',
     title: 'Higher bands block more and press less on wake-up',
-    body: 'Holding block after a blocked string sits at 17-19.5% below 1800 and 24% from 1800 up. Holding block on wake-up goes from 18.5-21% to 23% at 1800-1999 and 27% at 2000+. Pressing a button on wake-up falls from about 31% at 1400-1599 to 25-27% from 1800 up. Perfect parries climb from 0.3 a game to 0.55 at 1800-1999 and 0.74 at 2000+. Anti-airs and throw techs barely change. Damage taken by lens (reviewed players only): higher bands lose a larger share of their smaller damage total to mid-range counter hits, walk-in throws and being opened up while blocking. Their losses come from honest guesses, not from punished unsafe moves.'
+    body: 'Holding block after a blocked string sits at 17-19.5% below 1800 and 24% from 1800 up. Holding block on wake-up goes from 18.5-21% to 23% at 1800-1999 and 27% at 2000+. Pressing a button on wake-up falls from about 31% at 1400-1599 to 25-27% from 1800 up. Perfect parries climb from 0.3 a game to 0.55 at 1800-1999 and 0.74 at 2000+. Anti-airs and throw techs barely change. Damage taken by lens (reviewed players only, as of this note; both players have lenses since 28 Nov): higher bands lose a larger share of their smaller damage total to mid-range counter hits, walk-in throws and being opened up while blocking. Their losses come from honest guesses, not from punished unsafe moves.'
   },
   {
     topic: 'Spectra',

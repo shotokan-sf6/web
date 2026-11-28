@@ -2,6 +2,16 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-28 (set tabs: game filter, both players' lenses)
+- Set stat tabs: a sticky **Game** filter, All games (counts as per-game averages) or one game (`?game=`, kept across the tabs). API: `GET /sets/{key}` returns each player's `game_stats` per replay.
+- Neutral / Footsies: damage taken by lens for both players (the analyzer now keeps lenses for both; older sets backfilled in the tools).
+- New **Fixes and Drills** tab (fixes moved off Summary, plus the review's training plan); Summary ends with Games, then Every hit.
+- Review text names the players (no he / she / his / her, no character standing in for the player); tonight's five reviews reworded.
+- Neutral / Footsies order: Buttons that won neutral, Damage taken by lens, Jump-ins and anti-airs, Space, Whiff punishing. Space shows time cornering the opponent and how many times each player cornered the opponent.
+- Wording: whiff-punish "chances taken" is now "chances converted" everywhere (player profile, Stats by MR, What winning players do, About, obs-0040).
+- Stats by MR: the damage-taken-by-lens table now covers both players of every set.
+- Offense / Defense: Offense beside Punishes, After blocking beside On wake-up; Damage taken by situation removed.
+
 ## 2026-11-28 (set subpages)
 - Set page split into tabs: **Summary**, **Gameplans and Habits**, **Button Economy** (decision presses, damage per press, top starters), **Drive efficiency** (Drive spent by type, economy per round, Drive Rush classes, super, damage per bar), **Neutral / Footsies** (whiff punishing, jump-ins and anti-airs, space, neutral starters, damage taken by lens) and **Offense / Defense** (damage by situation, throws and counter hits, punishes, after-block and wake-up choices, defense). Shared `Versus` and `StackBar` components and `lib/setStats.ts`.
 - Summary: prediction first (what happened as bullet points; the "written before review" note dropped), then Story of the set, Players with a spectra radar for both players (breakdown under "Show the spectra breakdown"), fixes, every hit, and Games at the bottom; a table of contents on the left.

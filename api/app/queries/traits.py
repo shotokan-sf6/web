@@ -30,7 +30,7 @@ RATES = [  # (numerator, denominator, label, group)
     ("decision_presses", "press_rounds", "Decision presses per round", "Neutral"),
     ("jump_ins_anti_aired", "jump_ins_free", "Jump-ins anti-aired, when free to", "Defense"),
     ("jump_ins_stopped", "jump_ins_free", "Jump-ins stopped (anti-air, parry or landing punish), when free to", "Defense"),
-    ("whiff_punishes", "whiff_chances", "Whiff-punish chances taken", "Neutral"),
+    ("whiff_punishes", "whiff_chances", "Whiff-punish chances converted", "Neutral"),
 ]
 SITUATIONS = ["neutral", "pressure", "oki", "punish", "defense"]
 HIGH_END = {"Temperament (defense)": "mindful", "Temperament (offense)": "mindful", "Adaptability": "elastic", "Risk tolerance": "high risk",

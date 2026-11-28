@@ -69,7 +69,7 @@
 
   {#each groups as g}{@render bandTable(slug(g), g, d.metrics.filter((m: any) => m.group === g))}{/each}
   <p class="muted small">Per-game rates are per game played in the set; % rows are shares.</p>
-  {@render bandTable('damage-taken', 'Damage taken, by how it was taken (% of damage taken; reviewed players only)', d.lenses, true)}
+  {@render bandTable('damage-taken', 'Damage taken, by how it was taken (% of damage taken)', d.lenses, true)}
   {@render bandTable('spectra', 'Spectra (1-5)', d.spectra)}
 
   <h2 id="archetype-mix">Archetype mix</h2>

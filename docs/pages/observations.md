@@ -20,4 +20,4 @@ evidence: [set:JSHO2G1_JSHO2G2_JSHO2G3, player:jon]
 ---
 ```
 
-As of 28 Nov 2026 there are 40 notes; obs-0040 covers the anti-air rate when free, whiff-punish chances taken and own whiffs punished, winner vs loser and by MR.
+As of 28 Nov 2026 there are 40 notes; obs-0040 covers the anti-air rate when free, whiff-punish chances converted and own whiffs punished, winner vs loser and by MR.

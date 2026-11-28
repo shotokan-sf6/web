@@ -3,16 +3,20 @@
 Replaces the per-review dashboard.
 
 ## Tabs (2026-11-28)
-A shared header (`SetHeader`: date and context line, players, score, winner, score after each game, MR or league, head-to-head link) and six tabs: **Summary** (`/sets/{key}`), **Gameplans and Habits** (`/gameplans`), **Button Economy** (`/buttons`), **Drive efficiency** (`/drive`), **Neutral / Footsies** (`/neutral`) and **Offense / Defense** (`/offense`). Every tab has a table of contents on the left (`TocLayout`). The four stat tabs compare the two players side by side (`Versus`: both values and a split bar, player colours as on the spectra radar) with stacked-bar breakdowns (`StackBar`); they read `players[].stats` (set_stats), `hits`, `events` and `resources` from the same `GET /sets/{key}`, via `web/src/lib/setStats.ts`. Sets reviewed before a measure existed show a note instead of an empty table.
+A shared header (`SetHeader`: date and context line, players, score, winner, score after each game, MR or league, head-to-head link) and six tabs: **Summary** (`/sets/{key}`), **Gameplans and Habits** (`/gameplans`), **Fixes and Drills** (`/fixes`), **Button Economy** (`/buttons`), **Drive efficiency** (`/drive`), **Neutral / Footsies** (`/neutral`) and **Offense / Defense** (`/offense`). Every tab has a table of contents on the left (`TocLayout`). The four stat tabs compare the two players side by side (`Versus`: both values and a split bar, player colours as on the spectra radar) with stacked-bar breakdowns (`StackBar`); they read `players[].stats` (set_stats), `hits`, `events` and `resources` from the same `GET /sets/{key}`, via `web/src/lib/setStats.ts`. Sets reviewed before a measure existed show a note instead of an empty table.
+
+**Game filter** (the four stat tabs, 2026-11-28): a sticky dropdown, **All games** (counts shown as per-game averages; rates and per-round numbers cover the whole set) or one game (`?game=<replay ID>`, kept on the stat tabs' links). One game uses that game's `game_stats` (returned per player as `game_stats: {replay_id: {metric: value}}` by `GET /sets/{key}`) and only its hits, events and Drive rounds (`scope()` in `setStats.ts`); sets ingested before game_stats existed show a note that their stat rows are empty for one game.
 
 ### Summary
 1. **Prediction** (if one was written before review): the grade chip, predicted and actual, path, **what happened as bullet points** (one per sentence) and lessons.
 2. **Story of the set** (Full / Tournament): top highs and lows, and all findings by category.
 3. **Players:** a **spectra radar** of both players for this set (10 axes, 1-5, one outline per player; hover for scores), with "Show the spectra breakdown" opening the spectrum bars; then a card per player: archetype read and counter note, KPIs, Drive spent / lost / gained, damage taken by situation, this set against their recent sets, and a link to their gameplan and habits.
 4. **Tournament review** (Tournament): decision audit and each player's side.
-5. **Fixes and drills.**
-6. **Every hit:** filterable table.
-7. **Games** (at the bottom): each game's replay ID, round score and round winners, summary and turning point.
+5. **Games:** each game's replay ID, round score and round winners, summary and turning point.
+6. **Every hit** (at the bottom): filterable table.
+
+### Fixes and Drills (2026-11-28)
+The review's fixes (what to change, the drill, why; moved off Summary) and the training plan (blocks with their focus, drills and minutes, and the total).
 
 ### Gameplans and Habits
 Each player's gameplan (plan, adjustments, what worked, what would have been better), then each player's habits in this set, strengths first, then leaks and patterns (where seen, how often, the fix).
@@ -24,9 +28,9 @@ Decision presses (count, share of the set's, per round), all presses per game, d
 Drive spent by type (stacked: Drive Rush, Parry, Impact, Reversal, OD, other); per-round Drive economy (spent, lost blocking, lost getting hit, gained), burnouts (and burnouts into a kill, not counted as burnouts), perfect parries; Drive Rush by class (raw, pressure, combo, whiffed cancels); super (bars spent, supers used, lost rounds ending with 3 bars unused); damage dealt and damage per bar of Drive.
 
 ### Neutral / Footsies
-Whiff punishing (chances, taken, rate, own whiffs and how many were punished); jump-ins faced (free, anti-aired and stopped rates, hit and blocked while free, opened up, taken while busy) and anti-airs landed; space (time cornering and cornered, times pushed in); the starters that won neutral; damage taken by lens as a pie per player (only the reviewed player has lenses).
+In this order (2026-11-28): the starters that won neutral; damage taken by lens as a pie per player (both players since 2026-11-28; the analyzer used to keep lenses only for the reviewed player, and `tools/lens_backfill.py` filled them in for older sets); jump-ins faced (free, anti-aired and stopped rates, hit and blocked while free, opened up, taken while busy) and anti-airs landed; space (time cornering the opponent, and how many times each player cornered the opponent); whiff punishing (chances, chances converted, rate, own whiffs and how many were punished).
 
 ### Offense / Defense
-Damage dealt by situation (stacked); throws, counter hits, punish counters, pressure Drive Rush cancels; close and mid-range punish windows and how many were punished; what each player did first after blocking and on wake-up (stacked shares: attacked, held block, jumped, parried, other); attack-first rates, throw techs, perfect parries, Drive Reversals; damage taken by situation (stacked, in the attacker's terms).
+Damage dealt by situation (stacked); **Offense** (throws, counter hits, punish counters, pressure Drive Rush cancels, damage) beside **Punishes** (close and mid-range punish windows and how many were punished); **After blocking** beside **On wake-up** (the first thing each player did, stacked shares: attacked, held block, jumped, parried, other); Defense (attack-first rates, throw techs, perfect parries, Drive Reversals). Damage taken by situation was dropped (2026-11-28): damage dealt by situation already shows both sides.
 
 Quick reviews show what they have (numbers, computed reads) and hide the written sections.

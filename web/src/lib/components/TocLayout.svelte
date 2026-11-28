@@ -2,10 +2,10 @@
   // Page layout with a table of contents on the left (sticky; a row of links above the content on narrow screens).
   // items: [anchor id, label]; the page gives its sections those ids (the global [id] scroll margin clears the sticky nav).
   import type { Snippet } from 'svelte';
-  let { items, children }: { items: [string, string][]; children: Snippet } = $props();
+  let { items, children, sticky = false }: { items: [string, string][]; children: Snippet; sticky?: boolean } = $props();
 </script>
 
-<div class="layout">
+<div class="layout" class:with-sticky={sticky}>
   <aside class="toc" aria-label="On this page">
     {#each items as [k, l]}<a href={`#${k}`}>{l}</a>{/each}
   </aside>

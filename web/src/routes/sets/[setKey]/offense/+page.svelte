@@ -9,12 +9,14 @@
   import TocLayout from '$lib/components/TocLayout.svelte';
   import Versus from '$lib/components/Versus.svelte';
   import StackBar from '$lib/components/StackBar.svelte';
-  import { st, rate, pct0, int, damageBy, eventCount } from '$lib/setStats';
+  import { st, rate, pct0, int, damageBy, eventCount, scope, per } from '$lib/setStats';
+  import GameFilter from '$lib/components/GameFilter.svelte';
 
   let key = $derived($page.params.setKey);
   let data = $derived(api(`/sets/${key}`));
+  let game = $derived($page.url.searchParams.get('game') ?? '');
   const TOC: [string, string][] = [['top', 'Return to top'], ['dealt', 'Damage dealt'], ['offense', 'Offense'], ['punish', 'Punishes'],
-    ['after-block', 'After blocking'], ['wake-up', 'On wake-up'], ['defense', 'Defense'], ['taken', 'Damage taken']];
+    ['after-block', 'After blocking'], ['wake-up', 'On wake-up'], ['defense', 'Defense']];
   const SIT = ['neutral', 'pressure', 'oki', 'punish', 'defense'];
   const SIT_L = ['Neutral', 'Pressure', 'Oki', 'Punish', 'Defense', 'Other'];
   const sitValues = (d: any, pid: number, side: 'dealt' | 'taken') => {
@@ -32,60 +34,73 @@
 </script>
 
 {#await data}<Loading />{:then r}
-  {@const d = r.data}
+  {@const d0 = r.data}
+  {@const d = scope(d0, game)}
+  {@const c = per(d)}
   {@const a = d.players[0]}
   {@const b = d.players[1]}
   {@const names = [`${a.name} (${a.character})`, `${b.name} (${b.character})`] as [string, string]}
-  <SetHeader {d} active="offense" />
-  <TocLayout items={TOC}>
+  <SetHeader d={d0} active="offense" />
+  <TocLayout items={TOC} sticky>
+  <GameFilter d={d0} />
+  {#if d.game && !d.perGameStats}<p class="notice small">This set was reviewed before per-game stats were kept, so stat rows for one game are empty; hits, Drive and events still cover the game.</p>{/if}
   <h2 id="dealt">Damage dealt, by situation</h2>
   <div class="card">
-    <StackBar parts={SIT_L} fmt={int} rows={d.players.map((p: any) => ({ name: p.name, values: sitValues(d, p.player_id, 'dealt') }))} />
+    <StackBar parts={SIT_L} fmt={int} rows={d.players.map((p: any) => ({ name: p.name, values: sitValues(d, p.player_id, 'dealt').map((v) => v * d.k) }))} />
     <p class="muted small" style="margin-bottom:0">Where each player's damage came from: neutral, their pressure, oki after a knockdown, punishes, or while defending (reversals and counter-pokes).</p>
   </div>
 
-  <h2 id="offense">Offense</h2>
-  <Versus {names} rows={[
-    { label: 'Throws landed', a: st(a, 'throws'), b: st(b, 'throws') },
-    { label: 'Counter hits', a: st(a, 'counter_hits'), b: st(b, 'counter_hits') },
-    { label: 'Punish counters', a: st(a, 'punish_counters'), b: st(b, 'punish_counters') },
-    { label: 'Pressure Drive Rush cancels', a: st(a, 'pressure_drive_rush_cancel'), b: st(b, 'pressure_drive_rush_cancel') },
-    { label: 'Damage dealt', a: st(a, 'damage_dealt'), b: st(b, 'damage_dealt'), fmt: int },
-  ]} />
-
-  <h2 id="punish">Punishes</h2>
-  <Versus {names} rows={[
-    { label: 'Close punish windows', a: st(a, 'punish_windows_close'), b: st(b, 'punish_windows_close'), note: 'a blocked unsafe move in range' },
-    { label: 'Punished (close)', a: rate(a, 'punishes_landed_close', 'punish_windows_close'), b: rate(b, 'punishes_landed_close', 'punish_windows_close'), fmt: pct0 },
-    { label: 'Mid-range punish windows', a: st(a, 'punish_windows_mid'), b: st(b, 'punish_windows_mid') },
-    { label: 'Punished (mid range)', a: rate(a, 'punishes_landed_mid', 'punish_windows_mid'), b: rate(b, 'punishes_landed_mid', 'punish_windows_mid'), fmt: pct0 },
-  ]} />
-
-  <h2 id="after-block">After blocking</h2>
-  <div class="card">
-    <StackBar parts={OPT_L} pct fmt={int} rows={d.players.map((p: any) => ({ name: `${p.name} (${st(p, 'after_block_n') ?? 0})`, values: optValues(p, 'after_block') }))} />
-    <p class="muted small" style="margin-bottom:0">The first thing each player did after blocking a string (count in brackets). Hover a segment for its share.</p>
+  <div class="grid pair">
+    <div>
+      <h2 id="offense">Offense</h2>
+      <Versus {names} rows={[
+        { label: 'Throws landed', a: c(st(a, 'throws')), b: c(st(b, 'throws')) },
+        { label: 'Counter hits', a: c(st(a, 'counter_hits')), b: c(st(b, 'counter_hits')) },
+        { label: 'Punish counters', a: c(st(a, 'punish_counters')), b: c(st(b, 'punish_counters')) },
+        { label: 'Pressure Drive Rush cancels', a: c(st(a, 'pressure_drive_rush_cancel')), b: c(st(b, 'pressure_drive_rush_cancel')) },
+        { label: 'Damage dealt', a: c(st(a, 'damage_dealt')), b: c(st(b, 'damage_dealt')), fmt: int },
+      ]} />
+    </div>
+    <div>
+      <h2 id="punish">Punishes</h2>
+      <Versus {names} rows={[
+        { label: 'Close punish windows', a: c(st(a, 'punish_windows_close')), b: c(st(b, 'punish_windows_close')), note: 'a blocked unsafe move in range' },
+        { label: 'Punished (close)', a: rate(a, 'punishes_landed_close', 'punish_windows_close'), b: rate(b, 'punishes_landed_close', 'punish_windows_close'), fmt: pct0 },
+        { label: 'Mid-range punish windows', a: c(st(a, 'punish_windows_mid')), b: c(st(b, 'punish_windows_mid')) },
+        { label: 'Punished (mid range)', a: rate(a, 'punishes_landed_mid', 'punish_windows_mid'), b: rate(b, 'punishes_landed_mid', 'punish_windows_mid'), fmt: pct0 },
+      ]} />
+    </div>
   </div>
 
-  <h2 id="wake-up">On wake-up</h2>
-  <div class="card">
-    <StackBar parts={OPT_L} pct fmt={int} rows={d.players.map((p: any) => ({ name: `${p.name} (${st(p, 'wake_up_n') ?? 0})`, values: optValues(p, 'wake_up') }))} />
-    <p class="muted small" style="margin-bottom:0">The first thing each player did on getting up from a knockdown.</p>
+  <div class="grid pair">
+    <div>
+      <h2 id="after-block">After blocking</h2>
+      <div class="card">
+        <StackBar parts={OPT_L} pct fmt={int} rows={d.players.map((p: any) => ({ name: `${p.name} (${st(p, 'after_block_n') ?? 0})`, values: optValues(p, 'after_block') }))} />
+        <p class="muted small" style="margin-bottom:0">The first thing each player did after blocking a string (count in brackets). Hover a segment for its share.</p>
+      </div>
+    </div>
+    <div>
+      <h2 id="wake-up">On wake-up</h2>
+      <div class="card">
+        <StackBar parts={OPT_L} pct fmt={int} rows={d.players.map((p: any) => ({ name: `${p.name} (${st(p, 'wake_up_n') ?? 0})`, values: optValues(p, 'wake_up') }))} />
+        <p class="muted small" style="margin-bottom:0">The first thing each player did on getting up from a knockdown.</p>
+      </div>
+    </div>
   </div>
 
   <h2 id="defense">Defense</h2>
   <Versus {names} rows={[
     { label: 'Attacked first after blocking', a: rate(a, 'after_block_attack', 'after_block_n'), b: rate(b, 'after_block_attack', 'after_block_n'), fmt: pct0 },
     { label: 'Attacked first on wake-up', a: rate(a, 'wake_up_attack', 'wake_up_n'), b: rate(b, 'wake_up_attack', 'wake_up_n'), fmt: pct0 },
-    { label: 'Throw techs', a: st(a, 'throw_techs'), b: st(b, 'throw_techs'), note: 'pressing throw to escape one' },
-    { label: 'Perfect parries', a: eventCount(d, a.player_id, 'perfect parry'), b: eventCount(d, b.player_id, 'perfect parry') },
-    { label: 'Drive Reversals', a: st(a, 'drive_reversals'), b: st(b, 'drive_reversals') },
+    { label: 'Throw techs', a: c(st(a, 'throw_techs')), b: c(st(b, 'throw_techs')), note: 'pressing throw to escape one' },
+    { label: 'Perfect parries', a: c(eventCount(d, a.player_id, 'perfect parry')), b: c(eventCount(d, b.player_id, 'perfect parry')) },
+    { label: 'Drive Reversals', a: c(st(a, 'drive_reversals')), b: c(st(b, 'drive_reversals')) },
   ]} />
-
-  <h2 id="taken">Damage taken, by situation</h2>
-  <div class="card">
-    <StackBar parts={SIT_L} fmt={int} rows={d.players.map((p: any) => ({ name: p.name, values: sitValues(d, p.player_id, 'taken') }))} />
-    <p class="muted small" style="margin-bottom:0">How the opponent's damage on each player came: in neutral, from the opponent's pressure or oki, from punishes, or while the opponent was defending (a reversal or counter-poke beating this player's offense).</p>
-  </div>
   </TocLayout>
 {:catch e}<Loading error={e} />{/await}
+
+<style>
+  .pair { align-items: start; }
+  .pair h2 { margin-top: 24px; }
+</style>

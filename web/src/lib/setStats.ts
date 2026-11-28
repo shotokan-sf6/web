@@ -49,3 +49,17 @@ export function lostRoundsWithSuper(d: any, p: P) {
   }
   return { lost, full };
 }
+
+// The set narrowed to one game (replay ID), or all games with k = 1 / games so counts can be shown as per-game averages.
+// One game: hits, events, resources and games filtered to it, and each player's stats from game_stats (empty for sets
+// reviewed before game_stats existed; `perGameStats` says whether they're there). Rates and per-round numbers need no k.
+export function scope(d: any, game: string) {
+  const g = game && d.games.some((x: any) => x.replay_id === game) ? game : '';
+  if (!g) return { ...d, game: '', k: 1 / Math.max(1, d.games.length), perGameStats: true };
+  const only = (xs: any[]) => xs.filter((x: any) => x.replay_id === g);
+  return { ...d, game: g, k: 1, games: only(d.games), hits: only(d.hits), events: only(d.events), resources: only(d.resources),
+    perGameStats: d.players.every((p: any) => p.game_stats?.[g]),
+    players: d.players.map((p: any) => ({ ...p, stats: p.game_stats?.[g] ?? {} })) };
+}
+// a count shown in scope: per-game average on All games, as is on one game
+export const per = (d: any) => (v: number | null) => (v == null ? null : v * d.k);

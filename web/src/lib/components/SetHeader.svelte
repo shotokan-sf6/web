@@ -1,11 +1,14 @@
 <script lang="ts">
   // Set page header shared by the set's subpages: date / context line, the players and score, and the subpage tabs.
   import { rank, contextLabel } from '$lib/format';
-  type Tab = 'summary' | 'gameplans' | 'buttons' | 'drive' | 'neutral' | 'offense';
+  import { page } from '$app/stores';
+  type Tab = 'summary' | 'gameplans' | 'fixes' | 'buttons' | 'drive' | 'neutral' | 'offense';
   let { d, active }: { d: any; active: Tab } = $props();
   const s = $derived(d.summary);
   const names = $derived(Object.fromEntries(d.players.map((p: any) => [p.player_id, p.name])));
-  const TABS: [Tab, string, string][] = [['summary', 'Summary', ''], ['gameplans', 'Gameplans and Habits', '/gameplans'], ['buttons', 'Button Economy', '/buttons'],
+  // the stat tabs share the game filter (?game=), so their links keep it
+  const game = $derived($page.url.searchParams.get('game') ?? '');
+  const TABS: [Tab, string, string][] = [['summary', 'Summary', ''], ['gameplans', 'Gameplans and Habits', '/gameplans'], ['fixes', 'Fixes and Drills', '/fixes'], ['buttons', 'Button Economy', '/buttons'],
     ['drive', 'Drive efficiency', '/drive'], ['neutral', 'Neutral / Footsies', '/neutral'], ['offense', 'Offense / Defense', '/offense']];
 </script>
 
@@ -15,7 +18,7 @@
   · <a href={`/h2h/${s.p1_id}/${s.p2_id}`}>head to head</a></p>
 <nav class="tabs" aria-label="Set pages">
   {#each TABS as [k, label, path]}
-    <a href={`/sets/${s.set_key}${path}`} class:on={active === k} aria-current={active === k ? 'page' : undefined}>{label}</a>
+    <a href={`/sets/${s.set_key}${path}${game && path && path !== '/gameplans' && path !== '/fixes' ? `?game=${game}` : ''}`} class:on={active === k} aria-current={active === k ? 'page' : undefined}>{label}</a>
   {/each}
 </nav>
 

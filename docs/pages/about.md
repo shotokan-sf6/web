@@ -11,4 +11,4 @@ Since 23 Nov 2026 the page also has a **What the data says** section (winner vs 
 
 27 Nov 2026 (later): "Winner vs loser" adds Space, Cash-in and the new Adaptability; new cards "Archetypes" (How I evaluate players) and "What notable players do" (What the data says, obs-0039).
 
-28 Nov 2026: "Winner vs loser" adds the anti-air rate (when free), whiff-punish chances taken and own whiffs punished (291 sets, obs-0040); "Punish everything that is punishable" adds whiff-punish chances by result and at 2000+ MR. "The lenses" no longer names E.X. Dojo, DoctaAfrikan or Coosco: their material stays local and isn't part of a public release (Juzzy and Maj, which can be shared, stay).
+28 Nov 2026: "Winner vs loser" adds the anti-air rate (when free), whiff-punish chances converted and own whiffs punished (291 sets, obs-0040); "Punish everything that is punishable" adds whiff-punish chances by result and at 2000+ MR. "The lenses" no longer names E.X. Dojo, DoctaAfrikan or Coosco: their material stays local and isn't part of a public release (Juzzy and Maj, which can be shared, stay).
