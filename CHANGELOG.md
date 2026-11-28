@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-28 (recent opponents)
+- Player profile: the head-to-head links next to "All N sets" show the opponents of the 5 most recent sets, newest first (one link per opponent), instead of 4 opponents ordered by set count.
+- Player profile: the Per game tiles (throws, anti-airs, whiff-punish chances taken and the rest) and the character picker moved up, right under the summary paragraph.
+
 ## 2026-11-27 (anti-air rate, whiff punishes)
 - Player profile, Per game: **Jump-ins anti-aired (when free)** and **Whiff-punish chances taken**, each with its count (also per character). Jump-ins taken while busy and whiffs recovering in under 15 frames aren't counted.
 - MR bands: Defense adds the anti-air rate, the stopped rate (anti-air, parry or landing punish), and jump-ins that hit or were blocked while free per game; a new Neutral group has the whiff-punish rate and own whiffs punished.

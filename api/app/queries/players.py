@@ -53,9 +53,11 @@ def profile(pid):
         p["by_character"] = []
     for c in p["by_character"]:
         c["per_game"] = loads(c.pop("per_game_json"), {}); c["spectra"] = loads(c.pop("spectra_json"), [])
-    p["top_opponents"] = rows("""select ps.opp_id as player_id, pp.name, count(*) as sets, sum(ps.won) as wins
+    # Opponents of the most recent sets, newest first (one link per opponent)
+    p["top_opponents"] = rows("""select ps.opp_id as player_id, pp.name, count(*) as sets, sum(ps.won) as wins,
+        max(coalesce((select min(g.played_time) from games g where g.set_key = ps.set_key), ps.played_date)) as last_played
         from player_set ps join players pp on pp.player_id=ps.opp_id where ps.player_id=:pid
-        group by ps.opp_id order by sets desc, pp.name limit 8""", pid=pid)
+        group by ps.opp_id order by last_played desc, pp.name limit 8""", pid=pid)
     return p
 
 

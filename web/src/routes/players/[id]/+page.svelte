@@ -7,6 +7,7 @@
   import MrChart from '$lib/components/MrChart.svelte';
   import FlagBadge from '$lib/components/FlagBadge.svelte';
   import WinRates from '$lib/components/WinRates.svelte';
+  import DamagePie from '$lib/components/DamagePie.svelte';
 
   let id = $derived($page.params.id);
   let data = $derived(Promise.all([api(`/players/${id}`), api(`/players/${id}/archetypes`)]));
@@ -32,6 +33,8 @@
 {#await data}<Loading />{:then [pr, ar]}
   {@const p = pr.data}
   {@const a = ar.data}
+  {@const pc = byChar(p)}
+  {@const pg = pc ? pc.per_game : p.per_game}
   <div class="muted small">{p.characters.map((c: any) => c[0]).join(' / ')} · {rank(p.latest_mr, p.latest_league)} · {p.latest_band_label}{p.cfn_id ? ` · CFN ${p.cfn_id}` : ''}</div>
   <h1>{p.name}{#each p.flags ?? [] as f}<FlagBadge flag={f} />{/each}</h1>
   {#if p.other_names.length}<div class="muted small">Also played as {p.other_names.join(', ')}</div>{/if}
@@ -42,9 +45,27 @@
     <div class="card tile"><div class="muted small">Deviates from it</div><div class="v">{p.deviation_rate == null ? '—' : Math.round(p.deviation_rate * 100) + '%'}</div><div class="muted small">{p.deviation_n} sets</div></div>
   </div>
   <p style="margin-top:16px">{p.summary}</p>
+  <h2>Per game{pc ? ` on ${pc.character}` : ''}</h2>
+  {#if (p.by_character ?? []).length > 1}
+    <div class="filters"><label class="small" for="char-pick">Character</label>
+      <select id="char-pick" bind:value={char}><option value="">All characters</option>{#each p.by_character as c}<option value={c.character}>{c.character} ({c.games} games)</option>{/each}</select></div>
+  {/if}
+  <div class="tiles">
+    {#each PG as [k, l]}<div class="card tile"><div class="muted small">{l}</div><div class="v">{num(pg[k])}</div></div>{/each}
+    <div class="card tile"><div class="muted small">Attacks first after blocking</div><div class="v">{pct(pg.after_block_attack_pct)}</div></div>
+    <div class="card tile"><div class="muted small">Attacks first on wake-up</div><div class="v">{pct(pg.wake_up_attack_pct)}</div></div>
+    <div class="card tile" title="Jump-ins anti-aired (anti-air, air-to-air or trade) out of the jump-ins they were free to anti-air. Jump-ins taken while busy (in their own move, blockstun, hitstun or a knockdown) aren't counted."><div class="muted small">Jump-ins anti-aired (when free)</div><div class="v">{pct(pg.anti_air_pct)}</div>{#if pg.jump_ins_free}<div class="muted small">of {pg.jump_ins_free}</div>{/if}</div>
+    <div class="card tile" title="Whiffed opponent normals or throws with 15+ frames of recovery, while they were free and in reach, that they punished."><div class="muted small">Whiff-punish chances taken</div><div class="v">{pct(pg.whiff_punish_pct)}</div>{#if pg.whiff_chances}<div class="muted small">of {pg.whiff_chances}</div>{/if}</div>
+  </div>
+  <p class="muted small">Over {pg.games} games{pc && pc.stats_source === 'sets' ? ' (from whole-set stats: these sets were reviewed before per-game stats were kept)' : ''}. Opponents counter-hit them {num(p.opp_did.counter_hits_taken)}×, anti-aired them {num(p.opp_did.anti_aired)}× and threw them {num(p.opp_did.thrown)}× a game.</p>
+  {#if p.per_game?.taken_share?.length}
+    <h3 style="margin-top:16px">Damage taken by situation{pc ? ' (all characters)' : ''}</h3>
+    <DamagePie slices={p.per_game.taken_share} />
+    <p class="muted small">Share of the damage they took that the analyzer could place, averaged over their sets; super damage and unclear hits are left out. Hover a slice or a row.</p>
+  {/if}
   <nav class="navlinks" aria-label="Sets and head-to-head">
     <a class="navlink primary" href={`/players/${p.player_id}/sets`}>All {p.sets} sets <span aria-hidden="true">→</span></a>
-    {#each p.top_opponents.slice(0, 4) as o}
+    {#each p.top_opponents.slice(0, 5) as o}
       <a class="navlink" href={`/h2h/${p.player_id}/${o.player_id}`} title={`Head-to-head with ${o.name}`}>vs {o.name} <span class="score">{o.wins}-{o.sets - o.wins}</span> <span aria-hidden="true">→</span></a>
     {/each}
   </nav>
@@ -100,12 +121,6 @@
     <p class="muted small">Per game on each character. Pick one below to see its spectra and per-game numbers on their own.</p>
   {/if}
 
-  {#if (p.by_character ?? []).length > 1}
-    <div class="filters" style="margin-top:16px"><label class="small" for="char-pick">Character</label>
-      <select id="char-pick" bind:value={char}><option value="">All characters</option>{#each p.by_character as c}<option value={c.character}>{c.character} ({c.games} games)</option>{/each}</select></div>
-  {/if}
-  {@const pc = byChar(p)}
-  {@const pg = pc ? pc.per_game : p.per_game}
 
   <h2>Spectra{pc ? ` on ${pc.character}` : ''}</h2>
   <div class="card">{#each (pc ? pc.spectra : p.spectra) as s}<SpectrumBar {s} />{/each}</div>
@@ -133,15 +148,6 @@
     {:else}{p.how_to_beat || '—'}{/if}
   </div>
 
-  <h2>Per game{pc ? ` on ${pc.character}` : ''}</h2>
-  <div class="tiles">
-    {#each PG as [k, l]}<div class="card tile"><div class="muted small">{l}</div><div class="v">{num(pg[k])}</div></div>{/each}
-    <div class="card tile"><div class="muted small">Attacks first after blocking</div><div class="v">{pct(pg.after_block_attack_pct)}</div></div>
-    <div class="card tile"><div class="muted small">Attacks first on wake-up</div><div class="v">{pct(pg.wake_up_attack_pct)}</div></div>
-    <div class="card tile" title="Jump-ins anti-aired (anti-air, air-to-air or trade) out of the jump-ins they were free to anti-air. Jump-ins taken while busy (in their own move, blockstun, hitstun or a knockdown) aren't counted."><div class="muted small">Jump-ins anti-aired (when free)</div><div class="v">{pct(pg.anti_air_pct)}</div>{#if pg.jump_ins_free}<div class="muted small">of {pg.jump_ins_free}</div>{/if}</div>
-    <div class="card tile" title="Whiffed opponent normals or throws with 15+ frames of recovery, while they were free and in reach, that they punished."><div class="muted small">Whiff-punish chances taken</div><div class="v">{pct(pg.whiff_punish_pct)}</div>{#if pg.whiff_chances}<div class="muted small">of {pg.whiff_chances}</div>{/if}</div>
-  </div>
-  <p class="muted small">Over {pg.games} games{pc && pc.stats_source === 'sets' ? ' (from whole-set stats: these sets were reviewed before per-game stats were kept)' : ''}. Opponents counter-hit them {num(p.opp_did.counter_hits_taken)}×, anti-aired them {num(p.opp_did.anti_aired)}× and threw them {num(p.opp_did.thrown)}× a game.</p>
 {:catch e}<Loading error={e} />{/await}
 
 <style>.timeline { display: flex; flex-wrap: wrap; }

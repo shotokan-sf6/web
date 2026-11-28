@@ -32,10 +32,6 @@ RULES = {
     ("Space", 1): "they give ground and spend rounds cornered: keep them there with plus strings and throws, and cover the jump out",
     ("Space", 5): "they take ground and keep you cornered: don't walk back into the wall, and spend Drive or a reversal to get out",
 }
-LENS_SHORT = {"Pressed in their pressure / on wake-up": "pressing in pressure or on wake-up", "Pressed at mid range": "pressing at mid range",
-              "Walked in": "walking in", "Teched a throw": "teching throws", "Blocking, opened up": "getting opened up while blocking",
-              "Jumped": "jumping", "Jumped in on (no anti-air)": "being jumped in on", "Own offense beaten by a reversal": "their offense beaten by a reversal",
-              "Drive Rush / Impact checked": "Drive Rush / Impact getting checked", "Unsafe move punished": "unsafe moves punished"}
 SKIP_PATTERNS = ("first action after blocking",)
 
 
@@ -188,17 +184,20 @@ def build(con, cfg):
             k = r["metric"].split(": ", 1)[1]
             if k != "Unclear / super": share[k].append(r["value"])
         sh = sorted(((statistics.mean(v), k) for k, v in share.items()), reverse=True)
-        taken = ", ".join(f"{LENS_SHORT.get(k, k)} {round(100 * v)}%" for v, k in sh[:3])
+        # damage taken by situation for the page's pie: top 5 plus Other, as shares of the classified damage (sums to 100)
+        tot = sum(v for v, k in sh)
+        if tot:
+            pie = [[k, round(100 * v / tot, 1)] for v, k in sh[:5]]
+            rest = round(100 - sum(x[1] for x in pie), 1)
+            if len(sh) > 5 and rest > 0: pie.append(["Other", rest])
+            per_game["taken_share"] = pie
 
         # summary + how to beat
         opps = sorted({s["opp_id"] for s in sets})
         names = [players[o]["name"] for o in opps if o in players]
         vs = ", ".join(names) if len(names) <= 3 else f"{len(names)} opponents"
-        summ = (f"{top or 'Unread'} {chars.most_common(1)[0][0]} player{' (' + lean + ')' if lean else ''}. Played {vs}. "
-                f"Per game: {per_game['throws']} throws, {per_game['throw_techs']} throw techs, {per_game['anti_airs']} anti-airs, "
-                f"{per_game['counter_hits']} counter hits, {per_game['raw_drive_rush']} raw Drive Rushes, {per_game['burnouts']} burnouts.")
-        if ab is not None: summ += f" Attacks first after blocking {ab}% of the time" + (f" and on wake-up {wu}%" if wu is not None else "") + "."
-        if taken: summ += f" Most damage taken came from {taken}."
+        # per-game numbers, attack-first rates and damage taken are tiles / a pie on the page, so the summary leaves them out
+        summ = f"{top or 'Unread'} {chars.most_common(1)[0][0]} player{' (' + lean + ')' if lean else ''}. Played {vs}."
         ext = [x for x in spectra if x["score"] in (1, 5)]
         if ext: summ += " Stands out on: " + ", ".join(f"{x['axis']} ({x['label'].lower()})" for x in ext) + "."
         tips = [RULES[(x["axis"], x["score"])] for x in spectra if (x["axis"], x["score"]) in RULES]
