@@ -6,7 +6,8 @@
   import Pager from '$lib/components/Pager.svelte';
 
   let id = $derived($page.params.id);
-  let f = $state({ result: '', review: '', context: '', character: '', opponent: '' });
+  // ?character= preselects the character (the Summary tab's "All N sets" link passes its filter)
+  let f = $state({ result: '', review: '', context: '', character: $page.url.searchParams.get('character') ?? '', opponent: '' });
   let pageNo = $state(1);
   $effect(() => { JSON.stringify(f); id; pageNo = 1; });   // new filters or player: back to page 1
   let profile = $derived(api(`/players/${id}`));

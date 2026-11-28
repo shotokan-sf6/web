@@ -17,11 +17,20 @@
   let char = $state('');   // '' = all characters
   $effect(() => { id; char = ''; });
   const byChar = (p: any) => (char ? (p.by_character ?? []).find((c: any) => c.character === char) : null);
+  // the 5 most recent sets on the filter's character (or all), newest first, from the archetype timeline (played order)
+  const recentSets = (tl: any[], ch: string) => tl.filter((t) => !ch || t.character === ch).slice(-5).reverse();
+  const TOC: [string, string][] = [['top', 'Return to top'], ['mr', 'MR over time'], ['per-game', 'Per game average'],
+    ['damage', 'Damage taken by situation'], ['strengths', 'Strengths and weaknesses']];
   const winPct = (w: number, l: number) => (w + l ? Math.round((100 * w) / (w + l)) + '%' : '—');
   // strengths / leaks window: last 10 sets, last 7 days (before the snapshot was built) or all time
   const WINDOWS: [string, string][] = [['recent10', 'Last 10 sets'], ['last7', 'Last 7 days'], ['all', 'All time']];
   let win = $state('recent10');
   $effect(() => { id; win = 'recent10'; });
+  // Per game average + damage pie window (same choices as strengths); all time is the main numbers, the others are
+  // per_game.windows (publish 2026-11-28+; older snapshots: all time only)
+  let pgWin = $state('recent10');
+  $effect(() => { id; pgWin = 'recent10'; });
+  const pgOf = (src: any) => (pgWin === 'all' ? src : src?.windows ? src.windows[pgWin] : src);
   const points = (s?: string | null) => (s ?? '').split(/;\s+(?![^()]*\))/).map((x) => x.trim()).filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1));
   // how to beat: JSON {tips, notes_label, notes} since 2026-11-27; plain text in older snapshots
   const beatOf = (s?: string | null) => { try { const o = JSON.parse(s ?? ''); return o && Array.isArray(o.tips) ? o : null; } catch { return null; } };
@@ -39,17 +48,33 @@
   {@const p = pr.data}
   {@const a = ar.data}
   {@const pc = byChar(p)}
-  {@const pg = pc ? pc.per_game : p.per_game}
+  {@const pgAll = pc ? pc.per_game : p.per_game}
+  {@const pg = pgOf(pgAll)}
   {@const rec = pc ? { sets: pc.sets, sets_won: pc.sets_won, games_won: pc.games_won, games_lost: pc.games_lost } : p}
   {@const ca = pc ? archetypeOf(a.timeline, pc.character) : null}
   {@const arch = ca ? { archetype: ca.archetype, n: ca.n, confidence: ca.confidence, rate: ca.deviation_rate, dev_n: ca.deviation_n }
                     : { archetype: p.archetype, n: p.archetype_n, confidence: p.confidence, rate: p.deviation_rate, dev_n: p.deviation_n }}
+  {@const hw = winOf(p)}
+  {@const hb = beatOf(p.how_to_beat)}
+  <div id="top" class="anchor"></div>
   <PlayerHeader {p} active="summary" />
+  <div class="layout">
+  <aside class="toc" aria-label="On this page">
+    {#each TOC as [k, l]}{#if k !== 'damage' || pg?.taken_share?.length}<a href={`#${k}`}>{l}</a>{/if}{/each}
+  </aside>
+  <div class="content">
   {#if (p.by_character ?? []).length > 1}
     <div class="filters"><label class="small" for="char-pick">Character</label>
       <select id="char-pick" bind:value={char}><option value="">All characters</option>{#each p.by_character as c}<option value={c.character}>{c.character} ({c.games} games)</option>{/each}</select>
-      <span class="muted small">Filters the record, MR over time, Per game and Strengths and weaknesses.</span></div>
+      <span class="muted small">Filters the sets, the record, MR over time, Per game average and Strengths and weaknesses.</span></div>
   {/if}
+  <nav class="navlinks" aria-label="Sets">
+    <a class="navlink primary" href={`/players/${p.player_id}/sets${pc ? `?character=${encodeURIComponent(pc.character)}` : ''}`}>All {rec.sets}{pc ? ` ${pc.character}` : ''} sets <span aria-hidden="true">→</span></a>
+    {#each recentSets(a.timeline, pc ? pc.character : '') as t (t.set_key)}
+      <a class="navlink" class:won={t.won === 1} class:lost={t.won === 0} href={`/sets/${t.set_key}`}
+         title={`${t.played_date}: ${t.won === 1 ? 'won' : t.won === 0 ? 'lost' : 'unfinished'} ${t.games_won ?? '?'}-${t.games_lost ?? '?'} vs ${t.opponent}${pc ? '' : ` (${t.character})`}. Open the set`}>vs {t.opponent} <span class="score">{t.games_won ?? '?'}-{t.games_lost ?? '?'}</span> <span aria-hidden="true">→</span></a>
+    {/each}
+  </nav>
   <div class="tiles">
     <div class="card tile"><div class="muted small">Sets</div><div class="v">{rec.sets_won}-{rec.sets - rec.sets_won}</div></div>
     <div class="card tile"><div class="muted small">Games</div><div class="v">{rec.games_won}-{rec.games_lost}</div></div>
@@ -57,17 +82,17 @@
     <div class="card tile"><div class="muted small">Archetype</div><div class="v" style="font-size:1.25rem">{arch.archetype ?? '—'}</div><div class="muted small">{arch.n} of {rec.sets} sets · {arch.confidence}</div></div>
     <div class="card tile"><div class="muted small">Deviates from it</div><div class="v">{arch.rate == null ? '—' : Math.round(arch.rate * 100) + '%'}</div><div class="muted small">{arch.dev_n} sets</div></div>
   </div>
-  <nav class="navlinks" aria-label="Sets and head-to-head">
-    <a class="navlink primary" href={`/players/${p.player_id}/sets`}>All {p.sets} sets <span aria-hidden="true">→</span></a>
-    {#each p.top_opponents.slice(0, 5) as o}
-      <a class="navlink" href={`/h2h/${p.player_id}/${o.player_id}`} title={`Head-to-head with ${o.name} (${o.wins}-${o.sets - o.wins} in sets). Score: games in the last set`}>vs {o.name} <span class="score">{o.last_games_won == null ? `${o.wins}-${o.sets - o.wins}` : `${o.last_games_won}-${o.last_games_lost}`}</span> <span aria-hidden="true">→</span></a>
-    {/each}
-  </nav>
 
-  <h2>MR over time{pc ? ` on ${pc.character}` : ''}</h2>
+  <h2 id="mr" class="anchor">MR over time{pc ? ` on ${pc.character}` : ''}</h2>
   <MrChart pid={p.player_id} character={char} />
 
-  <h2>Per game{pc ? ` on ${pc.character}` : ''}</h2>
+  <h2 id="per-game" class="anchor">Per game average{pc ? ` on ${pc.character}` : ''}</h2>
+  <div class="filters seg" role="group" aria-label="Per game window">
+    {#each WINDOWS as [k, l]}<button class:active={pgWin === k} aria-pressed={pgWin === k} onclick={() => (pgWin = k)}>{l}</button>{/each}
+  </div>
+  {#if !pgAll.windows && pgWin !== 'all'}<p class="muted small">This snapshot only has all-time numbers.</p>{/if}
+  {#if pg}
+  {#if pg.sets}<p class="muted small">{pg.sets} set{pg.sets === 1 ? '' : 's'}, {pg.first === pg.last ? pg.first : `${pg.first} to ${pg.last}`}</p>{/if}
   <div class="tiles">
     {#each PG as [k, l]}<div class="card tile"><div class="muted small">{l}</div><div class="v">{num(pg[k])}</div></div>{/each}
     <div class="card tile"><div class="muted small">Attacks first after blocking</div><div class="v">{pct(pg.after_block_attack_pct)}</div></div>
@@ -75,16 +100,19 @@
     <div class="card tile" title="Jump-ins anti-aired (anti-air, air-to-air or trade) out of the jump-ins they were free to anti-air. Jump-ins taken while busy (in their own move, blockstun, hitstun or a knockdown) aren't counted."><div class="muted small">Jump-ins anti-aired (when free)</div><div class="v">{pct(pg.anti_air_pct)}</div>{#if pg.jump_ins_free}<div class="muted small">of {pg.jump_ins_free}</div>{/if}</div>
     <div class="card tile" title="Whiffed opponent normals or throws with 15+ frames of recovery, while they were free and in reach, that they punished."><div class="muted small">Whiff-punish chances taken</div><div class="v">{pct(pg.whiff_punish_pct)}</div>{#if pg.whiff_chances}<div class="muted small">of {pg.whiff_chances}</div>{/if}</div>
   </div>
-  <p class="muted small">Over {pg.games} games{pc && pc.stats_source === 'sets' ? ' (from whole-set stats: these sets were reviewed before per-game stats were kept)' : ''}. Opponents{pc ? ' (all characters)' : ''} counter-hit them {num(p.opp_did.counter_hits_taken)}×, anti-aired them {num(p.opp_did.anti_aired)}× and threw them {num(p.opp_did.thrown)}× a game.</p>
+  <p class="muted small">Over {pg.games} games{pc && pc.stats_source === 'sets' ? ' (from whole-set stats: these sets were reviewed before per-game stats were kept)' : ''}. Opponents (all time{pc ? ', all characters' : ''}) counter-hit them {num(p.opp_did.counter_hits_taken)}×, anti-aired them {num(p.opp_did.anti_aired)}× and threw them {num(p.opp_did.thrown)}× a game.</p>
   {#if pg.taken_share?.length}
-    <h3 style="margin-top:16px">Damage taken by situation{pc ? ` on ${pc.character}` : ''}</h3>
+    <h3 id="damage" class="anchor" style="margin-top:16px">Damage taken by situation{pc ? ` on ${pc.character}` : ''}</h3>
     <DamagePie slices={pg.taken_share} />
-    <p class="muted small">Share of the damage they took that the analyzer could place, averaged over their sets; super damage and unclear hits are left out. Hover a slice or a row.</p>
+    <p class="muted small">Share of the damage they took that the analyzer could place, averaged over the sets in this window; super damage and unclear hits are left out. Hover a slice or a row.</p>
   {/if}
 
-  <h2>Strengths and weaknesses{pc && charWin(p) ? ` on ${pc.character}` : ''}</h2>
+  {:else}
+    <p class="muted">No sets in this window.</p>
+  {/if}
+
+  <h2 id="strengths" class="anchor">Strengths and weaknesses{pc && charWin(p) ? ` on ${pc.character}` : ''}</h2>
   {#if pc && !charWin(p)}<p class="muted small">All characters (this snapshot has no per-character strengths yet).</p>{/if}
-  {@const hw = winOf(p)}
   <div class="filters seg" role="group" aria-label="Window">
     {#each WINDOWS as [k, l]}<button class:active={win === k} aria-pressed={win === k} onclick={() => (win = k)}>{l}</button>{/each}
   </div>
@@ -97,7 +125,6 @@
   {:else}
     <p class="muted">No sets in this window.</p>
   {/if}
-  {@const hb = beatOf(p.how_to_beat)}
   <div class="card try" style="margin-top:14px">
     {#if hb && (hb.tips.length || hb.notes.length)}
       <h3>How to beat this player</h3>
@@ -105,10 +132,24 @@
       {#if hb.notes.length}<h4 class="muted small" style="margin:10px 0 0">{hb.notes_label} (newest reviews first)</h4><ul class="pts">{#each hb.notes as x}<li>{x}</li>{/each}</ul>{/if}
     {:else}{p.how_to_beat || '—'}{/if}
   </div>
+  </div>
+  </div>
 
 {:catch e}<Loading error={e} />{/await}
 
 <style>
+  /* table of contents left of the page's sections; above them on narrow screens */
+  .layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 2px; border-left: 2px solid var(--line); padding-left: 10px; }
+  .toc a { text-decoration: none; color: var(--muted); font-size: .88rem; padding: 4px 0; }
+  .toc a:hover, .toc a:focus-visible { color: var(--accent); }
+  .anchor { scroll-margin-top: 72px; }
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; gap: 8px; }
+    .toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 4px 14px; border-left: 0; padding-left: 0; }
+  }
+  .navlink.won { border-color: var(--ok); }
+  .navlink.lost { border-color: var(--bad); }
   .navlinks { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
   .navlink { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px;
              background: var(--panel, transparent); color: var(--fg, inherit); text-decoration: none; font-size: .88rem; font-weight: 600;

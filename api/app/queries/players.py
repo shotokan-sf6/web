@@ -74,7 +74,7 @@ def archetypes(pid):
         "spectra_by_result": rows("select axis, mean_win, n_win, mean_loss, n_loss, mean_all, sd_all from player_spectra_by_result where player_id=:pid", pid=pid),
         "deviations": rows("select from_archetype, to_archetype, context, n from player_deviation where player_id=:pid order by n desc", pid=pid),
         "timeline": rows("""select ps.set_key, ps.played_date, ps.archetype, ps.lean, ps.read_confidence, ps.won, ps.is_deviation, ps.lost_game1,
-                                   ps.character, ps.opp_archetype, ps.band_label, o.name as opponent
+                                   ps.character, ps.opp_archetype, ps.band_label, o.name as opponent, ps.opp_id, ps.games_won, ps.games_lost
                             from player_set ps join players o on o.player_id=ps.opp_id
                             where ps.player_id=:pid
                             order by ps.played_date, (select min(g.played_time) from games g where g.set_key = ps.set_key), ps.set_key""", pid=pid),

@@ -2,7 +2,15 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-28 (summary navigation, recent sets, windows)
+- Player Summary: a table of contents on the left (Return to top, MR over time, Per game average, Damage taken by situation, Strengths and weaknesses).
+- The set buttons move above the tiles, under the character filter: All N sets (that character's sets when filtered) and the 5 most recent sets on the filter's character, each "vs <opponent> <games>" opening the set, green border for a win, red for a loss.
+- Per game renamed **Per game average**, with a Last 10 sets / Last 7 days / All time switch that also drives the damage pie. Publish adds `per_game.windows` to `player_profile` and `player_character`.
+- All sets page takes `?character=`. API: the archetype timeline adds `games_won`, `games_lost`, `opp_id`.
+
 ## 2026-11-28 (head to head A-Z)
+- Damage taken by situation pie: "Jumped" reads "Got anti-aired" and "Walked in" reads "Hit while moving".
+- Win rate stats layout: vs opponent MR across the top, then vs character and Head to head side by side.
 - Win rate stats, Head to head: opponents A-Z, 25 a page with page controls (back to page 1 when the filters change). The API's `by_opponent` is sorted by name too.
 
 ## 2026-11-28 (strengths per character, combined win rates)

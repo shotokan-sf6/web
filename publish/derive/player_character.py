@@ -3,7 +3,7 @@
 Per-game stats come from game_stats (one row per game, with that game's character), so a mid-set character switch
 is split correctly. Sets ingested before game_stats existed fall back to their whole-set stats, counted under the
 set's character (stats_source 'sets'). Spectra are per set, so they go to the set's character."""
-import collections, json, statistics
+import collections, datetime, json, statistics
 from common import AXES, ENDS, spectrum_label
 
 PG = ("throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries")
@@ -18,6 +18,46 @@ def taken_pie(share):
     rest = round(100 - sum(x[1] for x in pie), 1)
     if len(sh) > 5 and rest > 0: pie.append(["Other", rest])
     return pie
+
+
+def per_game_for(con, pid, sets, character=None, has_gs=True):
+    """Per-game numbers and the damage pie over a subset of a player's sets (the Summary's Last 10 sets / Last 7 days
+    windows, 2026-11-28). Uses game_stats where a set has them (only that character's games when `character` is set),
+    else the set's whole-set stats. None when no sets."""
+    if not sets: return None
+    keys = [s["set_key"] for s in sets]; q = ",".join("?" * len(keys))
+    m = collections.defaultdict(float); games = 0; covered = set()
+    if has_gs:
+        for r in con.execute(f"select set_key, metric, value from game_stats where player_id=? and set_key in ({q})"
+                             + (" and character=?" if character else ""), [pid, *keys] + ([character] if character else [])):
+            covered.add(r["set_key"])
+            if r["metric"] == "games": games += r["value"] or 0
+            elif not r["metric"].startswith("taken_"): m[r["metric"]] += r["value"] or 0
+    share = collections.defaultdict(list)
+    for s in sets:
+        for r in con.execute("select metric, value from set_stats where player_id=? and set_key=?", (pid, s["set_key"])):
+            if r["metric"].startswith("taken_share:"):
+                k = r["metric"].split(": ", 1)[1]
+                if k != "Unclear / super": share[k].append(r["value"])
+            elif s["set_key"] in covered: continue
+            elif r["metric"] == "games": games += r["value"] or 0
+            elif not r["metric"].startswith("taken_"): m[r["metric"]] += r["value"] or 0
+    g = games or sum((s["games_won"] or 0) + (s["games_lost"] or 0) for s in sets) or 1
+    pct = lambda a, b: round(100 * m.get(a, 0) / m[b]) if m.get(b) else None
+    pg = {k: round(m.get(k, 0) / g, 1) for k in PG}
+    pg.update(after_block_attack_pct=pct("after_block_attack", "after_block_n"), wake_up_attack_pct=pct("wake_up_attack", "wake_up_n"),
+              anti_air_pct=pct("jump_ins_anti_aired", "jump_ins_free"), jump_ins_free=int(m.get("jump_ins_free", 0)),
+              whiff_punish_pct=pct("whiff_punishes", "whiff_chances"), whiff_chances=int(m.get("whiff_chances", 0)), games=int(g),
+              sets=len(sets), first=sets[0]["played_date"], last=sets[-1]["played_date"])
+    pie = taken_pie(share)
+    if pie: pg["taken_share"] = pie
+    return pg
+
+
+def recent_windows(sets, today):
+    """{recent10: last 10 sets, last7: sets in the 7 days before `today`} of a played-order list."""
+    week = [s for s in sets if s["played_date"] and (today - datetime.date.fromisoformat(s["played_date"][:10])).days < 7]
+    return dict(recent10=sets[-10:], last7=week)
 
 
 def _has(con, table):
@@ -48,6 +88,11 @@ def build(con, cfg):
                 st[key][r["metric"]] += r["value"] or 0
             src.setdefault(key, "games")
     ps = con.execute("select set_key, player_id, character, won from player_set").fetchall()
+    # played-order sets per (player, set character), for the Last 10 sets / Last 7 days windows
+    ordered = collections.defaultdict(list); today = datetime.date.today()
+    for r in con.execute("""select ps.set_key, ps.player_id, ps.character, ps.played_date, ps.games_won, ps.games_lost from player_set ps
+                            order by ps.played_date, (select min(g.played_time) from games g where g.set_key = ps.set_key), ps.set_key"""):
+        if r["character"]: ordered[(r["player_id"], r["character"])].append(r)
     for s in ps:
         if (s["set_key"], s["player_id"]) in covered or not s["character"]:
             continue
@@ -90,6 +135,7 @@ def build(con, cfg):
                   whiff_punish_pct=pct("whiff_punishes", "whiff_chances"), whiff_chances=int(m.get("whiff_chances", 0)), games=int(gms))
         pie = taken_pie(share[key])
         if pie: pg["taken_share"] = pie
+        pg["windows"] = {k: per_game_for(con, pid, v, ch, has_gs) for k, v in recent_windows(ordered[key], today).items()}
         spectra = []
         for a in AXES:
             v = sp[key].get(a) or []

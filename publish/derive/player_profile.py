@@ -4,7 +4,7 @@ Aggregates every set a player is in. Sentences are built from the numbers only (
 the tools repo's profiles_from_db.py)."""
 import collections, datetime, json, re, statistics
 from common import AXES, ENDS, spectrum_label, confidence_for
-from .player_character import taken_pie
+from .player_character import taken_pie, per_game_for, recent_windows
 
 RULES = {
     ("Temperament (defense)", 1): "they act on reversal timing after blocking and on wake-up: frame trap and meaty them, and block-then-punish their reversal",
@@ -190,6 +190,9 @@ def build(con, cfg):
             if k != "Unclear / super": share[k].append(r["value"])
         pie = taken_pie(share)   # damage taken by situation, for the page's pie
         if pie: per_game["taken_share"] = pie
+        # Per game average and the pie over the Last 10 sets / Last 7 days (all time is the numbers above)
+        has_gs = bool(con.execute("select 1 from sqlite_master where type='table' and name='game_stats'").fetchone())
+        per_game["windows"] = {k: per_game_for(con, pid, v, None, has_gs) for k, v in recent_windows(sets, today).items()}
 
         # summary + how to beat
         opps = sorted({s["opp_id"] for s in sets})

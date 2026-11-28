@@ -2,6 +2,9 @@
   // Damage taken by situation: a donut of [label, pct] slices (top 5 + Other, summing to ~100), largest first, clockwise from 12 o'clock.
   // Slots 1-5 of the site's categorical palette (validated in ring order, wrap included, light and dark); "Other" is neutral grey.
   let { slices }: { slices: [string, number][] } = $props();
+  // display names for the analyzer's lenses (2026-11-28); others show as stored
+  const LABELS: Record<string, string> = { 'Jumped': 'Got anti-aired', 'Walked in': 'Hit while moving' };
+  const name = (l: string) => LABELS[l] ?? l;
   const SLOT = ['var(--dp-s1)', 'var(--dp-s2)', 'var(--dp-s3)', 'var(--dp-s4)', 'var(--dp-s5)'];
   const R = 80, r0 = 50, C = 90;   // outer / inner radius, centre
   const color = (label: string, i: number) => (label === 'Other' ? 'var(--muted)' : SLOT[i] ?? 'var(--muted)');
@@ -16,7 +19,7 @@
       const d = slices.length === 1
         ? `M${C} ${C - R}A${R} ${R} 0 1 1 ${C - 0.01} ${C - R}ZM${C} ${C - r0}A${r0} ${r0} 0 1 0 ${C + 0.01} ${C - r0}Z`
         : `M${x0} ${y0}A${R} ${R} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${big} 0 ${x3} ${y3}Z`;
-      return { label, v, d, fill: color(label, i) };
+      return { label: name(label), v, d, fill: color(label, i) };
     });
   });
   const fmt = (v: number) => `${Math.round(v)}%`;
@@ -24,7 +27,7 @@
 
 <div class="dp card">
   <svg viewBox="0 0 180 180" width="180" height="180" role="img"
-       aria-label={`Damage taken by situation: ${slices.map(([l, v]) => `${l} ${fmt(v)}`).join(', ')}`}>
+       aria-label={`Damage taken by situation: ${slices.map(([l, v]) => `${name(l)} ${fmt(v)}`).join(', ')}`}>
     {#each arcs as s, i}
       <path d={s.d} fill={s.fill} stroke="var(--panel)" stroke-width="2" fill-rule="evenodd"
             opacity={hover == null || hover === i ? 1 : 0.35} role="presentation"

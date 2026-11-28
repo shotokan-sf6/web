@@ -92,19 +92,20 @@
 {:else}
   {#each shown as c (c.character)}
     {#if chars.length > 1}<h3 style="margin-top:14px">{c.character} <span class="muted small">{c.won}-{c.lost} in games ({c.win_pct}%){c === total ? ` · ${chars.map((x) => x.character).join(' + ')}` : ''}</span></h3>{/if}
-    <div class="grid">
-      <div class="card">
-        <h3>vs opponent MR</h3>
-        {#if c.by_mr.length}
-          <table><thead><tr><th>Opponent MR</th><th class="n">Games</th><th class="n">W-L</th><th class="n">Win %</th><th style="width:34%"></th></tr></thead>
-            <tbody>{#each c.by_mr as b (b.band)}
-              <tr class:dim={b.games < SMALL} title={`${b.won} won, ${b.lost} lost vs opponents at ${b.band} MR`}>
-                <td>{b.band}</td><td class="n">{b.games}</td><td class="n">{b.won}-{b.lost}</td><td class="n">{b.win_pct}%</td>
-                <td><div class="bar"><div class="fill" style:width={`${b.win_pct}%`}></div><div class="mid"></div></div></td></tr>
-            {/each}</tbody></table>
-          <p class="muted small">{c.mr_games} of {c.games} games had an opponent MR (Master rank, ranked).</p>
-        {:else}<p class="muted small">No games against an opponent with an MR.</p>{/if}
-      </div>
+    {@const hp = h2hPageOf(c.by_opponent ?? [])}
+    <div class="card">
+      <h3>vs opponent MR</h3>
+      {#if c.by_mr.length}
+        <table><thead><tr><th>Opponent MR</th><th class="n">Games</th><th class="n">W-L</th><th class="n">Win %</th><th style="width:34%"></th></tr></thead>
+          <tbody>{#each c.by_mr as b (b.band)}
+            <tr class:dim={b.games < SMALL} title={`${b.won} won, ${b.lost} lost vs opponents at ${b.band} MR`}>
+              <td>{b.band}</td><td class="n">{b.games}</td><td class="n">{b.won}-{b.lost}</td><td class="n">{b.win_pct}%</td>
+              <td><div class="bar"><div class="fill" style:width={`${b.win_pct}%`}></div><div class="mid"></div></div></td></tr>
+          {/each}</tbody></table>
+        <p class="muted small">{c.mr_games} of {c.games} games had an opponent MR (Master rank, ranked).</p>
+      {:else}<p class="muted small">No games against an opponent with an MR.</p>{/if}
+    </div>
+    <div class="grid pair">
       <div class="card">
         <h3>vs character</h3>
         <table><thead><tr><th>Opponent</th><th class="n">Games</th><th class="n">W-L</th><th class="n">Win %</th><th style="width:34%"></th></tr></thead>
@@ -114,21 +115,20 @@
               <td><div class="bar"><div class="fill" style:width={`${o.win_pct}%`}></div><div class="mid"></div></div></td></tr>
           {/each}</tbody></table>
       </div>
+      {#if c.by_opponent?.length}
+        <div class="card">
+          <h3>Head to head</h3>
+          <div class="wrap"><table><thead><tr><th>Opponent</th><th class="n">Sets W-L</th><th class="n">Games W-L</th><th class="n">Win %</th><th style="width:28%"></th></tr></thead>
+            <tbody>{#each hp.rows as o (o.opp_id)}
+              <tr class:dim={o.games < SMALL} title={`${o.sets_won} sets won, ${o.sets_lost} lost; ${o.won} games won, ${o.lost} lost vs ${o.name}${o.sets.length > o.sets_won + o.sets_lost ? ` (${o.sets.length - o.sets_won - o.sets_lost} unfinished)` : ''}`}>
+                <td><a href={`/h2h/${pid}/${o.opp_id}`}>{o.name}</a></td><td class="n">{o.sets_won}-{o.sets_lost}</td><td class="n">{o.won}-{o.lost}</td><td class="n">{o.win_pct}%</td>
+                <td><div class="bar"><div class="fill" style:width={`${o.win_pct}%`}></div><div class="mid"></div></div></td></tr>
+            {/each}</tbody></table></div>
+          <Pager page={hp.page} onpage={(n) => (h2hPage = n)} />
+          <p class="muted small">Opponents A-Z. Unfinished sets count in games but not in sets. Click a name for the full head to head.</p>
+        </div>
+      {/if}
     </div>
-    {#if c.by_opponent?.length}
-      {@const hp = h2hPageOf(c.by_opponent)}
-      <div class="card" style="margin-top:var(--gap)">
-        <h3>Head to head</h3>
-        <div class="wrap"><table><thead><tr><th>Opponent</th><th class="n">Sets W-L</th><th class="n">Games W-L</th><th class="n">Win %</th><th style="width:28%"></th></tr></thead>
-          <tbody>{#each hp.rows as o (o.opp_id)}
-            <tr class:dim={o.games < SMALL} title={`${o.sets_won} sets won, ${o.sets_lost} lost; ${o.won} games won, ${o.lost} lost vs ${o.name}${o.sets.length > o.sets_won + o.sets_lost ? ` (${o.sets.length - o.sets_won - o.sets_lost} unfinished)` : ''}`}>
-              <td><a href={`/h2h/${pid}/${o.opp_id}`}>{o.name}</a></td><td class="n">{o.sets_won}-{o.sets_lost}</td><td class="n">{o.won}-{o.lost}</td><td class="n">{o.win_pct}%</td>
-              <td><div class="bar"><div class="fill" style:width={`${o.win_pct}%`}></div><div class="mid"></div></div></td></tr>
-          {/each}</tbody></table></div>
-        <Pager page={hp.page} onpage={(n) => (h2hPage = n)} />
-        <p class="muted small">Opponents A-Z. Unfinished sets count in games but not in sets. Click a name for the full head to head.</p>
-      </div>
-    {/if}
   {/each}
   <p class="muted small">Win rate in games (a character switch inside a set counts each game under the character used). Dimmed: fewer than {SMALL} games. The line marks 50%.</p>
 {/if}
@@ -140,4 +140,5 @@
   .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); opacity: .75; }
   .mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--muted); }
   tr.dim td { opacity: .55; }
+  .pair { margin-top: var(--gap); align-items: start; }
 </style>
