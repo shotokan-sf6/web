@@ -178,6 +178,10 @@ def build(con, cfg):
         week = [s for s in sets if s["played_date"] and (today - datetime.date.fromisoformat(s["played_date"][:10])).days < 7]
         windows = dict(recent10=window(sets[-10:]), last7=window(week), all=dict(sets=len(sets), won=won, lost=sum(1 for s in sets if s["won"] == 0),
                        first=sets[0]["played_date"], last=sets[-1]["played_date"], games=int(games), strengths=top_h("Strength"), leaks=leaks))
+        # the same windows per character (by the set's character, as for the spectra), for the page's character filter
+        if len(chars) > 1:
+            windows["by_character"] = {ch: dict(recent10=window(cs[-10:]), last7=window([s for s in week if s["character"] == ch]), all=window(cs))
+                                       for ch in chars if ch for cs in [[s for s in sets if s["character"] == ch]]}
 
         # damage taken
         share = collections.defaultdict(list)

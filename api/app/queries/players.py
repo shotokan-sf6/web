@@ -1,7 +1,7 @@
 from ..db import rows, one
 from ..util import loads
 
-FLAG_LABELS = {"notable": "Notable player", "azfgc": "AZFGC", "jp": "Japan", "kr": "South Korea", "no": "Norway", "gb": "United Kingdom", "us": "United States"}   # flag -> badge text; unknown flags show as written
+FLAG_LABELS = {"admin": "Boss Hog", "notable": "Notable player", "azfgc": "AZFGC", "jp": "Japan", "kr": "South Korea", "no": "Norway", "gb": "United Kingdom", "us": "United States"}   # flag -> badge text; unknown flags show as written
 
 
 def _has_flags():
@@ -10,10 +10,11 @@ def _has_flags():
 
 def flags_by_player():
     """{player_id: [{flag, label, note}]} from player_flags (snapshots before 2026-11-26 have none).
-    Order: country / group flags first (alphabetical), the notable star last, so badges read the same on every page."""
+    Order: the site admin's Boss Hog first, then country / group flags (alphabetical), the notable star last, so badges
+    read the same on every page."""
     out = {}
     if _has_flags():
-        for r in rows("select player_id, flag, note from player_flags order by flag = 'notable', flag"):
+        for r in rows("select player_id, flag, note from player_flags order by flag != 'admin', flag = 'notable', flag"):
             out.setdefault(r["player_id"], []).append({"flag": r["flag"], "label": FLAG_LABELS.get(r["flag"], r["flag"]), "note": r["note"]})
     return out
 
@@ -58,6 +59,12 @@ def profile(pid):
         max(coalesce((select min(g.played_time) from games g where g.set_key = ps.set_key), ps.played_date)) as last_played
         from player_set ps join players pp on pp.player_id=ps.opp_id where ps.player_id=:pid
         group by ps.opp_id order by last_played desc, pp.name limit 8""", pid=pid)
+    # each link's score: games won-lost in the most recent set against that opponent (2026-11-28)
+    for o in p["top_opponents"]:
+        last = rows("""select ps.games_won, ps.games_lost, ps.won from player_set ps where ps.player_id=:pid and ps.opp_id=:oid
+                       order by coalesce((select min(g.played_time) from games g where g.set_key = ps.set_key), ps.played_date) desc limit 1""",
+                    pid=pid, oid=o["player_id"])
+        o["last_games_won"], o["last_games_lost"], o["last_won"] = (last[0]["games_won"], last[0]["games_lost"], last[0]["won"]) if last else (None, None, None)
     return p
 
 
@@ -150,13 +157,19 @@ def win_rates(pid, context=None):
     """Game win rates per character the player used: against the opponent's MR (100-point bands, from the MR the
     opponent carried into that game; games without an opponent MR are left out of that table) and against each
     opponent character. Per game, so a character switch inside a set is split correctly. `context`: 'ranked' keeps
-    ranked sets only; default is every reviewed game."""
+    ranked sets only; default is every reviewed game. `by_opponent` (2026-11-28): head to head per opponent player, with
+    the games and the sets ([set_key, won], won null for an unfinished set) the character was used in, so a page can
+    combine characters without counting a set twice."""
     q = """
         select case when g.p1_player_id = :pid then g.p1_char else g.p2_char end as character,
                case when g.p1_player_id = :pid then g.p2_char else g.p1_char end as opp_char,
                case when g.p1_player_id = :pid then g.p2_mr else g.p1_mr end as opp_mr,
-               g.winner_player_id = :pid as won, s.ranked as ranked
+               g.winner_player_id = :pid as won, s.ranked as ranked, g.set_key,
+               case when g.p1_player_id = :pid then g.p2_player_id else g.p1_player_id end as opp_id, o.name as opp_name,
+               ps.won as set_won, (select min(g2.played_time) from games g2 where g2.set_key = g.set_key) as set_time
         from games g join sets s on s.set_key = g.set_key
+        left join players o on o.player_id = (case when g.p1_player_id = :pid then g.p2_player_id else g.p1_player_id end)
+        left join player_set ps on ps.set_key = g.set_key and ps.player_id = :pid
         where (g.p1_player_id = :pid or g.p2_player_id = :pid) and g.winner_player_id is not null"""
     games = rows(q, pid=pid)
     if context == "ranked":
@@ -183,5 +196,26 @@ def win_rates(pid, context=None):
             "mr_games": sum(len(xs) for xs in bands.values()),
             "by_opponent_character": sorted((row({"opp_character": c}, xs) for c, xs in opp.items()),
                                            key=lambda r: (-r["games"], r["opp_character"])),
+            "by_opponent": _by_opponent(mine, row),
         })
     return out
+
+
+def _by_opponent(games, row):
+    """Head to head per opponent player: games won-lost, and the sets ([set_key, won]) with sets won / lost counted
+    from the decided ones. Most recently played first."""
+    opp = {}
+    for x in games:
+        if x["opp_id"] is not None:
+            opp.setdefault(x["opp_id"], []).append(x)
+    out = []
+    for oid, xs in opp.items():
+        sets = {}
+        for x in xs:
+            sets[x["set_key"]] = (x["set_won"], x["set_time"] or "")
+        r = row({"opp_id": oid, "name": xs[0]["opp_name"] or "?"}, xs)
+        r["sets"] = [[k, v[0]] for k, v in sorted(sets.items(), key=lambda kv: kv[1][1])]
+        r["sets_won"] = sum(1 for v, _ in sets.values() if v == 1); r["sets_lost"] = sum(1 for v, _ in sets.values() if v == 0)
+        r["last_played"] = max(v[1] for v in sets.values())
+        out.append(r)
+    return sorted(out, key=lambda r: (r["last_played"], r["name"]), reverse=True)

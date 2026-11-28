@@ -66,7 +66,9 @@ web/
 │   │   │   └── format.ts       rank labels, dates, set scores
 │   │   └── routes/             one folder per view
 │   │       ├── +page.svelte                      home + search
-│   │       ├── players/[id]/+page.svelte         profile
+│   │       ├── players/[id]/+page.svelte         profile: Summary tab
+│   │       ├── players/[id]/winrates/+page.svelte  profile: Win rate stats tab
+│   │       ├── players/[id]/profile/+page.svelte   profile: Player Behavioral Profile tab
 │   │       ├── players/[id]/sets/+page.svelte
 │   │       ├── sets/[setKey]/+page.svelte
 │   │       ├── h2h/[a]/[b]/+page.svelte
@@ -106,6 +108,8 @@ Planned endpoints (detailed per page in [pages/](pages/)):
 GET /api/v1/search?q=                       players by name, alias or CFN ID
 GET /api/v1/players/{id}                    profile
 GET /api/v1/players/{id}/archetypes         archetype history, by result, deviations
+GET /api/v1/players/{id}/mr                 MR over time (one point per game)
+GET /api/v1/players/{id}/winrates           game win rates by opponent MR / character, head to head per opponent
 GET /api/v1/players/{id}/sets               set list (filters)
 GET /api/v1/sets/{set_key}                  set detail (+ prediction)
 GET /api/v1/h2h/{a}/{b}                     head to head

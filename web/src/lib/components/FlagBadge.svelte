@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Badge for a player flag (player_flags): "notable" = ★ Notable player; "azfgc" = Arizona state flag + AZFGC;
+  // Badge for a player flag (player_flags): "admin" = a pig face + "Boss Hog" (the site admin); "notable" = ★ Notable player; "azfgc" = Arizona state flag + AZFGC;
   // country codes (jp, kr, no, gb, us) = that country's flag + its name. Flags are drawn as SVG because flag emoji
   // don't render on Windows. compact = icon only (player lists).
   let { flag, compact = false }: { flag: { flag: string; label: string; note?: string | null }; compact?: boolean } = $props();
@@ -87,6 +87,17 @@
     </svg>
     {#if !compact}<span>{country.name}</span>{/if}
   </span>
+{:else if flag.flag === 'admin'}
+  <span class="badge hog" class:compact {title}>
+    <svg viewBox="0 0 24 20" width={compact ? 18 : 20} height={compact ? 15 : 17} role="img" aria-label="Pig">
+      <path d="M4.2 7.2 L3 1.6 L8.4 4.2 Z M19.8 7.2 L21 1.6 L15.6 4.2 Z" fill="#e88aa8" stroke="#8a2f4f" stroke-width="1" stroke-linejoin="round" />
+      <ellipse cx="12" cy="11" rx="9" ry="8" fill="#f7b6c8" stroke="#8a2f4f" stroke-width="1" />
+      <circle cx="8.4" cy="8.6" r="1.1" fill="#3b1222" /><circle cx="15.6" cy="8.6" r="1.1" fill="#3b1222" />
+      <ellipse cx="12" cy="13.4" rx="4.2" ry="2.9" fill="#ec8fae" stroke="#8a2f4f" stroke-width="1" />
+      <ellipse cx="10.5" cy="13.4" rx=".85" ry="1.2" fill="#8a2f4f" /><ellipse cx="13.5" cy="13.4" rx=".85" ry="1.2" fill="#8a2f4f" />
+    </svg>
+    {#if !compact}<span>{flag.label}</span>{/if}
+  </span>
 {:else}
   <span class="badge" class:compact {title}>★{#if !compact} {flag.label}{/if}</span>
 {/if}
@@ -96,4 +107,6 @@
            color: #fff; background: var(--accent); border-radius: 999px; padding: 5px 10px; }
   .badge.compact { margin-left: 6px; padding: 0; background: none !important; color: var(--accent); }
   svg { display: block; border-radius: 2px; }
+  .badge.hog { background: #b03a64; }
+  .badge.hog.compact { background: none; }
 </style>

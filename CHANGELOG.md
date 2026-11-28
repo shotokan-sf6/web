@@ -2,6 +2,14 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-28 (strengths per character, combined win rates)
+- Player Summary: the score on each "vs <player>" button is the games won-lost in the last set against them (the set record moves to the tooltip).
+- Win rate stats: a **Head to head** table (sets and games won-lost per opponent, most recent first), following the All reviewed / Ranked only toggle and the character picker. API: `by_opponent` per character in `/players/{id}/winrates`.
+- Badges: new `admin` flag, shown first as "Boss Hog" with a drawn pig face (.shog, the site admin).
+- Player Summary: Strengths and weaknesses follows the character filter (its three windows per character, by the set's character). Publish adds `by_character` to `player_profile.habit_windows_json`.
+- Player Behavioral Profile: one character filter drives the whole tab (archetype by result, spectra in won vs lost sets, spectra); Archetype by character removed; spectra in won vs lost sets sits under archetype by result, left of the spectra.
+- Win rate stats: All characters shows one combined block (games summed across characters, win % recomputed) instead of one block per character; picking a character still shows its own.
+
 ## 2026-11-28 (player subpages)
 - Player page split into three tabs: **Summary**, **Win rate stats** (the win-rate tables) and **Player Behavioral Profile** (archetype by result beside the spectra, a new archetype by character, and spectra in won vs lost sets with a character picker).
 - Summary: one character filter at the top drives the record tiles, MR over time, Per game and the damage pie; a new **Win rate** tile (games, with sets under it); the summary paragraph is no longer shown; MR over time moves above Per game.

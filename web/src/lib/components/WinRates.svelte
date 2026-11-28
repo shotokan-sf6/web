@@ -1,7 +1,7 @@
 <script lang="ts">
   // Game win rates per character the player used (GET /players/{id}/winrates): against the opponent's MR in
-  // 100-point bands (only bands with games) and against each opponent character. One block per character played,
-  // so a two-character player like Phenom gets each character's own tables.
+  // 100-point bands (only bands with games) and against each opponent character. "All characters" sums every
+  // character's games into one block (2026-11-28); picking a character shows that character's own tables.
   import { api } from '$lib/api';
 
   let { pid }: { pid: number | string } = $props();
@@ -9,7 +9,8 @@
   type Row = { games: number; won: number; lost: number; win_pct: number | null };
   type Band = Row & { band: string; mr_from: number };
   type Opp = Row & { opp_character: string };
-  type Char = Row & { character: string; by_mr: Band[]; mr_games: number; by_opponent_character: Opp[] };
+  type H2H = Row & { opp_id: number; name: string; sets: [string, number | null][]; sets_won: number; sets_lost: number; last_played: string };
+  type Char = Row & { character: string; by_mr: Band[]; mr_games: number; by_opponent_character: Opp[]; by_opponent?: H2H[] };
 
   let ranked = $state(false);
   let chars: Char[] = $state([]);
@@ -27,7 +28,43 @@
     }).catch((e: any) => { error = String(e?.message ?? e); loading = false; });
   });
 
-  const shown = $derived(pick ? chars.filter((c) => c.character === pick) : chars);
+  // sum rows that share a key across characters, with the win % recomputed from the totals
+  const pctOf = (w: number, g: number) => (g ? Math.round((100 * w) / g) : null);
+  function merge<T extends Row>(lists: T[][], key: (r: T) => string): T[] {
+    const m = new Map<string, T>();
+    for (const r of lists.flat()) {
+      const k = key(r), cur = m.get(k);
+      if (!cur) m.set(k, { ...r });
+      else { cur.games += r.games; cur.won += r.won; cur.lost += r.lost; }
+    }
+    return [...m.values()].map((r) => ({ ...r, win_pct: pctOf(r.won, r.games) }));
+  }
+  // head to head across characters: games summed, sets de-duplicated by set key (a set with a character switch counts once)
+  function mergeH2H(lists: H2H[][]): H2H[] {
+    const m = new Map<number, H2H & { _sets: Map<string, number | null> }>();
+    for (const r of lists.flat()) {
+      let cur = m.get(r.opp_id);
+      if (!cur) { cur = { ...r, games: 0, won: 0, lost: 0, _sets: new Map() }; m.set(r.opp_id, cur); }
+      cur.games += r.games; cur.won += r.won; cur.lost += r.lost;
+      for (const [k, w] of r.sets) cur._sets.set(k, w);
+      if (r.last_played > cur.last_played) cur.last_played = r.last_played;
+    }
+    return [...m.values()].map(({ _sets, ...r }) => {
+      const v = [..._sets.values()];
+      return { ...r, sets: [..._sets.entries()], sets_won: v.filter((x) => x === 1).length, sets_lost: v.filter((x) => x === 0).length, win_pct: pctOf(r.won, r.games) };
+    }).sort((a, b) => b.last_played.localeCompare(a.last_played) || a.name.localeCompare(b.name));
+  }
+  const total = $derived.by((): Char | null => {
+    if (chars.length < 2) return null;
+    const games = chars.reduce((s, c) => s + c.games, 0), won = chars.reduce((s, c) => s + c.won, 0);
+    return { character: 'All characters', games, won, lost: games - won, win_pct: pctOf(won, games),
+      mr_games: chars.reduce((s, c) => s + c.mr_games, 0),
+      by_mr: merge(chars.map((c) => c.by_mr), (b) => b.band).sort((a, b) => a.mr_from - b.mr_from),
+      by_opponent_character: merge(chars.map((c) => c.by_opponent_character), (o) => o.opp_character)
+        .sort((a, b) => b.games - a.games || a.opp_character.localeCompare(b.opp_character)),
+      by_opponent: mergeH2H(chars.map((c) => c.by_opponent ?? [])) };
+  });
+  const shown = $derived(pick ? chars.filter((c) => c.character === pick) : total ? [total] : chars);
 </script>
 
 <div class="filters">
@@ -44,7 +81,7 @@
 {:else if !chars.length}<p class="muted">No decided games yet.</p>
 {:else}
   {#each shown as c (c.character)}
-    {#if chars.length > 1}<h3 style="margin-top:14px">{c.character} <span class="muted small">{c.won}-{c.lost} in games ({c.win_pct}%)</span></h3>{/if}
+    {#if chars.length > 1}<h3 style="margin-top:14px">{c.character} <span class="muted small">{c.won}-{c.lost} in games ({c.win_pct}%){c === total ? ` · ${chars.map((x) => x.character).join(' + ')}` : ''}</span></h3>{/if}
     <div class="grid">
       <div class="card">
         <h3>vs opponent MR</h3>
@@ -68,6 +105,18 @@
           {/each}</tbody></table>
       </div>
     </div>
+    {#if c.by_opponent?.length}
+      <div class="card" style="margin-top:var(--gap)">
+        <h3>Head to head</h3>
+        <div class="wrap"><table><thead><tr><th>Opponent</th><th class="n">Sets W-L</th><th class="n">Games W-L</th><th class="n">Win %</th><th style="width:28%"></th></tr></thead>
+          <tbody>{#each c.by_opponent as o (o.opp_id)}
+            <tr class:dim={o.games < SMALL} title={`${o.sets_won} sets won, ${o.sets_lost} lost; ${o.won} games won, ${o.lost} lost vs ${o.name}${o.sets.length > o.sets_won + o.sets_lost ? ` (${o.sets.length - o.sets_won - o.sets_lost} unfinished)` : ''}`}>
+              <td><a href={`/h2h/${pid}/${o.opp_id}`}>{o.name}</a></td><td class="n">{o.sets_won}-{o.sets_lost}</td><td class="n">{o.won}-{o.lost}</td><td class="n">{o.win_pct}%</td>
+              <td><div class="bar"><div class="fill" style:width={`${o.win_pct}%`}></div><div class="mid"></div></div></td></tr>
+          {/each}</tbody></table></div>
+        <p class="muted small">Most recently played first. Unfinished sets count in games but not in sets. Click a name for the full head to head.</p>
+      </div>
+    {/if}
   {/each}
   <p class="muted small">Win rate in games (a character switch inside a set counts each game under the character used). Dimmed: fewer than {SMALL} games. The line marks 50%.</p>
 {/if}

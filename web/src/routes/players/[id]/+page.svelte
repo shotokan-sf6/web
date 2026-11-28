@@ -25,7 +25,11 @@
   const points = (s?: string | null) => (s ?? '').split(/;\s+(?![^()]*\))/).map((x) => x.trim()).filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1));
   // how to beat: JSON {tips, notes_label, notes} since 2026-11-27; plain text in older snapshots
   const beatOf = (s?: string | null) => { try { const o = JSON.parse(s ?? ''); return o && Array.isArray(o.tips) ? o : null; } catch { return null; } };
+  // on one character: that character's windows (publish 2026-11-28+); older snapshots fall back to all characters
+  const charWin = (p: any) => (char ? p.habit_windows?.by_character?.[char] : null);
   const winOf = (p: any) => {
+    const cw = charWin(p);
+    if (cw) return cw[win] ?? null;
     const w = p.habit_windows ?? {};
     return w[win] ?? (win === 'all' || !Object.keys(w).length ? { strengths: p.strengths, leaks: p.leaks, sets: p.sets } : null);
   };
@@ -44,7 +48,7 @@
   {#if (p.by_character ?? []).length > 1}
     <div class="filters"><label class="small" for="char-pick">Character</label>
       <select id="char-pick" bind:value={char}><option value="">All characters</option>{#each p.by_character as c}<option value={c.character}>{c.character} ({c.games} games)</option>{/each}</select>
-      <span class="muted small">Filters the record, MR over time and Per game.</span></div>
+      <span class="muted small">Filters the record, MR over time, Per game and Strengths and weaknesses.</span></div>
   {/if}
   <div class="tiles">
     <div class="card tile"><div class="muted small">Sets</div><div class="v">{rec.sets_won}-{rec.sets - rec.sets_won}</div></div>
@@ -56,7 +60,7 @@
   <nav class="navlinks" aria-label="Sets and head-to-head">
     <a class="navlink primary" href={`/players/${p.player_id}/sets`}>All {p.sets} sets <span aria-hidden="true">→</span></a>
     {#each p.top_opponents.slice(0, 5) as o}
-      <a class="navlink" href={`/h2h/${p.player_id}/${o.player_id}`} title={`Head-to-head with ${o.name}`}>vs {o.name} <span class="score">{o.wins}-{o.sets - o.wins}</span> <span aria-hidden="true">→</span></a>
+      <a class="navlink" href={`/h2h/${p.player_id}/${o.player_id}`} title={`Head-to-head with ${o.name} (${o.wins}-${o.sets - o.wins} in sets). Score: games in the last set`}>vs {o.name} <span class="score">{o.last_games_won == null ? `${o.wins}-${o.sets - o.wins}` : `${o.last_games_won}-${o.last_games_lost}`}</span> <span aria-hidden="true">→</span></a>
     {/each}
   </nav>
 
@@ -78,8 +82,8 @@
     <p class="muted small">Share of the damage they took that the analyzer could place, averaged over their sets; super damage and unclear hits are left out. Hover a slice or a row.</p>
   {/if}
 
-  <h2>Strengths and weaknesses</h2>
-  {#if pc}<p class="muted small">All characters.</p>{/if}
+  <h2>Strengths and weaknesses{pc && charWin(p) ? ` on ${pc.character}` : ''}</h2>
+  {#if pc && !charWin(p)}<p class="muted small">All characters (this snapshot has no per-character strengths yet).</p>{/if}
   {@const hw = winOf(p)}
   <div class="filters seg" role="group" aria-label="Window">
     {#each WINDOWS as [k, l]}<button class:active={win === k} aria-pressed={win === k} onclick={() => (win = k)}>{l}</button>{/each}

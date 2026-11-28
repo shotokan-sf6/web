@@ -41,13 +41,15 @@ Excluded from the snapshot: local file paths (`games.capture_file`), dashboard l
 ## 3. Derived tables (built at publish)
 
 ### Player
-- **`player_character`** (schema 1.2): one row per player per character: sets and games won-lost, per-game stats (from the source's `game_stats`, or whole-set stats for older sets) and spectra on that character.
+- **`player_character`** (schema 1.2): one row per player per character: sets and games won-lost, per-game stats (from the source's `game_stats`, or whole-set stats for older sets) and spectra on that character. Since 2026-11-28 `per_game_json.taken_share` holds the damage-taken pie on that character (`[[lens, pct], ...]`, top 5 plus Other) and each axis in `spectra_json` carries `mean_win`, `n_win`, `mean_loss`, `n_loss` and `sd_all` (won vs lost sets on that character).
 - **`player_profile`**: one row per player.
   - Modal archetype, lean and confidence.
   - Spectra means and spread per axis.
   - Record in sets and games, characters played.
   - Per-game rates (throws, techs, anti-airs, counter hits, raw Drive Rushes, burnouts, after-block and wake-up attack %), plus the anti-air rate (`jump_ins_anti_aired` / `jump_ins_free`) and whiff-punish rate (`whiff_punishes` / `whiff_chances`) from set_stats.
-  - Top strengths and leaks (as `profiles_from_db.py` builds them today); schema 1.3 adds `habit_windows_json` with the same over the last 10 sets, the last 7 days and all time.
+  - Top strengths and leaks (as `profiles_from_db.py` builds them today); schema 1.3 adds `habit_windows_json` with the same over the last 10 sets, the last 7 days and all time; since 2026-11-28 its `by_character` key holds those windows per character (players with more than one).
+  - `per_game_json.taken_share` (2026-11-28): damage taken by situation for the profile's pie, top 5 lenses plus Other, scaled to 100% ("Unclear / super" left out).
+  - `summary`: a generated paragraph (archetype, lean, opponents, extreme spectra); kept in the API, not shown on the page since 2026-11-28.
   - MR band at their latest set.
 - **`player_archetype_history`**: one row per player per set.
   - The archetype read, result, MR band, opponent's archetype, character.
