@@ -1,10 +1,11 @@
 <script lang="ts">
   // Badge for a player flag (player_flags): "admin" = a pig face + "Boss Hog" (the site admin); "notable" = ★ Notable player; "azfgc" = Arizona state flag + AZFGC;
-  // country codes (jp, kr, no, gb, us) = that country's flag + its name. Flags are drawn as SVG because flag emoji
+  // country codes (fr, jp, kr, no, gb, us) = that country's flag + its name. Flags are drawn as SVG because flag emoji
   // don't render on Windows. compact = icon only (player lists).
   let { flag, compact = false }: { flag: { flag: string; label: string; note?: string | null }; compact?: boolean } = $props();
 
   const COUNTRIES: Record<string, { name: string; bg: string; who: string }> = {
+    fr: { name: 'France', bg: '#002654', who: 'French player' },
     jp: { name: 'Japan', bg: '#BC002D', who: 'Japanese player' },
     kr: { name: 'South Korea', bg: '#0047A0', who: 'South Korean player' },
     no: { name: 'Norway', bg: '#BA0C2F', who: 'Norwegian player' },
@@ -52,7 +53,9 @@
     <svg viewBox="0 0 30 20" width={compact ? 18 : 21} height={compact ? 12 : 14} role="img" aria-label={`${country.name} flag`}>
       <clipPath id={`clip-${flag.flag}`}><rect width="30" height="20" rx="1.5" /></clipPath>
       <g clip-path={`url(#clip-${flag.flag})`}>
-        {#if flag.flag === 'jp'}
+        {#if flag.flag === 'fr'}
+          <rect width="10" height="20" fill="#002654" /><rect x="10" width="10" height="20" fill="#fff" /><rect x="20" width="10" height="20" fill="#CE1126" />
+        {:else if flag.flag === 'jp'}
           <rect width="30" height="20" fill="#fff" />
           <circle cx="15" cy="10" r="6" fill="#BC002D" />
         {:else if flag.flag === 'kr'}

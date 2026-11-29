@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-29 (France flag)
+- Player badges: a **France** flag (flag `fr`), drawn like the other country flags; API label "France".
+
 ## 2026-11-28 (players list: CFN ID)
 - Players list: a **CFN ID** column next to the player name.
 
