@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-28 (players list: CFN ID)
+- Players list: a **CFN ID** column next to the player name.
+
 ## 2026-11-28 (corner time in seconds, short whiffs)
 - Set page, Whiff punishing: rows renamed to Reactable whiff-punish chances / Reactable chances converted / Reactable conversion rate; own whiffs replaced by **Opponent whiffs (<15f recovery)** in reach and the share of them **converted** (new set_stats `whiff_short_chances` / `whiff_short_punishes` from the tools, backfilled for older sets).
 - Set page, Neutral / Footsies, Space: time cornering the opponent in seconds (per game on All games) as well as the share of live time.
