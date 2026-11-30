@@ -48,7 +48,7 @@ Excluded from the snapshot: local file paths (`games.capture_file`), dashboard l
   - Modal archetype, lean and confidence.
   - Spectra means and spread per axis.
   - Record in sets and games, characters played.
-  - Per-game rates (throws, techs, anti-airs, counter hits, raw Drive Rushes, burnouts, after-block and wake-up attack %), plus the anti-air rate (`jump_ins_anti_aired` / `jump_ins_free`) and whiff-punish rate (`whiff_punishes` / `whiff_chances`) from set_stats.
+  - Per-game rates (throws, techs, anti-airs, counter hits, raw Drive Rushes, burnouts, after-block and wake-up attack %), plus the anti-air rate (`jump_ins_anti_aired` / `jump_ins_free`) and whiff-punish rate (`whiff_punishes` / `whiff_chances`) from set_stats, and since 2026-11-30 `lethal_pct` / `lethal_chances` / `lethals_converted` from `lethal_chances` (by the attacker's character in each game, so per-character rows split a character swap).
   - Top strengths and leaks (as `profiles_from_db.py` builds them today); schema 1.3 adds `habit_windows_json` with the same over the last 10 sets, the last 7 days and all time; since 2026-11-28 its `by_character` key holds those windows per character (players with more than one).
   - `per_game_json.windows` (2026-11-28): the per-game numbers and damage pie over `recent10` (last 10 sets) and `last7` (the 7 days before the publish); `player_character.per_game_json.windows` has the same per character.
   - `per_game_json.taken_share` (2026-11-28): damage taken by situation for the profile's pie, top 5 lenses plus Other, scaled to 100% ("Unclear / super" left out).

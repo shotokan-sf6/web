@@ -4,7 +4,7 @@ Aggregates every set a player is in. Sentences are built from the numbers only (
 the tools repo's profiles_from_db.py)."""
 import collections, datetime, json, re, statistics
 from common import AXES, ENDS, spectrum_label, confidence_for, split_chars
-from .player_character import taken_pie, per_game_for, recent_windows
+from .player_character import taken_pie, per_game_for, recent_windows, lethal_counts, lethal_fields
 
 RULES = {
     ("Temperament (defense)", 1): "they act on reversal timing after blocking and on wake-up: frame trap and meaty them, and block-then-punish their reversal",
@@ -76,6 +76,7 @@ def build(con, cfg):
                         perfect_parries=pg("perfect_parries"), after_block_attack_pct=ab, wake_up_attack_pct=wu,
                         anti_air_pct=pct("jump_ins_anti_aired", "jump_ins_free"), jump_ins_free=int(st.get("jump_ins_free", 0)),
                         whiff_punish_pct=pct("whiff_punishes", "whiff_chances"), whiff_chances=int(st.get("whiff_chances", 0)), games=int(games))
+        per_game.update(lethal_fields(lethal_counts(con, pid, keys).values()))
 
         # what opponents did to them
         os_ = collections.defaultdict(float)

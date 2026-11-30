@@ -50,9 +50,32 @@ def per_game_for(con, pid, sets, character=None, has_gs=True):
               anti_air_pct=pct("jump_ins_anti_aired", "jump_ins_free"), jump_ins_free=int(m.get("jump_ins_free", 0)),
               whiff_punish_pct=pct("whiff_punishes", "whiff_chances"), whiff_chances=int(m.get("whiff_chances", 0)), games=int(g),
               sets=len(sets), first=sets[0]["played_date"], last=sets[-1]["played_date"])
+    pg.update(lethal_fields(lethal_counts(con, pid, keys, character).values()))
     pie = taken_pie(share)
     if pie: pg["taken_share"] = pie
     return pg
+
+
+def lethal_counts(con, pid=None, keys=None, character=None):
+    """{(player_id, character): [lethal chances, converted]} from lethal_chances (combos where a library route would have
+    killed, or that killed; 2026-11-30), by the attacker's character in that game. Empty when the table is missing."""
+    if not _has(con, "lethal_chances"): return {}
+    sql = """select l.attacker_id, h.attacker_char, count(*), sum(l.converted) from lethal_chances l join hits h using (hit_id)
+             where 1=1"""
+    args = []
+    if pid is not None: sql += " and l.attacker_id=?"; args.append(pid)
+    if keys is not None: sql += f" and l.set_key in ({','.join('?' * len(keys))})"; args += list(keys)
+    if character: sql += " and h.attacker_char=?"; args.append(character)
+    out = collections.defaultdict(lambda: [0, 0])
+    for a, ch, n, c in con.execute(sql + " group by 1, 2", args):
+        out[(a, ch)][0] += n; out[(a, ch)][1] += c or 0
+    return out
+
+
+def lethal_fields(counts):
+    """lethal_pct / lethal_chances / lethals_converted for a [chances, converted] pair (summed over keys)."""
+    n = sum(v[0] for v in counts); c = sum(v[1] for v in counts)
+    return dict(lethal_pct=round(100 * c / n) if n else None, lethal_chances=int(n), lethals_converted=int(c))
 
 
 def recent_windows(sets, today):
@@ -126,6 +149,7 @@ def build(con, cfg):
         if k != "Unclear / super":
             for ch in split_chars(r["character"]): share[(r["player_id"], ch)][k].append(r["value"])
     keys = set(g_n) | set(sets_n)
+    lethal = lethal_counts(con)
     n = 0
     for key in sorted(keys, key=lambda k: (k[0], -g_n[k])):
         pid, ch = key
@@ -135,6 +159,7 @@ def build(con, cfg):
         pg.update(after_block_attack_pct=pct("after_block_attack", "after_block_n"), wake_up_attack_pct=pct("wake_up_attack", "wake_up_n"),
                   anti_air_pct=pct("jump_ins_anti_aired", "jump_ins_free"), jump_ins_free=int(m.get("jump_ins_free", 0)),
                   whiff_punish_pct=pct("whiff_punishes", "whiff_chances"), whiff_chances=int(m.get("whiff_chances", 0)), games=int(gms))
+        pg.update(lethal_fields([lethal[key]] if key in lethal else []))
         pie = taken_pie(share[key])
         if pie: pg["taken_share"] = pie
         pg["windows"] = {k: per_game_for(con, pid, v, ch, has_gs) for k, v in recent_windows(ordered[key], today).items()}

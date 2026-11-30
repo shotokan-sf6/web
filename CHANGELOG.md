@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-30 (player page: lethals converted)
+- Player page, Per game average: a **Lethals converted** tile (rate, with converted of chances), all time, last 10 sets and last 7 days, and per character (from `lethal_chances`, by the attacker's character in each game). Built at publish into `per_game_json` (`lethal_pct`, `lethal_chances`, `lethals_converted`); older snapshots show a dash.
+
 ## 2026-11-30 (missed lethals, schema 1.5)
 - Snapshot schema 1.5: `lethal_chances` copied from sf6.db (optional table; merged player ids follow it). `GET /api/v1/sets/{key}` returns `lethal_chances`.
 - Set Offense page: **Missed lethals** table (route taken vs the cheapest route that would have killed), following the game filter.
