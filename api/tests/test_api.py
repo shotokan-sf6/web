@@ -181,3 +181,12 @@ def test_replay_lookup(client):
     r = client.get(f"/api/v1/replays/{first.lower()}").json()["data"]
     assert r["set_key"] == key and r["replay_id"] == first
     assert client.get("/api/v1/replays/NOTAREPLAY").status_code == 404
+
+
+def test_reports_endpoints(client):
+    # the demo publish has no reports_dir: an empty list, and 404 for any id
+    r = client.get("/api/v1/reports").json()
+    assert r["data"] == []
+    assert client.get("/api/v1/reports", params={"player": 1}).json()["data"] == []
+    assert client.get("/api/v1/reports/nope").status_code == 404
+    assert client.get("/api/v1/reports/nope/html").status_code == 404

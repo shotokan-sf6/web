@@ -1,8 +1,13 @@
 <script lang="ts">
   import { page } from '$app/state';
   import SearchBox from './SearchBox.svelte';
+  import { onMount } from 'svelte';
+  import { api } from '$lib/api';
 
-  const links = [
+  // Reports only show up when the snapshot carries some (publish config reports_dir; none on a public build without it)
+  let hasReports = $state(false);
+  onMount(async () => { try { hasReports = (await api('/reports')).data.length > 0; } catch { /* older API: no reports */ } });
+  const base = [
     { href: '/players', label: 'Players' },
     { href: '/sets', label: 'Sets' },
     { href: '/analysis/mr-bands', label: 'Stats by MR' },
@@ -12,6 +17,7 @@
     { href: '/analysis/observations', label: 'Observations' },
     { href: '/about', label: 'About' }
   ];
+  let links = $derived(hasReports ? [...base.slice(0, -1), { href: '/reports', label: 'Reports' }, base[base.length - 1]] : base);
   // publish the header's height as --nav-h, so sticky page bars (filters, tables of contents) sit right under it
   let navH = $state(0);
   $effect(() => { if (navH) document.documentElement.style.setProperty('--nav-h', `${navH}px`); });

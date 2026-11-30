@@ -3,6 +3,7 @@
     "local name": "CFN name it belongs to"
   },
   "observations_dir": "observations",
+  "reports_dir": "reports",
   "anonymize": false,
   "phases": [
     {

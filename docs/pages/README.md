@@ -15,6 +15,7 @@ One spec per view. Each maps to one API router (`api/app/routers/`) and one fron
 | [Stats by MR](mr-bands.md) | `/analysis/mr-bands` | `/api/v1/analysis/mr-bands` |
 | [What winning players do](traits.md) | `/analysis/traits` | `/api/v1/analysis/traits` |
 | [Observations](observations.md) | `/analysis/observations` | `/api/v1/analysis/observations` |
+| [Reports](reports.md) (in the nav only when the snapshot has reports) | `/reports`, `/reports/{id}` | `/api/v1/reports` |
 | [Archetypes](archetype-predictions.md) | `/analysis/archetypes` (old path redirects) | `/api/v1/analysis/archetypes` |
 | [About SHOTOKAN](about.md) | `/about` | none (static text) |
 

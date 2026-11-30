@@ -51,3 +51,7 @@ CREATE TABLE predictions (
 
 CREATE TABLE observations (
   obs_id TEXT PRIMARY KEY, written_at TEXT, topic TEXT, title TEXT, body TEXT, evidence_json TEXT, supersedes TEXT);
+
+-- 1.4: standalone HTML reports from the publish config's reports_dir (publish/derive/reports.py); empty without one
+CREATE TABLE reports (
+  report_id TEXT PRIMARY KEY, written_at TEXT, title TEXT, summary TEXT, players_json TEXT, html TEXT);

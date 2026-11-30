@@ -65,7 +65,7 @@ python -m pytest -q api/tests                                                   
 
 Sets the tools mark `excluded` (e.g. 1v1me betting matches) are left out of the snapshot, and flagged players (`player_flags`) get a profile badge.
 
-**Publish config** (optional, keep it outside the repo, see `publish/publish.example.json`): `merge` folds a name used in local matches into the CFN player it belongs to (e.g. a local "shog" into ".shog"); `observations_dir` points at your observation notes (relative to the config file, or absolute; leave it out and the Observations page is empty); `anonymize` replaces opponent names with aliases.
+**Publish config** (optional, keep it outside the repo, see `publish/publish.example.json`): `merge` folds a name used in local matches into the CFN player it belongs to (e.g. a local "shog" into ".shog"); `observations_dir` points at your observation notes (relative to the config file, or absolute; leave it out and the Observations page is empty); `reports_dir` points at a folder of standalone HTML reports (leave it out and there's no Reports page, see `docs/pages/reports.md`); `anonymize` replaces opponent names with aliases.
 
 ## What the site does
 

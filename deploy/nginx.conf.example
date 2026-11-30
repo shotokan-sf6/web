@@ -25,6 +25,11 @@ server {
     location /healthz { proxy_pass http://127.0.0.1:8100; auth_basic off; }
     location / { try_files $uri /index.html; }
 
+    # Reports (docs/pages/reports.md) are as visible as the rest of the site. For a public site with group-only reports, run a
+    # second container on another port with a snapshot published from a config that has reports_dir, and give it its own
+    # server block (e.g. server_name group.shotokan.example;) with its own auth_basic file. Don't put a login on /api/v1/reports
+    # alone on the public host: the nav checks for reports on every page and would show visitors a login prompt.
+
     # Option B (Docker): the container serves everything; replace the four locations above with
     # location / { proxy_pass http://127.0.0.1:8100; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto $scheme; }
 }

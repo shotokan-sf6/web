@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-30 (reports)
+- **Reports** (`/reports`, `/reports/{id}`): standalone HTML write-ups, e.g. coaching reports for a training group, shipped in the snapshot from the publish config's new `reports_dir` and never stored in the repo. Each report shows in a sandboxed frame sized to its content; the list shows date, players, title and summary; player pages link the reports that cover them. The nav shows Reports only when the snapshot has some.
+- Publish: `publish/derive/reports.py` reads `<title>` and `shotokan-date` / `shotokan-players` / `shotokan-summary` / `shotokan-id` meta tags, links player names to players, skips files with scripts, event handlers, external resources or embeds, and skips everything when anonymizing. Schema **1.4** (`reports` table); the API returns an empty list for older snapshots.
+- API: `GET /api/v1/reports[?player=ID]`, `/reports/{id}`, `/reports/{id}/html` (served with a no-script, no-network Content-Security-Policy).
+- Docs: `docs/pages/reports.md` (including how to keep reports group-only on a public site); tests in `api/tests/test_reports.py`.
+
 ## 2026-11-29 (France flag)
 - Player badges: a **France** flag (flag `fr`), drawn like the other country flags; API label "France".
 

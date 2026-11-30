@@ -3,7 +3,7 @@
   python publish.py --source sf6.db --out ./data            build + validate + swap into ./data/current.db
   python publish.py --source sf6.db --target user@host:/srv/shotokan/data   ... + upload over SSH and swap remotely
   python publish.py --source sf6.db --dry-run               build + validate only
-  options: --config publish.json  (merge local names into CFN players, observations dir, anonymize)
+  options: --config publish.json  (merge local names into CFN players, observations dir, reports dir, anonymize)
 
 Nothing here holds credentials: uploads use your SSH key/agent.
 """
@@ -198,14 +198,15 @@ def main(argv=None):
     ap.add_argument("--source", required=True)
     ap.add_argument("--out", help="data folder to install into (creates snapshots/ and current.db)")
     ap.add_argument("--target", help="user@host:/srv/shotokan/data to upload to")
-    ap.add_argument("--config", help="JSON: {merge: {local: canonical}, observations_dir, anonymize}")
+    ap.add_argument("--config", help="JSON: {merge: {local: canonical}, observations_dir, reports_dir, anonymize}")
     ap.add_argument("--anonymize", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     cfg = json.load(open(a.config)) if a.config else {}
     if a.anonymize: cfg["anonymize"] = True
-    if cfg.get("observations_dir") and a.config:
-        cfg["observations_dir"] = os.path.join(os.path.dirname(os.path.abspath(a.config)), cfg["observations_dir"])
+    for k in ("observations_dir", "reports_dir"):   # relative to the config file (absolute paths pass through)
+        if cfg.get(k) and a.config:
+            cfg[k] = os.path.join(os.path.dirname(os.path.abspath(a.config)), cfg[k])
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     work = os.path.join(HERE, "out"); os.makedirs(work, exist_ok=True)
     snap = os.path.join(work, f"shotokan_web-{stamp}.db")

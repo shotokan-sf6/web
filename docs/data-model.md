@@ -37,6 +37,7 @@ Excluded from the snapshot: local file paths (`games.capture_file`), dashboard l
 | `sets.event` / `sets.context` | sets | Ranked, casual, local, tournament. `ranked` and `note` cover this loosely today; a clean enum makes filters reliable. |
 | `predictions` as a table | new | Today predictions live in `review_docs` (dataset `prediction`). A proper table (set, player, predicted winner/score/archetype, confidence, written_at, graded outcome) makes accuracy tracking easy. |
 | `observations` | new | Dated notes for the Observations page (see below). |
+| `reports` | new (1.4) | Standalone HTML reports from the publish config's `reports_dir` (see below). |
 
 ## 3. Derived tables (built at publish)
 
@@ -90,6 +91,7 @@ Excluded from the snapshot: local file paths (`games.capture_file`), dashboard l
 ### Meta
 - **`snapshot_meta`**: `snapshot_id`, `built_at`, tool versions (analyzer, spectra, profile builder), band definitions, weights.
 - **`observations`**: `obs_id`, `written_at`, `topic` (winning / struggling / model change / other), `title`, `body` (markdown), `evidence` (links to sets or players), `supersedes` (an earlier observation it revises).
+- **`reports`** (schema 1.4): `report_id` (the URL id), `written_at`, `title`, `summary`, `players_json` (`[{name, player_id or null}]`), `html` (the whole self-contained page). Loaded by `publish/derive/reports.py`; see `docs/pages/reports.md`.
 
 ## Keys and identity
 - Players are keyed by `player_id` (local) and, when known, `cfn_id`. Local matches (no CFN) use the name given at review time. A later merge tool can link a local name to a CFN ID.
