@@ -72,6 +72,12 @@ LABELS = {"Space": ("Gives ground", "Leans to giving ground", "Even", "Leans to 
           "Cash-in": ("Speculative", "Leans speculative", "Mixed", "Leans to cashing in", "Cashes in")}
 
 
+def split_chars(label):
+    """A set's character label -> the characters in it. A set with a character swap is stored as "Cammy / Mai";
+    it counts as a set on each character, so player pages never list the combination as a character of its own."""
+    return [c.strip() for c in (label or "").split(" / ") if c.strip()]
+
+
 def spectrum_label(axis, s):
     if axis in LABELS: return LABELS[axis][s - 1]
     l, r = ENDS[axis]

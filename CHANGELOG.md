@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-30 (character swap sets)
+- A set with a character swap (stored as e.g. "Cammy / Mai") now counts as a set on each of its characters instead of a character of its own: the Players list, player header and summary, the per-character rows and filters (record, windows, spectra, damage pie) and the Archetypes page's top characters no longer show the combination. Per-game stats were already split by each game's character. The set page still shows the set as "Cammy / Mai".
+- Player Sets filter by character also finds swap sets (filtering on Mai includes a "Cammy / Mai" set).
+- `publish/common.py split_chars()`; test in `api/tests/test_api.py`.
+
 ## 2026-11-30 (tests: ten spectra)
 - Tests and demo data follow the real spectra axis list: `publish/demo/make_demo.py` and `api/tests/test_api.py` read `AXES` from `publish/common.py` instead of a hard-coded list of eight, so the demo fills Space and Cash-in and the three tests that expected eight axes pass again (22 of 22).
 

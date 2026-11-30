@@ -45,7 +45,7 @@ def archetypes(band=None, context="all"):
     for a in MAIN:
         xs = by.get(a, [])
         dec = [p for p in xs if p["won"] is not None]
-        chars = Counter(p["character"] for p in xs if p["character"])
+        chars = Counter(c.strip() for p in xs if p["character"] for c in p["character"].split(" / "))   # a swap set counts for each character
         # count each lean tag ("Drive Rush pressure, stays grounded" counts both); "no strong lean" is left out
         leans = Counter(_tag(x) for p in xs if p["lean"] for x in p["lean"].split(", ") if x.strip() and x.strip() != "no strong lean")
         summary.append({

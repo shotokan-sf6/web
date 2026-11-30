@@ -2,9 +2,10 @@
 
 Per-game stats come from game_stats (one row per game, with that game's character), so a mid-set character switch
 is split correctly. Sets ingested before game_stats existed fall back to their whole-set stats, counted under the
-set's character (stats_source 'sets'). Spectra are per set, so they go to the set's character."""
+set's character (stats_source 'sets'). Spectra are per set, so they go to the set's character. A set with a character
+swap ("Cammy / Mai") counts as a set on each of its characters, so no combined row appears (2026-11-30)."""
 import collections, datetime, json, statistics
-from common import AXES, ENDS, spectrum_label
+from common import AXES, ENDS, spectrum_label, split_chars
 
 PG = ("throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries")
 
@@ -92,11 +93,11 @@ def build(con, cfg):
     ordered = collections.defaultdict(list); today = datetime.date.today()
     for r in con.execute("""select ps.set_key, ps.player_id, ps.character, ps.played_date, ps.games_won, ps.games_lost from player_set ps
                             order by ps.played_date, (select min(g.played_time) from games g where g.set_key = ps.set_key), ps.set_key"""):
-        if r["character"]: ordered[(r["player_id"], r["character"])].append(r)
+        for ch in split_chars(r["character"]): ordered[(r["player_id"], ch)].append(r)   # a swap set counts for each character
     for s in ps:
         if (s["set_key"], s["player_id"]) in covered or not s["character"]:
             continue
-        key = (s["player_id"], s["character"])
+        key = (s["player_id"], split_chars(s["character"])[0])   # whole-set stats can't be split: the set's first character
         for r in con.execute("select metric, value from set_stats where set_key=? and player_id=?", (s["set_key"], s["player_id"])):
             if r["metric"] == "games":
                 st_games[key] += r["value"] or 0
@@ -106,23 +107,24 @@ def build(con, cfg):
     # sets and spectra under the set's character
     sets_n, sets_w = collections.Counter(), collections.Counter(); sp = collections.defaultdict(lambda: collections.defaultdict(list))
     for s in ps:
-        if not s["character"]:
-            continue
-        key = (s["player_id"], s["character"])
-        sets_n[key] += 1; sets_w[key] += int(s["won"] or 0)
+        for ch in split_chars(s["character"]):
+            key = (s["player_id"], ch)
+            sets_n[key] += 1; sets_w[key] += int(s["won"] or 0)
     spw = collections.defaultdict(lambda: collections.defaultdict(list)); spl = collections.defaultdict(lambda: collections.defaultdict(list))
     for r in con.execute("""select sp.player_id, ps.character, ps.won, sp.axis, sp.score from spectra sp
                             join player_set ps on ps.set_key = sp.set_key and ps.player_id = sp.player_id where sp.score is not null"""):
-        key = (r["player_id"], r["character"])
-        sp[key][r["axis"]].append(r["score"])
-        if r["won"] is not None:   # unfinished sets count in the overall spectra only
-            (spw if r["won"] else spl)[key][r["axis"]].append(r["score"])
+        for ch in split_chars(r["character"]):
+            key = (r["player_id"], ch)
+            sp[key][r["axis"]].append(r["score"])
+            if r["won"] is not None:   # unfinished sets count in the overall spectra only
+                (spw if r["won"] else spl)[key][r["axis"]].append(r["score"])
     # damage taken by situation under the set's character (the page's pie): mean of each set's shares
     share = collections.defaultdict(lambda: collections.defaultdict(list))
     for r in con.execute("""select ss.player_id, ps.character, ss.metric, ss.value from set_stats ss
                             join player_set ps on ps.set_key = ss.set_key and ps.player_id = ss.player_id where ss.metric like 'taken_share:%'"""):
         k = r["metric"].split(": ", 1)[1]
-        if k != "Unclear / super" and r["character"]: share[(r["player_id"], r["character"])][k].append(r["value"])
+        if k != "Unclear / super":
+            for ch in split_chars(r["character"]): share[(r["player_id"], ch)][k].append(r["value"])
     keys = set(g_n) | set(sets_n)
     n = 0
     for key in sorted(keys, key=lambda k: (k[0], -g_n[k])):

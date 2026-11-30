@@ -81,7 +81,8 @@ def archetypes(pid):
     }
 
 
-SET_FILTERS = {"opponent": "ps.opp_id = :opponent", "character": "ps.character = :character", "review": "ps.review = :review",
+SET_FILTERS = {"opponent": "ps.opp_id = :opponent", "character": "(' / ' || ps.character || ' / ') like ('% / ' || :character || ' / %')",   # also a swap set "Cammy / Mai"
+               "review": "ps.review = :review",
                "context": "ps.context = :context", "band": "ps.band = :band", "date_from": "ps.played_date >= :date_from",
                "date_to": "ps.played_date <= :date_to"}
 

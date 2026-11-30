@@ -1,6 +1,6 @@
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "publish"))
-from common import AXES   # spectra axes the publish step writes (10 since Space and Cash-in)
+from common import AXES, split_chars   # spectra axes the publish step writes (10 since Space and Cash-in)
 
 
 def test_health(client):
@@ -195,3 +195,9 @@ def test_reports_endpoints(client):
     assert client.get("/api/v1/reports", params={"player": 1}).json()["data"] == []
     assert client.get("/api/v1/reports/nope").status_code == 404
     assert client.get("/api/v1/reports/nope/html").status_code == 404
+
+
+def test_split_chars():
+    # a set with a character swap is stored as "Cammy / Mai" and counts as a set on each character
+    assert split_chars("Cammy / Mai") == ["Cammy", "Mai"]
+    assert split_chars("Ryu") == ["Ryu"] and split_chars(None) == [] and split_chars("") == []
