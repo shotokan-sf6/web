@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-30 (missed lethals, schema 1.5)
+- Snapshot schema 1.5: `lethal_chances` copied from sf6.db (optional table; merged player ids follow it). `GET /api/v1/sets/{key}` returns `lethal_chances`.
+- Set Offense page: **Missed lethals** table (route taken vs the cheapest route that would have killed), following the game filter.
+- Docs: data model (lethal_chances, burnout events), analysis methods (lethal conversion, burnout recount), set detail, traits and MR bands pages.
+
 ## 2026-11-30 (lethal conversion)
 - Set Offense page: lethal chances, lethals converted and the conversion rate per player (set_stats from the tools' lethal check). Traits and MR bands: "Lethal chances converted".
 

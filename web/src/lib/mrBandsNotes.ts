@@ -22,6 +22,11 @@ export const NOTES: Note[] = [
     body: 'Throws landed sit at about 1.4-1.6 a game below 1800, then rise to 1.8 at 1800-1999 and 2.7 at 2000+, the biggest jump between any two neighbouring bands. About 12-14% of damage comes from oki in every ranked band from 1400 up, and counter hits stay near 5 a game. Higher bands don\'t get more knockdowns; they get more from the throw.'
   },
   {
+    topic: 'Offense, pressure and oki',
+    title: 'Lethal conversion steps up at 1800',
+    body: 'Added 30 Nov 2026. Lethal chances (a combo where a route the character has landed would have killed, within the Drive and super the player had) convert 80% at 1400-1599 and 79% at 1600-1799, then 87% at both 1800-1999 and 2000+ (attacker MR in that game; all set types). Counter hits are the chances dropped most (79%, against 88% after a clean hit). See obs-0048.'
+  },
+  {
     topic: 'Neutral',
     title: 'Whiff punishing climbs with every band; anti-airs only at 2000+',
     body: 'Added 28 Nov 2026 (548 ranked player-sets). The share of whiff-punish chances converted (a whiffed normal or throw with 15+ frames of recovery, in reach, while free) goes 38% at 1400-1599, 44-46% at 1600-1799, 53% at 1800-1999 and 61% at 2000+. The anti-air rate on jump-ins a player was free to answer stays at 28-38% below 2000 and jumps to 47% at 2000+, where jump-ins that hit a free player fall to 0.13 a game (0.28-0.41 below) and their own whiffs punished to 1.25 a game (1.45-1.87 below). See obs-0040.'

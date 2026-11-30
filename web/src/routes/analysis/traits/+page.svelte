@@ -63,7 +63,7 @@
   </div>
 
   <h2 id="stands-out">What stands out</h2>
-  <p class="muted small">Newest measures (28 Nov 2026): the anti-air rate on jump-ins a player was free to answer, whiff-punish chances converted, and own whiffs punished. What they show so far: <a href="/analysis/observations#obs-0040">obs-0040</a>.</p>
+  <p class="muted small">Newest measures (28 Nov 2026): the anti-air rate on jump-ins a player was free to answer, whiff-punish chances converted, and own whiffs punished. What they show so far: <a href="/analysis/observations#obs-0040">obs-0040</a>. Added 30 Nov 2026: lethal chances converted (<a href="/analysis/observations#obs-0048">obs-0048</a>), and burnouts recounted (<a href="/analysis/observations#obs-0047">obs-0047</a>).</p>
   {#if !top.length}<div class="notice">No stat separates winners from losers clearly yet. More sets will sharpen this.</div>{/if}
   <div class="grid">
     {#each top as t}

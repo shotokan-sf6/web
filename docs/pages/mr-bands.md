@@ -14,6 +14,7 @@ How players differ by MR band. Named "MR bands" until 2026-11-26. Bands are defi
   - Offense, pressure and oki: throws, counter hits and punish counters per game; share of damage dealt in neutral, pressure, oki and punishes.
   - Defense: anti-airs, throw techs and perfect parries per game; hold-block and press rates after blocking and on wake-up; close punish windows punished; jump-ins anti-aired and stopped when the player was free to anti-air (%), and jump-ins that hit or were blocked while free, per game (since 2026-11-27); damage taken per round.
   - Neutral (since 2026-11-27): whiff-punish chances converted (%) and own whiffs punished per game.
+  - Offense (since 2026-11-30): lethal chances converted (%); 79-80% below 1800, 87% from 1800 up (obs-0048).
 - **Charts** (2026-11-28): every band table has a **Low → high MR** column: a trend line of the row's band means from low MR to high (hollow markers: bands under the threshold; hover a marker for its value). Biggest differences has a bar per row from the middle (right is up, left is down, scaled to the biggest change shown).
 - **Table of contents** (2026-11-28) on the left: Return to top, What changes with MR, Biggest differences, each table group, Damage taken, Spectra, Archetype mix.
 - **Damage taken by lens:** share of damage taken by how it was taken. Until 2026-11-28 the analyzer only kept lenses for the reviewed (focus) player; it now keeps them for both, and older sets were backfilled from their captures (`tools/lens_backfill.py`), so every player-set with a capture counts.

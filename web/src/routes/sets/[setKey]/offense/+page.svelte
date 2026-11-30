@@ -15,7 +15,7 @@
   let key = $derived($page.params.setKey);
   let data = $derived(api(`/sets/${key}`));
   let game = $derived($page.url.searchParams.get('game') ?? '');
-  const TOC: [string, string][] = [['top', 'Return to top'], ['dealt', 'Damage dealt'], ['offense', 'Offense'], ['punish', 'Punishes'],
+  const TOC: [string, string][] = [['top', 'Return to top'], ['dealt', 'Damage dealt'], ['offense', 'Offense'], ['lethals', 'Lethals'], ['punish', 'Punishes'],
     ['after-block', 'After blocking'], ['wake-up', 'On wake-up'], ['defense', 'Defense']];
   const SIT = ['neutral', 'pressure', 'oki', 'punish', 'defense'];
   const SIT_L = ['Neutral', 'Pressure', 'Oki', 'Punish', 'Defense', 'Other'];
@@ -27,6 +27,11 @@
   // after blocking / on wake-up: the first thing they did, as shares of the situations seen
   const OPT = ['attack', 'hold', 'jump', 'parry'];
   const OPT_L = ['Attacked', 'Held block', 'Jumped', 'Parried', 'Other'];
+  // lethal check (tools: lethal_check.py): combos where a library route would have killed
+  const lethals = (d: any): any[] => d.lethal_chances ?? [];
+  const missedLethals = (d: any) => lethals(d).filter((x: any) => !x.converted);
+  const playerName = (d: any, id: number) => d.players.find((p: any) => p.player_id === id)?.name ?? '?';
+  const gameNo = (d0: any, rid: string) => d0.games.find((g: any) => g.replay_id === rid)?.game_no;
   const optValues = (p: any, pre: string) => {
     const n = st(p, `${pre}_n`) ?? 0, xs = OPT.map((k) => st(p, `${pre}_${k}`) ?? 0);
     return [...xs, Math.max(0, n - xs.reduce((s, v) => s + v, 0))];
@@ -74,6 +79,29 @@
       ]} />
     </div>
   </div>
+
+  <h2 id="lethals">Missed lethals</h2>
+  {#if !lethals(d).length}<p class="muted">No lethal chances recorded for {d.game ? 'this game' : 'this set'}{d0.lethal_chances?.length ? '' : ' (reviewed before the lethal check, or none found)'}.</p>
+  {:else if !missedLethals(d).length}<p class="muted">Every lethal chance was converted ({lethals(d).length} of {lethals(d).length}).</p>
+  {:else}
+    <div class="wrap card" style="padding:0"><table class="small">
+      <thead><tr><th>When</th><th>Player</th><th class="n">Opp. life</th><th class="n">Drive / super</th><th>Route taken</th><th>Route that would have killed</th><th>Confidence</th></tr></thead>
+      <tbody>
+      {#each missedLethals(d) as x}
+        <tr>
+          <td>G{gameNo(d0, x.replay_id)} R{x.round} @{x.round_timer}</td>
+          <td>{playerName(d, x.attacker_id)}</td>
+          <td class="n">{int(x.victim_hp)}</td>
+          <td class="n">{x.drive_before?.toFixed(1)} / {Math.floor(x.super_before ?? 0)}</td>
+          <td>{x.route_taken} <span class="muted">({int(x.damage)}, {x.hit_kind}, {x.position})</span></td>
+          <td>{x.lethal_route} <span class="muted">({int(x.lethal_route_damage)} typical)</span></td>
+          <td>{x.confidence}</td>
+        </tr>
+      {/each}
+      </tbody>
+    </table></div>
+    <p class="muted small">A lethal chance is a combo where a route this character has landed (same starter, position and range, within the Drive and super the player had) typically does at least the opponent's remaining life. The route shown is the cheapest one that kills. "Likely" means that route hasn't killed in the database yet, or its damage comes from one combo.</p>
+  {/if}
 
   <div class="grid pair">
     <div>

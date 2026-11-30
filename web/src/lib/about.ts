@@ -9,7 +9,7 @@ export const ABOUT: AboutItem[] = [
  {
   "section": "SHOTOKAN as a model",
   "title": "What it measures, and what it can't",
-  "body": "It measures exactly: damage, hit types, counter hits, anti-airs, throws, techs, Drive spent and lost, timings after blocking and on wake-up, and how long each player spends cornered. Damage is the permanent life a hit takes, so when a hit cashes in white (recoverable) health, such as after Arjun's blocked pressure or a Drive Reversal, that counts too. It can't see intent. When the review says why something happened, that's a read on the data, and it says how confident it is."
+  "body": "It measures exactly: damage, hit types, counter hits, anti-airs, throws, techs, Drive spent and lost, burnouts, timings after blocking and on wake-up, how long each player spends cornered, and every combo's route (with DR for a 1-bar Drive Rush and DRC for a Drive Rush cancel). Damage is the permanent life a hit takes, so when a hit cashes in white (recoverable) health, such as after Arjun's blocked pressure or a Drive Reversal, that counts too. It can't see intent. When the review says why something happened, that's a read on the data, and it says how confident it is."
  },
  {
   "section": "SHOTOKAN as a model",
@@ -75,6 +75,11 @@ export const ABOUT: AboutItem[] = [
   "section": "Top player habits",
   "title": "Manage Drive and the clock",
   "body": "Keep enough Drive to defend, and spend it when it turns a hit into damage, position or a kill. Drive Reversal is mostly a losing player's tool (losers use it about twice as often): it costs 2 bars, is -6 if blocked, and usually only resets the situation, so blocking, a tech or a parry is often the cheaper answer."
+ },
+ {
+  "section": "Top player habits",
+  "title": "Finish the round when you can",
+  "body": "A lethal chance is a combo where a route your character has landed in the database (same starter, position and range, within the Drive and super you had) would have killed. From 1800 MR up players convert 87% of them; below 1800, 79-80%. The dropped ones are mostly counter hits left unconfirmed, and nearly half needed no meter at all: when the opponent is low, any confirm wins the round (obs-0048)."
  },
  {
   "section": "Top player habits",

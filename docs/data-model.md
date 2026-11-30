@@ -14,15 +14,16 @@ The site reads a **snapshot** database built from the local `sf6.db`. It has two
 | `sets` | set | `set_key`, `played_date`, `ranked`, `format`, `review` (Quick / Full / Tournament), `focus_player_id`, `opp_player_id`, characters, games won, `winner_player_id`, `focus_mr_start`, `note` |
 | `games` | game (replay) | `replay_id`, `set_key`, `game_no`, players and characters, control type, `p1_mr` / `p2_mr`, `p1_lp` / `p2_lp`, `p1_rank` / `p2_rank`, winner, round score |
 | `hits` | damaging hit or combo | attacker, victim, damage, starter, hit kind, anti-air, situation, lens, Drive and super spent, knockdown |
-| `events` | burnout, perfect parry | |
+| `events` | burnout, lethal burnout, perfect parry, throw tech, Drive Reversal | a burnout still running when the game ends is counted (2026-11-30); a burnout spent on a combo that kills (including one ending in a super) is a `lethal burnout`, not counted |
 | `resources` | player per round | Drive and super spending, gains and losses |
 | `parries` | Drive Parry | cost, regained, what happened next |
 | `timings` | after-block and wake-up action | used for temperament |
-| `set_stats` | player per set per metric | per-set counters (throws, techs, counter hits, after-block attacks, damage-taken shares…) |
+| `set_stats` | player per set per metric | per-set counters (throws, techs, counter hits, after-block attacks, damage-taken shares, `lethal_chances` / `lethals_converted`…) |
 | `reads` | player per set | archetype, lean, confidence, evidence, counter note |
 | `spectra` | player per set per axis | score 1-5, label, evidence |
 | `habits` | habit | kind (Strength / Leak / Pattern), area, seen, times, fix |
 | `usage` | move per player per game | move counts |
+| `lethal_chances` | combo where a route would have killed (schema 1.5, optional) | `hit_id`, attacker / victim, round and timer, starter, hit kind, victim's life, Drive and super before, position, `converted`, damage, `route_taken`, `lethal_route` and its typical damage, `confidence` (`seen killing` / `likely`); written by the tools' `lethal_check.py` |
 | `review_docs` | set and dataset | JSON for Full and Tournament reviews: story, gameplan, prediction, fixes, training, tournament audit |
 
 Excluded from the snapshot: local file paths (`games.capture_file`), dashboard links, and anything you mark private.

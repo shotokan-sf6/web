@@ -72,7 +72,7 @@ export function scope(d: any, game: string) {
   const g = game && d.games.some((x: any) => x.replay_id === game) ? game : '';
   if (!g) return { ...d, game: '', k: 1 / Math.max(1, d.games.length), perGameStats: true };
   const only = (xs: any[]) => xs.filter((x: any) => x.replay_id === g);
-  return { ...d, game: g, k: 1, games: only(d.games), hits: only(d.hits), events: only(d.events), resources: only(d.resources),
+  return { ...d, game: g, k: 1, games: only(d.games), hits: only(d.hits), events: only(d.events), resources: only(d.resources), lethal_chances: only(d.lethal_chances ?? []),
     perGameStats: d.players.every((p: any) => p.game_stats?.[g]),
     players: d.players.map((p: any) => ({ ...p, stats: p.game_stats?.[g] ?? {} })) };
 }
