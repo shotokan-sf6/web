@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-30 (lethal conversion)
+- Set Offense page: lethal chances, lethals converted and the conversion rate per player (set_stats from the tools' lethal check). Traits and MR bands: "Lethal chances converted".
+
 ## 2026-11-30 (OG, community and country badges; renames)
 - Player badges: an **OG** badge (flag `og`), a gold crown with "OG" for long-time veterans of the scene; shown after country / group flags and before the notable star.
 - Country badges for **Canada** (`ca`), the **Dominican Republic** (`do`) and **Mexico** (`mx`).

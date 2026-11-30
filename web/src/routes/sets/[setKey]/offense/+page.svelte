@@ -59,6 +59,9 @@
         { label: 'Punish counters', a: c(st(a, 'punish_counters')), b: c(st(b, 'punish_counters')) },
         { label: 'Pressure Drive Rush cancels', a: c(st(a, 'pressure_drive_rush_cancel')), b: c(st(b, 'pressure_drive_rush_cancel')) },
         { label: 'Damage dealt', a: c(st(a, 'damage_dealt')), b: c(st(b, 'damage_dealt')), fmt: int },
+        { label: 'Lethal chances', a: c(st(a, 'lethal_chances')), b: c(st(b, 'lethal_chances')), note: 'a combo where a route this character has landed would have killed, with the Drive, super, position and range at the first hit' },
+        { label: 'Lethals converted', a: c(st(a, 'lethals_converted')), b: c(st(b, 'lethals_converted')) },
+        { label: 'Lethal conversion rate', a: rate(a, 'lethals_converted', 'lethal_chances'), b: rate(b, 'lethals_converted', 'lethal_chances'), fmt: pct0 },
       ]} />
     </div>
     <div>

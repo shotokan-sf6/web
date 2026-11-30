@@ -48,6 +48,7 @@ METRICS = [
     ("jump_ins_blocked", "Jump-ins blocked while free to anti-air", "Defense", "per_game", "jump_ins_blocked"),
     ("whiff_punish_rate", "Whiff-punish chances converted (%)", "Neutral", "rate", ("whiff_punishes", "whiff_chances")),
     ("whiffs_punished", "Own whiffs punished", "Neutral", "per_game", "whiffs_punished"),
+    ("lethal_rate", "Lethal chances converted (%)", "Offense", "rate", ("lethals_converted", "lethal_chances")),
     ("damage_taken_pr", "Damage taken per round", "Defense", "value", None),
 ]
 LENSES = ["Counter-hit at mid range", "Walked in", "Jumped in on (no anti-air)", "Jumped", "Blocking, opened up", "Challenging pressure",
