@@ -1,7 +1,7 @@
 from ..db import rows, one
 from ..util import loads
 
-FLAG_LABELS = {"admin": "Boss Hog", "notable": "Notable player", "azfgc": "AZFGC", "fr": "France", "jp": "Japan", "kr": "South Korea", "no": "Norway", "gb": "United Kingdom", "us": "United States"}   # flag -> badge text; unknown flags show as written
+FLAG_LABELS = {"admin": "Boss Hog", "notable": "Notable player", "og": "OG", "fightrise": "FightRise", "nfc": "Newbie Fight Club", "exdojo": "E.X. Dojo", "azfgc": "AZFGC", "ca": "Canada", "do": "Dominican Republic", "fr": "France", "mx": "Mexico", "jp": "Japan", "kr": "South Korea", "no": "Norway", "gb": "United Kingdom", "us": "United States"}   # flag -> badge text; unknown flags show as written
 
 
 def _has_flags():
@@ -10,11 +10,11 @@ def _has_flags():
 
 def flags_by_player():
     """{player_id: [{flag, label, note}]} from player_flags (snapshots before 2026-11-26 have none).
-    Order: the site admin's Boss Hog first, then country / group flags (alphabetical), the notable star last, so badges
+    Order: the site admin's Boss Hog first, then country / group flags (alphabetical), OG, the notable star last, so badges
     read the same on every page."""
     out = {}
     if _has_flags():
-        for r in rows("select player_id, flag, note from player_flags order by flag != 'admin', flag = 'notable', flag"):
+        for r in rows("select player_id, flag, note from player_flags order by flag != 'admin', flag = 'notable', flag = 'og', flag"):
             out.setdefault(r["player_id"], []).append({"flag": r["flag"], "label": FLAG_LABELS.get(r["flag"], r["flag"]), "note": r["note"]})
     return out
 

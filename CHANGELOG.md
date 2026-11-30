@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-30 (OG, community and country badges; renames)
+- Player badges: an **OG** badge (flag `og`), a gold crown with "OG" for long-time veterans of the scene; shown after country / group flags and before the notable star.
+- Country badges for **Canada** (`ca`), the **Dominican Republic** (`do`) and **Mexico** (`mx`).
+- Publish config `rename` (`{"CFN ID": "name"}`): show a player under the name they're known by. Applied when the snapshot is built, since the ingest keeps each player's latest in-game name; the in-game name stays as an "also played as" name.
+- Community-group badges with the group's own logo (`web/static/badges/`): **FightRise** (`fightrise`), **Newbie Fight Club** (`nfc`) and **E.X. Dojo** (`exdojo`); compact lists show the logo only.
+
 ## 2026-11-30 (character swap sets)
 - A set with a character swap (stored as e.g. "Cammy / Mai") now counts as a set on each of its characters instead of a character of its own: the Players list, player header and summary, the per-character rows and filters (record, windows, spectra, damage pie) and the Archetypes page's top characters no longer show the combination. Per-game stats were already split by each game's character. The set page still shows the set as "Cammy / Mai".
 - Player Sets filter by character also finds swap sets (filtering on Mai includes a "Cammy / Mai" set).

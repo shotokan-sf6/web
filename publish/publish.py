@@ -45,6 +45,7 @@ def copy_source(src, dst, cfg):
     drop_excluded(dst)
     backfill_spectra(dst)
     merge_players(dst, cfg.get("merge") or {})
+    rename_players(dst, cfg.get("rename") or {})
     if cfg.get("anonymize"):
         anonymize(dst)
 
@@ -113,6 +114,21 @@ def merge_players(con, merge):
         con.execute("insert into player_names (player_id, name) values (?, ?)", (b, local))
         con.execute("delete from players where player_id=?", (a,))
         print(f"  merged {local} into {canon}")
+
+
+def rename_players(con, rename):
+    """rename {"CFN ID": "display name"}: show a player under the name they're known by. The ingest keeps each player's
+    latest in-game name in sf6.db, so a rename has to happen here to stick; the in-game name stays as an "also played as" name."""
+    for cfn, new in rename.items():
+        row = con.execute("select player_id, name from players where cfn_id=?", (str(cfn),)).fetchone()
+        if not row:
+            print(f"  rename skipped: no player with CFN {cfn}"); continue
+        pid, old = row
+        if old == new: continue
+        if not con.execute("select 1 from player_names where player_id=? and name=?", (pid, old)).fetchone():
+            con.execute("insert into player_names (player_id, name) values (?, ?)", (pid, old))
+        con.execute("update players set name=? where player_id=?", (new, pid))
+        print(f"  renamed {old} -> {new}")
 
 
 def anonymize(con):
@@ -198,7 +214,7 @@ def main(argv=None):
     ap.add_argument("--source", required=True)
     ap.add_argument("--out", help="data folder to install into (creates snapshots/ and current.db)")
     ap.add_argument("--target", help="user@host:/srv/shotokan/data to upload to")
-    ap.add_argument("--config", help="JSON: {merge: {local: canonical}, observations_dir, reports_dir, anonymize}")
+    ap.add_argument("--config", help="JSON: {merge: {local: canonical}, rename: {cfn_id: name}, observations_dir, reports_dir, anonymize}")
     ap.add_argument("--anonymize", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)

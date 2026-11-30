@@ -2,6 +2,9 @@
   "merge": {
     "local name": "CFN name it belongs to"
   },
+  "rename": {
+    "CFN ID": "name to show on the site"
+  },
   "observations_dir": "observations",
   "reports_dir": "reports",
   "anonymize": false,
