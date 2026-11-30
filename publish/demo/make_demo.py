@@ -3,12 +3,13 @@
   python make_demo.py demo_source.db [--seed 7]
 
 Used by the tests, CI and `docker run ... --demo`. Contains no real player data."""
-import json, random, sqlite3, sys
+import json, os, random, sqlite3, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from common import AXES   # the real axis list, so the demo fills every spectrum the site shows
 
 NAMES = ["Ryuko", "Bluefox", "Okidoki", "Footsie_Fan", "Pokemaster", "WakeupDP", "ShimmyKing", "Parrypal", "DriveRusher", "Zoneout"]
 CHARS = ["Cammy", "Ryu", "Ken", "Guile", "Juri", "Mai", "Blanka", "JP", "Luke", "Marisa"]
 ARCH = ["Aggressive", "Defensive", "Fundamentalist", "Balanced"]
-AXES = ["Temperament (defense)", "Temperament (offense)", "Adaptability", "Risk tolerance", "Initiative", "Composure", "Variety", "Resource use"]
 LABEL = {1: "Very", 2: "Leans", 3: "Middle", 4: "Leans", 5: "Very"}
 METRICS = ["throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries",
            "after_block_attack", "after_block_n", "wake_up_attack", "wake_up_n", "drive_reversals"]

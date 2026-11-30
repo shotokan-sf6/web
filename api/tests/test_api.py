@@ -1,3 +1,8 @@
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "publish"))
+from common import AXES   # spectra axes the publish step writes (10 since Space and Cash-in)
+
+
 def test_health(client):
     r = client.get("/healthz"); assert r.status_code == 200 and r.json()["ok"]
 
@@ -7,7 +12,7 @@ def test_search_and_profile(client):
     assert r["snapshot"]["schema_version"].startswith("1.")
     pid = r["data"][0]["player_id"]
     p = client.get(f"/api/v1/players/{pid}").json()["data"]
-    assert p["name"] == "Ryuko" and p["sets"] > 0 and len(p["spectra"]) == 8
+    assert p["name"] == "Ryuko" and p["sets"] > 0 and len(p["spectra"]) == len(AXES)
     a = client.get(f"/api/v1/players/{pid}/archetypes").json()["data"]
     assert a["summary"] and a["timeline"]
 
@@ -48,7 +53,7 @@ def test_spectra_from_review_writeups(client):
     sets = client.get("/api/v1/players/1/sets").json()["data"]
     first = [x for x in sets if x["set_key"].startswith("D000")][0]
     d = client.get(f"/api/v1/sets/{first['set_key']}").json()["data"]
-    assert all(len(p["spectra"]) == 8 for p in d["players"])
+    assert all(len(p["spectra"]) == len(AXES) for p in d["players"])
     prof = client.get("/api/v1/players/1").json()["data"]
     assert all(s["score"] for s in prof["spectra"])
 
@@ -91,7 +96,7 @@ def test_profile_by_character(client):
     p = client.get(f"/api/v1/players/{pid}").json()["data"]
     assert p["by_character"], "every player with a set has at least one character row"
     c = p["by_character"][0]
-    assert c["games"] >= 1 and "throws" in c["per_game"] and len(c["spectra"]) == 8
+    assert c["games"] >= 1 and "throws" in c["per_game"] and len(c["spectra"]) == len(AXES)
     assert sum(x["sets"] for x in p["by_character"]) == p["sets"]
 
 
