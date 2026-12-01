@@ -30,6 +30,7 @@
   // lethal check (tools: lethal_check.py): combos where a library route would have killed
   const lethals = (d: any): any[] => d.lethal_chances ?? [];
   const missedLethals = (d: any) => lethals(d).filter((x: any) => !x.converted);
+  const adv = (v: number) => (v > 0 ? `+${v}` : `${v}`);
   const playerName = (d: any, id: number) => d.players.find((p: any) => p.player_id === id)?.name ?? '?';
   const gameNo = (d0: any, rid: string) => d0.games.find((g: any) => g.replay_id === rid)?.game_no;
   const optValues = (p: any, pre: string) => {
@@ -93,14 +94,14 @@
           <td>{playerName(d, x.attacker_id)}</td>
           <td class="n">{int(x.victim_hp)}</td>
           <td class="n">{x.drive_before?.toFixed(1)} / {Math.floor(x.super_before ?? 0)}</td>
-          <td>{x.route_taken} <span class="muted">({int(x.damage)}, {x.hit_kind}, {x.position})</span></td>
-          <td>{x.lethal_route} <span class="muted">({int(x.lethal_route_damage)} typical)</span></td>
+          <td>{x.route_taken} <span class="muted">({int(x.damage)}, {x.hit_kind}, {x.position}{x.route_taken_oki != null ? `; left ${adv(x.route_taken_oki)}` : ''})</span></td>
+          <td>{x.lethal_route} <span class="muted">({int(x.lethal_route_damage)} typical{x.lethal_route_oki != null ? `; leaves ${adv(x.lethal_route_oki)} when it doesn't kill` : ''})</span></td>
           <td>{x.confidence}</td>
         </tr>
       {/each}
       </tbody>
     </table></div>
-    <p class="muted small">A lethal chance is a combo where a route this character has landed (same starter, position and range, within the Drive and super the player had) typically does at least the opponent's remaining life. The route shown is the cheapest one that kills. "Likely" means that route hasn't killed in the database yet, or its damage comes from one combo.</p>
+    <p class="muted small">A lethal chance is a combo where a route this character has landed (same starter, position and range, within the Drive and super the player had) typically does at least the opponent's remaining life. The route shown is the cheapest one that kills. "Left" is the frame advantage the route taken left (both players free again, after any knockdown); "leaves" is what the lethal route usually leaves on the combos where it didn't kill. "Likely" means that route hasn't killed in the database yet, or its damage comes from one combo.</p>
   {/if}
 
   <div class="grid pair">

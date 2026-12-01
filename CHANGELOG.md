@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-11-30 (missed lethals: oki)
+- Set Offense page, Missed lethals: the advantage the route taken left and the advantage the lethal route usually leaves when it doesn't kill. `GET /api/v1/sets/{key}`: `lethal_chances` rows carry `route_taken_oki` (from `hits.kd_adv`); `lethal_route_oki` comes from the tools (optional column).
+
 ## 2026-11-30 (player page: lethals converted)
 - Player page, Per game average: a **Lethals converted** tile (rate, with converted of chances), all time, last 10 sets and last 7 days, and per character (from `lethal_chances`, by the attacker's character in each game). Built at publish into `per_game_json` (`lethal_pct`, `lethal_chances`, `lethals_converted`); older snapshots show a dash.
 

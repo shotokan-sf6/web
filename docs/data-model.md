@@ -23,7 +23,7 @@ The site reads a **snapshot** database built from the local `sf6.db`. It has two
 | `spectra` | player per set per axis | score 1-5, label, evidence |
 | `habits` | habit | kind (Strength / Leak / Pattern), area, seen, times, fix |
 | `usage` | move per player per game | move counts |
-| `lethal_chances` | combo where a route would have killed (schema 1.5, optional) | `hit_id`, attacker / victim, round and timer, starter, hit kind, victim's life, Drive and super before, position, `converted`, damage, `route_taken`, `lethal_route` and its typical damage, `confidence` (`seen killing` / `likely`); written by the tools' `lethal_check.py` |
+| `lethal_chances` | combo where a route would have killed (schema 1.5, optional) | `hit_id`, attacker / victim, round and timer, starter, hit kind, victim's life, Drive and super before, position, `converted`, damage, `route_taken`, `lethal_route` and its typical damage, `confidence` (`seen killing` / `likely`), `lethal_route_oki` (2026-11-30: the advantage the lethal route usually leaves when it doesn't kill; optional column); written by the tools' `lethal_check.py` |
 | `review_docs` | set and dataset | JSON for Full and Tournament reviews: story, gameplan, prediction, fixes, training, tournament audit |
 
 Excluded from the snapshot: local file paths (`games.capture_file`), dashboard links, and anything you mark private.

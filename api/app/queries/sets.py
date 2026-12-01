@@ -39,7 +39,7 @@ def detail(set_key):
         "events": rows("select * from events where set_key=:k", k=k),
         "resources": rows("select * from resources where set_key=:k", k=k),
         "parries": rows("select * from parries where set_key=:k", k=k),
-        "lethal_chances": rows("select * from lethal_chances where set_key=:k order by replay_id, round, round_timer desc", k=k)
+        "lethal_chances": rows("select l.*, h.kd_adv as route_taken_oki from lethal_chances l left join hits h on h.hit_id = l.hit_id where l.set_key=:k order by l.replay_id, l.round, l.round_timer desc", k=k)
         if one("select 1 as x from sqlite_master where type='table' and name='lethal_chances'") else [],
     }
 
