@@ -53,7 +53,7 @@ METRICS = [
 ]
 LENSES = ["Counter-hit at mid range", "Walked in", "Jumped in on (no anti-air)", "Jumped", "Blocking, opened up", "Challenging pressure",
           "Challenging okizeme", "Pressed after turn ended", "Own offense beaten by a reversal", "Unsafe move punished", "Drive Rush / Impact checked",
-          "Whiff punished"]
+          "Whiff punished", "Neutral skip"]
 SMALL = 15   # fewer player-sets than this: the page dims the band
 CONTEXTS = ("ranked", "other", "all")   # ranked sets / everything else (casual, custom room, local, tournament, unknown) / both
 

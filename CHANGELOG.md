@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-01 (neutral skip lens)
+- Stats by MR: damage taken by lens includes the new "Neutral skip" lens (hits set up by a teleport, Dragonlash Kick, Spin Knuckle, Hooligan and similar; from the tools).
+
 ## 2026-11-30 (missed lethals: oki)
 - Set Offense page, Missed lethals: the advantage the route taken left and the advantage the lethal route usually leaves when it doesn't kill. `GET /api/v1/sets/{key}`: `lethal_chances` rows carry `route_taken_oki` (from `hits.kd_adv`); `lethal_route_oki` comes from the tools (optional column).
 
