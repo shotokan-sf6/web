@@ -53,8 +53,8 @@
   {/each}
 {/snippet}
 
-{#snippet commonTables(CM: any, kind: string, cells: any = CELLS)}
-  {#each POS as [pk, pl]}
+{#snippet commonTables(CM: any, kind: string, cells: any = CELLS, positions: any = POS)}
+  {#each positions as [pk, pl]}
     <h3>{pl}</h3>
     {#each cells as [ck, cl]}
       {@const lst = CM?.[pk]?.[ck] ?? []}
@@ -131,10 +131,10 @@
 
   {#if d.drive_impact}
   <h2 id="drive-impact">{d.drive_impact.label}</h2>
-  <p class="muted small">Combos off a Drive Impact, and combos off a stun whatever starts them (the Drive Impact that stuns a burned-out opponent who blocked isn't a hit itself), from {d.drive_impact.combos.toLocaleString()} of them. They're kept out of the lists above. Split by what the Drive Impact did; most-used starters and routes, with routes seen once listed too. Combos that killed aren't counted here.</p>
+  <p class="muted small">Combos off a Drive Impact, and combos off a stun whatever starts them (the Drive Impact that stuns a burned-out opponent who blocked isn't a hit itself), from {d.drive_impact.combos.toLocaleString()} of them. They're kept out of the lists above. Split by what the Drive Impact did (a stun needs a wall splat with no Drive left, so stuns and wall splats are always at the wall); most-used starters and routes, with routes seen once listed too. Combos that killed aren't counted here.</p>
   {#each d.drive_impact.types as t}
     <h3>{t.label} <span class="muted small">{t.combos} combos</span></h3>
-    {@render commonTables(t.common, 'di', ALL)}
+    {@render commonTables(t.common, 'di', ALL, t.at_wall ? [['midscreen', 'At the wall']] : POS)}
   {/each}
   {/if}
 

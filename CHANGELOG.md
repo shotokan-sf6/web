@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-02 (Characters: stuns at the wall)
+- Character pages: after-a-stun and wall-splat combos show as one "At the wall" list.
+
 ## 2026-12-02 (Characters: Drive Impact and stun combos)
 - Character pages: a Drive Impact and stun section (after a stun, crumple, wall splat, other), kept out of the main lists; corrected DRC openings that only work on counter hits.
 
