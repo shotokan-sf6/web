@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-02 (Characters: corner only routes)
+- Character pages: corner tables are "Corner only routes" (only routes that differ from, or out-damage, the midscreen ones); the per-route corner-only tag is gone.
+
 ## 2026-12-02 (Characters: vs crouching routes)
 - Character pages: a "vs crouching" row after each standing-only best route (the best route from that starter that works on crouchers); corner-only routes no longer appear midscreen.
 
