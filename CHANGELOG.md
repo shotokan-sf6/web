@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-02 (Characters: corner-only tag)
+- Character pages: routes whose ender only works at the wall show a "corner only" tag.
+
 ## 2026-12-02 (Characters: Drive Rush combos)
 - Character pages: a Drive Rush combos section (best button > DRC route per starter, midscreen and corner, with net against the best meterless route).
 

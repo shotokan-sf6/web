@@ -47,7 +47,7 @@
             <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
             <td class="route">… &gt; {g.after}
               {#if need(ck, g.requires)}<span class="chip warn">{need(ck, g.requires)}</span>{/if}
-              {#if g.standing_only}<span class="chip warn">standing only</span>{/if}
+              {#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.corner_only}<span class="chip warn" title="the ender only works with the opponent at the wall">corner only</span>{/if}
               {#if g.low_starter}<span class="chip">low starter</span>{/if}
               {#if g.starters.some((s: any) => s.few_uses)}<span class="chip few" title="fewer than 3 uses in this spot: the best route seen so far">few uses</span>{/if}
               {#if g.starters[0].side_switch >= 50}<span class="chip">side switch</span>{/if}</td>
@@ -76,7 +76,7 @@
         <tr>
           <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
           <td class="route">… &gt; {g.after}
-            {#if g.standing_only}<span class="chip warn">standing only</span>{/if}
+            {#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.corner_only}<span class="chip warn" title="the ender only works with the opponent at the wall">corner only</span>{/if}
             {#if g.low_starter}<span class="chip">low starter</span>{/if}
             {#if g.starters.some((s: any) => s.few_uses)}<span class="chip few">few uses</span>{/if}</td>
           <td class="n">{#each g.starters as s}<div>{n(s.damage)}</div>{/each}</td>
@@ -99,7 +99,7 @@
     <tbody>{#each d.utility.side_switch as g}
       <tr>
         <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
-        <td class="route">… &gt; {g.after}{#if NEED[g.requires]}<span class="chip warn">{NEED[g.requires]}</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.starters.some((s: any) => s.few_uses)}<span class="chip few">few uses</span>{/if}</td>
+        <td class="route">… &gt; {g.after}{#if NEED[g.requires]}<span class="chip warn">{NEED[g.requires]}</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.corner_only}<span class="chip warn" title="the ender only works with the opponent at the wall">corner only</span>{/if}{#if g.starters.some((s: any) => s.few_uses)}<span class="chip few">few uses</span>{/if}</td>
         <td class="n">{#each g.starters as s}<div>{n(s.damage)}</div>{/each}</td>
         <td class="n">{#each g.starters as s}<div>{n(s.net)}</div>{/each}</td>
         <td class="n">{adv(g.starters[0].kd_adv)}</td>
@@ -128,7 +128,7 @@
             <tr class:first={i === 0}>
               <td>{#if i === 0}<b>{c.label}</b><div class="muted small">{c.with_super ? 'with super' : 'no super'}</div>{/if}</td>
               <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
-              <td class="route">… &gt; {g.after}{#if g.super}<span class="chip">{g.super} super</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}</td>
+              <td class="route">… &gt; {g.after}{#if g.super}<span class="chip">{g.super} super</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.corner_only}<span class="chip warn" title="the ender only works with the opponent at the wall">corner only</span>{/if}</td>
               <td class="n">{#each g.starters as s}<div>{est(s, sk)}{n(s.best)}</div>{/each}</td>
               {#if sk === 'clean'}<td class="n">{#each g.starters as s}<div>{s.counter_best == null ? '—' : ((s.n_ch ?? 0) + (s.n_pc ?? 0) ? '' : '≈') + n(s.counter_best)}</div>{/each}</td>{/if}
               <td class="n">{#each g.starters as s}<div>{n(s.median)}</div>{/each}</td>
