@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-02 (Characters: lethal grid)
+- Character pages: Lethal shows the most damaging route per super level and Drive spend (2 DRCs, 5 or 6 Drive) from a light, a medium and a heavy starter, with normal-hit and punish-counter damage.
+
 ## 2026-12-02 (Characters: most-used combos, install routes)
 - Character pages: a Combos section with the most-used starters and routes per kind of hit (midscreen and corner only routes) replaces the efficient and Drive Rush tables for now; install routes get their own section; Mai's stock section lists most-used stock routes.
 

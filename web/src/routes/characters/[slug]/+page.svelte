@@ -86,32 +86,30 @@
 
 {#snippet lethalTables(LT: any, stock: boolean)}
   {#each POS as [pk, pl]}
+    {@const rows = LT?.[pk] ?? []}
     <h3>{pl}</h3>
-    {#if !LT[pk].length}<p class="muted small">{stock ? 'No stock route does more damage than the routes without stocks here.' : pk === 'corner' ? 'No corner only route: the midscreen routes are the best here too.' : 'No route with 2+ uses here yet.'}</p>{/if}
-    {#each STARTS as [sk, sl]}
-      {@const cs = LT[pk].filter((c: any) => (c.start ?? 'clean') === sk)}
-      {#if cs.length}
-      <h4>{sl}</h4>
-      <div class="card flush"><div class="wrap"><table>
-        <thead><tr><th>Budget</th><th>Starter</th><th>Then</th>
-          {#if sk === 'clean'}<th class="n">Clean hit</th><th class="n">On CH / PC</th>{:else}<th class="n">{sk === 'ch' ? 'On CH / PC' : 'On PC'}</th>{/if}
-          <th class="n">Median</th><th class="n" title="clean hit / counter hit / punish counter">Uses</th><th class="n">Killed</th></tr></thead>
-        <tbody>{#each cs as c}
-          {#each c.groups as g, i}
-            <tr class:first={i === 0}>
-              <td>{#if i === 0}<b>{c.label}</b><div class="muted small">{c.with_super ? 'with super' : 'no super'}{#if c.stocks} · {c.stocks} stock{c.stocks > 1 ? 's' : ''}{/if}</div>{/if}</td>
-              <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
-              <td class="route">… &gt; {g.after}{#if g.super}<span class="chip">{g.super} super</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.stocks}<span class="chip" title="flame stocks the route spends (powered specials)">{g.stocks} stock{g.stocks > 1 ? 's' : ''}</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}</td>
-              <td class="n">{#each g.starters as s}<div>{est(s, sk)}{n(s.best)}</div>{/each}</td>
-              {#if sk === 'clean'}<td class="n">{#each g.starters as s}<div>{s.counter_best == null ? '—' : ((s.n_ch ?? 0) + (s.n_pc ?? 0) ? '' : '≈') + n(s.counter_best)}</div>{/each}</td>{/if}
-              <td class="n">{#each g.starters as s}<div>{n(s.median)}</div>{/each}</td>
-              <td class="n">{#each g.starters as s}<div class="st">{s.n_clean ?? s.n} / {s.n_ch ?? 0} / {s.n_pc ?? 0}</div>{/each}</td>
-              <td class="n">{#each g.starters as s}<div>{s.kills}</div>{/each}</td>
-            </tr>
-          {/each}
-        {/each}</tbody></table></div></div>
-      {/if}
-    {/each}
+    {#if !rows.length}<p class="muted small">{pk === 'corner' ? 'No corner only route: the midscreen routes do the most here too.' : 'No route that spends a super and 4-6 Drive from a ground normal yet.'}</p>{:else}
+    <div class="card flush"><div class="wrap"><table>
+      <thead><tr><th>Spends</th><th>Starts with</th><th>Starter</th><th>Then</th><th class="n">Normal hit</th><th class="n">Punish counter</th><th class="n">Uses</th><th class="n">Killed</th></tr></thead>
+      <tbody>{#each rows as r}
+        {#each r.entries as e, i}
+          <tr class:first={i === 0}>
+            <td>{#if i === 0}<b>{r.sup_label}</b><div class="muted small">{r.dcat_label}</div>{/if}</td>
+            <td>{e.strength_label}</td>
+            <td class="st">{e.starter}</td>
+            <td class="route">… &gt; {e.after}
+              {#if e.needs_pc}<span class="chip warn">needs punish counter or Drive Rush</span>{/if}
+              {#if e.standing_only}<span class="chip warn">standing only</span>{/if}
+              {#if e.stocks}<span class="chip">{e.stocks} stock{e.stocks > 1 ? 's' : ''}</span>{/if}
+              {#if pk === 'corner' && e.corner_only}<span class="chip">needs the wall</span>{/if}</td>
+            <td class="n">{e.normal == null ? '—' : (e.est_normal ? '≈' : '') + n(e.normal)}</td>
+            <td class="n">{e.pc == null ? '—' : (e.est_pc ? '≈' : '') + n(e.pc)}</td>
+            <td class="n">{e.n}</td>
+            <td class="n">{e.kills}</td>
+          </tr>
+        {/each}
+      {/each}</tbody></table></div></div>
+    {/if}
   {/each}
 {/snippet}
 
@@ -150,7 +148,7 @@
   {/if}
 
   <h2 id="lethal">Lethal</h2>
-  <p class="muted small">The most damaging route per starter for each Drive budget, with and without super. Routes are split by what the start needs, from the first link's frame data: <b>clean-hit starts</b> work from any hit, and also show their damage on a counter hit or punish counter (a shimmy that catches a throw tech is a punish counter); <b>counter-hit starts</b> need the +2 of a counter hit for the first link; <b>punish counter / Drive Rush starts</b> need +4. Counter hits and punish counters both add 20% of the starter's damage. ≈ marks damage worked out from that 20% instead of seen. A combo that killed is capped by the life it took, so treat those as a floor.</p>
+  <p class="muted small">The most damaging route when spending everything: for each super (SA1, SA2, SA3 or Critical Art) and Drive spend (two Drive Rush cancels, or 5 or 6 Drive with OD moves or a raw Drive Rush), the best route from a light, a medium and a heavy normal. Damage on a normal hit and on a punish counter (a punish counter adds 20% of the starter's damage; ≈ when worked out rather than seen). Routes whose first link needs a punish counter or Drive Rush are tagged; counter-hit-only routes are left out. A combo that killed is capped by the life it took, so treat those as a floor.</p>
   {@render lethalTables(d.lethal, false)}
 
   {#if d.install}
@@ -180,7 +178,7 @@
     <li><b>Corner only routes:</b> combo lists show corner routes that the midscreen list doesn't already have for that starter and that need the wall or do more damage there; lethal tables show corner routes that do more damage than the midscreen route in the same budget and super row.</li>
     <li><b>Install routes:</b> combos started with the attacker's level 2 install or mode running (the capture's install timer) are listed in their own section and left out of the main lists.</li>
     <li><b>Stocks (Mai):</b> routes with powered specials (Homura) spend one flame stock each. They have their own section; a stock route shows only when it beats the starter's best route without stocks, and each extra stock only when it adds damage. Other character states (Denjin charge, drink levels, poison and so on) will get sections like it once they're captured.</li>
-    <li><b>Drive budgets:</b> no Drive; 1 OD (2 Drive); 1 DRC (3 Drive or less); 2 OD (4); 1 DRC + OD (4-6); 2 DRCs (4-6, a burnout DRC included).</li>
+    <li><b>Lethal Drive spends:</b> 2 DRCs (4+ Drive, a burnout DRC included); 5 Drive or 6 Drive (one DRC with OD moves or a raw Drive Rush, or OD moves alone). Supers: SA1, SA2, SA3 / Critical Art.</li>
   </ul>
 {:catch e}<Loading error={e} />{/await}
 
