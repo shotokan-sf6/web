@@ -29,7 +29,7 @@
     {#each d.starters as s}<span class="chip">{s.starter} <span class="muted">{s.n}</span></span>{/each}</p>
 
   <nav class="toc small">
-    <a href="#efficient">Efficient combos</a> · <a href="#side-switch">Utility: side switch</a> · <a href="#lethal">Lethal</a> · <a href="#how">How it's measured</a>
+    <a href="#efficient">Efficient combos</a> · <a href="#drive-rush">Drive Rush combos</a> · <a href="#side-switch">Utility: side switch</a> · <a href="#lethal">Lethal</a> · <a href="#how">How it's measured</a>
   </nav>
 
   <h2 id="efficient">Efficient combos</h2>
@@ -62,6 +62,34 @@
       {/if}
     {/each}
   {/each}
+
+  <h2 id="drive-rush">Drive Rush combos</h2>
+  <p class="muted small">The best button &gt; DRC route from each starter: one Drive Rush cancel, no super or OD. These are often the easiest combos to land (cancel into Drive Rush and the rest links from the +4), so they're listed even when a meterless route is worth more. "vs meterless" is this route's net minus the best meterless route from the same starter in the same spot (negative: the Drive costs more than it adds). Counted on every use; counter-hit uses lose the 20% starter bonus.</p>
+  {#if d.drive_rush}
+  {#each POS as [pk, pl]}
+    {@const gs = d.drive_rush[pk] ?? []}
+    <h3>{pl}</h3>
+    {#if !gs.length}<p class="muted small">No Drive Rush cancel route from a common starter here yet.</p>{:else}
+    <div class="card flush"><div class="wrap"><table>
+      <thead><tr><th>Starter</th><th>Then</th><th class="n">Damage</th><th class="n">Net</th><th class="n" title="net minus the best meterless route from the same starter">vs meterless</th><th class="n">Carry</th><th class="n">Oki</th><th class="n">Uses</th></tr></thead>
+      <tbody>{#each gs as g}
+        <tr>
+          <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
+          <td class="route">… &gt; {g.after}
+            {#if g.standing_only}<span class="chip warn">standing only</span>{/if}
+            {#if g.low_starter}<span class="chip">low starter</span>{/if}
+            {#if g.starters.some((s: any) => s.few_uses)}<span class="chip few">few uses</span>{/if}</td>
+          <td class="n">{#each g.starters as s}<div>{n(s.damage)}</div>{/each}</td>
+          <td class="n">{#each g.starters as s}<div>{n(s.net)}</div>{/each}</td>
+          <td class="n">{#each g.starters as s}<div title={s.free_route ?? ''} class:bad={s.vs_free != null && s.vs_free < 0} class:ok={s.vs_free != null && s.vs_free >= 0}>{s.vs_free == null ? '—' : (s.vs_free > 0 ? '+' : '') + n(s.vs_free)}</div>{/each}</td>
+          <td class="n">{g.starters[0].carry?.toFixed(1) ?? '—'}</td>
+          <td class="n">{adv(g.starters[0].kd_adv)}</td>
+          <td class="n">{#each g.starters as s}<div>{s.n}</div>{/each}</td>
+        </tr>
+      {/each}</tbody></table></div></div>
+    {/if}
+  {/each}
+  {/if}
 
   <h2 id="side-switch">Utility: side switch</h2>
   <p class="muted small">Routes that swap sides when {d.char} starts with their own back to the wall: a way out of the corner. The score doesn't count the corner escape itself, so these sit apart. Other setups will be added here.</p>

@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-02 (Characters: Drive Rush combos)
+- Character pages: a Drive Rush combos section (best button > DRC route per starter, midscreen and corner, with net against the best meterless route).
+
 ## 2026-12-02 (Characters: lethal start types, few-use routes)
 - Character pages: lethal tables split into clean-hit, counter-hit and punish counter / Drive Rush starts; clean-hit rows show damage on a counter hit or punish counter too (≈ when converted with the +20% starter bonus), and uses by hit type. Efficient routes with fewer than 3 uses show with a "few uses" tag; each sheet states the character's own Drive and super values.
 
