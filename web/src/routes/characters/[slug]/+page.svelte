@@ -52,6 +52,38 @@
   {/each}
 {/snippet}
 
+{#snippet commonTables(CM: any, kind: string)}
+  {#each POS as [pk, pl]}
+    <h3>{pl}</h3>
+    {#each CELLS as [ck, cl]}
+      {@const lst = CM?.[pk]?.[ck] ?? []}
+      <h4>{cl}</h4>
+      {#if !lst.length}<p class="muted small">{pk === 'corner' ? 'No corner only route: the midscreen routes are the ones used here too.' : kind === 'main' ? 'No route with 2+ uses here yet.' : 'None seen with 2+ uses yet.'}</p>{:else}
+      <div class="card flush"><div class="wrap"><table>
+        <thead><tr><th>Starter</th><th>Then</th><th class="n">Uses</th><th class="n" title="median damage">Damage</th><th class="n" title="frame advantage when both players are free">Oki</th><th>Spends</th></tr></thead>
+        <tbody>{#each lst as s}
+          {#each s.routes as r, i}
+            <tr class:first={i === 0}>
+              <td>{#if i === 0}<b>{s.starter}</b><div class="muted small">{s.n} combos</div>{/if}</td>
+              <td class="route">… &gt; {r.after}
+                {#if need(ck, r.requires)}<span class="chip warn">{need(ck, r.requires)}</span>{/if}
+                {#if r.standing_only}<span class="chip warn" title="a move here whiffs on a crouching opponent and nothing before it forces stand">standing only</span>{/if}
+                {#if r.crouch_alt}<span class="chip alt" title="the starter's most-used route that also works on a crouching opponent">vs crouching</span>{/if}
+                {#if r.stocks}<span class="chip">{r.stocks} stock{r.stocks > 1 ? 's' : ''}</span>{/if}
+                {#if pk === 'corner' && r.corner_only}<span class="chip" title="the ender needs the opponent at the wall">needs the wall</span>{/if}</td>
+              <td class="n">{r.n}</td>
+              <td class="n">{n(r.damage)}</td>
+              <td class="n">{adv(r.kd_adv)}</td>
+              <td>{res(r)}</td>
+            </tr>
+          {/each}
+        {/each}</tbody></table></div></div>
+      {/if}
+    {/each}
+  {/each}
+{/snippet}
+
+
 {#snippet lethalTables(LT: any, stock: boolean)}
   {#each POS as [pk, pl]}
     <h3>{pl}</h3>
@@ -91,40 +123,12 @@
     {#each d.starters as s}<span class="chip">{s.starter} <span class="muted">{s.n}</span></span>{/each}</p>
 
   <nav class="toc small">
-    <a href="#efficient">Efficient combos</a> · <a href="#drive-rush">Drive Rush combos</a> · <a href="#side-switch">Utility: side switch</a> · <a href="#lethal">Lethal</a>{#if d.stocks} · <a href="#stocks">{d.stocks.label}</a>{/if} · <a href="#how">How it's measured</a>
+    <a href="#combos">Combos</a> · <a href="#side-switch">Utility: side switch</a> · <a href="#lethal">Lethal</a>{#if d.install} · <a href="#install">{d.install.label}</a>{/if}{#if d.stocks} · <a href="#stocks">{d.stocks.label}</a>{/if} · <a href="#how">How it's measured</a>
   </nav>
 
-  <h2 id="efficient">Efficient combos</h2>
-  <p class="muted small">The most efficient route per starter: damage, plus what the end position and oki are worth, minus the Drive and super spent (all in damage). Starters that continue the same way share a row. {d.char}'s Drive is priced at about {d.calibration?.drive_bar ?? '—'} damage a bar and super at {d.calibration?.super_bar ?? '—'} (all characters: {d.calibration?.all_drive_bar ?? '—'} and {d.calibration?.all_super_bar ?? '—'}). Routes tagged "few uses" have fewer than 3 uses in that spot: the best seen so far.</p>
-  {@render effTables(d.efficient, false)}
-
-  <h2 id="drive-rush">Drive Rush combos</h2>
-  <p class="muted small">The best button &gt; DRC route from each starter: one Drive Rush cancel, no super or OD. These are often the easiest combos to land (cancel into Drive Rush and the rest links from the +4), so they're listed even when a meterless route is worth more. "vs meterless" is this route's net minus the best meterless route from the same starter in the same spot (negative: the Drive costs more than it adds). Counted on every use; counter-hit uses lose the 20% starter bonus.</p>
-  {#if d.drive_rush}
-  {#each POS as [pk, pl]}
-    {@const gs = d.drive_rush[pk] ?? []}
-    <h3>{pl}</h3>
-    {#if !gs.length}<p class="muted small">{pk === 'corner' ? 'No corner only route: the midscreen routes are the best here too.' : 'No Drive Rush cancel route from a common starter here yet.'}</p>{:else}
-    <div class="card flush"><div class="wrap"><table>
-      <thead><tr><th>Starter</th><th>Then</th><th class="n">Damage</th><th class="n">Net</th><th class="n" title="net minus the best meterless route from the same starter">vs meterless</th><th class="n">Carry</th><th class="n">Oki</th><th class="n">Uses</th></tr></thead>
-      <tbody>{#each gs as g}
-        <tr>
-          <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
-          <td class="route">… &gt; {g.after}
-            {#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.stocks}<span class="chip" title="flame stocks the route spends (powered specials)">{g.stocks} stock{g.stocks > 1 ? 's' : ''}</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}
-            {#if g.low_starter}<span class="chip">low starter</span>{/if}
-            {#if g.starters.some((s: any) => s.few_uses)}<span class="chip few">few uses</span>{/if}</td>
-          <td class="n">{#each g.starters as s}<div>{n(s.damage)}</div>{/each}</td>
-          <td class="n">{#each g.starters as s}<div>{n(s.net)}</div>{/each}</td>
-          <td class="n">{#each g.starters as s}<div title={s.free_route ?? ''} class:bad={s.vs_free != null && s.vs_free < 0} class:ok={s.vs_free != null && s.vs_free >= 0}>{s.vs_free == null ? '—' : (s.vs_free > 0 ? '+' : '') + n(s.vs_free)}</div>{/each}</td>
-          <td class="n">{g.starters[0].carry?.toFixed(1) ?? '—'}</td>
-          <td class="n">{adv(g.starters[0].kd_adv)}</td>
-          <td class="n">{#each g.starters as s}<div>{s.n}</div>{/each}</td>
-        </tr>
-      {/each}</tbody></table></div></div>
-    {/if}
-  {/each}
-  {/if}
+  <h2 id="combos">Combos</h2>
+  <p class="muted small">The {d.char} players in the reviewed sets: for each kind of hit, the five most-used starters and their two or three most-used routes (3+ hits, 2+ uses). Routes whose first link doesn't work on that kind of hit are left out. A standing-only route with nothing that forces stand shows with the starter's most-used route that also works on crouchers. Corner only routes are the ones used from the corner that the midscreen list doesn't already have and that need the wall or do more damage there.</p>
+  {@render commonTables(d.common, 'main')}
 
   <h2 id="side-switch">Utility: side switch</h2>
   <p class="muted small">Routes that swap sides when {d.char} starts with their own back to the wall: a way out of the corner. The score doesn't count the corner escape itself, so these sit apart. Other setups will be added here.</p>
@@ -149,15 +153,21 @@
   <p class="muted small">The most damaging route per starter for each Drive budget, with and without super. Routes are split by what the start needs, from the first link's frame data: <b>clean-hit starts</b> work from any hit, and also show their damage on a counter hit or punish counter (a shimmy that catches a throw tech is a punish counter); <b>counter-hit starts</b> need the +2 of a counter hit for the first link; <b>punish counter / Drive Rush starts</b> need +4. Counter hits and punish counters both add 20% of the starter's damage. ≈ marks damage worked out from that 20% instead of seen. A combo that killed is capped by the life it took, so treat those as a floor.</p>
   {@render lethalTables(d.lethal, false)}
 
+  {#if d.install}
+  <h2 id="install">{d.install.label}</h2>
+  <p class="muted small">Combos started while {d.char}'s level 2 install (or mode) was running, from {d.install.combos} such combos. They're kept out of the lists above. Same rules: most-used starters and routes, corner only routes, a crouching alternative, and the most damaging route per budget. There are few install combos so far, so routes seen once are listed too.</p>
+  {@render commonTables(d.install.common, 'install')}
+  <h3>Lethal</h3>
+  {@render lethalTables(d.install.lethal, true)}
+  {/if}
+
   {#if d.stocks}
   <h2 id="stocks">{d.stocks.label}</h2>
-  <p class="muted small">Routes that spend {d.stocks.resource}, kept apart from the tables above (which only use routes without them). A route is listed only when it beats the same starter's best route without stocks: a higher net in the efficient tables, more damage in the lethal ones. Each stock spent beyond that has to add damage too.</p>
-  <h3>Efficient</h3>
-  {@render effTables(d.stocks.efficient, true)}
+  <p class="muted small">Routes that spend {d.stocks.resource}, kept out of the lists above. Most-used routes per starter, then the lethal routes: a stock route shows there only when it does more damage than the starter's best route without stocks, and each extra stock has to add damage too.</p>
+  {#if d.stocks.common}{@render commonTables(d.stocks.common, 'stocks')}{/if}
   <h3>Lethal</h3>
   {@render lethalTables(d.stocks.lethal, true)}
   {/if}
-
 
   <h2 id="how">How it's measured</h2>
   <ul class="small muted">
@@ -167,7 +177,8 @@
     <li><b>Ranked routes:</b> 3+ hits (Drive Rush steps don't count) and 3+ uses in that spot for efficient routes (else the best with 2, else 1, tagged "few uses"), 2+ uses for lethal ones. Low starters (2LK, 2MK, 2HK) are flagged: they hit players who stand or walk back, which the score doesn't count.</li>
     <li><b>Lethal start types:</b> from the route's first link (wiki hit advantage against the next button's startup): 1-2 frames short needs a counter hit, 3-4 a punish counter or Drive Rush. Counter hits and punish counters add 20% of the starter's damage (on identical routes in the database, both do 1.2x), so damage is converted between hit types with the starter's wiki damage.</li>
     <li><b>Standing only / vs crouching:</b> a route is standing only when it has a move that whiffs on a crouching opponent (wiki notes) with nothing earlier that forces stand. When a starter's best route is standing only, its best route that also works on crouchers is listed too, tagged "vs crouching". Corner-only routes (the ender needs the wall) never show in midscreen tables.</li>
-    <li><b>Corner only routes:</b> the corner tables list only routes that differ from the same starter's midscreen route (same start condition, and for lethal the same budget and super). When the route is the same, the midscreen row covers the corner too.</li>
+    <li><b>Corner only routes:</b> combo lists show corner routes that the midscreen list doesn't already have for that starter and that need the wall or do more damage there; lethal tables show corner routes that do more damage than the midscreen route in the same budget and super row.</li>
+    <li><b>Install routes:</b> combos started with the attacker's level 2 install or mode running (the capture's install timer) are listed in their own section and left out of the main lists.</li>
     <li><b>Stocks (Mai):</b> routes with powered specials (Homura) spend one flame stock each. They have their own section; a stock route shows only when it beats the starter's best route without stocks, and each extra stock only when it adds damage. Other character states (Denjin charge, drink levels, poison and so on) will get sections like it once they're captured.</li>
     <li><b>Drive budgets:</b> no Drive; 1 OD (2 Drive); 1 DRC (3 Drive or less); 2 OD (4); 1 DRC + OD (4-6); 2 DRCs (4-6, a burnout DRC included).</li>
   </ul>

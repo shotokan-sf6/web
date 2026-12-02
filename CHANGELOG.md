@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-02 (Characters: most-used combos, install routes)
+- Character pages: a Combos section with the most-used starters and routes per kind of hit (midscreen and corner only routes) replaces the efficient and Drive Rush tables for now; install routes get their own section; Mai's stock section lists most-used stock routes.
+
 ## 2026-12-02 (Characters: flame stock section)
 - Character pages: a separate section for routes that spend a character resource (Mai's flame stocks), with its own efficient and lethal tables; stock counts on rows. The efficient and lethal tables are shared snippets.
 
