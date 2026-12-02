@@ -15,6 +15,7 @@
     { href: '/analysis/archetypes', label: 'Archetypes' },
     { href: '/analysis/traits', label: 'What winning players do' },
     { href: '/analysis/observations', label: 'Observations' },
+    { href: '/characters', label: 'Characters' },
     { href: '/about', label: 'About' }
   ];
   let links = $derived(hasReports ? [...base.slice(0, -1), { href: '/reports', label: 'Reports' }, base[base.length - 1]] : base);

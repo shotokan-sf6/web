@@ -22,6 +22,7 @@ SOURCE = {
     "player_baseline": None,   # the configured player vs their own last 7 days (tools: player_baseline.py); optional
     "player_flags": None,      # notable / pro players (tools: shared_core_db.py flag); optional
     "lethal_chances": None,    # combos where a library route would have killed (tools: lethal_check.py); optional
+    "character_combos": None,  # per-character combo sheets: efficient, side-switch and lethal routes (tools: character_combos.py); optional
 }
 KEEP_SETTINGS = ("me",)
 

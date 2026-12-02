@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-02 (Characters section)
+- New Characters section (nav, `/characters`, `/characters/{slug}`; API `/characters`): per-character combo sheets with the most efficient route per common starter (clean hit, counter hit, punish counter / Drive Rush; midscreen and corner), side-switch utility routes, and lethal routes by Drive budget with and without super. Starters that share a route are grouped.
+- publish.py copies the optional source table `character_combos` (tools/character_combos.py).
+- Tests: api/tests/test_characters.py. Docs: docs/pages/characters.md.
+
 ## 2026-12-01 (observations markdown)
 - Observations page renders the body's markdown (paragraphs, "- " lists, **bold**, *italic*, `code`) with a small escaping renderer (`web/src/lib/md.ts`) instead of showing the asterisks.
 

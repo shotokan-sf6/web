@@ -1,0 +1,123 @@
+<script lang="ts">
+  // One character's combo sheet (GET /characters/{slug}): efficient routes by starter, start condition and position,
+  // side-switch utility routes, and lethal routes by Drive budget. Starters whose route continues the same way share a row.
+  import { page } from '$app/stores';
+  import { api } from '$lib/api';
+  import Loading from '$lib/components/Loading.svelte';
+  let slug = $derived($page.params.slug);
+  let data = $derived(api(`/characters/${slug}`));
+
+  const POS = [['midscreen', 'Midscreen'], ['corner', 'Corner']];
+  const CELLS = [['clean', 'Clean hit'], ['ch', 'Counter hit'], ['pcdr', 'Punish counter / Drive Rush']];
+  const NEED: Record<string, string> = { natural: '', 'jump-in': '', CH: 'needs counter hit', PC: 'needs punish counter or Drive Rush', 'DR/meaty': 'needs Drive Rush or meaty' };
+  // the cell's own condition isn't repeated as a tag: only a need beyond it is shown
+  const COVERS: Record<string, string[]> = { clean: ['natural', 'jump-in'], ch: ['natural', 'jump-in', 'CH'], pcdr: ['natural', 'jump-in', 'CH', 'PC', 'DR/meaty'] };
+  const need = (cell: string, rq: string) => (COVERS[cell].includes(rq) ? '' : NEED[rq]);
+  const n = (v: number | null | undefined) => (v == null ? '—' : Math.round(v).toLocaleString());
+  const res = (g: any) => [g.drive ? `${+g.drive.toFixed(1)} Drive` : '', g.super ? `${g.super} super` : ''].filter(Boolean).join(' + ') || 'none';
+  const adv = (v: number | null | undefined) => (v == null ? '—' : (v > 0 ? '+' : '') + Math.round(v));
+</script>
+
+{#await data}<Loading />{:then r}
+  {@const d = r.data}
+  <p class="small"><a href="/characters">Characters</a> /</p>
+  <h1>{d.char} combos</h1>
+  <p class="muted">From {d.combos.toLocaleString()} {d.char} combos in the reviewed sets. Common starters:
+    {#each d.starters as s}<span class="chip">{s.starter} <span class="muted">{s.n}</span></span>{/each}</p>
+
+  <nav class="toc small">
+    <a href="#efficient">Efficient combos</a> · <a href="#side-switch">Utility: side switch</a> · <a href="#lethal">Lethal</a> · <a href="#how">How it's measured</a>
+  </nav>
+
+  <h2 id="efficient">Efficient combos</h2>
+  <p class="muted small">The most efficient route per starter: damage, plus what the end position and oki are worth, minus the Drive and super spent (all in damage). Starters that continue the same way share a row.</p>
+  {#each POS as [pk, pl]}
+    <h3>{pl}</h3>
+    {#each CELLS as [ck, cl]}
+      {@const gs = d.efficient[pk][ck]}
+      <h4>{cl}</h4>
+      {#if !gs.length}<p class="muted small">No route with 3+ uses here yet.</p>{:else}
+      <div class="card flush"><div class="wrap"><table>
+        <thead><tr><th>Starter</th><th>Then</th><th class="n">Damage</th><th class="n">Net</th><th class="n">Carry</th><th class="n">Oki</th><th>Spends</th><th class="n">Uses</th></tr></thead>
+        <tbody>{#each gs as g}
+          <tr>
+            <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
+            <td class="route">… &gt; {g.after}
+              {#if need(ck, g.requires)}<span class="chip warn">{need(ck, g.requires)}</span>{/if}
+              {#if g.standing_only}<span class="chip warn">standing only</span>{/if}
+              {#if g.low_starter}<span class="chip">low starter</span>{/if}
+              {#if g.starters[0].side_switch >= 50}<span class="chip">side switch</span>{/if}</td>
+            <td class="n">{#each g.starters as s}<div>{n(s.damage)}</div>{/each}</td>
+            <td class="n">{#each g.starters as s}<div>{n(s.net)}</div>{/each}</td>
+            <td class="n">{g.starters[0].carry?.toFixed(1) ?? '—'}</td>
+            <td class="n">{adv(g.starters[0].kd_adv)}</td>
+            <td>{res(g)}</td>
+            <td class="n">{#each g.starters as s}<div>{s.n}</div>{/each}</td>
+          </tr>
+        {/each}</tbody></table></div></div>
+      {/if}
+    {/each}
+  {/each}
+
+  <h2 id="side-switch">Utility: side switch</h2>
+  <p class="muted small">Routes that swap sides when {d.char} starts with their own back to the wall: a way out of the corner. The score doesn't count the corner escape itself, so these sit apart. Other setups will be added here.</p>
+  {#if !d.utility.side_switch.length}<p class="muted small">No side-switch route with 3+ uses from the corner yet.</p>{:else}
+  <div class="card flush"><div class="wrap"><table>
+    <thead><tr><th>Starter</th><th>Then</th><th class="n">Damage</th><th class="n">Net</th><th class="n">Oki</th><th>Spends</th><th class="n">Switched</th><th class="n">Uses</th></tr></thead>
+    <tbody>{#each d.utility.side_switch as g}
+      <tr>
+        <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
+        <td class="route">… &gt; {g.after}{#if NEED[g.requires]}<span class="chip warn">{NEED[g.requires]}</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}</td>
+        <td class="n">{#each g.starters as s}<div>{n(s.damage)}</div>{/each}</td>
+        <td class="n">{#each g.starters as s}<div>{n(s.net)}</div>{/each}</td>
+        <td class="n">{adv(g.starters[0].kd_adv)}</td>
+        <td>{res(g)}</td>
+        <td class="n">{#each g.starters as s}<div>{s.side_switch}%</div>{/each}</td>
+        <td class="n">{#each g.starters as s}<div>{s.n}</div>{/each}</td>
+      </tr>
+    {/each}</tbody></table></div></div>
+  {/if}
+
+  <h2 id="lethal">Lethal</h2>
+  <p class="muted small">The most damaging route per starter for each Drive budget, with and without super, from routes that work on a clean hit. Damage is the best seen on a clean hit; a combo that killed is capped by the life it took, so treat those as a floor.</p>
+  {#each POS as [pk, pl]}
+    <h3>{pl}</h3>
+    {#if !d.lethal[pk].length}<p class="muted small">No route with 2+ clean-hit uses here yet.</p>{:else}
+    <div class="card flush"><div class="wrap"><table>
+      <thead><tr><th>Budget</th><th>Starter</th><th>Then</th><th class="n">Best</th><th class="n">Median</th><th class="n">Uses</th><th class="n">Killed</th></tr></thead>
+      <tbody>{#each d.lethal[pk] as c}
+        {#each c.groups as g, i}
+          <tr class:first={i === 0}>
+            <td>{#if i === 0}<b>{c.label}</b><div class="muted small">{c.with_super ? 'with super' : 'no super'}</div>{/if}</td>
+            <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
+            <td class="route">… &gt; {g.after}{#if g.super}<span class="chip">{g.super} super</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}</td>
+            <td class="n">{#each g.starters as s}<div>{n(s.best)}</div>{/each}</td>
+            <td class="n">{#each g.starters as s}<div>{n(s.median)}</div>{/each}</td>
+            <td class="n">{#each g.starters as s}<div>{s.n}</div>{/each}</td>
+            <td class="n">{#each g.starters as s}<div>{s.kills}</div>{/each}</td>
+          </tr>
+        {/each}
+      {/each}</tbody></table></div></div>
+    {/if}
+  {/each}
+
+  <h2 id="how">How it's measured</h2>
+  <ul class="small muted">
+    <li><b>Start condition:</b> clean hit (including jump-ins), counter hit (+2 on the starter) or punish counter / Drive Rush / meaty (+4). A route is listed under a condition only when it was landed that way and its first link works there (wiki hit advantage against the next button's startup). Counter-hit and punish-counter routes are never merged.</li>
+    <li><b>Position:</b> corner when the opponent starts within 2.5 of the wall behind them; side-switch routes start with {d.char}'s own back within 2.5 of the wall.</li>
+    <li><b>Net:</b> damage + the change in position value (from what happens in the 10 s after combos) + the oki value of the knockdown, minus Drive (about {d.calibration?.drive_bar ?? '—'} damage a bar) and super (about {d.calibration?.super_bar ?? '—'} a bar). Carry is in stage units toward the wall behind the opponent; oki is the frame advantage when both players are free.</li>
+    <li><b>Ranked routes:</b> 3+ hits (Drive Rush steps don't count) and 3+ uses in that spot for efficient routes, 2+ clean-hit uses for lethal ones. Low starters (2LK, 2MK, 2HK) are flagged: they hit players who stand or walk back, which the score doesn't count.</li>
+    <li><b>Drive budgets:</b> no Drive; 1 OD (2 Drive); 1 DRC (3 Drive or less); 2 OD (4); 1 DRC + OD (4-6); 2 DRCs (4-6, a burnout DRC included).</li>
+  </ul>
+{:catch e}<Loading error={e} />{/await}
+
+<style>
+  .toc { margin: 4px 0 16px; }
+  h2 { margin-top: 28px; } h4 { margin: 14px 0 6px; }
+  .flush { padding: 0; margin-bottom: 8px; }
+  .st { white-space: nowrap; }
+  .route { min-width: 260px; }
+  .route .chip { margin-left: 6px; }
+  .warn { background: color-mix(in srgb, var(--accent) 18%, var(--chip)); }
+  tr.first td { border-top: 2px solid var(--line); }
+</style>

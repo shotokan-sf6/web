@@ -5,13 +5,13 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from . import settings, db
 from .auth import SharedLogin
-from .routers import meta, players, sets, head_to_head, matchups, analysis, reports
+from .routers import meta, players, sets, head_to_head, matchups, analysis, reports, characters
 
 app = FastAPI(title="SHOTOKAN Web", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
 if settings.AUTH:
     app.add_middleware(SharedLogin)
 
-for r in (meta, players, sets, head_to_head, matchups, analysis, reports):
+for r in (meta, players, sets, head_to_head, matchups, analysis, reports, characters):
     app.include_router(r.router, prefix="/api/v1")
 
 
