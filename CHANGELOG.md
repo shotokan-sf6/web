@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-02 (Characters: Drive Impact and stun combos)
+- Character pages: a Drive Impact and stun section (after a stun, crumple, wall splat, other), kept out of the main lists; corrected DRC openings that only work on counter hits.
+
 ## 2026-12-02 (Characters: jump-in combos)
 - Character pages: a Jump-in combos section (most-used jump starters and routes, lethal from a jump), kept out of the main Combos lists.
 

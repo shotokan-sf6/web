@@ -9,10 +9,11 @@
 
   const POS = [['midscreen', 'Midscreen'], ['corner', 'Corner only routes']];
   const CELLS = [['clean', 'Clean hit'], ['ch', 'Counter hit'], ['pcdr', 'Punish counter / Drive Rush']];
+  const ALL = [['all', '']];
   const NEED: Record<string, string> = { natural: '', 'jump-in': '', CH: 'needs counter hit', PC: 'needs punish counter or Drive Rush', 'DR/meaty': 'needs Drive Rush or meaty' };
   // the cell's own condition isn't repeated as a tag: only a need beyond it is shown
   const COVERS: Record<string, string[]> = { clean: ['natural', 'jump-in'], ch: ['natural', 'jump-in', 'CH'], pcdr: ['natural', 'jump-in', 'CH', 'PC', 'DR/meaty'] };
-  const need = (cell: string, rq: string) => (COVERS[cell].includes(rq) ? '' : NEED[rq]);
+  const need = (cell: string, rq: string) => (cell === 'all' || COVERS[cell].includes(rq) ? '' : NEED[rq]);
   const STARTS = [['clean', 'Clean-hit starts'], ['ch', 'Counter-hit starts (first link needs +2)'], ['pc', 'Punish counter / Drive Rush starts (first link needs +4)']];
   // ≈ when the damage shown was converted with the 20% counter bonus rather than seen on that kind of hit
   const est = (s: any, sk: string) => (s.n_clean == null ? '' : sk === 'clean' ? (s.n_clean ? '' : '≈') : (s.n_ch + s.n_pc ? '' : '≈'));
@@ -52,12 +53,12 @@
   {/each}
 {/snippet}
 
-{#snippet commonTables(CM: any, kind: string)}
+{#snippet commonTables(CM: any, kind: string, cells: any = CELLS)}
   {#each POS as [pk, pl]}
     <h3>{pl}</h3>
-    {#each CELLS as [ck, cl]}
+    {#each cells as [ck, cl]}
       {@const lst = CM?.[pk]?.[ck] ?? []}
-      <h4>{cl}</h4>
+      {#if cl}<h4>{cl}</h4>{/if}
       {#if !lst.length}<p class="muted small">{pk === 'corner' ? 'No corner only route: the midscreen routes are the ones used here too.' : kind === 'main' ? 'No route with 2+ uses here yet.' : 'None seen with 2+ uses yet.'}</p>{:else}
       <div class="card flush"><div class="wrap"><table>
         <thead><tr><th>Starter</th><th>Then</th><th class="n">Uses</th><th class="n" title="median damage">Damage</th><th class="n" title="frame advantage when both players are free">Oki</th><th>Spends</th></tr></thead>
@@ -121,12 +122,21 @@
     {#each d.starters as s}<span class="chip">{s.starter} <span class="muted">{s.n}</span></span>{/each}</p>
 
   <nav class="toc small">
-    <a href="#combos">Combos</a>{#if d.jump} · <a href="#jump">{d.jump.label}</a>{/if} · <a href="#side-switch">Utility: side switch</a> · <a href="#lethal">Lethal</a>{#if d.install} · <a href="#install">{d.install.label}</a>{/if}{#if d.stocks} · <a href="#stocks">{d.stocks.label}</a>{/if} · <a href="#how">How it's measured</a>
+    <a href="#combos">Combos</a>{#if d.drive_impact} · <a href="#drive-impact">Drive Impact</a>{/if}{#if d.jump} · <a href="#jump">{d.jump.label}</a>{/if} · <a href="#side-switch">Utility: side switch</a> · <a href="#lethal">Lethal</a>{#if d.install} · <a href="#install">{d.install.label}</a>{/if}{#if d.stocks} · <a href="#stocks">{d.stocks.label}</a>{/if} · <a href="#how">How it's measured</a>
   </nav>
 
   <h2 id="combos">Combos</h2>
   <p class="muted small">The {d.char} players in the reviewed sets: for each kind of hit, the five most-used starters and their two or three most-used routes (3+ hits, 2+ uses). Routes whose first link doesn't work on that kind of hit are left out. A standing-only route with nothing that forces stand shows with the starter's most-used route that also works on crouchers. Corner only routes are the ones used from the corner that the midscreen list doesn't already have and that need the wall or do more damage there.</p>
   {@render commonTables(d.common, 'main')}
+
+  {#if d.drive_impact}
+  <h2 id="drive-impact">{d.drive_impact.label}</h2>
+  <p class="muted small">Combos off a Drive Impact, and combos off a stun whatever starts them (the Drive Impact that stuns a burned-out opponent who blocked isn't a hit itself), from {d.drive_impact.combos.toLocaleString()} of them. They're kept out of the lists above. Split by what the Drive Impact did; most-used starters and routes, with routes seen once listed too. Combos that killed aren't counted here.</p>
+  {#each d.drive_impact.types as t}
+    <h3>{t.label} <span class="muted small">{t.combos} combos</span></h3>
+    {@render commonTables(t.common, 'di', ALL)}
+  {/each}
+  {/if}
 
   {#if d.jump}
   <h2 id="jump">{d.jump.label}</h2>
@@ -184,6 +194,7 @@
     <li><b>Lethal start types:</b> from the route's first link (wiki hit advantage against the next button's startup): 1-2 frames short needs a counter hit, 3-4 a punish counter or Drive Rush. Counter hits and punish counters add 20% of the starter's damage (on identical routes in the database, both do 1.2x), so damage is converted between hit types with the starter's wiki damage.</li>
     <li><b>Standing only / vs crouching:</b> a route is standing only when it has a move that whiffs on a crouching opponent (wiki notes) with nothing earlier that forces stand. When a starter's best route is standing only, its best route that also works on crouchers is listed too, tagged "vs crouching". Corner-only routes (the ender needs the wall) never show in midscreen tables.</li>
     <li><b>Corner only routes:</b> combo lists show corner routes that the midscreen list doesn't already have for that starter and that need the wall or do more damage there; lethal tables show corner routes that do more damage than the midscreen route in the same budget and super row.</li>
+    <li><b>Drive Impact and stun combos:</b> a stun is found from the dizzy state (the capture's dizzy flag from 2 Dec 2026, before that the dizzy-loop animation). Crumple: the Drive Impact hit them during an attack or special; wall splat: near the wall.</li>
     <li><b>Jump-in combos:</b> combos that start with a jump attack (jump normals and air specials such as dive kicks) have their own section and are left out of the main lists.</li>
     <li><b>Install routes:</b> combos started with the attacker's level 2 install or mode running (the capture's install timer) are listed in their own section and left out of the main lists.</li>
     <li><b>Stocks (Mai):</b> routes with powered specials (Homura) spend one flame stock each. They have their own section; a stock route shows only when it beats the starter's best route without stocks, and each extra stock only when it adds damage. Other character states (Denjin charge, drink levels, poison and so on) will get sections like it once they're captured.</li>
