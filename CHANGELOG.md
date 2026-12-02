@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-02 (Characters: jump-in combos)
+- Character pages: a Jump-in combos section (most-used jump starters and routes, lethal from a jump), kept out of the main Combos lists.
+
 ## 2026-12-02 (Characters: lethal grid)
 - Character pages: Lethal shows the most damaging route per super level and Drive spend (2 DRCs, 5 or 6 Drive) from a light, a medium and a heavy starter, with normal-hit and punish-counter damage.
 

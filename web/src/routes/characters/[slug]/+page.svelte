@@ -88,7 +88,7 @@
   {#each POS as [pk, pl]}
     {@const rows = LT?.[pk] ?? []}
     <h3>{pl}</h3>
-    {#if !rows.length}<p class="muted small">{pk === 'corner' ? 'No corner only route: the midscreen routes do the most here too.' : 'No route that spends a super and 4-6 Drive from a ground normal yet.'}</p>{:else}
+    {#if !rows.length}<p class="muted small">{pk === 'corner' ? 'No corner only route: the midscreen routes do the most here too.' : 'No route that spends a super and 4-6 Drive from a light, medium or heavy normal yet.'}</p>{:else}
     <div class="card flush"><div class="wrap"><table>
       <thead><tr><th>Spends</th><th>Starts with</th><th>Starter</th><th>Then</th><th class="n">Normal hit</th><th class="n">Punish counter</th><th class="n">Uses</th><th class="n">Killed</th></tr></thead>
       <tbody>{#each rows as r}
@@ -121,12 +121,20 @@
     {#each d.starters as s}<span class="chip">{s.starter} <span class="muted">{s.n}</span></span>{/each}</p>
 
   <nav class="toc small">
-    <a href="#combos">Combos</a> · <a href="#side-switch">Utility: side switch</a> · <a href="#lethal">Lethal</a>{#if d.install} · <a href="#install">{d.install.label}</a>{/if}{#if d.stocks} · <a href="#stocks">{d.stocks.label}</a>{/if} · <a href="#how">How it's measured</a>
+    <a href="#combos">Combos</a>{#if d.jump} · <a href="#jump">{d.jump.label}</a>{/if} · <a href="#side-switch">Utility: side switch</a> · <a href="#lethal">Lethal</a>{#if d.install} · <a href="#install">{d.install.label}</a>{/if}{#if d.stocks} · <a href="#stocks">{d.stocks.label}</a>{/if} · <a href="#how">How it's measured</a>
   </nav>
 
   <h2 id="combos">Combos</h2>
   <p class="muted small">The {d.char} players in the reviewed sets: for each kind of hit, the five most-used starters and their two or three most-used routes (3+ hits, 2+ uses). Routes whose first link doesn't work on that kind of hit are left out. A standing-only route with nothing that forces stand shows with the starter's most-used route that also works on crouchers. Corner only routes are the ones used from the corner that the midscreen list doesn't already have and that need the wall or do more damage there.</p>
   {@render commonTables(d.common, 'main')}
+
+  {#if d.jump}
+  <h2 id="jump">{d.jump.label}</h2>
+  <p class="muted small">Combos that start with a jump attack (jump normals and air specials), from {d.jump.combos.toLocaleString()} of them. They're kept out of the list above. Same rules: most-used starters and routes, corner only routes, a crouching alternative, and the lethal routes from a light, a medium and a heavy jump button.</p>
+  {@render commonTables(d.jump.common, 'jump')}
+  <h3>Lethal from a jump</h3>
+  {@render lethalTables(d.jump.lethal, true)}
+  {/if}
 
   <h2 id="side-switch">Utility: side switch</h2>
   <p class="muted small">Routes that swap sides when {d.char} starts with their own back to the wall: a way out of the corner. The score doesn't count the corner escape itself, so these sit apart. Other setups will be added here.</p>
@@ -176,6 +184,7 @@
     <li><b>Lethal start types:</b> from the route's first link (wiki hit advantage against the next button's startup): 1-2 frames short needs a counter hit, 3-4 a punish counter or Drive Rush. Counter hits and punish counters add 20% of the starter's damage (on identical routes in the database, both do 1.2x), so damage is converted between hit types with the starter's wiki damage.</li>
     <li><b>Standing only / vs crouching:</b> a route is standing only when it has a move that whiffs on a crouching opponent (wiki notes) with nothing earlier that forces stand. When a starter's best route is standing only, its best route that also works on crouchers is listed too, tagged "vs crouching". Corner-only routes (the ender needs the wall) never show in midscreen tables.</li>
     <li><b>Corner only routes:</b> combo lists show corner routes that the midscreen list doesn't already have for that starter and that need the wall or do more damage there; lethal tables show corner routes that do more damage than the midscreen route in the same budget and super row.</li>
+    <li><b>Jump-in combos:</b> combos that start with a jump attack (jump normals and air specials such as dive kicks) have their own section and are left out of the main lists.</li>
     <li><b>Install routes:</b> combos started with the attacker's level 2 install or mode running (the capture's install timer) are listed in their own section and left out of the main lists.</li>
     <li><b>Stocks (Mai):</b> routes with powered specials (Homura) spend one flame stock each. They have their own section; a stock route shows only when it beats the starter's best route without stocks, and each extra stock only when it adds damage. Other character states (Denjin charge, drink levels, poison and so on) will get sections like it once they're captured.</li>
     <li><b>Lethal Drive spends:</b> 2 DRCs (4+ Drive, a burnout DRC included); 5 Drive or 6 Drive (one DRC with OD moves or a raw Drive Rush, or OD moves alone). Supers: SA1, SA2, SA3 / Critical Art.</li>
