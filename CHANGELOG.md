@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-01 (set page: all story categories)
+- Set page, All findings by category: categories outside Neutral / Offense / Defense / Player reads / profile (e.g. Resources, Game, Punish) are listed after them instead of being hidden.
+
 ## 2026-12-01 (neutral skip lens)
 - Stats by MR: damage taken by lens includes the new "Neutral skip" lens (hits set up by a teleport, Dragonlash Kick, Spin Knuckle, Hooligan and similar; from the tools).
 

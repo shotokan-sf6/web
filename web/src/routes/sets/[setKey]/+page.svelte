@@ -69,7 +69,7 @@
       {/each}
     </div>
     <details><summary>All findings by category ({d.docs.story.length})</summary>
-      {#each CATS as c}{@const xs = d.docs.story.filter((x: any) => x.category === c)}{#if xs.length}<h3 style="margin-top:12px">{c}</h3>
+      {#each [...CATS, ...[...new Set(d.docs.story.map((x: any) => x.category))].filter((c: any) => c && !CATS.includes(c))] as c}{@const xs = d.docs.story.filter((x: any) => x.category === c)}{#if xs.length}<h3 style="margin-top:12px">{c}</h3>
         {#each xs as x}<p class="small"><span class="chip">{x.polarity}{x.change ? ` · ${x.change}` : ''}</span><b>{x.headline}</b> {x.detail} <span class="muted">({x.scope === 'set' ? 'set' : x.scope}; {x.evidence}; {x.confidence})</span></p>{/each}{/if}{/each}
     </details>
   {/if}
