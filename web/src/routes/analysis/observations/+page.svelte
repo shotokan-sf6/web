@@ -4,6 +4,7 @@
   import { tick } from 'svelte';
   import Loading from '$lib/components/Loading.svelte';
   import Pager from '$lib/components/Pager.svelte';
+  import { md } from '$lib/md';
   let topic = $state('');
   let data = $derived(api('/analysis/observations', { topic }));
   const PER = 10;
@@ -36,9 +37,15 @@
     <div class="card" style="margin-bottom:12px" id={o.obs_id}>
       <div class="muted small">{o.written_at} · {o.topic}{o.supersedes ? ' · revises ' : ''}{#if o.supersedes}<a href={`#${o.supersedes}`} onclick={(e) => goTo(r.data, o.supersedes, e)}>{o.supersedes}</a>{/if}</div>
       <h3>{o.title}</h3>
-      <p style="white-space:pre-wrap">{o.body}</p>
+      <div class="md">{@html md(o.body)}</div>
       {#if o.evidence.length}<div class="small">{#each o.evidence as e}<span class="chip">{e}</span>{/each}</div>{/if}
     </div>
   {/each}
   {#if r.data.length}<Pager page={pg.page} onpage={turn} />{/if}
 {:catch e}<Loading error={e} />{/await}
+
+<style>
+  .md :global(p) { margin: 0 0 10px; }
+  .md :global(ul) { margin: 0 0 10px; padding-left: 20px; }
+  .md :global(code) { font-size: 0.92em; }
+</style>

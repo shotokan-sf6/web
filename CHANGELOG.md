@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-01 (observations markdown)
+- Observations page renders the body's markdown (paragraphs, "- " lists, **bold**, *italic*, `code`) with a small escaping renderer (`web/src/lib/md.ts`) instead of showing the asterisks.
+
 ## 2026-12-01 (set page: all story categories)
 - Set page, All findings by category: categories outside Neutral / Offense / Defense / Player reads / profile (e.g. Resources, Game, Punish) are listed after them instead of being hidden.
 
