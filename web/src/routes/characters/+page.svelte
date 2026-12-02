@@ -18,7 +18,7 @@
       </a>
     {/each}
   </div>
-  <p class="muted small">Dimmed: fewer than 5 routes so far. A route needs 3+ uses in one spot before it's ranked, so characters with few reviewed sets have thin sheets.</p>
+  <p class="muted small">Dimmed: fewer than 5 routes so far. Characters with few reviewed sets have thin sheets; routes with fewer than 3 uses are tagged on the sheet.</p>
   {/if}
 {:catch e}<Loading error={e} />{/await}
 

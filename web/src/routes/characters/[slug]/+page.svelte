@@ -13,6 +13,9 @@
   // the cell's own condition isn't repeated as a tag: only a need beyond it is shown
   const COVERS: Record<string, string[]> = { clean: ['natural', 'jump-in'], ch: ['natural', 'jump-in', 'CH'], pcdr: ['natural', 'jump-in', 'CH', 'PC', 'DR/meaty'] };
   const need = (cell: string, rq: string) => (COVERS[cell].includes(rq) ? '' : NEED[rq]);
+  const STARTS = [['clean', 'Clean-hit starts'], ['ch', 'Counter-hit starts (first link needs +2)'], ['pc', 'Punish counter / Drive Rush starts (first link needs +4)']];
+  // ≈ when the damage shown was converted with the 20% counter bonus rather than seen on that kind of hit
+  const est = (s: any, sk: string) => (s.n_clean == null ? '' : sk === 'clean' ? (s.n_clean ? '' : '≈') : (s.n_ch + s.n_pc ? '' : '≈'));
   const n = (v: number | null | undefined) => (v == null ? '—' : Math.round(v).toLocaleString());
   const res = (g: any) => [g.drive ? `${+g.drive.toFixed(1)} Drive` : '', g.super ? `${g.super} super` : ''].filter(Boolean).join(' + ') || 'none';
   const adv = (v: number | null | undefined) => (v == null ? '—' : (v > 0 ? '+' : '') + Math.round(v));
@@ -30,7 +33,7 @@
   </nav>
 
   <h2 id="efficient">Efficient combos</h2>
-  <p class="muted small">The most efficient route per starter: damage, plus what the end position and oki are worth, minus the Drive and super spent (all in damage). Starters that continue the same way share a row.</p>
+  <p class="muted small">The most efficient route per starter: damage, plus what the end position and oki are worth, minus the Drive and super spent (all in damage). Starters that continue the same way share a row. {d.char}'s Drive is priced at about {d.calibration?.drive_bar ?? '—'} damage a bar and super at {d.calibration?.super_bar ?? '—'} (all characters: {d.calibration?.all_drive_bar ?? '—'} and {d.calibration?.all_super_bar ?? '—'}). Routes tagged "few uses" have fewer than 3 uses in that spot: the best seen so far.</p>
   {#each POS as [pk, pl]}
     <h3>{pl}</h3>
     {#each CELLS as [ck, cl]}
@@ -46,6 +49,7 @@
               {#if need(ck, g.requires)}<span class="chip warn">{need(ck, g.requires)}</span>{/if}
               {#if g.standing_only}<span class="chip warn">standing only</span>{/if}
               {#if g.low_starter}<span class="chip">low starter</span>{/if}
+              {#if g.starters.some((s: any) => s.few_uses)}<span class="chip few" title="fewer than 3 uses in this spot: the best route seen so far">few uses</span>{/if}
               {#if g.starters[0].side_switch >= 50}<span class="chip">side switch</span>{/if}</td>
             <td class="n">{#each g.starters as s}<div>{n(s.damage)}</div>{/each}</td>
             <td class="n">{#each g.starters as s}<div>{n(s.net)}</div>{/each}</td>
@@ -67,7 +71,7 @@
     <tbody>{#each d.utility.side_switch as g}
       <tr>
         <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
-        <td class="route">… &gt; {g.after}{#if NEED[g.requires]}<span class="chip warn">{NEED[g.requires]}</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}</td>
+        <td class="route">… &gt; {g.after}{#if NEED[g.requires]}<span class="chip warn">{NEED[g.requires]}</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.starters.some((s: any) => s.few_uses)}<span class="chip few">few uses</span>{/if}</td>
         <td class="n">{#each g.starters as s}<div>{n(s.damage)}</div>{/each}</td>
         <td class="n">{#each g.starters as s}<div>{n(s.net)}</div>{/each}</td>
         <td class="n">{adv(g.starters[0].kd_adv)}</td>
@@ -79,34 +83,43 @@
   {/if}
 
   <h2 id="lethal">Lethal</h2>
-  <p class="muted small">The most damaging route per starter for each Drive budget, with and without super, from routes that work on a clean hit. Damage is the best seen on a clean hit; a combo that killed is capped by the life it took, so treat those as a floor.</p>
+  <p class="muted small">The most damaging route per starter for each Drive budget, with and without super. Routes are split by what the start needs, from the first link's frame data: <b>clean-hit starts</b> work from any hit, and also show their damage on a counter hit or punish counter (a shimmy that catches a throw tech is a punish counter); <b>counter-hit starts</b> need the +2 of a counter hit for the first link; <b>punish counter / Drive Rush starts</b> need +4. Counter hits and punish counters both add 20% of the starter's damage. ≈ marks damage worked out from that 20% instead of seen. A combo that killed is capped by the life it took, so treat those as a floor.</p>
   {#each POS as [pk, pl]}
     <h3>{pl}</h3>
-    {#if !d.lethal[pk].length}<p class="muted small">No route with 2+ clean-hit uses here yet.</p>{:else}
-    <div class="card flush"><div class="wrap"><table>
-      <thead><tr><th>Budget</th><th>Starter</th><th>Then</th><th class="n">Best</th><th class="n">Median</th><th class="n">Uses</th><th class="n">Killed</th></tr></thead>
-      <tbody>{#each d.lethal[pk] as c}
-        {#each c.groups as g, i}
-          <tr class:first={i === 0}>
-            <td>{#if i === 0}<b>{c.label}</b><div class="muted small">{c.with_super ? 'with super' : 'no super'}</div>{/if}</td>
-            <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
-            <td class="route">… &gt; {g.after}{#if g.super}<span class="chip">{g.super} super</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}</td>
-            <td class="n">{#each g.starters as s}<div>{n(s.best)}</div>{/each}</td>
-            <td class="n">{#each g.starters as s}<div>{n(s.median)}</div>{/each}</td>
-            <td class="n">{#each g.starters as s}<div>{s.n}</div>{/each}</td>
-            <td class="n">{#each g.starters as s}<div>{s.kills}</div>{/each}</td>
-          </tr>
-        {/each}
-      {/each}</tbody></table></div></div>
-    {/if}
+    {#if !d.lethal[pk].length}<p class="muted small">No route with 2+ uses here yet.</p>{/if}
+    {#each STARTS as [sk, sl]}
+      {@const cs = d.lethal[pk].filter((c: any) => (c.start ?? 'clean') === sk)}
+      {#if cs.length}
+      <h4>{sl}</h4>
+      <div class="card flush"><div class="wrap"><table>
+        <thead><tr><th>Budget</th><th>Starter</th><th>Then</th>
+          {#if sk === 'clean'}<th class="n">Clean hit</th><th class="n">On CH / PC</th>{:else}<th class="n">{sk === 'ch' ? 'On CH / PC' : 'On PC'}</th>{/if}
+          <th class="n">Median</th><th class="n" title="clean hit / counter hit / punish counter">Uses</th><th class="n">Killed</th></tr></thead>
+        <tbody>{#each cs as c}
+          {#each c.groups as g, i}
+            <tr class:first={i === 0}>
+              <td>{#if i === 0}<b>{c.label}</b><div class="muted small">{c.with_super ? 'with super' : 'no super'}</div>{/if}</td>
+              <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
+              <td class="route">… &gt; {g.after}{#if g.super}<span class="chip">{g.super} super</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}</td>
+              <td class="n">{#each g.starters as s}<div>{est(s, sk)}{n(s.best)}</div>{/each}</td>
+              {#if sk === 'clean'}<td class="n">{#each g.starters as s}<div>{s.counter_best == null ? '—' : ((s.n_ch ?? 0) + (s.n_pc ?? 0) ? '' : '≈') + n(s.counter_best)}</div>{/each}</td>{/if}
+              <td class="n">{#each g.starters as s}<div>{n(s.median)}</div>{/each}</td>
+              <td class="n">{#each g.starters as s}<div class="st">{s.n_clean ?? s.n} / {s.n_ch ?? 0} / {s.n_pc ?? 0}</div>{/each}</td>
+              <td class="n">{#each g.starters as s}<div>{s.kills}</div>{/each}</td>
+            </tr>
+          {/each}
+        {/each}</tbody></table></div></div>
+      {/if}
+    {/each}
   {/each}
 
   <h2 id="how">How it's measured</h2>
   <ul class="small muted">
     <li><b>Start condition:</b> clean hit (including jump-ins), counter hit (+2 on the starter) or punish counter / Drive Rush / meaty (+4). A route is listed under a condition only when it was landed that way and its first link works there (wiki hit advantage against the next button's startup). Counter-hit and punish-counter routes are never merged.</li>
     <li><b>Position:</b> corner when the opponent starts within 2.5 of the wall behind them; side-switch routes start with {d.char}'s own back within 2.5 of the wall.</li>
-    <li><b>Net:</b> damage + the change in position value (from what happens in the 10 s after combos) + the oki value of the knockdown, minus Drive (about {d.calibration?.drive_bar ?? '—'} damage a bar) and super (about {d.calibration?.super_bar ?? '—'} a bar). Carry is in stage units toward the wall behind the opponent; oki is the frame advantage when both players are free.</li>
-    <li><b>Ranked routes:</b> 3+ hits (Drive Rush steps don't count) and 3+ uses in that spot for efficient routes, 2+ clean-hit uses for lethal ones. Low starters (2LK, 2MK, 2HK) are flagged: they hit players who stand or walk back, which the score doesn't count.</li>
+    <li><b>Net:</b> damage + the change in position value (from what happens in the 10 s after combos) + the oki value of the knockdown, minus Drive and super at {d.char}'s own values: the damage a bar of each adds to {d.char}'s combos from the same starter (about {d.calibration?.drive_bar ?? '—'} and {d.calibration?.super_bar ?? '—'}), blended toward the all-character values when there are few samples. Characters convert Drive differently, so the same spend can be efficient for one and not another. Carry is in stage units toward the wall behind the opponent; oki is the frame advantage when both players are free.</li>
+    <li><b>Ranked routes:</b> 3+ hits (Drive Rush steps don't count) and 3+ uses in that spot for efficient routes (else the best with 2, else 1, tagged "few uses"), 2+ uses for lethal ones. Low starters (2LK, 2MK, 2HK) are flagged: they hit players who stand or walk back, which the score doesn't count.</li>
+    <li><b>Lethal start types:</b> from the route's first link (wiki hit advantage against the next button's startup): 1-2 frames short needs a counter hit, 3-4 a punish counter or Drive Rush. Counter hits and punish counters add 20% of the starter's damage (on identical routes in the database, both do 1.2x), so damage is converted between hit types with the starter's wiki damage.</li>
     <li><b>Drive budgets:</b> no Drive; 1 OD (2 Drive); 1 DRC (3 Drive or less); 2 OD (4); 1 DRC + OD (4-6); 2 DRCs (4-6, a burnout DRC included).</li>
   </ul>
 {:catch e}<Loading error={e} />{/await}
@@ -118,6 +131,7 @@
   .st { white-space: nowrap; }
   .route { min-width: 260px; }
   .route .chip { margin-left: 6px; }
+  .few { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
   .warn { background: color-mix(in srgb, var(--accent) 18%, var(--chip)); }
   tr.first td { border-top: 2px solid var(--line); }
 </style>

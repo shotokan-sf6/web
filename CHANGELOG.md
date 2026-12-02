@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-02 (Characters: lethal start types, few-use routes)
+- Character pages: lethal tables split into clean-hit, counter-hit and punish counter / Drive Rush starts; clean-hit rows show damage on a counter hit or punish counter too (≈ when converted with the +20% starter bonus), and uses by hit type. Efficient routes with fewer than 3 uses show with a "few uses" tag; each sheet states the character's own Drive and super values.
+
 ## 2026-12-02 (Characters section)
 - New Characters section (nav, `/characters`, `/characters/{slug}`; API `/characters`): per-character combo sheets with the most efficient route per common starter (clean hit, counter hit, punish counter / Drive Rush; midscreen and corner), side-switch utility routes, and lethal routes by Drive budget with and without super. Starters that share a route are grouped.
 - publish.py copies the optional source table `character_combos` (tools/character_combos.py).
