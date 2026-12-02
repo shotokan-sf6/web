@@ -21,25 +21,13 @@
   const adv = (v: number | null | undefined) => (v == null ? '—' : (v > 0 ? '+' : '') + Math.round(v));
 </script>
 
-{#await data}<Loading />{:then r}
-  {@const d = r.data}
-  <p class="small"><a href="/characters">Characters</a> /</p>
-  <h1>{d.char} combos</h1>
-  <p class="muted">From {d.combos.toLocaleString()} {d.char} combos in the reviewed sets. Common starters:
-    {#each d.starters as s}<span class="chip">{s.starter} <span class="muted">{s.n}</span></span>{/each}</p>
-
-  <nav class="toc small">
-    <a href="#efficient">Efficient combos</a> · <a href="#drive-rush">Drive Rush combos</a> · <a href="#side-switch">Utility: side switch</a> · <a href="#lethal">Lethal</a> · <a href="#how">How it's measured</a>
-  </nav>
-
-  <h2 id="efficient">Efficient combos</h2>
-  <p class="muted small">The most efficient route per starter: damage, plus what the end position and oki are worth, minus the Drive and super spent (all in damage). Starters that continue the same way share a row. {d.char}'s Drive is priced at about {d.calibration?.drive_bar ?? '—'} damage a bar and super at {d.calibration?.super_bar ?? '—'} (all characters: {d.calibration?.all_drive_bar ?? '—'} and {d.calibration?.all_super_bar ?? '—'}). Routes tagged "few uses" have fewer than 3 uses in that spot: the best seen so far.</p>
+{#snippet effTables(E: any, stock: boolean)}
   {#each POS as [pk, pl]}
     <h3>{pl}</h3>
     {#each CELLS as [ck, cl]}
-      {@const gs = d.efficient[pk][ck]}
+      {@const gs = E[pk][ck]}
       <h4>{cl}</h4>
-      {#if !gs.length}<p class="muted small">{pk === 'corner' ? 'No corner only route: the midscreen routes are the best here too.' : 'No route with 3+ uses here yet.'}</p>{:else}
+      {#if !gs.length}<p class="muted small">{stock ? (pk === 'corner' ? 'No corner only stock route.' : 'No stock route beats the routes without stocks here.') : pk === 'corner' ? 'No corner only route: the midscreen routes are the best here too.' : 'No route with 3+ uses here yet.'}</p>{:else}
       <div class="card flush"><div class="wrap"><table>
         <thead><tr><th>Starter</th><th>Then</th><th class="n">Damage</th><th class="n">Net</th><th class="n">Carry</th><th class="n">Oki</th><th>Spends</th><th class="n">Uses</th></tr></thead>
         <tbody>{#each gs as g}
@@ -47,7 +35,7 @@
             <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
             <td class="route">… &gt; {g.after}
               {#if need(ck, g.requires)}<span class="chip warn">{need(ck, g.requires)}</span>{/if}
-              {#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}
+              {#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.stocks}<span class="chip" title="flame stocks the route spends (powered specials)">{g.stocks} stock{g.stocks > 1 ? 's' : ''}</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}
               {#if g.low_starter}<span class="chip">low starter</span>{/if}
               {#if g.starters.some((s: any) => s.few_uses)}<span class="chip few" title="fewer than 3 uses in this spot: the best route seen so far">few uses</span>{/if}
               {#if g.starters[0].side_switch >= 50}<span class="chip">side switch</span>{/if}</td>
@@ -62,6 +50,53 @@
       {/if}
     {/each}
   {/each}
+{/snippet}
+
+{#snippet lethalTables(LT: any, stock: boolean)}
+  {#each POS as [pk, pl]}
+    <h3>{pl}</h3>
+    {#if !LT[pk].length}<p class="muted small">{stock ? 'No stock route does more damage than the routes without stocks here.' : pk === 'corner' ? 'No corner only route: the midscreen routes are the best here too.' : 'No route with 2+ uses here yet.'}</p>{/if}
+    {#each STARTS as [sk, sl]}
+      {@const cs = LT[pk].filter((c: any) => (c.start ?? 'clean') === sk)}
+      {#if cs.length}
+      <h4>{sl}</h4>
+      <div class="card flush"><div class="wrap"><table>
+        <thead><tr><th>Budget</th><th>Starter</th><th>Then</th>
+          {#if sk === 'clean'}<th class="n">Clean hit</th><th class="n">On CH / PC</th>{:else}<th class="n">{sk === 'ch' ? 'On CH / PC' : 'On PC'}</th>{/if}
+          <th class="n">Median</th><th class="n" title="clean hit / counter hit / punish counter">Uses</th><th class="n">Killed</th></tr></thead>
+        <tbody>{#each cs as c}
+          {#each c.groups as g, i}
+            <tr class:first={i === 0}>
+              <td>{#if i === 0}<b>{c.label}</b><div class="muted small">{c.with_super ? 'with super' : 'no super'}{#if c.stocks} · {c.stocks} stock{c.stocks > 1 ? 's' : ''}{/if}</div>{/if}</td>
+              <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
+              <td class="route">… &gt; {g.after}{#if g.super}<span class="chip">{g.super} super</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.stocks}<span class="chip" title="flame stocks the route spends (powered specials)">{g.stocks} stock{g.stocks > 1 ? 's' : ''}</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}</td>
+              <td class="n">{#each g.starters as s}<div>{est(s, sk)}{n(s.best)}</div>{/each}</td>
+              {#if sk === 'clean'}<td class="n">{#each g.starters as s}<div>{s.counter_best == null ? '—' : ((s.n_ch ?? 0) + (s.n_pc ?? 0) ? '' : '≈') + n(s.counter_best)}</div>{/each}</td>{/if}
+              <td class="n">{#each g.starters as s}<div>{n(s.median)}</div>{/each}</td>
+              <td class="n">{#each g.starters as s}<div class="st">{s.n_clean ?? s.n} / {s.n_ch ?? 0} / {s.n_pc ?? 0}</div>{/each}</td>
+              <td class="n">{#each g.starters as s}<div>{s.kills}</div>{/each}</td>
+            </tr>
+          {/each}
+        {/each}</tbody></table></div></div>
+      {/if}
+    {/each}
+  {/each}
+{/snippet}
+
+{#await data}<Loading />{:then r}
+  {@const d = r.data}
+  <p class="small"><a href="/characters">Characters</a> /</p>
+  <h1>{d.char} combos</h1>
+  <p class="muted">From {d.combos.toLocaleString()} {d.char} combos in the reviewed sets. Common starters:
+    {#each d.starters as s}<span class="chip">{s.starter} <span class="muted">{s.n}</span></span>{/each}</p>
+
+  <nav class="toc small">
+    <a href="#efficient">Efficient combos</a> · <a href="#drive-rush">Drive Rush combos</a> · <a href="#side-switch">Utility: side switch</a> · <a href="#lethal">Lethal</a>{#if d.stocks} · <a href="#stocks">{d.stocks.label}</a>{/if} · <a href="#how">How it's measured</a>
+  </nav>
+
+  <h2 id="efficient">Efficient combos</h2>
+  <p class="muted small">The most efficient route per starter: damage, plus what the end position and oki are worth, minus the Drive and super spent (all in damage). Starters that continue the same way share a row. {d.char}'s Drive is priced at about {d.calibration?.drive_bar ?? '—'} damage a bar and super at {d.calibration?.super_bar ?? '—'} (all characters: {d.calibration?.all_drive_bar ?? '—'} and {d.calibration?.all_super_bar ?? '—'}). Routes tagged "few uses" have fewer than 3 uses in that spot: the best seen so far.</p>
+  {@render effTables(d.efficient, false)}
 
   <h2 id="drive-rush">Drive Rush combos</h2>
   <p class="muted small">The best button &gt; DRC route from each starter: one Drive Rush cancel, no super or OD. These are often the easiest combos to land (cancel into Drive Rush and the rest links from the +4), so they're listed even when a meterless route is worth more. "vs meterless" is this route's net minus the best meterless route from the same starter in the same spot (negative: the Drive costs more than it adds). Counted on every use; counter-hit uses lose the 20% starter bonus.</p>
@@ -76,7 +111,7 @@
         <tr>
           <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
           <td class="route">… &gt; {g.after}
-            {#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}
+            {#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.stocks}<span class="chip" title="flame stocks the route spends (powered specials)">{g.stocks} stock{g.stocks > 1 ? 's' : ''}</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}
             {#if g.low_starter}<span class="chip">low starter</span>{/if}
             {#if g.starters.some((s: any) => s.few_uses)}<span class="chip few">few uses</span>{/if}</td>
           <td class="n">{#each g.starters as s}<div>{n(s.damage)}</div>{/each}</td>
@@ -99,7 +134,7 @@
     <tbody>{#each d.utility.side_switch as g}
       <tr>
         <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
-        <td class="route">… &gt; {g.after}{#if NEED[g.requires]}<span class="chip warn">{NEED[g.requires]}</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}{#if g.starters.some((s: any) => s.few_uses)}<span class="chip few">few uses</span>{/if}</td>
+        <td class="route">… &gt; {g.after}{#if NEED[g.requires]}<span class="chip warn">{NEED[g.requires]}</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.stocks}<span class="chip" title="flame stocks the route spends (powered specials)">{g.stocks} stock{g.stocks > 1 ? 's' : ''}</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}{#if g.starters.some((s: any) => s.few_uses)}<span class="chip few">few uses</span>{/if}</td>
         <td class="n">{#each g.starters as s}<div>{n(s.damage)}</div>{/each}</td>
         <td class="n">{#each g.starters as s}<div>{n(s.net)}</div>{/each}</td>
         <td class="n">{adv(g.starters[0].kd_adv)}</td>
@@ -112,34 +147,17 @@
 
   <h2 id="lethal">Lethal</h2>
   <p class="muted small">The most damaging route per starter for each Drive budget, with and without super. Routes are split by what the start needs, from the first link's frame data: <b>clean-hit starts</b> work from any hit, and also show their damage on a counter hit or punish counter (a shimmy that catches a throw tech is a punish counter); <b>counter-hit starts</b> need the +2 of a counter hit for the first link; <b>punish counter / Drive Rush starts</b> need +4. Counter hits and punish counters both add 20% of the starter's damage. ≈ marks damage worked out from that 20% instead of seen. A combo that killed is capped by the life it took, so treat those as a floor.</p>
-  {#each POS as [pk, pl]}
-    <h3>{pl}</h3>
-    {#if !d.lethal[pk].length}<p class="muted small">{pk === 'corner' ? 'No corner only route: the midscreen routes are the best here too.' : 'No route with 2+ uses here yet.'}</p>{/if}
-    {#each STARTS as [sk, sl]}
-      {@const cs = d.lethal[pk].filter((c: any) => (c.start ?? 'clean') === sk)}
-      {#if cs.length}
-      <h4>{sl}</h4>
-      <div class="card flush"><div class="wrap"><table>
-        <thead><tr><th>Budget</th><th>Starter</th><th>Then</th>
-          {#if sk === 'clean'}<th class="n">Clean hit</th><th class="n">On CH / PC</th>{:else}<th class="n">{sk === 'ch' ? 'On CH / PC' : 'On PC'}</th>{/if}
-          <th class="n">Median</th><th class="n" title="clean hit / counter hit / punish counter">Uses</th><th class="n">Killed</th></tr></thead>
-        <tbody>{#each cs as c}
-          {#each c.groups as g, i}
-            <tr class:first={i === 0}>
-              <td>{#if i === 0}<b>{c.label}</b><div class="muted small">{c.with_super ? 'with super' : 'no super'}</div>{/if}</td>
-              <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
-              <td class="route">… &gt; {g.after}{#if g.super}<span class="chip">{g.super} super</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}</td>
-              <td class="n">{#each g.starters as s}<div>{est(s, sk)}{n(s.best)}</div>{/each}</td>
-              {#if sk === 'clean'}<td class="n">{#each g.starters as s}<div>{s.counter_best == null ? '—' : ((s.n_ch ?? 0) + (s.n_pc ?? 0) ? '' : '≈') + n(s.counter_best)}</div>{/each}</td>{/if}
-              <td class="n">{#each g.starters as s}<div>{n(s.median)}</div>{/each}</td>
-              <td class="n">{#each g.starters as s}<div class="st">{s.n_clean ?? s.n} / {s.n_ch ?? 0} / {s.n_pc ?? 0}</div>{/each}</td>
-              <td class="n">{#each g.starters as s}<div>{s.kills}</div>{/each}</td>
-            </tr>
-          {/each}
-        {/each}</tbody></table></div></div>
-      {/if}
-    {/each}
-  {/each}
+  {@render lethalTables(d.lethal, false)}
+
+  {#if d.stocks}
+  <h2 id="stocks">{d.stocks.label}</h2>
+  <p class="muted small">Routes that spend {d.stocks.resource}, kept apart from the tables above (which only use routes without them). A route is listed only when it beats the same starter's best route without stocks: a higher net in the efficient tables, more damage in the lethal ones. Each stock spent beyond that has to add damage too.</p>
+  <h3>Efficient</h3>
+  {@render effTables(d.stocks.efficient, true)}
+  <h3>Lethal</h3>
+  {@render lethalTables(d.stocks.lethal, true)}
+  {/if}
+
 
   <h2 id="how">How it's measured</h2>
   <ul class="small muted">
@@ -150,6 +168,7 @@
     <li><b>Lethal start types:</b> from the route's first link (wiki hit advantage against the next button's startup): 1-2 frames short needs a counter hit, 3-4 a punish counter or Drive Rush. Counter hits and punish counters add 20% of the starter's damage (on identical routes in the database, both do 1.2x), so damage is converted between hit types with the starter's wiki damage.</li>
     <li><b>Standing only / vs crouching:</b> a route is standing only when it has a move that whiffs on a crouching opponent (wiki notes) with nothing earlier that forces stand. When a starter's best route is standing only, its best route that also works on crouchers is listed too, tagged "vs crouching". Corner-only routes (the ender needs the wall) never show in midscreen tables.</li>
     <li><b>Corner only routes:</b> the corner tables list only routes that differ from the same starter's midscreen route (same start condition, and for lethal the same budget and super). When the route is the same, the midscreen row covers the corner too.</li>
+    <li><b>Stocks (Mai):</b> routes with powered specials (Homura) spend one flame stock each. They have their own section; a stock route shows only when it beats the starter's best route without stocks, and each extra stock only when it adds damage. Other character states (Denjin charge, drink levels, poison and so on) will get sections like it once they're captured.</li>
     <li><b>Drive budgets:</b> no Drive; 1 OD (2 Drive); 1 DRC (3 Drive or less); 2 OD (4); 1 DRC + OD (4-6); 2 DRCs (4-6, a burnout DRC included).</li>
   </ul>
 {:catch e}<Loading error={e} />{/await}

@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-02 (Characters: flame stock section)
+- Character pages: a separate section for routes that spend a character resource (Mai's flame stocks), with its own efficient and lethal tables; stock counts on rows. The efficient and lethal tables are shared snippets.
+
 ## 2026-12-02 (Characters: corner only routes)
 - Character pages: corner tables are "Corner only routes" (only routes that differ from, or out-damage, the midscreen ones); the per-route corner-only tag is gone.
 
