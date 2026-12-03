@@ -8,6 +8,10 @@ An overview of the archetypes and spectra that go with winning, **weighted towar
 - **Combinations:** the most and least successful spectrum combinations with enough data (e.g. Elastic + Steady).
 - **Profile of a consistent winner:** a written summary (from sf6-meta-description.md in the shotokan-sf6/meta-docs repo), with the current numbers next to each claim so it can be checked.
 
+## 2026-12-03
+- The Archetypes table is now **Set styles** (Footsies Enjoyer was Fundamentalist), with a line linking to player archetypes on the Archetypes page.
+- The footnote says Composure and Adaptability describe the set more than the player (5-6% of their spread is between players, against 20-35% for the other spectra).
+
 ## Layout (2026-11-28)
 - **Table of contents** on the left: Return to top, What stands out, each stat group (Offense, Defense, Drive, Neutral, Damage taken, Spectra) and Archetypes; the wins-vs-losses view lists only its groups.
 - **Charts:** each stat row has a bar from the 50% line showing how often the winner was higher (bold stat names are the clear differences under What stands out); in the wins-vs-losses view the bar is the difference relative to the larger side (right: higher in wins). The Archetypes table has a bar of the MR-weighted set win rate with a 50% line.

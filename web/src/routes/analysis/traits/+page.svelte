@@ -17,7 +17,7 @@
   const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   // table of contents: the paired views have "What stands out" and Archetypes; the wins-vs-losses view only the groups
   const toc = (v: string): [string, string][] => [['top', 'Return to top'], ...(v === 'me' ? [] : [['stands-out', 'What stands out'] as [string, string]]),
-    ...GROUPS.map((g): [string, string] => [slug(g), g]), ...(v === 'me' ? [] : [['archetypes', 'Archetypes'] as [string, string]])];
+    ...GROUPS.map((g): [string, string] => [slug(g), g]), ...(v === 'me' ? [] : [['archetypes', 'Set styles'] as [string, string]])];
   // wins vs losses: the difference relative to the larger side, as a bar from the middle (-100%..+100%)
   const rel = (x: any) => { const m = Math.max(Math.abs(x.winner), Math.abs(x.loser)); return m ? 50 + (50 * x.diff) / m : 50; };
 </script>
@@ -90,16 +90,17 @@
     {/if}
   {/each}
 
-  <h2 id="archetypes">Archetypes</h2>
+  <h2 id="archetypes">Set styles</h2>
+  <p class="muted small">How each player played in a set (Footsies Enjoyer was called Fundamentalist before 3 December 2026). A set style moves from set to set; the label for a player is the <a href="/analysis/archetypes#players">player archetype</a>, pooled over 5+ sets on one character.</p>
   <div class="wrap card" style="padding:0"><table>
-    <thead><tr><th>Archetype</th><th>Player-sets</th><th>Win rate</th><th>MR-weighted win rate</th><th style="width:24%"><span class="sr">Chart</span></th></tr></thead>
+    <thead><tr><th>Set style</th><th>Player-sets</th><th>Win rate</th><th>MR-weighted win rate</th><th style="width:24%"><span class="sr">Chart</span></th></tr></thead>
     <tbody>{#each d.archetypes as a}
       <tr><td>{a.archetype}</td><td>{a.n}</td><td>{hi(a.win_rate)}</td><td>{hi(a.weighted_win_rate)}</td>
         <td><Bar value={a.weighted_win_rate == null ? null : a.weighted_win_rate * 100} mid={50} title={`MR-weighted set win rate ${hi(a.weighted_win_rate)} (line: 50%)`} /></td></tr>
     {/each}</tbody></table></div>
 
   {/if}
-  <p class="muted small" style="margin-top:16px">{view === 'all' ? 'Many reviewed sets include the configured player, so these numbers lean on their matches (the Everyone else view leaves them out); treat small differences as hints.' : 'Treat small differences as hints.'} Spectra are 1-5 (for Composure, higher means tilts more). Damage-taken rows are shares of each player's own damage taken, so lower is better.{view === 'me' ? ' The bar shows the difference relative to the larger side: right means higher in wins.' : ' The bar shows how often the winner was higher, from the 50% line; bold stat names are the clear differences listed under What stands out.'}</p>
+  <p class="muted small" style="margin-top:16px">{view === 'all' ? 'Many reviewed sets include the configured player, so these numbers lean on their matches (the Everyone else view leaves them out); treat small differences as hints.' : 'Treat small differences as hints.'} Spectra are 1-5 (for Composure, higher means tilts more). Composure and Adaptability describe the set more than the player: almost none of their spread is between players (5-6%, against 20-35% for the other spectra), so read them per set, not as a trait. Damage-taken rows are shares of each player's own damage taken, so lower is better.{view === 'me' ? ' The bar shows the difference relative to the larger side: right means higher in wins.' : ' The bar shows how often the winner was higher, from the 50% line; bold stat names are the clear differences listed under What stands out.'}</p>
 {:catch e}<Loading error={e} />{/await}
 </TocLayout>
 

@@ -60,11 +60,11 @@
     </select>
   </div>
   <div class="wrap card" style="padding:0"><table>
-    <thead><tr><th>Player</th><th>CFN ID</th><th>Characters</th><th>Sets</th><th>Games</th><th>Rank</th><th>Archetype</th><th>Last set</th></tr></thead>
+    <thead><tr><th>Player</th><th>CFN ID</th><th>Characters</th><th>Sets</th><th>Games</th><th>Rank</th><th title="Player archetype on their main character (5+ sets); greyed: usual set style">Archetype</th><th>Last set</th></tr></thead>
     <tbody>{#each pg.rows as p}
       <tr><td><a href={`/players/${p.player_id}`}>{p.name}</a>{#each p.flags ?? [] as f}<FlagBadge flag={f} compact />{/each}</td><td class="small">{p.cfn_id ?? '—'}</td><td>{chars(p)}</td>
         <td>{p.sets_won}-{p.sets - p.sets_won}</td><td>{p.games_won}-{p.games_lost}</td>
-        <td>{rank(p.latest_mr, p.latest_league)}</td><td>{p.archetype ?? '—'}</td><td>{p.last_date ?? '—'}</td></tr>
+        <td>{rank(p.latest_mr, p.latest_league)}</td><td title={p.player_archetype ? `Player archetype on ${p.player_archetype_char} (5+ sets)` : p.archetype ? 'Usual set style (fewer than 5 sets on one character)' : ''}>{#if p.player_archetype}{p.player_archetype}{:else if p.archetype}<span class="muted">{p.archetype}</span>{:else}—{/if}</td><td>{p.last_date ?? '—'}</td></tr>
     {/each}</tbody></table></div>
   <Pager page={pg.page} onpage={(n) => (pageNo = n)} />
   <p class="muted small">{shown(r.data).length} of {r.data.length} players{filter.trim() || flagPick ? ' match the filter' : ''}.</p>

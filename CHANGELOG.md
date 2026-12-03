@@ -2,6 +2,14 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-03 (player archetypes)
+- Player archetypes (schema 1.6): a new `player_archetype` table (from the tools' `player_archetypes`, 5+ sets per player and character, with the reviewer's call applied). Archetypes page: Player archetypes cards and a Who is which table at the top; the per-set reads are now set styles. Profile: Player archetype and Usual set style tiles. Players list: the Archetype column shows the player archetype.
+- Fundamentalist renamed Footsies Enjoyer everywhere (older reads that say Fundamentalist count as Footsies Enjoyer); two-word set styles no longer break the MR-bands and archetypes counts.
+- Traits page: Set styles table and a note that Composure and Adaptability describe the set. About page: Archetypes and Spectra cards rewritten.
+- Observations: the markdown renderer draws `| a | b |` tables and lists that follow a lead-in line (obs-0053's table).
+- Demo data: the JP player is HotPoop; demo player archetypes with a reviewer's call. API tests cover them.
+- Docs: data-model, architecture (endpoints), analysis-methods, and the archetypes, players, profile, traits, observations and about page docs.
+
 ## 2026-12-03 (Players: flag filter)
 - Players page: a Flag dropdown (notable players, communities, countries, with player counts) that filters the table; it combines with the text filter.
 

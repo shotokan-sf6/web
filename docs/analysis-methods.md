@@ -42,7 +42,16 @@ Used **only in data processing**: the "what winning players do" traits, the arch
 
 Weights live in `snapshot_meta` so each snapshot records the weights it used. A trait's "weighted win rate" is Σ(weight × won) / Σ(weight) over player-sets.
 
-## Archetype deviation
+## Player archetypes (2026-12-03)
+A **set style** (the per-set read: Aggressive, Balanced, Defensive, Footsies Enjoyer) describes one set: players with 4+ sets match their own usual set style in only about half of them. A **player archetype** describes a player on one character, from 5+ sets on it (computed by the tools' `player_archetype.py`, at every ingest):
+1. Per pool (player + character, every non-excluded set): per-round behaviour: pressing on defense, reversal-timing presses, parries on defense, raw Drive Rush, pressure and combo Drive Rush cancels, throws, throw techs, counter hits, punish counters, anti-air rate (when free), perfect parries, Drive Reversals, Drive Impacts, OD specials other than fireballs, own whiffs, whiff-punish rate, decision presses, space (cornering minus cornered), fireballs, forward jumps, and the Risk tolerance raw value.
+2. Each is measured against the character's own average over all its player-sets, so the character's kit doesn't decide the label. Fireball volume stays absolute: zoning is partly the kit.
+3. Standardised across every pool with 3+ sets, then scored against each archetype's signature (a weighted mean of signed z-scores). The best fit wins at 0.45+, else **Balanced**; a second within 0.15 is shown as "with ...".
+4. Signatures: Rushdown (buttons, Drive Rush, combo cancels, few parries), Footsies Enjoyer (anti-airs, whiff punishes, perfect parries, few whiffs), Space controller (Drive Reversals, throws, space, fewer presses on defense), Counter-puncher (presses on defense at reversal timing, punish counters, counter hits), Observer (few buttons and Drive Rushes, parries on defense), Wall (perfect parries, throw techs, no presses on defense, few counter hits), Maniac (risky options, Drive Impacts, OD gambles, jumps, pressing when minus), Zoner (fireballs x2, few Drive Rushes, anti-airs), Grappler (throws x2).
+5. Checked on 74 pools: split in two by date, both halves land in the same style 78-97% of the time. Composure and Adaptability were left out: only 5-6% of their spread is between players.
+A reviewer's call (`player_archetype_override`) replaces the computed archetype on the site; the computed one stays in `player_archetype.computed`.
+
+## Archetype deviation (set styles)
 Per player, across their sets:
 - **Modal archetype**: the most common read (ties broken by most recent).
 - **Deviation rate**: share of sets with a different archetype read. All reads count (Quick reviews are mostly Low confidence, so excluding them would leave too little); each set's read confidence is shown next to it.

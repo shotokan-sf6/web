@@ -156,8 +156,14 @@ def test_stats_pages(client):
     cb = client.get("/api/v1/matchups", params={"band": b}).json()["data"]
     assert sum(x["games"] for x in cb) <= sum(x["games"] for x in c["data"])
     a = client.get("/api/v1/analysis/archetypes").json()["data"]
-    assert [s["archetype"] for s in a["summary"]] == ["Aggressive", "Balanced", "Defensive", "Fundamentalist"]
+    assert [s["archetype"] for s in a["summary"]] == ["Aggressive", "Balanced", "Defensive", "Footsies Enjoyer"]
     assert sum(s["player_sets"] for s in a["summary"]) == a["player_sets"]
+    pa = {x["archetype"]: x for x in a["player_archetypes"]}
+    assert pa["Zoner"]["pools"] == 2 and pa["Footsies Enjoyer"]["pools"] == 0   # player 2's reviewer call moves them to Zoner
+    p2 = client.get("/api/v1/players/2").json()["data"]
+    assert p2["player_archetypes"][0]["archetype"] == "Zoner" and p2["player_archetypes"][0]["computed"] == "Footsies Enjoyer"
+    pl = {p["player_id"]: p for p in client.get("/api/v1/players").json()["data"]}
+    assert pl[1]["player_archetype"] == "Rushdown" and pl[8]["name"] == "HotPoop"
 
 
 def test_context_filter(client):

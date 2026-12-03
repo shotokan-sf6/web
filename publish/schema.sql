@@ -26,6 +26,11 @@ CREATE TABLE player_character (       -- per player per character: record, per-g
   per_game_json TEXT, spectra_json TEXT, stats_source TEXT,  -- stats_source: 'games' (per-game stats) or 'sets' (older sets: whole-set stats)
   PRIMARY KEY (player_id, character));
 
+CREATE TABLE player_archetype (         -- player archetype per player per character, 5+ sets (2026-12-03; tools/player_archetype.py)
+  player_id INTEGER, character TEXT, archetype TEXT, computed TEXT, secondary TEXT, score REAL, sets INTEGER, sets_won INTEGER,
+  sets_decided INTEGER, evidence TEXT, override_reason TEXT, computed_at TEXT,   -- archetype = shown (reviewer's call if any), computed = the numbers
+  PRIMARY KEY (player_id, character));
+
 CREATE TABLE player_archetype_summary (  -- per player per archetype read
   player_id INTEGER, archetype TEXT, sets INTEGER, wins INTEGER, losses INTEGER, PRIMARY KEY (player_id, archetype));
 

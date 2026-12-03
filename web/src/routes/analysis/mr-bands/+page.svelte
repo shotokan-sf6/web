@@ -20,7 +20,7 @@
     ...groups.map((g): [string, string] => [slug(g), g]), ['damage-taken', 'Damage taken'], ['spectra', 'Spectra'], ['archetype-mix', 'Archetype mix']];
   const bandLabel = (d: any, id: string) => d.bands.find((b: any) => b.id === id)?.label ?? id;
   // archetype mix: fixed order and colour per archetype (categorical slots 1-4, validated as adjacent pairs, light and dark)
-  const ARCH = ['Aggressive', 'Balanced', 'Defensive', 'Fundamentalist'];
+  const ARCH = ['Aggressive', 'Balanced', 'Defensive', 'Footsies Enjoyer'];
   const ARCH_C = ['var(--am-1)', 'var(--am-2)', 'var(--am-3)', 'var(--am-4)'];
 </script>
 

@@ -106,8 +106,9 @@ Planned endpoints (detailed per page in [pages/](pages/)):
 
 ```
 GET /api/v1/search?q=                       players by name, alias or CFN ID
-GET /api/v1/players/{id}                    profile
-GET /api/v1/players/{id}/archetypes         archetype history, by result, deviations
+GET /api/v1/players                        every player (with player_archetype on their main character, flags)
+GET /api/v1/players/{id}                    profile (with player_archetypes per character, schema 1.6+)
+GET /api/v1/players/{id}/archetypes         set-style history, by result, deviations
 GET /api/v1/players/{id}/mr                 MR over time (one point per game)
 GET /api/v1/players/{id}/winrates           game win rates by opponent MR / character, head to head per opponent
 GET /api/v1/players/{id}/sets               set list (filters)
@@ -118,7 +119,8 @@ GET /api/v1/matchups/{char_a}/{char_b}      placeholder: 501 until phase 4
 GET /api/v1/analysis/mr-bands               band comparison
 GET /api/v1/analysis/traits                 traits of winning players
 GET /api/v1/analysis/observations           dated notes
-GET /api/v1/analysis/archetype-predictions  archetype / spectrum matrix
+GET /api/v1/analysis/archetypes             player archetypes (who is which) + set styles: summary, head to head, spectra
+GET /api/v1/analysis/archetype-predictions  old path, redirects to archetypes
 GET /api/v1/meta                            snapshot info, band definitions, glossary
 ```
 

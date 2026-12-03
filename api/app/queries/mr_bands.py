@@ -58,6 +58,14 @@ SMALL = 15   # fewer player-sets than this: the page dims the band
 CONTEXTS = ("ranked", "other", "all")   # ranked sets / everything else (casual, custom room, local, tournament, unknown) / both
 
 
+
+def _style(a):
+    """A read's set style; two-word names stay whole, and Fundamentalist (before 2026-12-03) counts as Footsies Enjoyer."""
+    a = (a or "").strip()
+    if a.startswith("Fundamentalist"): return "Footsies Enjoyer"
+    if a.startswith("Footsies Enjoyer"): return "Footsies Enjoyer"
+    return a.split()[0].strip(",/") if a else "Unread"
+
 def context_ok(ctx, want):
     """player_set.context against a filter value: 'ranked', 'other' (not ranked) or 'all'."""
     if want in (None, "", "all"):
@@ -178,11 +186,11 @@ def mr_bands(view="all", context="all"):
     for b in ids:
         c = defaultdict(int)
         for p, _v in by_band.get(b, []):
-            c[(p["archetype"] or "Unread").split()[0]] += 1
+            c[_style(p["archetype"])] += 1
         tot = sum(c.values())
         wins = defaultdict(lambda: [0, 0])
         for p, _v in by_band.get(b, []):
-            a = (p["archetype"] or "Unread").split()[0]
+            a = _style(p["archetype"])
             if p["won"] is not None:
                 wins[a][1] += 1; wins[a][0] += 1 if p["won"] else 0
         arche[b] = [{"archetype": a, "n": n, "pct": round(100 * n / tot) if tot else None,

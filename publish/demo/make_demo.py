@@ -7,9 +7,9 @@ import json, os, random, sqlite3, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from common import AXES   # the real axis list, so the demo fills every spectrum the site shows
 
-NAMES = ["Ryuko", "Bluefox", "Okidoki", "Footsie_Fan", "Pokemaster", "WakeupDP", "ShimmyKing", "Parrypal", "DriveRusher", "Zoneout"]
+NAMES = ["Ryuko", "Bluefox", "Okidoki", "Footsie_Fan", "Pokemaster", "WakeupDP", "ShimmyKing", "HotPoop", "DriveRusher", "Zoneout"]
 CHARS = ["Cammy", "Ryu", "Ken", "Guile", "Juri", "Mai", "Blanka", "JP", "Luke", "Marisa"]
-ARCH = ["Aggressive", "Defensive", "Fundamentalist", "Balanced"]
+ARCH = ["Aggressive", "Defensive", "Footsies Enjoyer", "Balanced"]
 LABEL = {1: "Very", 2: "Leans", 3: "Middle", 4: "Leans", 5: "Very"}
 METRICS = ["throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries",
            "after_block_attack", "after_block_n", "wake_up_attack", "wake_up_n", "drive_reversals"]
@@ -120,6 +120,15 @@ def main(out, seed=7):
             con.execute("insert into review_docs values (?,?,?,?)", (key, "story_games", json.dumps([
                 {"game_id": rid, "game_no": i + 1, "summary": "A synthetic game for the demo.", "turning_point": "Round 2 anti-air."} for i, rid in enumerate(ids)]), date))
     con.execute("insert into player_flags values (1, 'notable', 'demo flag', '2026-11-26')")
+    # player archetypes (tools/player_archetype.py; 2026-12-03): one per player on their character, with a reviewer's call on player 2
+    con.execute("create table player_archetypes (player_id integer, character text, archetype text, secondary text, score real, sets integer, "
+                "sets_won integer, sets_decided integer, scores text, evidence text, computed_at text, primary key (player_id, character))")
+    con.execute("create table player_archetype_override (player_id integer, character text, archetype text, reason text, added text, primary key (player_id, character))")
+    PA = ["Rushdown", "Footsies Enjoyer", "Space controller", "Counter-puncher", "Observer", "Wall", "Maniac", "Zoner", "Grappler", "Balanced"]
+    for i in range(1, 11):
+        con.execute("insert into player_archetypes values (?,?,?,?,?,?,?,?,?,?,?)",
+                    (i, base[i]["char"], PA[i - 1], None, 0.6, 6, 3, 6, "{}", "synthetic demo evidence", "2026-11-30T12:00:00"))
+    con.execute("insert into player_archetype_override values (2, ?, 'Zoner', 'demo reviewer call', '2026-11-30')", (base[2]["char"],))
     con.commit(); con.close()
     print("demo source written:", out)
 

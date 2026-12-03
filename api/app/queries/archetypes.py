@@ -1,4 +1,5 @@
-"""Archetypes: how the four archetype reads (Aggressive, Balanced, Defensive, Fundamentalist) are spread, how they do,
+"""Archetypes: player archetypes (pooled per player + character, 5+ sets, 2026-12-03) and how the four set styles
+(Aggressive, Balanced, Defensive, Footsies Enjoyer; Footsies Enjoyer was Fundamentalist before 2026-12-03) are spread, how they do,
 and how they do against each other (docs/pages/archetype-predictions.md). The unit is a player-set with a read.
 A band filter keeps player-sets whose player was in that MR band at the set; in the head-to-head table the filter
 applies to the row player."""
@@ -8,7 +9,10 @@ from ..db import rows
 from .traits import HIGH_END
 from .mr_bands import context_ok
 
-MAIN = ["Aggressive", "Balanced", "Defensive", "Fundamentalist"]
+MAIN = ["Aggressive", "Balanced", "Defensive", "Footsies Enjoyer"]
+OLD = {"Fundamentalist": "Footsies Enjoyer"}   # older snapshots and hand-written reads
+# player archetypes in display order (tools/player_archetype.py)
+PLAYER_ARCH = ["Rushdown", "Footsies Enjoyer", "Space controller", "Counter-puncher", "Observer", "Wall", "Maniac", "Zoner", "Grappler", "Balanced"]
 # hand-written (Full review) leans use free words; map the common ones onto the generated tags so they count together
 _SYN = {"throws": "throw-heavy", "throw loop": "throw-heavy", "throws and shimmies": "throw-heavy", "anti-airs": "anti-airs a lot",
         "raw drive rush": "Drive Rush pressure", "drive rush": "Drive Rush pressure", "counter-pokes": "counter-pokes and punishes"}
@@ -20,8 +24,27 @@ def _tag(x):
 
 
 def _arch(a):
-    a = (a or "").split()[0].strip(",/") if a else ""
-    return a if a in MAIN else None
+    """The set style a read starts with ("Aggressive / pressure", "Footsies Enjoyer, lean ..."), or None."""
+    a = (a or "").strip()
+    for old, new in OLD.items():
+        if a.startswith(old): a = new + a[len(old):]
+    return next((m for m in MAIN if a.startswith(m)), None)
+
+
+def player_archetypes():
+    """Player archetypes (5+ sets on one character): per archetype the players, their sets and record. Empty before snapshot 1.6."""
+    try:
+        r = rows("""select pa.player_id, p.name, pa.character, pa.archetype, pa.computed, pa.secondary, pa.sets, pa.sets_won, pa.sets_decided,
+                           pa.evidence, pa.override_reason from player_archetype pa join players p using (player_id) order by pa.sets desc""")
+    except Exception:
+        return []
+    out = []
+    for a in PLAYER_ARCH:
+        xs = [x for x in r if x["archetype"] == a]
+        w = sum(x["sets_won"] or 0 for x in xs); d = sum(x["sets_decided"] or 0 for x in xs)
+        out.append({"archetype": a, "pools": len(xs), "sets": sum(x["sets"] for x in xs), "won": w, "decided": d,
+                    "win_pct": round(100 * w / d) if d else None, "players": xs})
+    return out
 
 
 def archetypes(band=None, context="all"):
@@ -65,4 +88,5 @@ def archetypes(band=None, context="all"):
             vs[(a, b)][0] += 1 if p["won"] else 0
     matrix = [{"archetype": a, "opp_archetype": b, "sets": v[1], "won": v[0], "win_pct": round(100 * v[0] / v[1]) if v[1] else None}
               for (a, b), v in sorted(vs.items())]
-    return {"band": band or "all", "context": context or "all", "player_sets": tot, "summary": summary, "matrix": matrix}
+    return {"band": band or "all", "context": context or "all", "player_sets": tot, "summary": summary, "matrix": matrix,
+            "player_archetypes": player_archetypes()}

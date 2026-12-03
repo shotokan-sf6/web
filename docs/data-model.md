@@ -19,11 +19,13 @@ The site reads a **snapshot** database built from the local `sf6.db`. It has two
 | `parries` | Drive Parry | cost, regained, what happened next |
 | `timings` | after-block and wake-up action | used for temperament |
 | `set_stats` | player per set per metric | per-set counters (throws, techs, counter hits, after-block attacks, damage-taken shares, `lethal_chances` / `lethals_converted`…) |
-| `reads` | player per set | archetype, lean, confidence, evidence, counter note |
+| `reads` | player per set | set style (column `archetype`: Aggressive, Balanced, Defensive, Footsies Enjoyer; Footsies Enjoyer was Fundamentalist before 2026-12-03), lean, confidence, evidence, counter note |
 | `spectra` | player per set per axis | score 1-5, label, evidence |
 | `habits` | habit | kind (Strength / Leak / Pattern), area, seen, times, fix |
 | `usage` | move per player per game | move counts |
 | `lethal_chances` | combo where a route would have killed (schema 1.5, optional) | `hit_id`, attacker / victim, round and timer, starter, hit kind, victim's life, Drive and super before, position, `converted`, damage, `route_taken`, `lethal_route` and its typical damage, `confidence` (`seen killing` / `likely`), `lethal_route_oki` (2026-11-30: the advantage the lethal route usually leaves when it doesn't kill; optional column); written by the tools' `lethal_check.py` |
+| `player_archetypes` | player per character, 5+ sets (2026-12-03, optional) | `archetype` (Rushdown, Footsies Enjoyer, Space controller, Counter-puncher, Observer, Wall, Maniac, Zoner, Grappler, Balanced), `secondary` (a close second, or null), `score`, `sets`, `sets_won`, `sets_decided`, `scores` (JSON: every archetype's score), `evidence`, `computed_at`; rewritten by the tools' `player_archetype.py` at every ingest (behaviour measured against the character's own average, scored against each archetype's signature) |
+| `player_archetype_override` | player per character (optional) | the reviewer's call: `archetype`, `reason`, `added`; set with `player_archetype.py --override`, never touched by a run |
 | `review_docs` | set and dataset | JSON for Full and Tournament reviews: story, gameplan, prediction, fixes, training, tournament audit |
 
 Excluded from the snapshot: local file paths (`games.capture_file`), dashboard links, and anything you mark private.
@@ -44,8 +46,9 @@ Excluded from the snapshot: local file paths (`games.capture_file`), dashboard l
 
 ### Player
 - **`player_character`** (schema 1.2): one row per player per character: sets and games won-lost, per-game stats (from the source's `game_stats`, or whole-set stats for older sets) and spectra on that character. Since 2026-11-28 `per_game_json.taken_share` holds the damage-taken pie on that character (`[[lens, pct], ...]`, top 5 plus Other) and each axis in `spectra_json` carries `mean_win`, `n_win`, `mean_loss`, `n_loss` and `sd_all` (won vs lost sets on that character).
+- **`player_archetype`** (schema 1.6, 2026-12-03): one row per player per character with 5+ sets, from the source's `player_archetypes` with the reviewer's call applied: `archetype` (what the site shows), `computed` (what the numbers said), `secondary` (null when overridden), `score`, `sets`, `sets_won`, `sets_decided`, `evidence`, `override_reason`, `computed_at`. Empty when the source has no `player_archetypes`.
 - **`player_profile`**: one row per player.
-  - Modal archetype, lean and confidence.
+  - Modal set style (`archetype`), lean and confidence.
   - Spectra means and spread per axis.
   - Record in sets and games, characters played.
   - Per-game rates (throws, techs, anti-airs, counter hits, raw Drive Rushes, burnouts, after-block and wake-up attack %), plus the anti-air rate (`jump_ins_anti_aired` / `jump_ins_free`) and whiff-punish rate (`whiff_punishes` / `whiff_chances`) from set_stats, and since 2026-11-30 `lethal_pct` / `lethal_chances` / `lethals_converted` from `lethal_chances` (by the attacker's character in each game, so per-character rows split a character swap).

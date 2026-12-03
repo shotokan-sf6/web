@@ -33,10 +33,28 @@ def search(q, limit=20):
                 like=like, exact=q.strip(), exactl=q.strip().lower(), limit=limit)
 
 
+def player_archetypes():
+    """{player_id: [{character, archetype, ...}]} (snapshot 1.6+, 2026-12-03), the character with the most sets first."""
+    out = {}
+    try:
+        for r in rows("""select player_id, character, archetype, computed, secondary, score, sets, sets_won, sets_decided, evidence, override_reason
+                         from player_archetype order by player_id, sets desc"""):
+            out.setdefault(r["player_id"], []).append(r)
+    except Exception:
+        pass
+    return out
+
+
 def list_all():
-    return rows("""select player_id, name, cfn_id, sets, sets_won, games_won, games_lost, characters, latest_mr, latest_league,
-                          latest_band_label, archetype, last_date
-                   from player_profile order by lower(name)""")
+    r = rows("""select player_id, name, cfn_id, sets, sets_won, games_won, games_lost, characters, latest_mr, latest_league,
+                       latest_band_label, archetype, last_date
+                from player_profile order by lower(name)""")
+    pa = player_archetypes()
+    for p in r:   # archetype = the set style seen most often; player_archetype = the pooled one on their main character (5+ sets)
+        a = pa.get(p["player_id"])
+        p["player_archetype"] = a[0]["archetype"] if a else None
+        p["player_archetype_char"] = a[0]["character"] if a else None
+    return r
 
 
 def profile(pid):
@@ -47,6 +65,7 @@ def profile(pid):
         p[k.replace("_json", "")] = loads(p.pop(k, None), [] if k == "characters" else {})
     p["other_names"] = [r["name"] for r in rows("select distinct name from player_names where player_id=:pid and lower(name)<>lower(:n)", pid=pid, n=p["name"])]
     p["flags"] = flags_by_player().get(pid, [])
+    p["player_archetypes"] = player_archetypes().get(pid, [])
     try:   # snapshots before schema 1.2 have no player_character table
         p["by_character"] = rows("""select character, sets, sets_won, games, games_won, games_lost, per_game_json, spectra_json, stats_source
                                     from player_character where player_id=:pid order by games desc, character""", pid=pid)

@@ -7,16 +7,18 @@
   import Bar from '$lib/components/Bar.svelte';
   import BandFilter from '$lib/components/BandFilter.svelte';
   import ContextFilter from '$lib/components/ContextFilter.svelte';
-  import { ARCH_NOTES, ARCH_GENERAL, ARCH_NOTES_AS_OF } from '$lib/archetypeNotes';
+  import { ARCH_NOTES, ARCH_GENERAL, ARCH_NOTES_AS_OF, PLAYER_ARCH_NOTES, PLAYER_ARCH_AS_OF } from '$lib/archetypeNotes';
 
   let band = $state('all');
   let context = $state('ranked');
   let data = $derived(api('/analysis/archetypes', { band: band === 'all' ? undefined : band, context }));
-  const MAIN = ['Aggressive', 'Balanced', 'Defensive', 'Fundamentalist'];
+  const MAIN = ['Aggressive', 'Balanced', 'Defensive', 'Footsies Enjoyer'];
   const cell = (m: any[], a: string, b: string) => m.find((x) => x.archetype === a && x.opp_archetype === b);
-  const TOC: [string, string][] = [['top', 'Return to top'], ['four', 'The four archetypes'], ['by-mr', 'By MR'], ['head-to-head', 'Head to head'], ['spectra', 'Spectra by archetype']];
-  // fixed colour per archetype (categorical slots 1-4, validated as adjacent pairs, light and dark), for the spectra dots
-  const ARCH_C: Record<string, string> = { Aggressive: 'var(--am-1)', Balanced: 'var(--am-2)', Defensive: 'var(--am-3)', Fundamentalist: 'var(--am-4)' };
+  const TOC: [string, string][] = [['top', 'Return to top'], ['players', 'Player archetypes'], ['who', 'Who is which'], ['four', 'Set styles'], ['by-mr', 'By MR'],
+    ['head-to-head', 'Head to head'], ['spectra', 'Spectra by set style']];
+  // fixed colour per set style (categorical slots 1-4, validated as adjacent pairs, light and dark), for the spectra dots
+  const ARCH_C: Record<string, string> = { Aggressive: 'var(--am-1)', Balanced: 'var(--am-2)', Defensive: 'var(--am-3)', 'Footsies Enjoyer': 'var(--am-4)' };
+  const players = api('/analysis/archetypes', { context: 'all' });   // player archetypes don't follow the set filters
   // head to head heat: green above 50%, red below, stronger further from 50 (5+ sets only)
   const heat = (c: any) => (!c || c.sets < 5 || c.win_pct == null ? 'transparent'
     : `color-mix(in srgb, var(${c.win_pct >= 50 ? '--ok' : '--bad'}) ${Math.round(Math.min(1, Math.abs(c.win_pct - 50) / 30) * 38)}%, transparent)`);
@@ -25,10 +27,30 @@
 
 <h1 id="top">Archetypes</h1>
 <TocLayout items={TOC}>
-<p class="muted">Every reviewed set reads each player as one of four archetypes. What each one looks like, why players lean that way, and how each does, overall and against the others.</p>
+<p class="muted">Two kinds of label. A <b>player archetype</b> describes a player on one character, from all their sets on it (5 or more). A <b>set style</b> describes how someone played one set, and it moves from set to set. What each looks like, how to play against it, and how each does.</p>
 
-<h2 id="four">The four archetypes</h2>
-<p class="muted small">Notes as of {ARCH_NOTES_AS_OF}, from ranked sets in all MR bands. The tables below follow the set and MR filters.</p>
+<h2 id="players">Player archetypes</h2>
+<p class="muted small">As of {PLAYER_ARCH_AS_OF}. Each behaviour is compared with that character's own average, so a Cammy isn't Rushdown just for being Cammy (fireball volume is the one exception, since zoning is partly the kit). The archetype whose signature fits best wins; if none stands out the player is Balanced, and a close second shows as "with" a second archetype. Pooled over 5+ sets, a player's archetype held in 78-97% of split-half checks, against about half for a single set's style. A Full review can overrule the numbers (Reviewer's call).</p>
+<div class="grid">{#each PLAYER_ARCH_NOTES as n}
+  <div class="card"><h3>{n.archetype}</h3><p>{n.looks}</p><p class="small"><b>Playing against it:</b> {n.beat}</p></div>
+{/each}</div>
+
+{#await players}<Loading />{:then pr}
+  {@const pa = pr.data.player_archetypes ?? []}
+  <h2 id="who">Who is which</h2>
+  {#if !pa.length}<div class="notice">No player archetypes in this snapshot yet.</div>{:else}
+  <div class="wrap card" style="padding:0"><table>
+    <thead><tr><th>Archetype</th><th class="n">Players</th><th class="n">Sets</th><th class="n">Sets won</th><th>Players (character, sets)</th></tr></thead>
+    <tbody>{#each pa as a}
+      <tr><td>{a.archetype}</td><td class="n">{a.pools}</td><td class="n">{a.sets}</td><td class="n">{a.win_pct == null ? '—' : `${a.win_pct}% (${a.won} of ${a.decided})`}</td>
+        <td class="small">{#each a.players as p, i}{i ? ', ' : ''}<a href={`/players/${p.player_id}`}>{p.name}</a> ({p.character}, {p.sets}){#if p.override_reason}<span class="muted" title={`Reviewer's call: ${p.override_reason} (computed ${p.computed})`}> *</span>{/if}{/each}{#if !a.players.length}<span class="muted">none yet</span>{/if}</td></tr>
+    {/each}</tbody></table></div>
+  <p class="muted small">Players with 5+ sets on a character, every set type. * = reviewer's call (hover for the computed archetype). Win rates lean on who happens to have many sets; read them as hints.</p>
+  {/if}
+{:catch e}<Loading error={e} />{/await}
+
+<h2 id="four">Set styles</h2>
+<p class="muted small">Every reviewed set reads each player as one of four set styles. Footsies Enjoyer was called Fundamentalist before 3 December 2026. Notes as of {ARCH_NOTES_AS_OF}, from ranked sets in all MR bands. The tables below follow the set and MR filters.</p>
 <div class="grid">{#each ARCH_NOTES as n}
   <div class="card"><h3>{n.archetype}</h3><p>{n.body}</p><p class="small"><b>Why players lean this way:</b> {n.why}</p></div>
 {/each}</div>
@@ -39,10 +61,10 @@
   <h2 id="by-mr">By MR</h2>
   <ContextFilter bind:value={context} />
   <BandFilter bands={r.bands} bind:value={band} />
-  <p class="muted small">{d.player_sets} player-sets with an archetype read{band === 'all' ? '' : ' in this band'}.</p>
+  <p class="muted small">{d.player_sets} player-sets with a set style{band === 'all' ? '' : ' in this band'}.</p>
 
   <div class="wrap card" style="padding:0"><table>
-    <thead><tr><th>Archetype</th><th class="n">Share</th><th style="width:12%"><span class="sr">Share chart</span></th><th class="n">Player-sets</th><th class="n">Players</th><th class="n">Sets won</th><th style="width:12%"><span class="sr">Win rate chart</span></th><th>Most common characters</th><th>Most common leans</th></tr></thead>
+    <thead><tr><th>Set style</th><th class="n">Share</th><th style="width:12%"><span class="sr">Share chart</span></th><th class="n">Player-sets</th><th class="n">Players</th><th class="n">Sets won</th><th style="width:12%"><span class="sr">Win rate chart</span></th><th>Most common characters</th><th>Most common leans</th></tr></thead>
     <tbody>{#each d.summary as s}
       <tr><td>{s.archetype}</td><td class="n">{s.share_pct == null ? '—' : s.share_pct + '%'}</td>
         <td><Bar value={s.share_pct} title={`${s.share_pct ?? 0}% of player-sets read as ${s.archetype}`} /></td><td class="n">{s.player_sets}</td><td class="n">{s.players}</td>
@@ -61,7 +83,7 @@
     {/each}</tbody></table></div>
   <p class="muted small">Set win rate of the row archetype against the column archetype; green above 50%, red below, stronger the further from 50%. The MR filter applies to the row player. Dimmed and unshaded: fewer than 5 sets.</p>
 
-  <h2 id="spectra">Spectra by archetype (1-5)</h2>
+  <h2 id="spectra">Spectra by set style (1-5)</h2>
   <div class="legend small am">{#each d.summary as s}<span><span class="key" style:background={ARCH_C[s.archetype] ?? 'var(--muted)'}></span>{s.archetype}</span>{/each}</div>
   <div class="wrap card am" style="padding:0"><table>
     <thead><tr><th>Spectrum</th>{#each d.summary as s}<th class="n">{s.archetype}</th>{/each}<th>1 · · · 5</th></tr></thead>

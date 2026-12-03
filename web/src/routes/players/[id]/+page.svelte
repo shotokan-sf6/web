@@ -55,6 +55,8 @@
   {@const arch = ca ? { archetype: ca.archetype, n: ca.n, confidence: ca.confidence, rate: ca.deviation_rate, dev_n: ca.deviation_n }
                     : { archetype: p.archetype, n: p.archetype_n, confidence: p.confidence, rate: p.deviation_rate, dev_n: p.deviation_n }}
   {@const hw = winOf(p)}
+  {@const pa = p.player_archetypes ?? []}
+  {@const paC = pc ? pa.find((x: any) => x.character === pc.character) : pa[0]}
   {@const hb = beatOf(p.how_to_beat)}
   <div id="top" class="anchor"></div>
   <PlayerHeader {p} active="summary" />
@@ -79,8 +81,13 @@
     <div class="card tile"><div class="muted small">Sets</div><div class="v">{rec.sets_won}-{rec.sets - rec.sets_won}</div></div>
     <div class="card tile"><div class="muted small">Games</div><div class="v">{rec.games_won}-{rec.games_lost}</div></div>
     <div class="card tile" title="Games won out of games played; sets won out of sets played under it."><div class="muted small">Win rate</div><div class="v">{winPct(rec.games_won, rec.games_lost)}</div><div class="muted small">sets {winPct(rec.sets_won, rec.sets - rec.sets_won)}</div></div>
-    <div class="card tile"><div class="muted small">Archetype</div><div class="v" style="font-size:1.25rem">{arch.archetype ?? '—'}</div><div class="muted small">{arch.n} of {rec.sets} sets · {arch.confidence}</div></div>
-    <div class="card tile"><div class="muted small">Deviates from it</div><div class="v">{arch.rate == null ? '—' : Math.round(arch.rate * 100) + '%'}</div><div class="muted small">{arch.dev_n} sets</div></div>
+    <div class="card tile" title={paC ? paC.evidence + (paC.override_reason ? ` Reviewer's call: ${paC.override_reason} (the numbers said ${paC.computed}).` : '') : 'A player archetype needs 5+ sets on one character.'}>
+      <div class="muted small">Player archetype{paC && !pc && pa.length ? ` (${paC.character})` : ''} <a class="small" href="/analysis/archetypes#players" aria-label="What the archetypes mean">?</a></div>
+      <div class="v" style="font-size:1.25rem">{paC ? paC.archetype : '—'}</div>
+      <div class="muted small">{#if paC}{paC.secondary ? `with ${paC.secondary} · ` : ''}{paC.sets} sets{paC.override_reason ? " · Reviewer's call" : ''}{:else}needs 5+ sets on one character{/if}</div></div>
+    <div class="card tile" title="How the player played in each set (Aggressive, Balanced, Defensive, Footsies Enjoyer): the most common one, and how often they played differently.">
+      <div class="muted small">Usual set style</div><div class="v" style="font-size:1.25rem">{arch.archetype ?? '—'}</div>
+      <div class="muted small">{arch.n} of {rec.sets} sets{arch.rate == null ? '' : ` · differs in ${Math.round(arch.rate * 100)}%`}</div></div>
   </div>
 
   <h2 id="mr" class="anchor">MR over time{pc ? ` on ${pc.character}` : ''}</h2>

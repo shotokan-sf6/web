@@ -34,7 +34,7 @@ export const ABOUT: AboutItem[] = [
  {
   "section": "How I evaluate players",
   "title": "Spectra, not labels",
-  "body": "Each player gets ten 1-5 scores between two opposite ends: temperament on defense and on offense (impulsive to mindful), adaptability (inelastic to elastic), risk tolerance, initiative (reactive to proactive), composure, variety, resource use, cash-in (speculative to cashes in: how much of their Drive and super went into combos that landed), and space (gives ground to takes ground: how much of the round they spend cornered vs cornering the opponent). They describe how someone played in this set, not who they are, and they move from set to set. Adaptability asks whether the opponent's best weapon in the first half of the set still worked in the second half."
+  "body": "Each player gets ten 1-5 scores between two opposite ends: temperament on defense and on offense (impulsive to mindful), adaptability (inelastic to elastic), risk tolerance, initiative (reactive to proactive), composure, variety, resource use, cash-in (speculative to cashes in: how much of their Drive and super went into combos that landed), and space (gives ground to takes ground: how much of the round they spend cornered vs cornering the opponent). They describe how someone played in this set and move from set to set. Most of them still say something about the player once several sets are pooled; composure and adaptability barely do (almost none of their spread is between players), so they're read per set. Adaptability asks whether the opponent's best weapon in the first half of the set still worked in the second half."
  },
  {
   "section": "How I evaluate players",
@@ -44,7 +44,7 @@ export const ABOUT: AboutItem[] = [
  {
   "section": "How I evaluate players",
   "title": "Archetypes",
-  "body": "Every player read also gets one of four archetypes, set against everyone else in the database: Aggressive (presses after blocking and on wake-up, uses Drive Rush pressure, jumps more than their character usually does), Defensive (the opposite), Fundamentalist (wins exchanges with counter hits and punishes without pressing more than most) and Balanced (in between). Like the spectra, it's a read on one set, not a label on the player. In ranked sets Fundamentalists have the best record and Defensive players the worst; the Archetypes page has the numbers and the caveats."
+  "body": "Two labels. A player archetype describes a player on one character, from all their sets on it (5 or more): Rushdown, Footsies Enjoyer, Space controller, Counter-puncher, Observer, Wall, Maniac, Zoner, Grappler or Balanced. Every behaviour is compared with that character's own average, so a Cammy isn't Rushdown just for being Cammy, and a Full review can overrule the numbers. A set style describes how someone played one set (Aggressive, Defensive, Footsies Enjoyer or Balanced, set against everyone else in the database); it moves from set to set, which is why the player archetype pools them. The Archetypes page has what each looks like, how to play against it, and who is which."
  },
  {
   "section": "How I evaluate players",
