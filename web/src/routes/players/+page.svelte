@@ -9,17 +9,31 @@
   const data = api('/players');
   let filter = $state('');
   let pick = $state('');
+  // flag filter (2026-12-03): one flag from player_flags, grouped as notable / communities / countries
+  let flagPick = $state('');
+  const COUNTRY = new Set(['ca', 'do', 'fr', 'gb', 'jp', 'kr', 'mx', 'no', 'us']);
+  const flagOptions = (list: any[]) => {
+    const seen = new Map<string, { flag: string; label: string; n: number }>();
+    for (const p of list) for (const f of p.flags ?? []) {
+      if (f.flag === 'admin') continue;
+      const o = seen.get(f.flag) ?? { flag: f.flag, label: f.label, n: 0 }; o.n += 1; seen.set(f.flag, o);
+    }
+    const all = [...seen.values()].sort((a, b) => a.label.localeCompare(b.label));
+    return { notable: all.filter((o) => o.flag === 'notable'), groups: all.filter((o) => o.flag !== 'notable' && !COUNTRY.has(o.flag)),
+             countries: all.filter((o) => COUNTRY.has(o.flag)) };
+  };
   const chars = (p: any) => (p.characters ?? []).map((c: any) => c[0]).join(' / ');
   // the table shows 25 players a page (2026-11-28); a new filter goes back to page 1
   const PER = 25;
   let pageNo = $state(1);
-  $effect(() => { filter; pageNo = 1; });
+  $effect(() => { filter; flagPick; pageNo = 1; });
   const paged = (list: any[]) => {
     const pages = Math.max(1, Math.ceil(list.length / PER)), page = Math.min(pageNo, pages);
     return { rows: list.slice((page - 1) * PER, page * PER), page: { page, per_page: PER, total: list.length, pages } };
   };
   const shown = (list: any[]) => {
     const f = filter.trim().toLowerCase();
+    if (flagPick) list = list.filter((p) => (p.flags ?? []).some((x: any) => x.flag === flagPick));
     return f ? list.filter((p) => p.name.toLowerCase().includes(f) || chars(p).toLowerCase().includes(f) || p.cfn_id === filter.trim()) : list;
   };
 </script>
@@ -29,6 +43,7 @@
 
 {#await data}<Loading />{:then r}
   {@const pg = paged(shown(r.data))}
+  {@const fo = flagOptions(r.data)}
   <div class="filters">
     <label class="small" for="player-pick">Player</label>
     <select id="player-pick" bind:value={pick} onchange={() => pick && goto(`/players/${pick}`)}>
@@ -36,6 +51,13 @@
       {#each r.data as p}<option value={String(p.player_id)}>{p.name} ({chars(p)}, {p.sets} set{p.sets === 1 ? '' : 's'})</option>{/each}
     </select>
     <input type="search" placeholder="Filter by name, character or CFN ID" bind:value={filter} aria-label="Filter players" style="min-width:240px" />
+    <label class="small" for="flag-pick">Flag</label>
+    <select id="flag-pick" bind:value={flagPick}>
+      <option value="">All players</option>
+      {#each fo.notable as o}<option value={o.flag}>★ {o.label} ({o.n})</option>{/each}
+      {#if fo.groups.length}<optgroup label="Communities">{#each fo.groups as o}<option value={o.flag}>{o.label} ({o.n})</option>{/each}</optgroup>{/if}
+      {#if fo.countries.length}<optgroup label="Countries">{#each fo.countries as o}<option value={o.flag}>{o.label} ({o.n})</option>{/each}</optgroup>{/if}
+    </select>
   </div>
   <div class="wrap card" style="padding:0"><table>
     <thead><tr><th>Player</th><th>CFN ID</th><th>Characters</th><th>Sets</th><th>Games</th><th>Rank</th><th>Archetype</th><th>Last set</th></tr></thead>
@@ -45,6 +67,6 @@
         <td>{rank(p.latest_mr, p.latest_league)}</td><td>{p.archetype ?? '—'}</td><td>{p.last_date ?? '—'}</td></tr>
     {/each}</tbody></table></div>
   <Pager page={pg.page} onpage={(n) => (pageNo = n)} />
-  <p class="muted small">{shown(r.data).length} of {r.data.length} players{filter.trim() ? ' match the filter' : ''}.</p>
+  <p class="muted small">{shown(r.data).length} of {r.data.length} players{filter.trim() || flagPick ? ' match the filter' : ''}.</p>
 {:catch e}<Loading error={e} />{/await}
 

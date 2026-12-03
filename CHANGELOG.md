@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-03 (Players: flag filter)
+- Players page: a Flag dropdown (notable players, communities, countries, with player counts) that filters the table; it combines with the text filter.
+
 ## 2026-12-02 (Characters: stuns at the wall)
 - Character pages: after-a-stun and wall-splat combos show as one "At the wall" list.
 
