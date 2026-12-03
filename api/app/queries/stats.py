@@ -242,16 +242,22 @@ def move_usage(pid, sets, character, top=30):
     mine = Counter()
     for x in rows(f"select move, n from usage where set_key in {q} and player_id=:pid", pid=pid, **p): mine[x["move"]] += x["n"]
     R = sum(_rounds(keys).values()) or 1
+    avg, RA = _char_usage(character)
+    return {"sets": len(keys), "rounds": R, "character": character, "character_rounds": RA,
+            "moves": [{"move": m, "per_round": round(n / R, 2), "character_avg": round(avg[m] / RA, 2),
+                       "ratio": round((n / R) / (avg[m] / RA), 2) if avg[m] else None} for m, n in mine.most_common(top)]}
+
+
+def _char_usage(character):
+    """(Counter of moves, rounds) over every player-set on a character; cached per snapshot (see `cached` below)."""
     allp = _group_sets(character=character)
     ak = list({x["set_key"] for x in allp}); pairs = {(x["set_key"], x["player_id"]) for x in allp}
     qa, pa = _in("a", ak)
     avg = Counter()
     for x in rows(f"select set_key, player_id, move, n from usage where set_key in {qa}", **pa):
         if (x["set_key"], x["player_id"]) in pairs: avg[x["move"]] += x["n"]
-    RA = sum(_rounds(ak)[x["set_key"]] for x in allp) or 1
-    return {"sets": len(keys), "rounds": R, "character": character, "character_rounds": RA,
-            "moves": [{"move": m, "per_round": round(n / R, 2), "character_avg": round(avg[m] / RA, 2),
-                       "ratio": round((n / R) / (avg[m] / RA), 2) if avg[m] else None} for m, n in mine.most_common(top)]}
+    rd = _rounds(ak)
+    return avg, sum(rd[x["set_key"]] for x in allp) or 1
 
 
 def anti_airs(pid, sets):
@@ -466,3 +472,279 @@ def group_stats(group, character=None, band=None, context=None, keys=KEY_METRICS
     return {"group": what, "sets": p["sets"], "players": p["players"], "rounds": p["rounds"], "rows": rows_,
             "how_to_compare": "For a window of n sets with pooled value x: diff = x - pooled; it is unusual when |diff| > 2 * per_set_sd / sqrt(n) "
                               "(the same test compare_to_baseline uses). Per-round rates unless the metric ends in _pct."}
+
+
+# ---- 2026-12-03 (second batch): cache, similar players, trends, predictions, habits, observations, timelines, matchups, reference
+
+_CACHE = {}
+
+
+def cached(fn):
+    """Remember results per snapshot (the published data can't change under a snapshot id). Small: a few group pools."""
+    import functools
+    from ..db import meta
+
+    @functools.wraps(fn)
+    def wrap(*a, **k):
+        key = (meta().get("id"), fn.__name__, a, tuple(sorted(k.items())))
+        if key not in _CACHE:
+            if len(_CACHE) > 256: _CACHE.clear()
+            _CACHE[key] = fn(*a, **k)
+        return _CACHE[key]
+    return wrap
+
+
+group_stats = cached(group_stats)   # the group pools are the slow part of group_stats
+_char_usage = cached(_char_usage)   # move_usage's character averages
+
+STYLE = ["decision_presses", "press_share_pct", "counter_hits", "punish_counters", "throws", "throw_techs", "anti_air_pct", "perfect_parries",
+         "drive_reversals", "raw_drive_rush", "pressure_drive_rush_cancel", "combo_drive_rush_cancel", "after_block_attack_pct",
+         "after_block_hold_pct", "wake_up_attack_pct", "wake_up_hold_pct", "od_bars", "drive_impact_bars", "drive_parry_bars", "cornering_pct"]
+
+
+@cached
+def _pool_features(min_sets):
+    """{(player_id, character): {metric: value measured against the character's average, standardised}} for pools with
+    min_sets+ sets, plus raw values, set counts and the opponents' press share. Same idea as the player archetypes."""
+    ps = rows("select set_key, player_id, opp_id, character, games_won, games_lost from player_set")
+    ps = [x for x in ps if x["character"] and "/" not in x["character"]]
+    pools = defaultdict(list)
+    for x in ps: pools[(x["player_id"], x["character"])].append(x)
+    pools = {k: v for k, v in pools.items() if len(v) >= min_sets}
+    pairs = {(x["set_key"], x["player_id"]) for v in pools.values() for x in v} | {(x["set_key"], x["opp_id"]) for v in pools.values() for x in v}
+    rounds = _rounds({k for k, _ in pairs}); st = _stats(pairs); rs = _resources(pairs)
+    raw = {}
+    for pc, v in pools.items():
+        S, O, RS = Counter(), Counter(), Counter()
+        for x in v: S.update(st[(x["set_key"], pc[0])]); O.update(st[(x["set_key"], x["opp_id"])]); RS.update(rs[(x["set_key"], pc[0])])
+        R = sum(rounds[x["set_key"]] for x in v) or 1; G = sum((x["games_won"] or 0) + (x["games_lost"] or 0) for x in v) or 1
+        m = _metrics(S, RS, R, G); pr = (S["decision_presses"] + O["decision_presses"]) or 1
+        m["press_share_pct"] = round(100 * S["decision_presses"] / pr, 1)
+        raw[pc] = m
+    if len(raw) < 3: return {}, raw, {pc: len(v) for pc, v in pools.items()}
+    chars = defaultdict(list)
+    for pc in raw: chars[pc[1]].append(pc)
+    avg = lambda xs: mean(xs) if xs else 0.0
+    rel = {}
+    for pc, m in raw.items():
+        peers = chars[pc[1]] if len(chars[pc[1]]) >= 3 else list(raw)
+        rel[pc] = {k: (m[k] - avg([raw[q][k] for q in peers if raw[q][k] is not None])) if m[k] is not None else None for k in STYLE}
+    sd = {k: (pstdev(v) if len(v := [r[k] for r in rel.values() if r[k] is not None]) >= 2 else 0) or 1 for k in STYLE}
+    z = {pc: {k: (r[k] / sd[k] if r[k] is not None else 0.0) for k in STYLE} for pc, r in rel.items()}
+    return z, raw, {pc: len(v) for pc, v in pools.items()}
+
+
+def similar_players(pid, character=None, top=10, min_sets=5, same_character=False):
+    z, raw, n = _pool_features(min_sets)
+    if not z: return {"note": f"too few players with {min_sets}+ sets on one character to compare styles"}
+    mine = [pc for pc in z if pc[0] == pid and (not character or pc[1].lower() == character.lower())]
+    if not mine: return {"note": f"no pool with {min_sets}+ sets for this player" + (f" on {character}" if character else "")}
+    me = max(mine, key=lambda pc: n[pc])
+    names = {r["player_id"]: r["name"] for r in rows("select player_id, name from players")}
+    try: pa = {(r["player_id"], r["character"]): r["archetype"] for r in rows("select player_id, character, archetype from player_archetype")}
+    except Exception: pa = {}
+    out = []
+    for pc, v in z.items():
+        if pc[0] == pid or (same_character and pc[1] != me[1]): continue
+        d = math.sqrt(sum((v[k] - z[me][k]) ** 2 for k in STYLE))
+        shared = sorted(((k, z[me][k]) for k in STYLE if z[me][k] * v[k] > 0 and abs(z[me][k]) >= 0.7 and abs(v[k]) >= 0.7), key=lambda t: -abs(t[1]))
+        out.append({"player_id": pc[0], "name": names.get(pc[0]), "character": pc[1], "sets": n[pc], "distance": round(d, 2), "player_archetype": pa.get(pc),
+                    "shared_traits": [f"{'more' if s > 0 else 'less'} {k.replace('_', ' ')} than their character's average" for k, s in shared[:4]]})
+    out.sort(key=lambda r: r["distance"])
+    mine_traits = sorted(((k, z[me][k]) for k in STYLE), key=lambda t: -abs(t[1]))[:6]
+    return {"player": {"player_id": pid, "name": names.get(pid), "character": me[1], "sets": n[me], "player_archetype": pa.get(me),
+                       "standout_traits": [{"metric": k, "z_vs_character": round(s, 2)} for k, s in mine_traits]},
+            "pools_compared": len(z) - len(mine), "how": "Style = behaviour against the character's own average (z-scores); distance = Euclidean over "
+            + ", ".join(STYLE) + ". Smaller is more alike.", "similar": out[:top]}
+
+
+def spectra_trend(pid, character=None, bucket="month", sets_per_bucket=10):
+    sets = select_sets(pid, character)
+    if not sets: return {"note": "no sets"}
+    if bucket == "month":
+        groups = defaultdict(list)
+        for x in sets: groups[(x["played_date"] or "?")[:7]].append(x)
+        buckets = sorted(groups.items())
+    else:
+        buckets = [(f"sets {i + 1}-{min(i + sets_per_bucket, len(sets))}", sets[i:i + sets_per_bucket]) for i in range(0, len(sets), sets_per_bucket)]
+    keys = [x["set_key"] for x in sets]; q, p = _in("k", keys)
+    sp = defaultdict(dict)
+    for r in rows(f"select set_key, axis, score from spectra where player_id=:pid and set_key in {q}", pid=pid, **p):
+        if r["score"] is not None: sp[r["set_key"]][r["axis"]] = r["score"]
+    axes = sorted({a for d in sp.values() for a in d})
+    per = per_pair_metrics(sets, pid)
+    stat_keys = ["decision_presses", "damage_per_press", "counter_hits", "anti_air_pct", "whiff_punish_pct", "close_punish_pct", "lethal_pct", "after_block_attack_pct", "burnouts"]
+    out = []
+    for label, xs in buckets:
+        dec = [x for x in xs if x["won"] is not None]
+        row = {"bucket": label, "sets": len(xs), "won": sum(1 for x in dec if x["won"]), "lost": sum(1 for x in dec if not x["won"]),
+               "first": xs[0]["played_date"], "last": xs[-1]["played_date"],
+               "mr_median": sorted(x["mr"] for x in xs if x["mr"])[len([x for x in xs if x["mr"]]) // 2] if any(x["mr"] for x in xs) else None,
+               "spectra": {a: round(mean(v), 2) for a in axes if (v := [sp[x["set_key"]][a] for x in xs if a in sp[x["set_key"]]])}}
+        P = pool(pid, xs)
+        row["stats"] = {k: P["me"].get(k) for k in stat_keys}
+        out.append(row)
+    return {"sets": len(sets), "bucket": bucket, "buckets": out,
+            "note": "Spectra are 1-5 per set, averaged per bucket. Composure and Adaptability describe single sets; their trend is noisy. Buckets under 5 sets are hints."}
+
+
+def _latest_mr(pid):
+    r = one("select latest_mr, latest_league from player_profile where player_id=:p", p=pid)
+    return (r or {}).get("latest_mr"), (r or {}).get("latest_league")
+
+
+def predict_set(a, b):
+    names = {r["player_id"]: r["name"] for r in rows("select player_id, name from players where player_id in (:a, :b)", a=a, b=b)}
+    if a not in names or b not in names: return {"error": "player not found", "status": 404}
+    ma, la = _latest_mr(a); mb, lb = _latest_mr(b)
+    odds = None
+    if ma and mb:
+        pg = 1 / (1 + 10 ** ((mb - ma) / 400.0)); qg = 1 - pg
+        odds = {"game": round(pg, 3), "ft2": round(pg * pg * (1 + 2 * qg), 3), "ft3": round(pg ** 3 * (1 + 3 * qg + 6 * qg * qg), 3),
+                "mr_at_stake_for_a": {"win": round(16 * (1 - pg)), "loss": -round(16 * pg)}}
+    h = [x for x in rows("select set_key, played_date, won, character, opp_character, games_won, games_lost from player_set where player_id=:a and opp_id=:b order by played_date", a=a, b=b)]
+    def form(pid):
+        s = select_sets(pid, last_n=10); d = [x for x in s if x["won"] is not None]
+        return {"last_sets": len(s), "won": sum(1 for x in d if x["won"]), "lost": sum(1 for x in d if not x["won"])}
+    try: pa = {(r["player_id"]): r for r in rows("select player_id, character, archetype, secondary, sets from player_archetype where player_id in (:a, :b) order by sets", a=a, b=b)}
+    except Exception: pa = {}
+    fav = None
+    if odds: fav = names[a] if odds["ft2"] >= 0.5 else names[b]
+    conf = None
+    if odds:
+        q = max(odds["ft2"], 1 - odds["ft2"]); conf = "High" if q >= 0.75 else "Medium" if q >= 0.6 else "Low"
+    return {"a": {"player_id": a, "name": names[a], "mr": ma, "league": la, "form": form(a), "player_archetype": pa.get(a)},
+            "b": {"player_id": b, "name": names[b], "mr": mb, "league": lb, "form": form(b), "player_archetype": pa.get(b)},
+            "mr_odds_for_a": odds, "favourite": fav, "confidence_from_mr": conf,
+            "head_to_head": {"sets": len(h), "a_won": sum(1 for x in h if x["won"] == 1), "b_won": sum(1 for x in h if x["won"] == 0), "sets_list": h[-10:]},
+            "how_to_read": "MR odds are Elo with K=16 (as sfbuff). In SHOTOKAN's graded predictions, FT2 odds under 0.6 played like coin flips, and bigger "
+                           "gaps favoured the higher MR more than the formula says; the higher-MR player wins about two sets in three. Head-to-head history, "
+                           "matchup and recent form are the reasons to go against the odds. MR is each player's latest reviewed MR, so it may be stale."}
+
+
+def habit_search(text, kind=None, area=None, limit=30):
+    like = f"%{text.strip()}%" if text else "%"
+    r = rows("""select h.player_id, p.name, h.kind, h.area, h.habit, h.times, h.fix, h.confidence, h.set_key, s.played_date, ps.character
+                from habits h join players p using (player_id) join set_summary s using (set_key)
+                left join player_set ps on ps.set_key = h.set_key and ps.player_id = h.player_id
+                where (h.habit like :t or h.area like :t or h.fix like :t)""", t=like)
+    if kind: r = [x for x in r if (x["kind"] or "").lower() == kind.lower()]
+    if area: r = [x for x in r if area.lower() in (x["area"] or "").lower()]
+    by = defaultdict(list)
+    for x in r: by[x["player_id"]].append(x)
+    out = []
+    for pid, xs in by.items():
+        xs.sort(key=lambda x: x["played_date"] or "")
+        out.append({"player_id": pid, "name": xs[0]["name"], "sets_with_it": len({x["set_key"] for x in xs}), "kinds": dict(Counter(x["kind"] for x in xs)),
+                    "characters": dict(Counter(x["character"] for x in xs if x["character"])), "latest": {k: xs[-1][k] for k in ("played_date", "kind", "area", "habit", "fix", "set_key")}})
+    out.sort(key=lambda o: -o["sets_with_it"])
+    return {"query": text, "matches": len(r), "players": len(out), "results": out[:limit]}
+
+
+def search_observations(text, topic=None, limit=15):
+    like = f"%{text.strip()}%"
+    r = rows("select obs_id, written_at, topic, title, body, supersedes from observations where (title like :t or body like :t) order by written_at desc, obs_id desc", t=like)
+    if topic: r = [x for x in r if (x["topic"] or "").lower() == topic.lower()]
+    def snip(b):
+        i = (b or "").lower().find(text.strip().lower())
+        return ("…" if i > 120 else "") + (b or "")[max(0, i - 120): i + 280].replace("\n", " ") + "…"
+    return {"query": text, "found": len(r), "results": [{"id": x["obs_id"], "date": x["written_at"], "topic": x["topic"], "title": x["title"],
+                                                        "supersedes": x["supersedes"], "snippet": snip(x["body"])} for x in r[:limit]]}
+
+
+def round_timeline(set_key, game_no=1, round_no=1):
+    g = one("select replay_id, p1_player_id, p2_player_id, p1_char, p2_char, round_winners from games where set_key=:k and game_no=:g", k=set_key, g=game_no)
+    if not g: return {"error": "no such set or game", "status": 404}
+    names = {r["player_id"]: r["name"] for r in rows("select player_id, name from players where player_id in (:a, :b)", a=g["p1_player_id"], b=g["p2_player_id"])}
+    hs = rows("""select round_timer, attacker_id, victim_id, damage, starter, hits_in_combo, hit_kind, anti_air, situation, lens, victim_move,
+                        drive_spent, super_spent, knockdown, kd_adv, corner_dist from hits where replay_id=:r and round=:n""", r=g["replay_id"], n=round_no)
+    ev = rows("select round_timer, player_id, type, note from events where replay_id=:r and round=:n", r=g["replay_id"], n=round_no)
+    items = [{"t": h["round_timer"], "kind": "hit", "who": names.get(h["attacker_id"]), "to": names.get(h["victim_id"]), "starter": h["starter"],
+              "hits": h["hits_in_combo"], "damage": h["damage"], "hit_kind": h["hit_kind"], "anti_air": bool(h["anti_air"]), "situation": h["situation"],
+              "victim_lens": h["lens"], "victim_was_doing": h["victim_move"], "drive_spent": h["drive_spent"], "super_spent": h["super_spent"],
+              "knockdown": h["knockdown"], "kd_adv": h["kd_adv"]} for h in hs]
+    items += [{"t": e["round_timer"], "kind": e["type"], "who": names.get(e["player_id"]), "note": e["note"]} for e in ev]
+    items.sort(key=lambda x: -(x["t"] if x["t"] is not None else -1))   # the round timer counts down
+    w = [x.strip() for x in (g["round_winners"] or "").split(",")]
+    hp = {names.get(g["p1_player_id"]): 0, names.get(g["p2_player_id"]): 0}
+    for h in hs: hp[names.get(h["victim_id"])] = hp.get(names.get(h["victim_id"]), 0) + (h["damage"] or 0)
+    return {"set_key": set_key, "game": game_no, "round": round_no, "replay_id": g["replay_id"],
+            "players": {names.get(g["p1_player_id"]): g["p1_char"], names.get(g["p2_player_id"]): g["p2_char"]},
+            "round_winner": w[round_no - 1] if 0 < round_no <= len(w) else None, "damage_taken": hp, "events": items,
+            "note": "Times are the round timer (99 down to 0), written @t. Damage counts white (recoverable) health a hit cashed in."}
+
+
+def character_matchup(char_a, char_b, context=None, band=None, top=10):
+    ps = rows("select set_key, player_id, opp_id, character, opp_character, won, games_won, games_lost, band, context from player_set")
+    ok = lambda c, want: want.lower() in [x.strip().lower() for x in (c or "").split("/")]
+    sel = [x for x in ps if ok(x["character"], char_a) and ok(x["opp_character"], char_b)]
+    if context == "ranked": sel = [x for x in sel if x["context"] == "ranked"]
+    if band: sel = [x for x in sel if x["band"] == band]
+    if not sel: return {"note": f"no reviewed sets of {char_a} against {char_b}"}
+    dec = [x for x in sel if x["won"] is not None]
+    a = pool_group(sel); b = pool_group([dict(x, player_id=x["opp_id"]) for x in sel])
+    keys = list({x["set_key"] for x in sel}); q, p = _in("k", keys)
+    hs = rows(f"select attacker_char, victim_char, damage, starter, lens, hit_kind from hits where set_key in {q}", **p)
+    def starters(att, vic):
+        c = defaultdict(lambda: [0, 0])
+        for h in hs:
+            if (h["attacker_char"] or "").lower() == att.lower() and (h["victim_char"] or "").lower() == vic.lower():
+                c[h["starter"]][0] += h["damage"] or 0; c[h["starter"]][1] += 1
+        return [{"starter": k, "damage": v[0], "hits": v[1]} for k, v in sorted(c.items(), key=lambda t: -t[1][0])[:top]]
+    def lenses(vic, att):
+        c = Counter()
+        for h in hs:
+            if (h["victim_char"] or "").lower() == vic.lower() and (h["attacker_char"] or "").lower() == att.lower(): c[h["lens"] or "None"] += h["damage"] or 0
+        t = sum(c.values()) or 1
+        return [{"lens": k, "share_pct": round(100 * v / t, 1)} for k, v in c.most_common(8)]
+    names = {r["player_id"]: r["name"] for r in rows("select player_id, name from players")}
+    pl = Counter(x["player_id"] for x in sel)
+    return {"matchup": f"{char_a} vs {char_b}", "sets": len(sel), "games_won_by_a": sum(x["games_won"] or 0 for x in sel), "games_won_by_b": sum(x["games_lost"] or 0 for x in sel),
+            "sets_won_by_a": sum(1 for x in dec if x["won"]), "sets_won_by_b": sum(1 for x in dec if not x["won"]),
+            "a_metrics": {k: a["me"].get(k) for k in KEY_METRICS}, "b_metrics": {k: b["me"].get(k) for k in KEY_METRICS},
+            "a_top_starters": starters(char_a, char_b), "b_top_starters": starters(char_b, char_a),
+            "a_takes_damage_from": lenses(char_a, char_b), "b_takes_damage_from": lenses(char_b, char_a),
+            "a_players": [{"name": names.get(k), "sets": v} for k, v in pl.most_common(8)],
+            "note": "Mirror matches count both sides. Few sets or one player dominating the sample make it a read on those players, not the matchup."}
+
+
+def frame_data(character, move=None):
+    try:
+        r = rows("select * from frame_data where lower(character)=lower(:c)", c=character)
+        al = rows("select label, input from frame_data_alias where lower(character)=lower(:c)", c=character)
+    except Exception:
+        return {"note": "this snapshot has no frame data (published before 2026-12-03, or no frame_data_dir in the publish config)"}
+    if not r: return {"note": f"no frame data for {character}"}
+    if move:
+        m = move.strip().lower()
+        inp = next((a["input"] for a in al if a["label"].lower() == m or m.startswith(a["label"].lower())), None)
+        # an alias like 236?K stands for the L / M / H versions and OD (the button doubled: 236KK)
+        cands = {inp.lower()} if inp and "?" not in inp else ({inp.replace("?", x).lower() for x in "LMH"} | {(inp.replace("?", "") + inp[-1]).lower()} if inp else set())
+        r = [x for x in r if x["input"].lower() == m or x["input"].lower() in cands or m in x["input"].lower()]
+        if inp and "?" in inp:   # "Spiral Arrow (H)" / "(OD)": keep that version only
+            for tag, x in (("(l)", "L"), ("(m)", "M"), ("(h)", "H"), ("(od)", None)):
+                if tag in m:
+                    want = (inp.replace("?", "") + inp[-1]) if x is None else inp.replace("?", x)
+                    r = [y for y in r if y["input"].lower() == want.lower()] or r
+                    break
+    return {"character": character, "source": r[0]["source"] if r else None, "aliases": {a["label"]: a["input"] for a in al},
+            "moves": [{k: x[k] for k in ("input", "block_adv", "startup", "active", "recovery", "reach_min", "reach_max")} for x in r],
+            "note": "block_adv from the SuperCombo wiki (first value when the cell has several); startup / active / recovery for ground normals and throws; reach is measured from the captures (min / max distance it hit from)."}
+
+
+def combo_library(character, starter=None, position=None, max_drive=None, max_super=None, killed_only=False, top=25):
+    import json as _j
+    try:
+        r = rows("select * from combo_library where lower(character)=lower(:c)", c=character)
+    except Exception:
+        return {"note": "this snapshot has no combo library (published before 2026-12-03, or no combo_library_dir in the publish config)"}
+    if starter: r = [x for x in r if (x["starter"] or "").lower() == starter.lower()]
+    if position: r = [x for x in r if (x["position"] or "").lower() == position.lower()]
+    if max_drive is not None: r = [x for x in r if (x["drive"] or 0) <= max_drive]
+    if max_super is not None: r = [x for x in r if (x["super"] or 0) <= max_super]
+    if killed_only: r = [x for x in r if x["killed"]]
+    r.sort(key=lambda x: -(x["best"] or 0))
+    return {"character": character, "routes": len(r), "top": [{"route": x["route"], "starter": x["starter"], "position": x["position"], "drive_bars": x["drive"],
+            "super_bars": x["super"], "stocks": x["stocks"], "seen": x["seen"], "killed": x["killed"], "best_damage": x["best"],
+            "damage_by_starter_type": _j.loads(x["damage_json"] or "{}"), "max_distance": x["max_dist"], "oki": _j.loads(x["oki_json"] or "{}")} for x in r[:top]],
+            "note": "The route library the lethal check uses: routes landed 2+ times in the reviewed sets. Drive: DRC 3 bars, DR 1, each OD move 2."}

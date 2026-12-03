@@ -225,13 +225,13 @@ def main(argv=None):
     ap.add_argument("--source", required=True)
     ap.add_argument("--out", help="data folder to install into (creates snapshots/ and current.db)")
     ap.add_argument("--target", help="user@host:/srv/shotokan/data to upload to")
-    ap.add_argument("--config", help="JSON: {merge: {local: canonical}, rename: {cfn_id: name}, observations_dir, reports_dir, anonymize}")
+    ap.add_argument("--config", help="JSON: {merge: {local: canonical}, rename: {cfn_id: name}, observations_dir, reports_dir, frame_data_dir, combo_library_dir, anonymize}")
     ap.add_argument("--anonymize", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     cfg = json.load(open(a.config)) if a.config else {}
     if a.anonymize: cfg["anonymize"] = True
-    for k in ("observations_dir", "reports_dir"):   # relative to the config file (absolute paths pass through)
+    for k in ("observations_dir", "reports_dir", "frame_data_dir", "combo_library_dir"):   # relative to the config file (absolute paths pass through)
         if cfg.get(k) and a.config:
             cfg[k] = os.path.join(os.path.dirname(os.path.abspath(a.config)), cfg[k])
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")

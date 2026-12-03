@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-03 (MCP second batch)
+- MCP: 10 more tools (46 in all): `glossary` (also as MCP resources `shotokan://glossary/<topic>`), `search_observations`, `similar_players`, `habit_search`, `spectra_trend`, `predict_set`, `round_timeline`, `character_matchup`, `get_frame_data`, `get_combo_library`.
+- Snapshot schema 1.8: `frame_data`, `frame_data_alias` and `combo_library` from the tools' JSON (publish config `frame_data_dir`, `combo_library_dir`; derive/reference.py).
+- Per-snapshot cache for the slow group computations (`notables_comparison` 11.6 s → instant on repeat; `group_stats`, `similar_players` features, `move_usage` averages).
+- Docs: mcp.md (tools, cache, remaining ideas), mcp-guide.md (examples), data-model.md. Tests for the new tools.
+
 ## 2026-12-03 (group_stats, local stdio mode)
 - MCP: `group_stats(group, character, band, context)`, a baseline group's pooled metrics and per-set spread with no player needed (character, notables, MR band, all), for comparing numbers from elsewhere. 36 tools.
 - Local mode: `shotokan mcp-stdio` (`api/app/mcp_stdio.py`) runs the same MCP server over stdio on a local snapshot, so users compare their own sf6.db with the site's baselines. Guide section "Using it with your own data" in `docs/mcp-guide.md`.

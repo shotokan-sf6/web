@@ -70,8 +70,20 @@ You don't need to know the tool names; ask the way you would ask a coach. Some e
 - "Which Mai players are Zoners?" → `list_players` (archetype and character filters)
 - "What does winning look like at 1800-1999 MR?" → `mr_bands`, `winning_traits`
 
-**Combos**
-- "Which combo routes do I use off a 5HK counter hit, and what's better?" → `combo_routes` (starter filter) and `get_character`
+**Combos and frame data**
+- "Which combo routes do I use off a 5HK counter hit, and what's better?" → `combo_routes` (starter filter), `get_combo_library` and `get_character`
+- "What kills from 5HK with 3 Drive bars and no super?" → `get_combo_library` (`starter`, `max_drive`, `max_super`, `killed_only`)
+- "Is Spiral Arrow punishable on block?" → `get_frame_data` (an input or a move name)
+
+**Trends, style and predictions**
+- "How have I changed month by month?" → `spectra_trend`
+- "Who plays like me? Who should I watch?" → `similar_players`
+- "Who mashes on wake-up?" → `habit_search`
+- "If I play RiddlesMK, what are the odds?" → `predict_set`
+- "Walk me through G2 R3 of this set." → `round_timeline`
+- "How does A.K.I. do against Arjun?" → `character_matchup`
+- "What have you written about counter hits?" → `search_observations`
+- "What does 'Challenging okizeme' mean?" → `glossary` (your assistant may also read the glossary as resources)
 
 **Narrowing a question.** Most report tools take a window: a character, dates, ranked or other sets, an opponent character, or the last N sets. For example: "only ranked, since 1 December, against Ken".
 

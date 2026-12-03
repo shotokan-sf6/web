@@ -404,6 +404,11 @@ def notables_comparison(min_sets: int = 5) -> dict:
     """Each notable player (flagged) with min_sets+ sets against non-notable opponents, compared with those opponents in the same
     sets, and how many notables are higher on each measure. What separates strong players from their opponents."""
     log.info("mcp tool=notables_comparison user=%s", current_label())
+    return _notables(min_sets)
+
+
+@ST.cached
+def _notables(min_sets):
     nb = ST.notable_ids(); out = []; held = __import__("collections").Counter(); keys = ["counter_hits", "throws", "anti_air_pct", "perfect_parries",
          "combo_drive_rush_cancel", "pressure_drive_rush_cancel", "damage_per_press", "cornering_pct", "super_bars_spent", "after_block_hold_pct",
          "wake_up_hold_pct", "burnouts", "close_punish_pct", "decision_presses"]
@@ -419,6 +424,107 @@ def notables_comparison(min_sets: int = 5) -> dict:
         out.append(row)
     out.sort(key=lambda r: -r["sets"])
     return {"notables": len(out), "notable_higher_count": dict(held), "players": out}
+
+
+# ---- Second batch (2026-12-03): vocabulary, search, similar players, trends, predictions, timelines, matchups, reference ---------
+from .mcp_glossary import GLOSSARY
+
+for _topic, _text in GLOSSARY.items():
+    def _make(text):
+        return lambda: text
+    mcp.resource(f"shotokan://glossary/{_topic}", name=f"glossary-{_topic}", description=f"SHOTOKAN vocabulary: {_topic}",
+                 mime_type="text/markdown")(_make(_text))
+
+
+@mcp.tool(annotations=RO)
+def glossary(topic: str = "terms") -> dict:
+    """SHOTOKAN's vocabulary, so answers use the site's words. topic: 'terms' (sets, Drive Rush classes, throws vs techs, lethal
+    chances, whiff and block punishes, decision presses...), 'spectra' (the ten 1-5 scores), 'archetypes' (player archetypes and set
+    styles), 'situations' (where damage was taken, decision-press situations and outcomes), or 'all'."""
+    if topic == "all": return {"topics": list(GLOSSARY), "text": "\n\n".join(GLOSSARY.values())}
+    if topic not in GLOSSARY: return {"error": f"topic must be one of {list(GLOSSARY)} or 'all'"}
+    return {"topic": topic, "text": GLOSSARY[topic]}
+
+
+@mcp.tool(annotations=RO)
+def search_observations(text: str, topic: str | None = None) -> dict:
+    """Search the written findings (obs-NNNN) by keyword in the title or body, newest first, with a snippet around the match.
+    topic: Winning, Struggling, Model change or Other."""
+    log.info("mcp tool=search_observations user=%s text=%s", current_label(), text)
+    return ST.search_observations(text, topic)
+
+
+@mcp.tool(annotations=RO)
+def similar_players(player_id: int, character: str | None = None, same_character: bool = False, top: int = 10) -> dict:
+    """Players whose style is closest to this player's: each player + character with 5+ sets is described by their behaviour
+    against their character's own average (button economy, counter hits, throws and techs, anti-airs, parries, Drive Rush classes,
+    after-block and wake-up choices, Drive spending, corner time), and the nearest ones are listed with the traits they share.
+    Good for 'who should I watch?' and for sparring partners. same_character keeps only players on the same character."""
+    log.info("mcp tool=similar_players user=%s player=%s character=%s", current_label(), player_id, character)
+    if not _player(player_id): return {"error": "player not found", "status": 404}
+    return ST.similar_players(player_id, character, min(max(top, 1), 30), 5, same_character)
+
+
+@mcp.tool(annotations=RO)
+def habit_search(text: str, kind: str | None = None, area: str | None = None) -> dict:
+    """Which players have a habit: searches the reviewed habits (generated and hand-written) for the text, e.g. 'wake-up', 'jump',
+    'throw', 'Drive Rush'. kind: Strength, Leak or Pattern; area narrows to a habit area. Players with the most sets showing it first."""
+    log.info("mcp tool=habit_search user=%s text=%s kind=%s", current_label(), text, kind)
+    return ST.habit_search(text, kind, area)
+
+
+@mcp.tool(annotations=RO)
+def spectra_trend(player_id: int, character: str | None = None, bucket: str = "month", sets_per_bucket: int = 10) -> dict:
+    """A player's spectra and key stats over time, by calendar month (bucket 'month') or every N sets (bucket 'sets'): record, MR,
+    mean spectra, decision presses, damage per press, counter hits, anti-air, whiff-punish, close-punish and lethal rates, burnouts.
+    For longer-term progress than compare_to_baseline."""
+    log.info("mcp tool=spectra_trend user=%s player=%s", current_label(), player_id)
+    if not _player(player_id): return {"error": "player not found", "status": 404}
+    return ST.spectra_trend(player_id, character, "sets" if bucket == "sets" else "month", max(3, sets_per_bucket))
+
+
+@mcp.tool(annotations=RO)
+def predict_set(player_a_id: int, player_b_id: int) -> dict:
+    """The inputs SHOTOKAN's blind pre-set predictions use: both players' latest MR, the MR odds (game, FT2, FT3, MR at stake),
+    head-to-head history, recent form and player archetypes, with how far to trust the odds. The assistant writes the call."""
+    log.info("mcp tool=predict_set user=%s a=%s b=%s", current_label(), player_a_id, player_b_id)
+    return ST.predict_set(player_a_id, player_b_id)
+
+
+@mcp.tool(annotations=RO)
+def round_timeline(set_key: str, game: int = 1, round: int = 1) -> dict:
+    """One round in order (round timer counting down): every hit or combo with attacker, starter, hits, damage, hit kind, anti-air,
+    what the victim was doing, Drive and super spent, knockdown advantage; plus burnouts, perfect parries, throw techs and Drive
+    Reversals. For telling the story of a round."""
+    log.info("mcp tool=round_timeline user=%s set=%s g=%s r=%s", current_label(), set_key, game, round)
+    return ST.round_timeline(set_key, game, round)
+
+
+@mcp.tool(annotations=RO)
+def character_matchup(character_a: str, character_b: str, ranked_only: bool = False, band: str | None = None) -> dict:
+    """One character against another across all reviewed sets: record in sets and games, both sides' key stats, each side's top
+    damage starters, where each takes damage, and who played it most. Few sets or one dominant player = a read on those players."""
+    log.info("mcp tool=character_matchup user=%s %s vs %s", current_label(), character_a, character_b)
+    return ST.character_matchup(character_a, character_b, "ranked" if ranked_only else None, band)
+
+
+@mcp.tool(annotations=RO)
+def get_frame_data(character: str, move: str | None = None) -> dict:
+    """A character's frame data as SHOTOKAN uses it: block advantage from the SuperCombo wiki, startup / active / recovery for
+    ground normals and throws, and the reach measured from the captures. move: an input ('2MK', '236HP') or an analyzer label
+    ('Spiral Arrow'); omit for the whole table. Cite it as the wiki's value."""
+    log.info("mcp tool=get_frame_data user=%s %s %s", current_label(), character, move)
+    return ST.frame_data(character, move)
+
+
+@mcp.tool(annotations=RO)
+def get_combo_library(character: str, starter: str | None = None, position: str | None = None, max_drive: float | None = None,
+                      max_super: float | None = None, killed_only: bool = False) -> dict:
+    """The combo route library the lethal check uses for a character: routes landed 2+ times, with the Drive / super they need,
+    where (midscreen / corner), best and median damage by starter type (clean / counter / punish counter), kills, max distance
+    and the oki after. Filters: starter, position, max_drive, max_super (what the player has), killed_only."""
+    log.info("mcp tool=get_combo_library user=%s %s %s", current_label(), character, starter)
+    return ST.combo_library(character, starter, position, max_drive, max_super, killed_only)
 
 
 # ---- Prompts: report templates an invited user's assistant can follow ---------------------------------------------------------

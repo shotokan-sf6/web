@@ -54,7 +54,23 @@ The numbers behind the coaching reports, for any player and window (`api/app/que
 | `group_stats(group, character, band)` | A baseline group's pooled metrics and per-set spread (sd, p25, median, p75) with no player needed: everyone on a character, notables (optionally on a character), an MR band, or all. For comparing numbers from elsewhere, such as a user's local data | `set_stats`, `resources` |
 | `notables_comparison` | Each notable player vs their non-notable opponents, and how many notables are higher on each measure | `player_flags`, `set_stats` |
 
-Tables from the 2026-12-03 snapshot (schema 1.7) answer with a `note` on older snapshots instead of failing.
+### More tools (2026-12-03, second batch)
+| Tool | What it returns | Source |
+|---|---|---|
+| `glossary(topic)` | SHOTOKAN's vocabulary: `terms`, `spectra`, `archetypes`, `situations` (damage lenses, decision-press situations and outcomes), or `all`. Also served as MCP resources `shotokan://glossary/<topic>` | `api/app/mcp_glossary.py` |
+| `search_observations(text, topic)` | Keyword search over the written findings, newest first, with a snippet | `observations` |
+| `similar_players(player_id, character, same_character)` | Nearest players by style: each player + character with 5+ sets, behaviour against the character's average (z-scores over 20 style measures), with the traits they share | `set_stats`, `resources` |
+| `habit_search(text, kind, area)` | Which players show a habit (generated and hand-written habits), most sets first | `habits` |
+| `spectra_trend(player_id, character, bucket)` | Spectra and key stats per month or per N sets: record, MR, mean spectra, button economy, counter hits, anti-air, whiff-punish, close-punish and lethal rates, burnouts | `spectra`, `set_stats` |
+| `predict_set(a, b)` | The blind prediction's inputs: latest MR, MR odds (game, FT2, FT3, MR at stake), head to head, recent form, player archetypes, and how far to trust the odds | `player_profile`, `player_set`, `player_archetype` |
+| `round_timeline(set_key, game, round)` | One round in order: every hit or combo (starter, hits, damage, hit kind, what the victim was doing, Drive and super spent, knockdown advantage) and the events (burnouts, perfect parries, throw techs, Drive Reversals) | `hits`, `events` |
+| `character_matchup(a, b, ranked_only, band)` | One character against another: record, both sides' key stats, top starters each way, where each takes damage, who played it | `player_set`, `hits`, `set_stats` |
+| `get_frame_data(character, move)` | Wiki block advantage, startup / active / recovery (ground normals and throws), measured reach; `move` takes an input or an analyzer label (`Spiral Arrow (H)` → `236HK`) | `frame_data` (the tools' `frame_data/<char>.json`) |
+| `get_combo_library(character, starter, position, max_drive, max_super, killed_only)` | The lethal check's route library: routes landed 2+ times with the resources they need, damage by starter type, kills, max distance, oki | `combo_library` (the tools' `combos/<char>.json`) |
+
+The slow group computations are **cached per snapshot** in each worker (`stats.cached`): `notables_comparison` (about 11.6 s, then instant), `group_stats`, the style features behind `similar_players` (about 1.3 s, then about 0.3 s) and `move_usage`'s character averages. A new publish changes the snapshot id, which starts a fresh cache.
+
+Tables from the 2026-12-03 snapshots (schema 1.7 / 1.8) answer with a `note` on older snapshots instead of failing.
 
 ### Prompts
 Report templates a client can offer as commands. Each names the tools to call and the house style (name the players, G1 R2 @77 timestamps, won or lost with rounds apart, likely / unclear for what the data can't prove, sample sizes, a practice plan):
@@ -142,26 +158,11 @@ How it would plug in: the MCP SDK's `MCPServer` takes `token_verifier` and `auth
 Send invited users [mcp-guide.md](mcp-guide.md): connecting, what's in it, example questions by topic, the prompts, how to read the answers, and etiquette.
 
 ## Ideas: what might be good to add
-Not built yet; roughly in order of value for the effort.
-
-**Small, with data the snapshot already has**
-- **Resources** (MCP resources, not tools): a glossary and the definitions of the spectra, player archetypes, set styles, the damage-taken situations and the Drive Rush classes. The assistant can then read the terms without a tool call, and answers use the same words as the site.
-- **`search_observations(text)`:** keyword search over the written findings instead of listing all of them.
-- **`similar_players(player_id, character)`:** the nearest players by style, using the player-archetype feature vectors (behaviour against the character average). Useful for "who should I watch?" and finding sparring partners with the same style.
-- **`habit_search(habit, kind)`:** which players have a given leak or strength (from `habits`), e.g. "who mashes on wake-up?".
-- **`spectra_trend(player_id, axis)`:** a spectrum and key stats over time (monthly or per 10 sets), for longer-term progress than `compare_to_baseline`.
-- **`predict_set(a, b)`:** MR odds plus head-to-head history and the archetypes, the same inputs as the blind pre-set prediction.
-
-**Medium, needing new derived tables or a bigger snapshot**
-- **`round_timeline(set_key, game, round)`:** the hits, burnouts, parries and key events of one round in order, with timestamps, so the assistant can tell the story of a round. The snapshot has `hits` and `events`; it needs a tool and a size check.
-- **Character matchup detail** (phase 4 of the site): per character pair, the damage sources, top starters and punishes, from `hits` and `punish_windows`.
-- **Frame data lookup:** the wiki's block advantage cached in the tools (`tools/frame_data/<char>.json`), shipped at publish, so punish advice can cite frame data.
-- **Combo library routes per character** (`tools/combos/<char>.json`), the same library the lethal check uses: what kills from where, with what resources.
-- **Per-token scopes:** some tokens see an anonymized snapshot or no written reviews (publish already has `anonymize`; it needs a second snapshot and a scope field in the token file).
-- **Caching for group baselines:** measured on the 3 Dec snapshot (758 sets), `compare_to_baseline` takes about 1.6 s with any baseline, `move_usage` about 2 s, and `notables_comparison` about 11 s (it pools every notable's sets). Cache these per snapshot (keyed on the snapshot id) if they get slower as sets are added.
-
-**Bigger, or needing a decision first**
+Built on 2026-12-03 from the first ideas list: glossary resources, `search_observations`, `similar_players`, `habit_search`, `spectra_trend`, `predict_set`, `round_timeline`, `character_matchup`, `get_frame_data`, `get_combo_library`, and caching. Still open:
+- **Per-token scopes:** some tokens see an anonymized snapshot or no written reviews (publish already has `anonymize`; it needs a second snapshot and a scope field in the token file). Skipped for now.
 - **OAuth** (see above), for claude.ai connectors and non-technical users.
 - **Video clip links:** a timestamp link per round or hit, if the videos are ever hosted somewhere.
-- **Write tools** (with user accounts): personal notes on a set, requesting a review, or submitting replay IDs to the recording queue. This needs accounts, somewhere to store writes, and Sean's review in the loop; keep the default read-only.
+- **Write tools** (with user accounts): personal notes on a set, requesting a review, or submitting replay IDs to the recording queue. Needs accounts, somewhere to store writes, and Sean's review in the loop; keep the default read-only.
 - **Usage report:** calls per token and most-used tools, from the logs, to see what invited users actually ask for.
+- **Matchup knowledge:** the hand-written matchup notes (sf6.db `matchup_notes`) and character notes as a tool, next to `character_matchup`'s numbers.
+- **Combo optimisation per player:** for each starter a player lands, their usual route next to the library's best route for the same resources (what `combo_routes` and `get_combo_library` give separately today).

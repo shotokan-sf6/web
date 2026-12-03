@@ -85,3 +85,31 @@ def test_group_stats(client):
     assert call(client, "group_stats", group="notables")["sets"] >= 0
     assert "error" in call(client, "group_stats", group="character")
     assert "error" in call(client, "group_stats", group="nope")
+
+
+def test_second_batch(client):
+    g = call(client, "glossary", topic="spectra")
+    assert "Temperament" in g["text"]
+    assert "error" in call(client, "glossary", topic="nope")
+    res = rpc(client, "resources/list").json()["result"]["resources"]
+    assert any(r["uri"] == "shotokan://glossary/archetypes" for r in res)
+    r = rpc(client, "resources/read", {"uri": "shotokan://glossary/situations"}).json()["result"]
+    assert "Walked in" in r["contents"][0]["text"]
+    assert call(client, "search_observations", text="anything")["found"] >= 0
+    sp = call(client, "similar_players", player_id=1)
+    assert "similar" in sp or "note" in sp
+    assert "buckets" in call(client, "spectra_trend", player_id=1)
+    assert "buckets" in call(client, "spectra_trend", player_id=1, bucket="sets", sets_per_bucket=5)
+    p = call(client, "predict_set", player_a_id=1, player_b_id=2)
+    assert "head_to_head" in p and p["a"]["name"] == "Ryuko"
+    assert "results" in call(client, "habit_search", text="a")
+    k = call(client, "get_player_sets", player_id=1)["data"][0]["set_key"]
+    t = call(client, "round_timeline", set_key=k, game=1, round=1)
+    assert "events" in t and t["set_key"] == k
+    assert call(client, "round_timeline", set_key="nope")["status"] == 404
+    m = call(client, "character_matchup", character_a="Cammy", character_b="Ryu")
+    assert "sets" in m or "note" in m
+    assert "note" in call(client, "get_frame_data", character="Cammy") or "moves" in call(client, "get_frame_data", character="Cammy")
+    assert isinstance(call(client, "get_combo_library", character="Cammy"), dict)
+    n1 = call(client, "notables_comparison", min_sets=1); n2 = call(client, "notables_comparison", min_sets=1)
+    assert n1 == n2   # second call from the cache
