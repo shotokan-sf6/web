@@ -2,6 +2,17 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-03 (MCP report tools)
+- MCP: 14 report tools (`api/app/queries/stats.py`): `player_stats`, `compare_players`, `compare_to_baseline` (own history, character, MR band or notables, with a spread flag), `wins_vs_losses`, `damage_breakdown`, `lethals`, `drive_economy`, `move_usage`, `anti_airs`, `whiff_punishes`, `block_punishes`, `combo_routes`, `decision_presses`, `notables_comparison`; and 4 prompts (`progress_report`, `button_economy`, `recent_form`, `scouting_report`). 35 tools in all.
+- Snapshot schema 1.7: ships `jump_ins`, `whiff_windows`, `punish_windows`, `corner_time` and `fireball_rushes`; `combo_routes` and `press_outcomes` are summarised into `combo_route_summary` and `press_summary` (derive/extras.py) and the raw rows dropped. Player merges cover the new tables.
+- Tests for the report tools and prompts.
+- Docs: `docs/mcp-guide.md` (for invited users: connecting, what's in it, example questions, prompts, reading the answers, etiquette); `docs/mcp.md` gains the report tools, prompts and an ideas list (resources, observation search, similar players, habit search, trends, round timelines, frame data, scopes, OAuth, write tools).
+
+## 2026-12-03 (MCP server)
+- MCP server at `/mcp` (MCP Python SDK 2.x, Streamable HTTP, stateless, JSON): 21 read-only tools that call the same route functions as the site's API (players, sets, head to head, archetypes, traits, MR bands, observations, reports, combo sheets). Off unless `SHOTOKAN_MCP_TOKENS` is set.
+- Per-person bearer tokens (`api/app/mcp_auth.py`): SHA-256 hashes in a token file, re-read on change, revoked and expired tokens refused, every request logged with the token's label. `deploy/mcp_token.py` adds, lists and revokes tokens on the server. The shared login skips `/mcp`.
+- `deploy/nginx.conf.example`: a `/mcp` location outside basic auth. Docs: `docs/mcp.md` (tools, connecting, tokens, server setup, OAuth TODO with provider options), project plan, architecture, docker, README. Tests: `api/tests/test_mcp.py`.
+
 ## 2026-12-03 (player archetypes)
 - Player archetypes (schema 1.6): a new `player_archetype` table (from the tools' `player_archetypes`, 5+ sets per player and character, with the reviewer's call applied). Archetypes page: Player archetypes cards and a Who is which table at the top; the per-set reads are now set styles. Profile: Player archetype and Usual set style tiles. Players list: the Archetype column shows the player archetype.
 - Fundamentalist renamed Footsies Enjoyer everywhere (older reads that say Fundamentalist count as Footsies Enjoyer); two-word set styles no longer break the MR-bands and archetypes counts.

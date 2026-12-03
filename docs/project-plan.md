@@ -35,6 +35,11 @@
 - [ ] Derive `matchup_char`; link `matchup_notes`.
 - [ ] Page and API (replace the placeholder). *(2026-11-26: Stats by Character started at `/matchups` with character vs character game win rates and the MR band filter; the per-pairing detail is still planned.)*
 
+## MCP server (2026-12-03)
+- [x] Read-only MCP server at `/mcp` (Streamable HTTP), 21 tools over the snapshot, per-person bearer tokens (`deploy/mcp_token.py`), access log. See [mcp.md](mcp.md).
+- [ ] **TODO: OAuth** for claude.ai / Claude Desktop connectors and non-technical users. Provider options (Discord, GitHub or Google through an OAuth proxy; WorkOS AuthKit; Auth0 or Clerk; self-hosted Keycloak / Authentik / Zitadel) and how it plugs in: [mcp.md#todo-oauth-for-claudeai-connectors-and-non-technical-users](mcp.md#todo-oauth-for-claudeai-connectors-and-non-technical-users).
+- [ ] Decide whether wider access (OAuth users) gets the full data or an anonymized snapshot.
+
 ## Phase 5: Later ideas
 - `players.region` and the Japan MR adjustment, once JP data is imported (region possibly read from replays).
 - Public anonymized snapshot.

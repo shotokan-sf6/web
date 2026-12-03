@@ -24,6 +24,10 @@ SOURCE = {
     "lethal_chances": None,    # combos where a library route would have killed (tools: lethal_check.py); optional
     "character_combos": None,  # per-character combo sheets: efficient, side-switch and lethal routes (tools: character_combos.py); optional
     "player_archetypes": None, "player_archetype_override": None,   # player archetypes, 5+ sets per character (tools: player_archetype.py); optional
+    # 2026-12-03, for the MCP server (docs/mcp.md); all optional. combo_routes and press_outcomes are summarised by
+    # derive/extras.py and the raw rows dropped (they are the two big ones); the rest ship as they are.
+    "jump_ins": None, "whiff_windows": None, "punish_windows": None, "corner_time": None,
+    "combo_routes": None, "press_outcomes": None, "fireball_rushes": None,
 }
 KEEP_SETTINGS = ("me",)
 
@@ -104,8 +108,11 @@ def merge_players(con, merge):
     ids = {r[1]: r[0] for r in con.execute("select player_id, name from players")}
     refs = [("sets", "focus_player_id"), ("sets", "opp_player_id"), ("sets", "winner_player_id"), ("games", "p1_player_id"),
             ("games", "p2_player_id"), ("games", "winner_player_id"), ("hits", "attacker_id"), ("hits", "victim_id"),
-            ("lethal_chances", "attacker_id"), ("lethal_chances", "victim_id")]
-    refs += [(t, "player_id") for t in ("events", "resources", "parries", "timings", "set_stats", "game_stats", "reads", "spectra", "habits", "usage", "player_names", "player_baseline", "player_flags")]
+            ("lethal_chances", "attacker_id"), ("lethal_chances", "victim_id"), ("jump_ins", "jumper_id"), ("jump_ins", "defender_id"),
+            ("whiff_windows", "whiffer_id"), ("whiff_windows", "punisher_id"), ("punish_windows", "defender_id"), ("punish_windows", "attacker_id"),
+            ("combo_routes", "attacker_id")]
+    refs += [(t, "player_id") for t in ("events", "resources", "parries", "timings", "set_stats", "game_stats", "reads", "spectra", "habits", "usage", "player_names", "player_baseline", "player_flags",
+                                    "corner_time", "press_outcomes", "fireball_rushes", "player_archetypes", "player_archetype_override")]
     have = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
     refs = [(t, c) for t, c in refs if t in have]   # game_stats only exists in newer source databases
     for local, canon in merge.items():

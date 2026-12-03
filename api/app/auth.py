@@ -12,7 +12,7 @@ class SharedLogin(BaseHTTPMiddleware):
         self.user, self.digest = user, digest.lower()
 
     async def dispatch(self, request, call_next):
-        if request.url.path == "/healthz":
+        if request.url.path == "/healthz" or request.url.path == "/mcp" or request.url.path.startswith("/mcp/"):   # /mcp has its own tokens
             return await call_next(request)
         h = request.headers.get("authorization", "")
         if h.startswith("Basic "):

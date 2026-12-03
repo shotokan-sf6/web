@@ -62,6 +62,7 @@ For trying the site without any reviews of your own, the image can start with `-
 ## Running the container on EC2 (option)
 Instead of the systemd + venv setup in [deployment.md](deployment.md), the server can run the same image:
 - `docker run -d --restart unless-stopped -p 127.0.0.1:8100:8080 -v /srv/shotokan/data:/data:ro ghcr.io/shotokan-sf6/web:<version>`
+- With the MCP server (docs/mcp.md): add `-v /srv/shotokan/mcp:/mcp-auth:ro -e SHOTOKAN_MCP_TOKENS=/mcp-auth/tokens.json`. Without `SHOTOKAN_MCP_TOKENS` there is no `/mcp`.
 - nginx keeps TLS and the shared login for `shotokan.hogberg.dev` and proxies everything to `127.0.0.1:8100`.
 - `swap_snapshot.sh` is unchanged. The container sees the new `current.db` through the mounted folder and reopens it.
 

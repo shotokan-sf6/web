@@ -31,6 +31,15 @@ CREATE TABLE player_archetype (         -- player archetype per player per chara
   sets_decided INTEGER, evidence TEXT, override_reason TEXT, computed_at TEXT,   -- archetype = shown (reviewer's call if any), computed = the numbers
   PRIMARY KEY (player_id, character));
 
+CREATE TABLE combo_route_summary (      -- per set, player, character and route (2026-12-03, derive/extras.py; raw combo_routes dropped)
+  set_key TEXT, player_id INTEGER, character TEXT, route TEXT, n INTEGER, kills INTEGER, damage INTEGER,
+  drive_before REAL, super_before REAL, carry REAL, side_switches INTEGER);
+CREATE INDEX combo_route_summary_pk ON combo_route_summary (player_id, set_key);
+
+CREATE TABLE press_summary (            -- decision presses per set, player, character, situation, move and outcome (2026-12-03, from press_outcomes)
+  set_key TEXT, player_id INTEGER, character TEXT, ctx TEXT, move TEXT, outcome TEXT, n INTEGER, damage INTEGER);
+CREATE INDEX press_summary_pk ON press_summary (player_id, set_key);
+
 CREATE TABLE player_archetype_summary (  -- per player per archetype read
   player_id INTEGER, archetype TEXT, sets INTEGER, wins INTEGER, losses INTEGER, PRIMARY KEY (player_id, archetype));
 

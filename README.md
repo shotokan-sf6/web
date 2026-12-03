@@ -51,6 +51,7 @@ For the demo instead: `$env:SHOTOKAN_ARGS = "--demo"` before `up -d`.
 - Keep the site's data in the named volume (`shotokan-data`) rather than a Windows folder. It's faster, and the snapshot swap works as designed. (A Windows folder also works: publish falls back to copying the file.)
 - Clone with git as usual. `.gitattributes` keeps the container scripts in Linux line endings so they run inside the container.
 - Optional login when running without nginx: set `-e SHOTOKAN_AUTH=user:<sha256 of password>` on the `docker run` for the site.
+- MCP server for invited users' AI clients (read-only, bearer tokens): setup and roadmap in [docs/mcp.md](docs/mcp.md); the guide to send users is [docs/mcp-guide.md](docs/mcp-guide.md).
 
 ### Without Docker (development)
 ```

@@ -6,5 +6,7 @@ STATIC_DIR = os.environ.get("SHOTOKAN_STATIC", "")            # built frontend; 
 BASE_URL = os.environ.get("SHOTOKAN_BASE_URL", "/")
 # optional shared login inside the app, for running without nginx: "user:sha256-hex-of-password"
 AUTH = os.environ.get("SHOTOKAN_AUTH", "")
+# MCP server at /mcp (2026-12-03): on when this points to a bearer-token file (deploy/mcp_token.py writes it; hashes only)
+MCP_TOKENS = os.environ.get("SHOTOKAN_MCP_TOKENS", "")
 SUPPORTED_MAJOR = "1"
 MIN_MINOR = 1          # 1.1 added set_summary.game_scores_p2

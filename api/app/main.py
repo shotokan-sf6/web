@@ -1,5 +1,5 @@
 """SHOTOKAN Web API. Mounts one router per section; serves the built frontend when SHOTOKAN_STATIC is set."""
-import os
+import contextlib, logging, os
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -7,12 +7,35 @@ from . import settings, db
 from .auth import SharedLogin
 from .routers import meta, players, sets, head_to_head, matchups, analysis, reports, characters
 
-app = FastAPI(title="SHOTOKAN Web", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+
+# MCP server (docs/mcp.md): read-only tools at /mcp for invited users, bearer tokens only. Off unless SHOTOKAN_MCP_TOKENS is set.
+_mcp_http = None
+if settings.MCP_TOKENS:
+    from .mcp_server import mcp, http_app
+    from .mcp_auth import BearerAuth, TokenStore
+    _mcp_http = http_app()
+
+
+@contextlib.asynccontextmanager
+async def lifespan(app):
+    if _mcp_http is None:
+        yield
+        return
+    async with mcp.session_manager.run():
+        yield
+
+
+app = FastAPI(title="SHOTOKAN Web", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json", lifespan=lifespan)
 if settings.AUTH:
     app.add_middleware(SharedLogin)
+if _mcp_http is not None:
+    app.add_middleware(BearerAuth, store=TokenStore(settings.MCP_TOKENS))   # outermost: /mcp never reaches the shared login
 
 for r in (meta, players, sets, head_to_head, matchups, analysis, reports, characters):
     app.include_router(r.router, prefix="/api/v1")
+if _mcp_http is not None:
+    app.router.routes.extend(_mcp_http.routes)   # POST /mcp, before the site's catch-all route
 
 
 @app.exception_handler(db.SnapshotError)
