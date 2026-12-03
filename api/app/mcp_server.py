@@ -389,6 +389,17 @@ def decision_presses(player_id: int, character: str | None = None, date_from: st
 
 
 @mcp.tool(annotations=RO)
+def group_stats(group: str, character: str | None = None, band: str | None = None, context: str | None = None) -> dict:
+    """A baseline group's pooled stats with no player needed: group 'character' (everyone on a character), 'notables' (notable
+    players, optionally on one character), 'mr_band' (one MR band; band ids in site_info), or 'all'. Each metric has the pooled
+    value and the per-set spread (sd, p25, median, p75). Use it to compare numbers from elsewhere, such as the user's own local
+    SHOTOKAN data from a local MCP server (same definitions): a difference is unusual when |diff| > 2 x per_set_sd / sqrt(sets
+    in their window)."""
+    log.info("mcp tool=group_stats user=%s group=%s character=%s band=%s context=%s", current_label(), group, character, band, context)
+    return ST.group_stats(group, character, band, context)
+
+
+@mcp.tool(annotations=RO)
 def notables_comparison(min_sets: int = 5) -> dict:
     """Each notable player (flagged) with min_sets+ sets against non-notable opponents, compared with those opponents in the same
     sets, and how many notables are higher on each measure. What separates strong players from their opponents."""

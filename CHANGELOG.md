@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-03 (group_stats, local stdio mode)
+- MCP: `group_stats(group, character, band, context)`, a baseline group's pooled metrics and per-set spread with no player needed (character, notables, MR band, all), for comparing numbers from elsewhere. 36 tools.
+- Local mode: `shotokan mcp-stdio` (`api/app/mcp_stdio.py`) runs the same MCP server over stdio on a local snapshot, so users compare their own sf6.db with the site's baselines. Guide section "Using it with your own data" in `docs/mcp-guide.md`.
+- Deploy: the live nginx has the `/mcp` location; the container gets `FORWARDED_ALLOW_IPS='*'` so the MCP log shows real client IPs (docs/mcp.md).
+
 ## 2026-12-03 (MCP report tools)
 - MCP: 14 report tools (`api/app/queries/stats.py`): `player_stats`, `compare_players`, `compare_to_baseline` (own history, character, MR band or notables, with a spread flag), `wins_vs_losses`, `damage_breakdown`, `lethals`, `drive_economy`, `move_usage`, `anti_airs`, `whiff_punishes`, `block_punishes`, `combo_routes`, `decision_presses`, `notables_comparison`; and 4 prompts (`progress_report`, `button_economy`, `recent_form`, `scouting_report`). 35 tools in all.
 - Snapshot schema 1.7: ships `jump_ins`, `whiff_windows`, `punish_windows`, `corner_time` and `fireball_rushes`; `combo_routes` and `press_outcomes` are summarised into `combo_route_summary` and `press_summary` (derive/extras.py) and the raw rows dropped. Player merges cover the new tables.

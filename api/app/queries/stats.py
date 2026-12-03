@@ -436,3 +436,33 @@ def baseline_compare(pid, recent, base_rows, base_pid=None, keys=KEY_METRICS):
             flag = "higher than usual" if z >= 2 else "lower than usual" if z <= -2 else None
         out.append({"metric": k, "recent": x, "baseline": y, "diff": diff, "baseline_per_set_sd": round(sd, 3) if sd else None, "flag": flag})
     return a, b, out
+
+
+def group_stats(group, character=None, band=None, context=None, keys=KEY_METRICS):
+    """A baseline group's pooled metrics and per-set spread, without a player: everyone on a character ('character'),
+    notable players on a character or overall ('notables'), an MR band ('mr_band'), or every set ('all'). For comparing
+    numbers from somewhere else (e.g. the caller's own local sf6.db) with the same definitions."""
+    if group == "character":
+        if not character: return {"error": "group 'character' needs a character"}
+        base = _group_sets(character=character, context=context); what = f"everyone on {character}"
+    elif group == "notables":
+        base = _group_sets(character=character, pids=notable_ids(), context=context); what = "notable players" + (f" on {character}" if character else "")
+    elif group == "mr_band":
+        if not band: return {"error": "group 'mr_band' needs a band (see site_info for the band ids)"}
+        base = _group_sets(character=character, band=band, context=context); what = f"MR band {band}" + (f" on {character}" if character else "")
+    elif group == "all":
+        base = _group_sets(character=character, context=context); what = "every reviewed player-set" + (f" on {character}" if character else "")
+    else:
+        return {"error": "group must be character, notables, mr_band or all"}
+    p = pool_group(base)
+    if not p.get("me"): return {"group": what, "sets": 0, "note": "no sets"}
+    per = per_pair_metrics(base)
+    rows_ = []
+    for k in keys:
+        vals = sorted(m[k] for m in per.values() if m.get(k) is not None)
+        rows_.append({"metric": k, "pooled": p["me"].get(k), "per_set_sd": round(pstdev(vals), 3) if len(vals) >= 3 else None,
+                      "per_set_p25": vals[len(vals) // 4] if vals else None, "per_set_median": vals[len(vals) // 2] if vals else None,
+                      "per_set_p75": vals[(3 * len(vals)) // 4] if vals else None, "n_sets": len(vals)})
+    return {"group": what, "sets": p["sets"], "players": p["players"], "rounds": p["rounds"], "rows": rows_,
+            "how_to_compare": "For a window of n sets with pooled value x: diff = x - pooled; it is unusual when |diff| > 2 * per_set_sd / sqrt(n) "
+                              "(the same test compare_to_baseline uses). Per-round rates unless the metric ends in _pct."}

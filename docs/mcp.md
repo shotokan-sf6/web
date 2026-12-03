@@ -51,6 +51,7 @@ The numbers behind the coaching reports, for any player and window (`api/app/que
 | `block_punishes` | Blocked -5 or worse by range, punished or what happened instead; unsafe moves thrown out | `punish_windows` |
 | `combo_routes` | Routes used, by starter and most used, with kills, damage, resources before, carry, side switches | `combo_route_summary` |
 | `decision_presses` | Presses per round by situation, outcomes, net damage per press, top moves | `press_summary` |
+| `group_stats(group, character, band)` | A baseline group's pooled metrics and per-set spread (sd, p25, median, p75) with no player needed: everyone on a character, notables (optionally on a character), an MR band, or all. For comparing numbers from elsewhere, such as a user's local data | `set_stats`, `resources` |
 | `notables_comparison` | Each notable player vs their non-notable opponents, and how many notables are higher on each measure | `player_flags`, `set_stats` |
 
 Tables from the 2026-12-03 snapshot (schema 1.7) answer with a `note` on older snapshots instead of failing.
@@ -110,9 +111,11 @@ Every MCP request is logged to the container's output (`docker logs shotokan`, l
 2. Run the container with the token file mounted read-only (stage 3 of the publish skill uses this command):
    ```bash
    sudo docker run -d --name shotokan --restart unless-stopped -p 127.0.0.1:8100:8080 \
-     -v /srv/shotokan/data:/data:ro -v /srv/shotokan/mcp:/mcp-auth:ro -e SHOTOKAN_MCP_TOKENS=/mcp-auth/tokens.json shotokan-web:latest
+     -v /srv/shotokan/data:/data:ro -v /srv/shotokan/mcp:/mcp-auth:ro -e SHOTOKAN_MCP_TOKENS=/mcp-auth/tokens.json \
+     -e FORWARDED_ALLOW_IPS='*' shotokan-web:latest
    ```
-3. Add a `/mcp` location to nginx. It sits **outside** the shared basic-auth login (the bearer token is its login), with buffering off and a longer timeout. See `deploy/nginx.conf.example`. Then run `sudo nginx -t && sudo systemctl reload nginx`.
+   `FORWARDED_ALLOW_IPS='*'` lets uvicorn take the client address from nginx's `X-Forwarded-For` (inside Docker, nginx arrives from 172.17.0.1, which uvicorn doesn't trust by default), so the MCP log shows real IPs. It's safe because the port is bound to 127.0.0.1.
+3. Add a `/mcp` location to nginx (applied 2026-12-03 to the live `/etc/nginx/nginx.conf`, backup `nginx.conf.bak-20261203-184407`; the site has no shared login on purpose). If a shared basic-auth login is ever turned on, keep `/mcp` outside it with `auth_basic off;` (the bearer token is its login). The block turns buffering off and allows longer reads. See `deploy/nginx.conf.example`. Then run `sudo nginx -t && sudo systemctl reload nginx`.
 4. Check that the server refuses requests without a token:
    ```bash
    curl -s -o /dev/null -w '%{http_code}\n' -X POST https://shotokan.hogberg.dev/mcp
@@ -131,6 +134,9 @@ Provider options (free tiers change; check before choosing):
 - **Keycloak, Authentik or Zitadel (self-hosted).** Free and open source, with full control, but another service to run on the EC2. Keycloak needs about 1 GB of RAM.
 
 How it would plug in: the MCP SDK's `MCPServer` takes `token_verifier` and `auth` (`AuthSettings`: issuer URL, resource server URL, required scopes). The server then validates OAuth access tokens instead of `mcp_auth.py`'s hashes and serves the protected-resource metadata clients use to find the login. Keep the bearer tokens working alongside it for existing users until they move over. Also decide whether OAuth users get the full data or an anonymized snapshot.
+
+## Local mode (stdio) for your own data
+`docker run -i --rm -v <volume with a snapshot>:/data:ro ghcr.io/shotokan-sf6/web mcp-stdio` runs the same server over stdio (`api/app/mcp_stdio.py`), on a snapshot built from the user's own `sf6.db`. There's no token (stdio is only reachable by the client that started it), and logs go to stderr. Paired with the site's `group_stats`, a user compares their local numbers with the site's baselines without their data leaving their machine. The steps are in [mcp-guide.md](mcp-guide.md#4-using-it-with-your-own-data).
 
 ## For users
 Send invited users [mcp-guide.md](mcp-guide.md): connecting, what's in it, example questions by topic, the prompts, how to read the answers, and etiquette.

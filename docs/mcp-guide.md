@@ -83,7 +83,50 @@ Clients that show MCP prompts (often as slash commands) offer four templates. Ea
 - **recent_form** (player, character, recent sets): recent sets against their own history, their character and their MR band.
 - **scouting_report** (opponent, your character): habits, what beats them, and a game plan.
 
-## 4. Reading the answers
+## 4. Using it with your own data
+
+If you run SHOTOKAN yourself (the Claude plugin with your own `sf6.db`), your assistant can compare **your local numbers** with the **baselines on the site**: notable players, everyone on your character, or your MR band. Your data never leaves your machine; the comparison happens in your assistant.
+
+It works because you run the **same MCP server locally**, over stdio, on a snapshot of your own database. The tools are identical, so `player_stats` on your machine and `group_stats` on the site measure the same things the same way.
+
+**1. Get the image** (once, and again after updates). Build it from the web repo:
+```powershell
+git clone https://github.com/shotokan-sf6/web
+cd web
+docker build -f docker/Dockerfile -t ghcr.io/shotokan-sf6/web .
+```
+
+**2. Build a snapshot of your data** into a Docker volume. Rerun this after you review new sets. The path is the folder that holds your `sf6.db`:
+```powershell
+docker run --rm -v "C:\path\to\your\history:/src:ro" -v shotokan-local:/data ghcr.io/shotokan-sf6/web publish --source /src/sf6.db --out /data
+```
+
+**3. Add the local server to your client** next to the remote one. It needs no token: a stdio server can only be reached by the client that started it.
+- Claude Code:
+  ```
+  claude mcp add shotokan-local -- docker run -i --rm -v shotokan-local:/data:ro ghcr.io/shotokan-sf6/web mcp-stdio
+  ```
+- Clients with a config file:
+  ```json
+  {"mcpServers": {
+    "shotokan": {"url": "https://shotokan.hogberg.dev/mcp", "headers": {"Authorization": "Bearer shk_..."}},
+    "shotokan-local": {"command": "docker", "args": ["run", "-i", "--rm", "-v", "shotokan-local:/data:ro", "ghcr.io/shotokan-sf6/web", "mcp-stdio"]}
+  }}
+  ```
+
+**4. Ask for the comparison, naming the two sources:**
+- "Using **shotokan-local**, get my player_stats on Cammy for the last 15 sets. Then get **group_stats** for notables on Cammy from **shotokan**, and tell me where I differ."
+- "Compare my local button economy with notable Mai players on the site."
+- "Is my anti-air rate this month unusual for my MR band?" (local `player_stats` with a date range, remote `group_stats` with `group="mr_band"` and the band from `site_info`)
+
+`group_stats` returns each metric's pooled value and its spread across sets (sd, p25, median, p75). A difference is **unusual** when it's bigger than 2 × the per-set sd divided by the square root of the number of sets in your window. That's the same test `compare_to_baseline` uses, and the tool's answer spells it out, so your assistant can apply it.
+
+**Things to watch**
+- **Keep the tools and the image up to date.** Both sides must measure the same way, so update the plugin and rebuild the image when SHOTOKAN updates. A metric that's missing on one side means the versions differ.
+- **If you're in the site's data too,** your remote numbers overlap with your local ones. Use the local server for "me" and the site only for the baseline group.
+- **Tell your assistant which server to use.** Both servers have the same tool names, so name the server in your request (`shotokan-local` for you, `shotokan` for the baselines).
+
+## 5. Reading the answers
 
 - **Sample sizes matter.** Every answer says how many sets and rounds it's based on. Five sets against one opponent says more about that opponent than about you; treat small samples as hints.
 - **`compare_to_baseline` flags** a change only when it's bigger than a window that size would usually show. Unflagged differences can still be real, just not proven yet.
@@ -92,7 +135,7 @@ Clients that show MCP prompts (often as slash commands) offer four templates. Ea
 - **Some things are measured and some are reads.** Whiff-punish reach is approximate, and a press "on reversal timing" is a measured frame count, not proof of intent. Good answers say "likely" where the data can't prove a point.
 - **Spectra:** Composure and Adaptability describe a set, not a player. Don't read their averages as traits.
 
-## 5. Etiquette
+## 6. Etiquette
 
 - The data is about **real players**: names, habits and leaks. It's shared with you to improve your own play and to prepare for opponents. Don't post raw stats or reviews about other players publicly, and keep anything you share respectful.
 - Don't share your token or the data with people who weren't invited; ask Sean to invite them instead.

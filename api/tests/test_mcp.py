@@ -77,3 +77,11 @@ def test_prompts(client):
     assert {"progress_report", "button_economy", "recent_form", "scouting_report"} <= names
     r = rpc(client, "prompts/get", {"name": "button_economy", "arguments": {"player_a": "Ryuko", "player_b": "Bluefox"}}).json()["result"]
     assert "Ryuko" in r["messages"][0]["content"]["text"]
+
+
+def test_group_stats(client):
+    g = call(client, "group_stats", group="character", character="Cammy")
+    assert g["sets"] > 0 and g["rows"] and {"pooled", "per_set_sd", "per_set_median"} <= set(g["rows"][0])
+    assert call(client, "group_stats", group="notables")["sets"] >= 0
+    assert "error" in call(client, "group_stats", group="character")
+    assert "error" in call(client, "group_stats", group="nope")
