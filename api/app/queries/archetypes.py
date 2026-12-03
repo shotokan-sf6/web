@@ -1,5 +1,6 @@
 """Archetypes: player archetypes (pooled per player + character, 5+ sets, 2026-12-03) and how the four set styles
-(Aggressive, Balanced, Defensive, Footsies Enjoyer; Footsies Enjoyer was Fundamentalist before 2026-12-03) are spread, how they do,
+(Aggressive, Balanced, Defensive, Fundamentalist; set styles keep the name Fundamentalist, Sean 2026-12-03, while the
+player archetype is Footsies Enjoyer; hand-written reads labelled Footsies Enjoyer count as Fundamentalist) are spread, how they do,
 and how they do against each other (docs/pages/archetype-predictions.md). The unit is a player-set with a read.
 A band filter keeps player-sets whose player was in that MR band at the set; in the head-to-head table the filter
 applies to the row player."""
@@ -9,8 +10,8 @@ from ..db import rows
 from .traits import HIGH_END
 from .mr_bands import context_ok
 
-MAIN = ["Aggressive", "Balanced", "Defensive", "Footsies Enjoyer"]
-OLD = {"Fundamentalist": "Footsies Enjoyer"}   # older snapshots and hand-written reads
+MAIN = ["Aggressive", "Balanced", "Defensive", "Fundamentalist"]
+OLD = {"Footsies Enjoyer": "Fundamentalist"}   # hand-written reads and snapshots from 2026-12-03 used the player-archetype name
 # player archetypes in display order (tools/player_archetype.py)
 PLAYER_ARCH = ["Rushdown", "Footsies Enjoyer", "Space controller", "Counter-puncher", "Observer", "Wall", "Maniac", "Zoner", "Grappler", "Balanced"]
 # hand-written (Full review) leans use free words; map the common ones onto the generated tags so they count together
@@ -24,7 +25,7 @@ def _tag(x):
 
 
 def _arch(a):
-    """The set style a read starts with ("Aggressive / pressure", "Footsies Enjoyer, lean ..."), or None."""
+    """The set style a read starts with ("Aggressive / pressure", "Fundamentalist, lean ..."), or None."""
     a = (a or "").strip()
     for old, new in OLD.items():
         if a.startswith(old): a = new + a[len(old):]

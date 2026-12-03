@@ -1,6 +1,6 @@
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "publish"))
-from common import AXES, split_chars   # spectra axes the publish step writes (10 since Space and Cash-in)
+from common import AXES, PROFILE_AXES, split_chars   # spectra axes the publish step writes (14 since 2026-12-03; profiles leave out the set-only two)
 
 
 def test_health(client):
@@ -12,7 +12,7 @@ def test_search_and_profile(client):
     assert r["snapshot"]["schema_version"].startswith("1.")
     pid = r["data"][0]["player_id"]
     p = client.get(f"/api/v1/players/{pid}").json()["data"]
-    assert p["name"] == "Ryuko" and p["sets"] > 0 and len(p["spectra"]) == len(AXES)
+    assert p["name"] == "Ryuko" and p["sets"] > 0 and len(p["spectra"]) == len(PROFILE_AXES)
     a = client.get(f"/api/v1/players/{pid}/archetypes").json()["data"]
     assert a["summary"] and a["timeline"]
 
@@ -96,7 +96,7 @@ def test_profile_by_character(client):
     p = client.get(f"/api/v1/players/{pid}").json()["data"]
     assert p["by_character"], "every player with a set has at least one character row"
     c = p["by_character"][0]
-    assert c["games"] >= 1 and "throws" in c["per_game"] and len(c["spectra"]) == len(AXES)
+    assert c["games"] >= 1 and "throws" in c["per_game"] and len(c["spectra"]) == len(PROFILE_AXES)
     assert sum(x["sets"] for x in p["by_character"]) == p["sets"]
 
 
@@ -156,7 +156,7 @@ def test_stats_pages(client):
     cb = client.get("/api/v1/matchups", params={"band": b}).json()["data"]
     assert sum(x["games"] for x in cb) <= sum(x["games"] for x in c["data"])
     a = client.get("/api/v1/analysis/archetypes").json()["data"]
-    assert [s["archetype"] for s in a["summary"]] == ["Aggressive", "Balanced", "Defensive", "Footsies Enjoyer"]
+    assert [s["archetype"] for s in a["summary"]] == ["Aggressive", "Balanced", "Defensive", "Fundamentalist"]
     assert sum(s["player_sets"] for s in a["summary"]) == a["player_sets"]
     pa = {x["archetype"]: x for x in a["player_archetypes"]}
     assert pa["Zoner"]["pools"] == 2 and pa["Footsies Enjoyer"]["pools"] == 0   # player 2's reviewer call moves them to Zoner

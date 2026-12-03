@@ -23,19 +23,23 @@ GLOSSARY = {
 - **Fireball Drive Rush (FDR):** a raw Drive Rush within 30 frames of the player's own fireball's recovery.
 - **Reversal timing:** pressing on the first 2 frames you're free after blocking or on wake-up (measured, not proof of intent).""",
 
-    "spectra": """# Spectra (1-5 between two opposite ends, against every other player in the database)
+    "spectra": """# Spectra (1-5 between two opposite ends, against every other player in the database, adjusted to the player's character)
 - **Temperament (defense):** Impulsive ↔ Mindful. Share of after-block / wake-up choices made on reversal timing.
 - **Temperament (offense):** Impulsive ↔ Mindful. After their attack is blocked, how often they press again within 3 frames of being free.
 - **Adaptability:** Inelastic ↔ Elastic. Did the opponent's best weapon in the first half of the set still work in the second half? Needs 4+ rounds.
 - **Risk tolerance:** Low ↔ High. Risky options per round: wake-up reversals, Drive Impacts, Drive Reversals, raw Drive Rushes (half weight), supers, forward jumps.
 - **Initiative:** Reactive ↔ Proactive. Forward share of neutral movement, averaged with the share of neutral exchanges they start.
 - **Composure:** Steady ↔ Tilts. Action rate after taking a 2,000+ combo or losing a round, against the rest of the time.
-- **Variety:** Scripted ↔ Mixed. Spread of their after-block and wake-up choices.
+- **Variety:** Scripted ↔ Mixed. Spread within a kind of choice: which button after blocking, which non-risky wake-up option (reversals left out, so it doesn't re-measure risk).
 - **Cash-in:** Speculative ↔ Cashes in. Share of the Drive and super they spent that went into combos that landed.
 - **Space:** Gives ground ↔ Takes ground. Time cornering the opponent minus time cornered.
 - **Resource use:** Conservative ↔ Spendthrift. Drive bars + half a point per super bar + 1 per burnout, per round.
+- **Neutral:** Grounded ↔ Airborne. Forward and neutral jumps per round.
+- **Offense mix:** Strikes ↔ Throws. Throws as a share of the hits that opened the opponent up in pressure and okizeme.
+- **Defense method:** Blocks ↔ Parries. Drive Parry and Drive Reversal as a share of after-block and wake-up situations.
+- **Button economy:** Patient ↔ Busy. Decision presses per round; read it with damage per press (observant vs passive).
 
-Composure and Adaptability describe the set more than the player (only 5-6% of their spread is between players, against 20-35% for the others): read them per set, not as traits. Set winners score higher on Resource use (84% of sets), Cash-in (77%) and Space (76%).""",
+Every axis except Composure, Adaptability and Variety is scored against the player's character (since 3 Dec 2026): a Cammy's jumps are compared with other Cammys'. Composure, Adaptability and Variety describe the set more than the player (5-7% of their spread is between players): they show on set pages only, not in profile averages or trends. Set winners score higher on Resource use (84% of sets), Cash-in (77%) and Space (76%).""",
 
     "archetypes": """# Player archetypes and set styles
 A **player archetype** describes a player on one character, from 5+ sets on it. Each behaviour is measured against that character's own average (fireball volume is the exception), then scored against each archetype's signature; if none stands out, Balanced. A close second shows as "with ...". A Full review can overrule it (reviewer's call).
@@ -50,7 +54,7 @@ A **player archetype** describes a player on one character, from 5+ sets on it. 
 - **Grappler:** throws and command grabs far above the character's average.
 - **Balanced:** nothing stands out against the character's average.
 
-A **set style** describes one set, against everyone in the database: **Aggressive** (presses after blocking and on wake-up, Drive Rush pressure, jumps more than their character), **Defensive** (the opposite), **Footsies Enjoyer** (lands counter hits and punish counters without being aggressive; called Fundamentalist before 3 Dec 2026), **Balanced** (in between). Players with 4+ sets match their usual set style in only about half their sets.""",
+A **set style** describes one set, against everyone in the database: **Aggressive** (presses after blocking and on wake-up, Drive Rush pressure, jumps more than their character), **Defensive** (the opposite), **Fundamentalist** (lands counter hits and punish counters without being aggressive; not the same as the Footsies Enjoyer player archetype), **Balanced** (in between). Players with 4+ sets match their usual set style in only about half their sets.""",
 
     "situations": """# Where damage was taken (the hit's "lens", from the victim's side)
 - **Counter-hit at mid range:** pressed in neutral and got counter-hit on the button's startup.

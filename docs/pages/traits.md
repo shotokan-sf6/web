@@ -9,7 +9,7 @@ An overview of the archetypes and spectra that go with winning, **weighted towar
 - **Profile of a consistent winner:** a written summary (from sf6-meta-description.md in the shotokan-sf6/meta-docs repo), with the current numbers next to each claim so it can be checked.
 
 ## 2026-12-03
-- The Archetypes table is now **Set styles** (Footsies Enjoyer was Fundamentalist), with a line linking to player archetypes on the Archetypes page.
+- The Archetypes table is now **Set styles** (Fundamentalist; Footsies Enjoyer is the player archetype), with a line linking to player archetypes on the Archetypes page.
 - The footnote says Composure and Adaptability describe the set more than the player (5-6% of their spread is between players, against 20-35% for the other spectra).
 
 ## Layout (2026-11-28)

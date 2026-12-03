@@ -85,7 +85,7 @@
       <div class="muted small">Player archetype{paC && !pc && pa.length ? ` (${paC.character})` : ''} <a class="small" href="/analysis/archetypes#players" aria-label="What the archetypes mean">?</a></div>
       <div class="v" style="font-size:1.25rem">{paC ? paC.archetype : '—'}</div>
       <div class="muted small">{#if paC}{paC.secondary ? `with ${paC.secondary} · ` : ''}{paC.sets} sets{paC.override_reason ? " · Reviewer's call" : ''}{:else}needs 5+ sets on one character{/if}</div></div>
-    <div class="card tile" title="How the player played in each set (Aggressive, Balanced, Defensive, Footsies Enjoyer): the most common one, and how often they played differently.">
+    <div class="card tile" title="How the player played in each set (Aggressive, Balanced, Defensive, Fundamentalist): the most common one, and how often they played differently.">
       <div class="muted small">Usual set style</div><div class="v" style="font-size:1.25rem">{arch.archetype ?? '—'}</div>
       <div class="muted small">{arch.n} of {rec.sets} sets{arch.rate == null ? '' : ` · differs in ${Math.round(arch.rate * 100)}%`}</div></div>
   </div>

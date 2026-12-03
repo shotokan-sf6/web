@@ -19,7 +19,7 @@ The site reads a **snapshot** database built from the local `sf6.db`. It has two
 | `parries` | Drive Parry | cost, regained, what happened next |
 | `timings` | after-block and wake-up action | used for temperament |
 | `set_stats` | player per set per metric | per-set counters (throws, techs, counter hits, after-block attacks, damage-taken shares, `lethal_chances` / `lethals_converted`…) |
-| `reads` | player per set | set style (column `archetype`: Aggressive, Balanced, Defensive, Footsies Enjoyer; Footsies Enjoyer was Fundamentalist before 2026-12-03), lean, confidence, evidence, counter note |
+| `reads` | player per set | set style (column `archetype`: Aggressive, Balanced, Defensive, Fundamentalist; generated reads used Footsies Enjoyer on 2026-12-03 only, hand-written reads may still say it and count as Fundamentalist), lean, confidence, evidence, counter note |
 | `spectra` | player per set per axis | score 1-5, label, evidence |
 | `habits` | habit | kind (Strength / Leak / Pattern), area, seen, times, fix |
 | `usage` | move per player per game | move counts |

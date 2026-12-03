@@ -12,12 +12,12 @@
   let band = $state('all');
   let context = $state('ranked');
   let data = $derived(api('/analysis/archetypes', { band: band === 'all' ? undefined : band, context }));
-  const MAIN = ['Aggressive', 'Balanced', 'Defensive', 'Footsies Enjoyer'];
+  const MAIN = ['Aggressive', 'Balanced', 'Defensive', 'Fundamentalist'];
   const cell = (m: any[], a: string, b: string) => m.find((x) => x.archetype === a && x.opp_archetype === b);
   const TOC: [string, string][] = [['top', 'Return to top'], ['players', 'Player archetypes'], ['who', 'Who is which'], ['four', 'Set styles'], ['by-mr', 'By MR'],
     ['head-to-head', 'Head to head'], ['spectra', 'Spectra by set style']];
   // fixed colour per set style (categorical slots 1-4, validated as adjacent pairs, light and dark), for the spectra dots
-  const ARCH_C: Record<string, string> = { Aggressive: 'var(--am-1)', Balanced: 'var(--am-2)', Defensive: 'var(--am-3)', 'Footsies Enjoyer': 'var(--am-4)' };
+  const ARCH_C: Record<string, string> = { Aggressive: 'var(--am-1)', Balanced: 'var(--am-2)', Defensive: 'var(--am-3)', Fundamentalist: 'var(--am-4)' };
   const players = api('/analysis/archetypes', { context: 'all' });   // player archetypes don't follow the set filters
   // head to head heat: green above 50%, red below, stronger further from 50 (5+ sets only)
   const heat = (c: any) => (!c || c.sets < 5 || c.win_pct == null ? 'transparent'
@@ -50,7 +50,7 @@
 {:catch e}<Loading error={e} />{/await}
 
 <h2 id="four">Set styles</h2>
-<p class="muted small">Every reviewed set reads each player as one of four set styles. Footsies Enjoyer was called Fundamentalist before 3 December 2026. Notes as of {ARCH_NOTES_AS_OF}, from ranked sets in all MR bands. The tables below follow the set and MR filters.</p>
+<p class="muted small">Every reviewed set reads each player as one of four set styles. Fundamentalist is a set style; Footsies Enjoyer is the player archetype. Notes as of {ARCH_NOTES_AS_OF}, from ranked sets in all MR bands. The tables below follow the set and MR filters.</p>
 <div class="grid">{#each ARCH_NOTES as n}
   <div class="card"><h3>{n.archetype}</h3><p>{n.body}</p><p class="small"><b>Why players lean this way:</b> {n.why}</p></div>
 {/each}</div>

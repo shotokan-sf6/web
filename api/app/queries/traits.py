@@ -36,7 +36,9 @@ RATES = [  # (numerator, denominator, label, group)
 SITUATIONS = ["neutral", "pressure", "oki", "punish", "defense"]
 HIGH_END = {"Temperament (defense)": "mindful", "Temperament (offense)": "mindful", "Adaptability": "elastic", "Risk tolerance": "high risk",
             "Initiative": "proactive", "Composure": "tilts", "Variety": "mixed", "Resource use": "spendthrift",
-            "Cash-in": "cashes in", "Space": "takes ground"}
+            "Cash-in": "cashes in", "Space": "takes ground", "Neutral": "airborne", "Offense mix": "throws",
+            "Defense method": "parries", "Button economy": "busy"}
+SET_ONLY = {"Composure", "Adaptability", "Variety"}   # one-set spectra: left out of player averages (profiles, trends)
 
 
 def me_id():

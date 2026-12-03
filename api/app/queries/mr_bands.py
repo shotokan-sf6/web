@@ -60,10 +60,9 @@ CONTEXTS = ("ranked", "other", "all")   # ranked sets / everything else (casual,
 
 
 def _style(a):
-    """A read's set style; two-word names stay whole, and Fundamentalist (before 2026-12-03) counts as Footsies Enjoyer."""
+    """A read's set style; a hand-written "Footsies Enjoyer" (the player-archetype name) counts as Fundamentalist."""
     a = (a or "").strip()
-    if a.startswith("Fundamentalist"): return "Footsies Enjoyer"
-    if a.startswith("Footsies Enjoyer"): return "Footsies Enjoyer"
+    if a.startswith(("Fundamentalist", "Footsies Enjoyer")): return "Fundamentalist"
     return a.split()[0].strip(",/") if a else "Unread"
 
 def context_ok(ctx, want):

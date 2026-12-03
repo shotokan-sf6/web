@@ -19,7 +19,7 @@ INSTRUCTIONS = """SHOTOKAN: reviewed Street Fighter 6 sets (replay captures anal
 Start with search_players (a name or CFN ID) to get a player_id, then get_player / get_player_sets / get_set.
 Terms: a set is a match between two players (ranked FT2 or a custom-room block); a player archetype is pooled over 5+ sets on one
 character (Rushdown, Footsies Enjoyer, Space controller, Counter-puncher, Observer, Wall, Maniac, Zoner, Grappler, Balanced); a set
-style is how someone played one set (Aggressive, Balanced, Defensive, Footsies Enjoyer). Spectra are 1-5 scores between two opposite
+style is how someone played one set (Aggressive, Balanced, Defensive, Fundamentalist). Spectra are 1-5 scores between two opposite
 ends. Timestamps are written G1 R2 @77 (game, round, round timer). The data is about real players; it is shared with you by invitation,
 so don't republish it."""
 
@@ -439,7 +439,7 @@ for _topic, _text in GLOSSARY.items():
 @mcp.tool(annotations=RO)
 def glossary(topic: str = "terms") -> dict:
     """SHOTOKAN's vocabulary, so answers use the site's words. topic: 'terms' (sets, Drive Rush classes, throws vs techs, lethal
-    chances, whiff and block punishes, decision presses...), 'spectra' (the ten 1-5 scores), 'archetypes' (player archetypes and set
+    chances, whiff and block punishes, decision presses...), 'spectra' (the fourteen 1-5 scores), 'archetypes' (player archetypes and set
     styles), 'situations' (where damage was taken, decision-press situations and outcomes), or 'all'."""
     if topic == "all": return {"topics": list(GLOSSARY), "text": "\n\n".join(GLOSSARY.values())}
     if topic not in GLOSSARY: return {"error": f"topic must be one of {list(GLOSSARY)} or 'all'"}

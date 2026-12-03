@@ -9,7 +9,7 @@ from common import AXES   # the real axis list, so the demo fills every spectrum
 
 NAMES = ["Ryuko", "Bluefox", "Okidoki", "Footsie_Fan", "Pokemaster", "WakeupDP", "ShimmyKing", "HotPoop", "DriveRusher", "Zoneout"]
 CHARS = ["Cammy", "Ryu", "Ken", "Guile", "Juri", "Mai", "Blanka", "JP", "Luke", "Marisa"]
-ARCH = ["Aggressive", "Defensive", "Footsies Enjoyer", "Balanced"]
+ARCH = ["Aggressive", "Defensive", "Fundamentalist", "Balanced"]
 LABEL = {1: "Very", 2: "Leans", 3: "Middle", 4: "Leans", 5: "Very"}
 METRICS = ["throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries",
            "after_block_attack", "after_block_n", "wake_up_attack", "wake_up_n", "drive_reversals"]

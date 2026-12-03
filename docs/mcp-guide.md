@@ -24,7 +24,7 @@ Check it works by asking "What's in SHOTOKAN right now?". Your assistant should 
 - **Reviewed sets only.** A set appears once its replays are recorded and reviewed. If your latest games aren't there yet, they haven't been reviewed.
 - **Players:** records, characters, rank, flags (notable players, countries, communities such as E.X. Dojo, FightRise, Newbie Fight Club and AZFGC), and **player archetypes**. An archetype describes a player on one character from 5+ sets: Rushdown, Footsies Enjoyer, Space controller, Counter-puncher, Observer, Wall, Maniac, Zoner, Grappler or Balanced.
 - **Sets:**
-  - games and rounds, and each player's **set style** (Aggressive, Balanced, Defensive or Footsies Enjoyer);
+  - games and rounds, and each player's **set style** (Aggressive, Balanced, Defensive or Fundamentalist);
   - ten 1-5 **spectra** (e.g. Impulsive ↔ Mindful);
   - the hand-written review where there is one;
   - the blind pre-set prediction and its grade.

@@ -91,7 +91,7 @@
   {/each}
 
   <h2 id="archetypes">Set styles</h2>
-  <p class="muted small">How each player played in a set (Footsies Enjoyer was called Fundamentalist before 3 December 2026). A set style moves from set to set; the label for a player is the <a href="/analysis/archetypes#players">player archetype</a>, pooled over 5+ sets on one character.</p>
+  <p class="muted small">How each player played in a set (Fundamentalist is a set style; Footsies Enjoyer is the player archetype). A set style moves from set to set; the label for a player is the <a href="/analysis/archetypes#players">player archetype</a>, pooled over 5+ sets on one character.</p>
   <div class="wrap card" style="padding:0"><table>
     <thead><tr><th>Set style</th><th>Player-sets</th><th>Win rate</th><th>MR-weighted win rate</th><th style="width:24%"><span class="sr">Chart</span></th></tr></thead>
     <tbody>{#each d.archetypes as a}

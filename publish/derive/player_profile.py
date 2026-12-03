@@ -3,7 +3,7 @@
 Aggregates every set a player is in. Sentences are built from the numbers only (same approach as
 the tools repo's profiles_from_db.py)."""
 import collections, datetime, json, re, statistics
-from common import AXES, ENDS, spectrum_label, confidence_for, split_chars
+from common import PROFILE_AXES as AXES, ENDS, spectrum_label, confidence_for, split_chars   # set-only spectra stay off profiles
 from .player_character import taken_pie, per_game_for, recent_windows, lethal_counts, lethal_fields
 
 RULES = {

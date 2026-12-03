@@ -5,7 +5,7 @@ is split correctly. Sets ingested before game_stats existed fall back to their w
 set's character (stats_source 'sets'). Spectra are per set, so they go to the set's character. A set with a character
 swap ("Cammy / Mai") counts as a set on each of its characters, so no combined row appears (2026-11-30)."""
 import collections, datetime, json, statistics
-from common import AXES, ENDS, spectrum_label, split_chars
+from common import PROFILE_AXES as AXES, ENDS, spectrum_label, split_chars   # set-only spectra stay off profiles
 
 PG = ("throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries")
 

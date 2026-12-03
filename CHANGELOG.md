@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-03 (spectra v2, set-style name)
+- Four new spectra (Neutral, Offense mix, Defense method, Button economy) in publish/common.py, traits HIGH_END, the MCP glossary and the About page.
+- Composure, Adaptability and Variety are set-only (SET_ONLY / PROFILE_AXES): shown on set pages, left out of player profiles, per-character spectra, won/lost spectra and spectra_trend.
+- Set styles are Aggressive / Balanced / Defensive / Fundamentalist again (Footsies Enjoyer stays the player-archetype name); hand-written reads that say Footsies Enjoyer count as Fundamentalist.
+- Tests: profiles expect PROFILE_AXES.
+
 ## 2026-12-03 (MCP second batch)
 - MCP: 10 more tools (46 in all): `glossary` (also as MCP resources `shotokan://glossary/<topic>`), `search_observations`, `similar_players`, `habit_search`, `spectra_trend`, `predict_set`, `round_timeline`, `character_matchup`, `get_frame_data`, `get_combo_library`.
 - Snapshot schema 1.8: `frame_data`, `frame_data_alias` and `combo_library` from the tools' JSON (publish config `frame_data_dir`, `combo_library_dir`; derive/reference.py).

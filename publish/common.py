@@ -64,12 +64,21 @@ def weight_for(mr, league=None, region=None):
 ENDS = {"Temperament (defense)": ("Impulsive", "Mindful"), "Temperament (offense)": ("Impulsive", "Mindful"),
         "Adaptability": ("Inelastic", "Elastic"), "Risk tolerance": ("Low", "High"), "Initiative": ("Reactive", "Proactive"),
         "Composure": ("Steady", "Tilts"), "Variety": ("Scripted", "Mixed"), "Resource use": ("Conservative", "Spendthrift"),
-        "Space": ("Gives ground", "Takes ground"), "Cash-in": ("Speculative", "Cashes in")}
+        "Space": ("Gives ground", "Takes ground"), "Cash-in": ("Speculative", "Cashes in"),
+        # 2026-12-03 (tools/spectra.py): four style spectra, scored against the player's character like every axis but the set-only ones
+        "Neutral": ("Grounded", "Airborne"), "Offense mix": ("Strikes", "Throws"), "Defense method": ("Blocks", "Parries"),
+        "Button economy": ("Patient", "Busy")}
 AXES = list(ENDS)
+# Composure, Adaptability and Variety describe one set (5-7% of their variance is between players): shown on set pages, left out of
+# profile and per-character averages (2026-12-03, work/proposals/archetypes-v2.md)
+SET_ONLY = {"Composure", "Adaptability", "Variety"}
+PROFILE_AXES = [a for a in AXES if a not in SET_ONLY]
 
 
 LABELS = {"Space": ("Gives ground", "Leans to giving ground", "Even", "Leans to taking ground", "Takes ground"),
-          "Cash-in": ("Speculative", "Leans speculative", "Mixed", "Leans to cashing in", "Cashes in")}
+          "Cash-in": ("Speculative", "Leans speculative", "Mixed", "Leans to cashing in", "Cashes in"),
+          "Offense mix": ("Strikes", "Leans to strikes", "Mixed", "Leans to throws", "Throws"),
+          "Defense method": ("Blocks", "Leans to blocking", "Mixed", "Leans to parrying", "Parries")}
 
 
 def split_chars(label):

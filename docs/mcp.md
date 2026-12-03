@@ -162,7 +162,7 @@ Built on 2026-12-03 from the first ideas list: glossary resources, `search_obser
 - **Per-token scopes:** some tokens see an anonymized snapshot or no written reviews (publish already has `anonymize`; it needs a second snapshot and a scope field in the token file). Skipped for now.
 - **OAuth** (see above), for claude.ai connectors and non-technical users.
 - **Video clip links:** a timestamp link per round or hit, if the videos are ever hosted somewhere.
-- **Write tools** (with user accounts): personal notes on a set, requesting a review, or submitting replay IDs to the recording queue. Needs accounts, somewhere to store writes, and Sean's review in the loop; keep the default read-only.
+- **Write tools** (with user accounts): personal notes on a set. Requesting a review by replay ID is planned as `request_review` (checklist in [project-plan.md](project-plan.md#todo-request_review-invited-users-submit-replay-ids-added-2026-12-03)); capture uploads only if needed, through the local stdio server. Needs accounts, somewhere to store writes, and Sean's review in the loop; keep the default read-only.
 - **Usage report:** calls per token and most-used tools, from the logs, to see what invited users actually ask for.
 - **Matchup knowledge:** the hand-written matchup notes (sf6.db `matchup_notes`) and character notes as a tool, next to `character_matchup`'s numbers.
 - **Combo optimisation per player:** for each starter a player lands, their usual route next to the library's best route for the same resources (what `combo_routes` and `get_combo_library` give separately today).

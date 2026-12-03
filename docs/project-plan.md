@@ -40,6 +40,19 @@
 - [ ] **TODO: OAuth** for claude.ai / Claude Desktop connectors and non-technical users. Provider options (Discord, GitHub or Google through an OAuth proxy; WorkOS AuthKit; Auth0 or Clerk; self-hosted Keycloak / Authentik / Zitadel) and how it plugs in: [mcp.md#todo-oauth-for-claudeai-connectors-and-non-technical-users](mcp.md#todo-oauth-for-claudeai-connectors-and-non-technical-users).
 - [ ] Decide whether wider access (OAuth users) gets the full data or an anonymized snapshot.
 
+### TODO: `request_review` (invited users submit replay IDs; added 2026-12-03)
+Users ask for sets to be reviewed by replay ID; Sean's recorder captures them through the normal pipeline, so the data is always genuine and nothing large moves. Preferred over uploading capture files (see the note at the end).
+- [ ] **Permission per token:** a `request` scope in the token file (`mcp_token.py add NAME --scopes read,request`); read-only stays the default. (This brings in per-token scopes.)
+- [ ] **Queue on the server:** a writable `/srv/shotokan/queue/` (mounted read-write only for this; `/data` stays read-only), one JSON line per request: replay IDs, requester label, note, review depth asked for (Quick / Full), requested_at, status (`queued`, `recording`, `reviewed`, `published`, `rejected` with reason).
+- [ ] **Validation:** replay ID format (9 characters, A-Z0-9), at most N IDs per request and M requests per token per day, duplicates (already in sf6.db or already queued) answered with their status instead of queued again.
+- [ ] **MCP tools:** `request_review(replay_ids, depth, note)` (returns the queue entry), `my_requests()` (the caller's requests and their status). Optional `cancel_request(id)`.
+- [ ] **Pull on Sean's side:** a tools script (e.g. `tools/batch/pull_requests.py`) that fetches the queue over ssh, writes an IDs file for `batch_record.py`, and groups the IDs into sets in played order using the Buckler battle log.
+- [ ] **Status back:** after the review is ingested and published, mark the entries `reviewed` / `published` with the set key, so `my_requests()` links to the set and its review.
+- [ ] **Sean stays in the loop:** nothing is recorded automatically; Sean approves the queue (or rejects with a reason) before a run, and the blind-prediction rule applies as usual (no results seen before predicting).
+- [ ] **Expiry:** replays stay playable by ID until a game patch (Buckler only *lists* a player's last 100, but older IDs still load in-game). After a patch, older replays expire: requests for them fail at "search failed" and are marked `rejected: replay expired (patch)`. So a request is only as old as the current patch; say so in my_requests and the guide.
+- [ ] **Docs:** mcp.md (tool and scope), mcp-guide.md (how to request a review and what happens next), CHANGELOG.
+- [ ] **Later, only if needed: capture uploads.** A `submit_capture(path)` tool on the local stdio server reads the file and posts it to an upload endpoint (bytes never pass through the model), into a quarantine queue with size, gzip / JSON and replay-ID checks against Buckler, and Sean's approval before ingest. Only for captures Sean can't record himself (e.g. replays from before the last patch, which no longer play), because an uploaded file can be edited or made up.
+
 ## Phase 5: Later ideas
 - `players.region` and the Japan MR adjustment, once JP data is imported (region possibly read from replays).
 - Public anonymized snapshot.
