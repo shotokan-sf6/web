@@ -9,7 +9,7 @@
   import Versus from '$lib/components/Versus.svelte';
   import DamagePie from '$lib/components/DamagePie.svelte';
   import Bar from '$lib/components/Bar.svelte';
-  import { st, rate, pct0, int, f1, damageBy, starters, scope, per } from '$lib/setStats';
+  import { st, rate, pct0, int, f1, damageBy, starters, scope, per, isThrow } from '$lib/setStats';
   import GameFilter from '$lib/components/GameFilter.svelte';
 
   let key = $derived($page.params.setKey);
@@ -44,7 +44,7 @@
   {#if d.game && !d.perGameStats}<p class="notice small">This set was reviewed before per-game stats were kept, so stat rows for one game are empty; hits, Drive and events still cover the game.</p>{/if}
   <h2 id="pokes">Buttons that won neutral</h2>
   <div class="grid">{#each d.players as p}
-    {@const xs = starters(d, p.player_id, (h) => h.situation === 'neutral')}
+    {@const xs = starters(d, p.player_id, (h) => h.situation === 'neutral' && !isThrow(h))}
     {@const top = xs[0]?.[1] || 1}
     <div class="card"><h3>{p.name} <span class="muted small">({p.character})</span></h3>
       {#if xs.length}
@@ -53,7 +53,7 @@
       {:else}<p class="muted small">No neutral hits.</p>{/if}
     </div>
   {/each}</div>
-  <p class="muted small">Hits that started in neutral (nobody pressuring, knocked down or getting up), by the move that started them.</p>
+  <p class="muted small">Hits that started in neutral (nobody pressuring, knocked down or getting up), by the move that started them. Throws are left out here; see the Throws section of <a href={`/sets/${key}/offense#throws`}>Offense / Defense</a>.</p>
 
   <h2 id="lenses">Damage taken by lens</h2>
   <div class="grid">{#each d.players as p}

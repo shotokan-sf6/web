@@ -48,6 +48,8 @@ export function starters(d: any, pid: number, filter: (h: any) => boolean = () =
   for (const h of d.hits) if (h.attacker_id === pid && filter(h)) { const c = m.get(h.starter) ?? [0, 0]; c[0] += h.damage || 0; c[1]++; m.set(h.starter, c); }
   return [...m.entries()].map(([k, [dmg, n_]]) => [k, dmg, n_] as [string, number, number]).sort((a, b) => b[1] - a[1]).slice(0, n);
 }
+// throws (normal throws and command grabs): left out of the starter lists on Button Economy and Neutral, measured on Offense / Defense (2026-12-04)
+export const isThrow = (h: any) => h.hit_kind === 'throw';
 export const eventCount = (d: any, pid: number, type: string) => d.events.filter((e: any) => e.player_id === pid && e.type === type).length;
 
 // lost rounds (by the games' round winners) that ended with 3 super bars unused
@@ -72,7 +74,7 @@ export function scope(d: any, game: string) {
   const g = game && d.games.some((x: any) => x.replay_id === game) ? game : '';
   if (!g) return { ...d, game: '', k: 1 / Math.max(1, d.games.length), perGameStats: true };
   const only = (xs: any[]) => xs.filter((x: any) => x.replay_id === g);
-  return { ...d, game: g, k: 1, games: only(d.games), hits: only(d.hits), events: only(d.events), resources: only(d.resources), lethal_chances: only(d.lethal_chances ?? []),
+  return { ...d, game: g, k: 1, games: only(d.games), hits: only(d.hits), events: only(d.events), resources: only(d.resources), lethal_chances: only(d.lethal_chances ?? []), throw_attempts: only(d.throw_attempts ?? []),
     perGameStats: d.players.every((p: any) => p.game_stats?.[g]),
     players: d.players.map((p: any) => ({ ...p, stats: p.game_stats?.[g] ?? {} })) };
 }

@@ -9,13 +9,13 @@
   import TocLayout from '$lib/components/TocLayout.svelte';
   import Versus from '$lib/components/Versus.svelte';
   import StackBar from '$lib/components/StackBar.svelte';
-  import { st, rate, pct0, int, damageBy, eventCount, scope, per } from '$lib/setStats';
+  import { st, rate, pct0, int, damageBy, eventCount, scope, per, isThrow } from '$lib/setStats';
   import GameFilter from '$lib/components/GameFilter.svelte';
 
   let key = $derived($page.params.setKey);
   let data = $derived(api(`/sets/${key}`));
   let game = $derived($page.url.searchParams.get('game') ?? '');
-  const TOC: [string, string][] = [['top', 'Return to top'], ['dealt', 'Damage dealt'], ['offense', 'Offense'], ['lethals', 'Lethals'], ['punish', 'Punishes'],
+  const TOC: [string, string][] = [['top', 'Return to top'], ['dealt', 'Damage dealt'], ['offense', 'Offense'], ['throws', 'Throws'], ['lethals', 'Lethals'], ['punish', 'Punishes'],
     ['after-block', 'After blocking'], ['wake-up', 'On wake-up'], ['defense', 'Defense']];
   const SIT = ['neutral', 'pressure', 'oki', 'punish', 'defense'];
   const SIT_L = ['Neutral', 'Pressure', 'Oki', 'Punish', 'Defense', 'Other'];
@@ -33,6 +33,21 @@
   const adv = (v: number) => (v > 0 ? `+${v}` : `${v}`);
   const playerName = (d: any, id: number) => d.players.find((p: any) => p.player_id === id)?.name ?? '?';
   const gameNo = (d0: any, rid: string) => d0.games.find((g: any) => g.replay_id === rid)?.game_no;
+  // throws (2026-12-04): landed throws and command grabs from hits; normal throw attempts and what came of them from press outcomes
+  const CAUGHT = new Set(['got clean hit', 'got counter hit', 'got punish counter', 'got reversal', 'got throw', 'whiff punished', 'got hit after']);
+  const throwStats = (d: any, pid: number) => {
+    const mine = d.hits.filter((h: any) => isThrow(h) && h.attacker_id === pid), taken = d.hits.filter((h: any) => isThrow(h) && h.victim_id === pid);
+    const dealt = d.hits.filter((h: any) => h.attacker_id === pid).reduce((s: number, h: any) => s + (h.damage || 0), 0);
+    const gotHit = d.hits.filter((h: any) => h.victim_id === pid).reduce((s: number, h: any) => s + (h.damage || 0), 0);
+    const att = (d.throw_attempts ?? []).filter((x: any) => x.player_id === pid);
+    const caught = att.filter((x: any) => CAUGHT.has(x.outcome));
+    const sum = (xs: any[]) => xs.reduce((s: number, h: any) => s + (h.damage || 0), 0);
+    const dmg = sum(mine), lost = -caught.reduce((s: number, x: any) => s + (x.damage || 0), 0);
+    return { landed: mine.length, dmg, share: dealt ? (100 * dmg) / dealt : null, per: mine.length ? dmg / mine.length : null,
+             attempts: att.length || null, landedPct: att.length ? (100 * att.filter((x: any) => x.outcome === 'throw').length) / att.length : null,
+             caughtPct: att.length ? (100 * caught.length) / att.length : null, lost, net: att.length ? (dmg - lost) / att.length : null,
+             takenN: taken.length, takenDmg: sum(taken), takenShare: gotHit ? (100 * sum(taken)) / gotHit : null };
+  };
   const optValues = (p: any, pre: string) => {
     const n = st(p, `${pre}_n`) ?? 0, xs = OPT.map((k) => st(p, `${pre}_${k}`) ?? 0);
     return [...xs, Math.max(0, n - xs.reduce((s, v) => s + v, 0))];
@@ -60,7 +75,6 @@
     <div>
       <h2 id="offense">Offense</h2>
       <Versus {names} rows={[
-        { label: 'Throws landed', a: c(st(a, 'throws')), b: c(st(b, 'throws')) },
         { label: 'Counter hits', a: c(st(a, 'counter_hits')), b: c(st(b, 'counter_hits')) },
         { label: 'Punish counters', a: c(st(a, 'punish_counters')), b: c(st(b, 'punish_counters')) },
         { label: 'Pressure Drive Rush cancels', a: c(st(a, 'pressure_drive_rush_cancel')), b: c(st(b, 'pressure_drive_rush_cancel')) },
@@ -80,6 +94,35 @@
       ]} />
     </div>
   </div>
+
+  {@const ta = throwStats(d, a.player_id)}
+  {@const tb = throwStats(d, b.player_id)}
+  <h2 id="throws">Throws</h2>
+  <div class="grid pair">
+    <div>
+      <h3>Throw offense</h3>
+      <Versus {names} rows={[
+        { label: 'Throws landed', a: c(ta.landed), b: c(tb.landed), note: 'normal throws and command grabs' },
+        { label: 'Throw damage', a: c(ta.dmg), b: c(tb.dmg), fmt: int },
+        { label: 'Share of damage dealt', a: ta.share, b: tb.share, fmt: pct0 },
+        { label: 'Damage per throw', a: ta.per, b: tb.per, fmt: int },
+        { label: 'Throw attempts', a: c(ta.attempts), b: c(tb.attempts), note: 'normal throws pressed as a decision' },
+        { label: 'Attempts that landed', a: ta.landedPct, b: tb.landedPct, fmt: pct0 },
+        { label: 'Attempts caught (shimmied, hit)', a: ta.caughtPct, b: tb.caughtPct, fmt: pct0 },
+        { label: 'Net damage per attempt', a: ta.net, b: tb.net, fmt: int, note: 'throw damage minus damage taken when a throw attempt got caught, per attempt (likely)' },
+      ]} />
+    </div>
+    <div>
+      <h3>Throw defense</h3>
+      <Versus {names} rows={[
+        { label: 'Thrown', a: c(ta.takenN), b: c(tb.takenN), note: 'normal throws and command grabs taken' },
+        { label: 'Throw damage taken', a: c(ta.takenDmg), b: c(tb.takenDmg), fmt: int },
+        { label: 'Share of damage taken', a: ta.takenShare, b: tb.takenShare, fmt: pct0 },
+        { label: 'Throw techs', a: c(st(a, 'throw_techs')), b: c(st(b, 'throw_techs')) },
+      ]} />
+    </div>
+  </div>
+  <p class="muted small">Throws are measured here rather than on Button Economy and Neutral, where they're left out of the starter lists. An attempt is a normal throw pressed as a decision (not a tech or a command grab). "Caught" means the attempt got hit (a shimmy, a counter hit, a reversal) before anything else happened. Taking a throw is often the safe choice: a delay tech that gets shimmied costs far more.</p>
 
   <h2 id="lethals">Missed lethals</h2>
   {#if !lethals(d).length}<p class="muted">No lethal chances recorded for {d.game ? 'this game' : 'this set'}{d0.lethal_chances?.length ? '' : ' (reviewed before the lethal check, or none found)'}.</p>

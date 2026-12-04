@@ -8,7 +8,7 @@
   import TocLayout from '$lib/components/TocLayout.svelte';
   import Versus from '$lib/components/Versus.svelte';
   import Bar from '$lib/components/Bar.svelte';
-  import { st, perGame, pct0, f1, int, starters, scope, per } from '$lib/setStats';
+  import { st, perGame, pct0, f1, int, starters, scope, per, isThrow } from '$lib/setStats';
   import GameFilter from '$lib/components/GameFilter.svelte';
 
   let key = $derived($page.params.setKey);
@@ -47,7 +47,7 @@
 
   <h2 id="starters">Where the damage started</h2>
   <div class="grid">{#each d.players as p}
-    {@const xs = starters(d, p.player_id)}
+    {@const xs = starters(d, p.player_id, (h) => !isThrow(h))}
     {@const top = xs[0]?.[1] || 1}
     <div class="card"><h3>{p.name} <span class="muted small">({p.character})</span></h3>
       {#if xs.length}
@@ -56,7 +56,7 @@
       {:else}<p class="muted small">No hits.</p>{/if}
     </div>
   {/each}</div>
-  <p class="muted small">The move that started each damaging sequence (combos count under their first hit), top 8 by damage.</p>
+  <p class="muted small">The move that started each damaging sequence (combos count under their first hit), top 8 by damage. Throws and command grabs are left out here; they're measured in the Throws section of <a href={`/sets/${key}/offense#throws`}>Offense / Defense</a>.</p>
   </TocLayout>
 {:catch e}<Loading error={e} />{/await}
 
