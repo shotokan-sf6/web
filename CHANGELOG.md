@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-04 (movement spectra, style labels, Glossary page)
+- Six new spectra from the tools (Press value; Footwork rhythm, Direction, Neutral posture, Gap-closing, Escape from neutral movement) in publish/common.py (ends and score words), traits HIGH_END, the set page (which now lists all twenty spectra; it still had the first ten) and the About page; Initiative's definition changed (share of neutral exchanges started).
+- Style labels: web/src/lib/styleLabels.ts (same rules as tools spectra.style_labels) and a StyleLabels component, shown on set pages (per player) and on profiles (from the rounded average scores, up to four plus the "Rarely crouches" tell), with what each label means on hover.
+- Glossary page (/glossary, in the nav): terms, spectra, style labels, how scores are calculated, archetypes and set styles, and where damage was taken, from GET /api/v1/glossary, which serves the MCP glossary text (api/app/mcp_glossary.py) so the page and the MCP server stay in step. The glossary gained the labels and scoring topics and more terms. Test added.
+- docs/analysis-methods.md and docs/architecture.md: the movement spectra, style labels and the glossary endpoint.
+
 ## 2026-12-03 (spectra v2, set-style name)
 - Four new spectra (Neutral, Offense mix, Defense method, Button economy) in publish/common.py, traits HIGH_END, the MCP glossary and the About page.
 - Composure, Adaptability and Variety are set-only (SET_ONLY / PROFILE_AXES): shown on set pages, left out of player profiles, per-character spectra, won/lost spectra and spectra_trend.

@@ -37,7 +37,10 @@ SITUATIONS = ["neutral", "pressure", "oki", "punish", "defense"]
 HIGH_END = {"Temperament (defense)": "mindful", "Temperament (offense)": "mindful", "Adaptability": "elastic", "Risk tolerance": "high risk",
             "Initiative": "proactive", "Composure": "tilts", "Variety": "mixed", "Resource use": "spendthrift",
             "Cash-in": "cashes in", "Space": "takes ground", "Neutral": "airborne", "Offense mix": "throws",
-            "Defense method": "parries", "Button economy": "busy"}
+            "Defense method": "parries", "Button economy": "busy",
+            # 2026-12-04: press value and the movement spectra
+            "Press value": "higher damage per press", "Footwork rhythm": "glider", "Direction": "retreater",
+            "Neutral posture": "upright", "Gap-closing": "dashes / rushes in", "Escape": "back-dasher"}
 SET_ONLY = {"Composure", "Adaptability", "Variety"}   # one-set spectra: left out of player averages (profiles, trends)
 
 

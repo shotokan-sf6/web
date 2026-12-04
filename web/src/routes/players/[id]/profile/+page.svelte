@@ -8,6 +8,7 @@
   import Loading from '$lib/components/Loading.svelte';
   import PlayerHeader from '$lib/components/PlayerHeader.svelte';
   import SpectrumBar from '$lib/components/SpectrumBar.svelte';
+  import StyleLabels from '$lib/components/StyleLabels.svelte';
 
   let id = $derived($page.params.id);
   let data = $derived(Promise.all([api(`/players/${id}`), api(`/players/${id}/archetypes`)]));
@@ -64,6 +65,7 @@
 
     <div class="col card">
       <h3>Spectra{pc ? ` on ${pc.character}` : ''}</h3>
+      <StyleLabels spectra={pc ? pc.spectra : p.spectra} />
       {#each (pc ? pc.spectra : p.spectra) as s}<SpectrumBar {s} />{/each}
     </div>
   </div>

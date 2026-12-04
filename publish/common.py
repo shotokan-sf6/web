@@ -67,7 +67,11 @@ ENDS = {"Temperament (defense)": ("Impulsive", "Mindful"), "Temperament (offense
         "Space": ("Gives ground", "Takes ground"), "Cash-in": ("Speculative", "Cashes in"),
         # 2026-12-03 (tools/spectra.py): four style spectra, scored against the player's character like every axis but the set-only ones
         "Neutral": ("Grounded", "Airborne"), "Offense mix": ("Strikes", "Throws"), "Defense method": ("Blocks", "Parries"),
-        "Button economy": ("Patient", "Busy")}
+        "Button economy": ("Patient", "Busy"),
+        # 2026-12-04 (tools/spectra.py): damage per decision press (feeds the Button economy combination label) and five
+        # movement spectra from neutral frames (tools/shared_core_movement.py); all scored against the player's character
+        "Press value": ("Low", "High"), "Footwork rhythm": ("Stutter-stepper", "Glider"), "Direction": ("Advancer", "Retreater"),
+        "Neutral posture": ("Crouched", "Upright"), "Gap-closing": ("Walks in", "Dashes / rushes in"), "Escape": ("Holds ground", "Back-dasher")}
 AXES = list(ENDS)
 # Composure, Adaptability and Variety describe one set (5-7% of their variance is between players): shown on set pages, left out of
 # profile and per-character averages (2026-12-03, work/proposals/archetypes-v2.md)
@@ -78,7 +82,13 @@ PROFILE_AXES = [a for a in AXES if a not in SET_ONLY]
 LABELS = {"Space": ("Gives ground", "Leans to giving ground", "Even", "Leans to taking ground", "Takes ground"),
           "Cash-in": ("Speculative", "Leans speculative", "Mixed", "Leans to cashing in", "Cashes in"),
           "Offense mix": ("Strikes", "Leans to strikes", "Mixed", "Leans to throws", "Throws"),
-          "Defense method": ("Blocks", "Leans to blocking", "Mixed", "Leans to parrying", "Parries")}
+          "Defense method": ("Blocks", "Leans to blocking", "Mixed", "Leans to parrying", "Parries"),
+          "Press value": ("Very low", "Low", "Medium", "High", "Very high"),
+          "Footwork rhythm": ("Stutter-stepper", "Leans to stutter-stepping", "Mixed", "Leans to gliding", "Glider"),
+          "Direction": ("Advancer", "Leans to advancing", "Even", "Leans to retreating", "Retreater"),
+          "Neutral posture": ("Crouched", "Leans crouched", "Mixed", "Leans upright", "Upright"),
+          "Gap-closing": ("Walks in", "Leans to walking in", "Mixed", "Leans to dashing in", "Dashes / rushes in"),
+          "Escape": ("Holds ground", "Leans to holding ground", "Mixed", "Leans to back-dashing", "Back-dasher")}
 
 
 def split_chars(label):

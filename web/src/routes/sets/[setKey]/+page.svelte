@@ -8,14 +8,13 @@
   import SetHeader from '$lib/components/SetHeader.svelte';
   import TocLayout from '$lib/components/TocLayout.svelte';
   import Radar from '$lib/components/Radar.svelte';
+  import StyleLabels from '$lib/components/StyleLabels.svelte';
+  import { ENDS } from '$lib/styleLabels';
 
   let key = $derived($page.params.setKey);
   let data = $derived(api(`/sets/${key}`));
   const CATS = ['Neutral', 'Offense', 'Defense', 'Player reads / profile'];
-  // spectra ends, in the site's axis order (publish/common.py)
-  const ENDS: Record<string, [string, string]> = { 'Temperament (defense)': ['Impulsive', 'Mindful'], 'Temperament (offense)': ['Impulsive', 'Mindful'],
-    Adaptability: ['Inelastic', 'Elastic'], 'Risk tolerance': ['Low', 'High'], Initiative: ['Reactive', 'Proactive'], Composure: ['Steady', 'Tilts'],
-    Variety: ['Scripted', 'Mixed'], 'Resource use': ['Conservative', 'Spendthrift'], Space: ['Gives ground', 'Takes ground'], 'Cash-in': ['Speculative', 'Cashes in'] };
+  // spectra ends, in the site's axis order (publish/common.py; $lib/styleLabels, 2026-12-04: all twenty spectra)
   const AXES = Object.keys(ENDS);
 
   function kpis(d: any, pid: number) {
@@ -78,6 +77,7 @@
   {#if d.players.some((p: any) => p.spectra?.length)}
     <div class="card">
       <h3>Spectra in this set</h3>
+      <div class="grid">{#each d.players as p}<div><span class="muted small">{p.name}</span><StyleLabels spectra={p.spectra} /></div>{/each}</div>
       <Radar axes={AXES} series={d.players.map((p: any) => ({ name: `${p.name} (${p.character})`, values: AXES.map((a) => p.spectra.find((x: any) => x.axis === a)?.score ?? null) }))} />
       <details style="margin-top:10px"><summary>Show the spectra breakdown</summary>
         <div class="grid" style="margin-top:8px">{#each d.players as p}

@@ -122,6 +122,7 @@ GET /api/v1/analysis/observations           dated notes
 GET /api/v1/analysis/archetypes             player archetypes (who is which) + set styles: summary, head to head, spectra
 GET /api/v1/analysis/archetype-predictions  old path, redirects to archetypes
 GET /api/v1/meta                            snapshot info, band definitions, glossary
+GET /api/v1/glossary                        glossary topics (the MCP glossary text), for the Glossary page
 POST /mcp                                   MCP server (Streamable HTTP; bearer token; read-only tools over the same queries; docs/mcp.md)
 ```
 

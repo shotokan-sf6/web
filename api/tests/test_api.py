@@ -207,3 +207,10 @@ def test_split_chars():
     # a set with a character swap is stored as "Cammy / Mai" and counts as a set on each character
     assert split_chars("Cammy / Mai") == ["Cammy", "Mai"]
     assert split_chars("Ryu") == ["Ryu"] and split_chars(None) == [] and split_chars("") == []
+
+
+def test_glossary(client):
+    r = client.get("/api/v1/glossary")
+    assert r.status_code == 200
+    topics = {t["topic"] for t in r.json()["data"]}
+    assert {"terms", "spectra", "labels", "scoring"} <= topics

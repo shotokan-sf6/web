@@ -1,5 +1,5 @@
 """SHOTOKAN's vocabulary for the MCP server (2026-12-03): served as MCP resources (shotokan://glossary/<topic>) and through the
-`glossary` tool for clients that don't read resources. Keep it in step with the tools' definitions (skill-refs
+`glossary` tool for clients that don't read resources, and as the site's Glossary page (/glossary, 2026-12-04). Keep it in step with the tools' definitions (skill-refs
 shared-core-player-spectra.md, shared_core_analyze.py lenses) and the site's About and Archetypes pages."""
 
 GLOSSARY = {
@@ -21,14 +21,21 @@ GLOSSARY = {
 - **Anti-air rate:** jump-ins anti-aired / jump-ins the defender was free for (not in blockstun, a move, hitstun or knockdown).
 - **Cornered / cornering:** within 1.5 of the wall with the opponent on the inner side, live play only; shares of active frames.
 - **Fireball Drive Rush (FDR):** a raw Drive Rush within 30 frames of the player's own fireball's recovery.
-- **Reversal timing:** pressing on the first 2 frames you're free after blocking or on wake-up (measured, not proof of intent).""",
+- **Reversal timing:** pressing on the first 2 frames you're free after blocking or on wake-up (measured, not proof of intent).
+- **Counter hit / punish counter (how they're spotted):** a hit whose first-hit damage is at least 1.15x the move's base damage (wiki values) is a counter hit; a counter hit with at least 2 more frames of hitstun than the same move's other counter hits is a punish counter (the move caught the victim in recovery).
+- **Okizeme (oki):** offense on a knocked-down opponent as they get up. **Pressure:** offense while the opponent is blocking. **Neutral:** neither player has the advantage.
+- **Whiff:** a move that hits nothing. **Feint:** a deliberately whiffed light at the edge of the opponent's range, to draw a button (Footsies Handbook Element 04); not a leak unless it gets the player hit.
+- **Anti-air:** a move meant to hit a jumping opponent: air-invincible specials (DPs), anti-air-invulnerable normals and some supers. A poke that catches a jump gets credit, but a non-anti-air button that loses to a jump isn't a failed anti-air.
+- **Neutral frames (movement):** live play with both players on the ground and free (standing, crouching, walking, dashing), and the opponent not in hitstun, blockstun, a knockdown or wake-up. The movement spectra only use these frames.
+- **Step:** one unbroken walk in one direction. Most steps are short (median about 9 frames), so rhythm is measured by **direction changes** (a step the other way within 10 frames of the last) and the share of walking done in **long stretches** (30+ frames).
+- **Raw Drive Rush (movement count):** a Drive Rush started while the opponent wasn't in blockstun or hitstun.""",
 
     "spectra": """# Spectra (1-5 between two opposite ends, against every other player in the database, adjusted to the player's character)
 - **Temperament (defense):** Impulsive ↔ Mindful. Share of after-block / wake-up choices made on reversal timing.
 - **Temperament (offense):** Impulsive ↔ Mindful. After their attack is blocked, how often they press again within 3 frames of being free.
 - **Adaptability:** Inelastic ↔ Elastic. Did the opponent's best weapon in the first half of the set still work in the second half? Needs 4+ rounds.
 - **Risk tolerance:** Low ↔ High. Risky options per round: wake-up reversals, Drive Impacts, Drive Reversals, raw Drive Rushes (half weight), supers, forward jumps.
-- **Initiative:** Reactive ↔ Proactive. Forward share of neutral movement, averaged with the share of neutral exchanges they start.
+- **Initiative:** Reactive ↔ Proactive. Share of neutral exchanges (after 20+ quiet frames) they start. (Until 4 Dec 2026 it also counted forward movement; that is Direction now.)
 - **Composure:** Steady ↔ Tilts. Action rate after taking a 2,000+ combo or losing a round, against the rest of the time.
 - **Variety:** Scripted ↔ Mixed. Spread within a kind of choice: which button after blocking, which non-risky wake-up option (reversals left out, so it doesn't re-measure risk).
 - **Cash-in:** Speculative ↔ Cashes in. Share of the Drive and super they spent that went into combos that landed.
@@ -38,8 +45,40 @@ GLOSSARY = {
 - **Offense mix:** Strikes ↔ Throws. Throws as a share of the hits that opened the opponent up in pressure and okizeme.
 - **Defense method:** Blocks ↔ Parries. Drive Parry and Drive Reversal as a share of after-block and wake-up situations.
 - **Button economy:** Patient ↔ Busy. Decision presses per round; read it with damage per press (observant vs passive).
+- **Press value:** Low ↔ High. Damage dealt per decision press (since 4 Dec 2026). Pairs with Button economy.
+
+Movement spectra (since 4 Dec 2026, from neutral frames in the captures; need 15+ seconds of neutral in the set):
+- **Footwork rhythm:** Stutter-stepper ↔ Glider. Direction changes per neutral minute, against the share of walking done in 30+ frame stretches.
+- **Direction:** Advancer ↔ Retreater. Forward share of neutral walking, plus the space gained toward the opponent per neutral minute.
+- **Neutral posture:** Crouched ↔ Upright. Share of neutral frames spent crouching. Only its upright end is used, as the tell "Rarely crouches" (open to lows).
+- **Gap-closing:** Walks in ↔ Dashes / rushes in. Forward dashes plus raw Drive Rushes per round.
+- **Escape:** Holds ground ↔ Back-dasher. Back dashes per round.
 
 Every axis except Composure, Adaptability and Variety is scored against the player's character (since 3 Dec 2026): a Cammy's jumps are compared with other Cammys'. Composure, Adaptability and Variety describe the set more than the player (5-7% of their spread is between players): they show on set pages only, not in profile averages or trends. Set winners score higher on Resource use (84% of sets), Cash-in (77%) and Space (76%).""",
+
+    "labels": """# Style labels (combinations of spectra, since 4 Dec 2026)
+A style label names a pair of spectra when both lean clearly one way: a score of 1-2 is one end, 4-5 the other, and a 3 on either gives no label. A set page shows the set's labels; a profile shows the strongest few from the player's average scores. A player with no label is **Balanced**, shown with their strongest single lean ("Balanced, back-dasher lean"). A player whose Neutral posture is 5 (upright) also gets the tell **Rarely crouches**: open to lows. Labels sit beside the spectra; they don't replace the player archetype or set style.
+
+| Pair | Labels |
+|---|---|
+| Resource use × Cash-in | **Converter** (spends a lot, and it lands in combos), **Leaky spender** (spends a lot on things that don't become damage), **Banker** (spends little, all of it in combos), **Hoarder** (spends little, and wastes it) |
+| Button economy × Press value | **Bully** (presses a lot and it pays), **Spammer** (presses a lot for little), **Observer-sniper** (few presses, each one counts), **Passive** (few presses, little damage) |
+| Initiative × Risk tolerance | **Gambler** (starts exchanges with risky options), **Grinder** (starts them with safe options), **Reversal gambler** (waits, then takes big risks on defense), **Gun-shy** (likely overly cautious: waits and takes no risks) |
+| Temperament (defense) × Defense method | **Parry-masher** (parries on reversal timing), **Masher** (presses buttons on reversal timing), **Reader** (parries on purpose, late), **Holder** (blocks patiently) |
+| Offense mix × Temperament (offense) | **Throw-looper** (throws often, right away), **Shimmy player** (throws, but delays or holds to bait techs), **Plus-frame presser** (strikes again right away), **Stagger player** (delayed strikes and frame traps) |
+| Direction × Space | **Herder** (walks forward and uses the threat of moving in to corner the opponent), **Walks into trouble** (walks forward but still ends up cornered), **Controller** (walks back but takes ground with pokes and fireballs), **Pushed** (retreats and gets cornered) |
+| Neutral × Gap-closing | **Neutral skipper** (jumps, and dashes or rushes in), **Air-skipper** (jumps in, otherwise walks), **Rusher** (grounded, but dashes or rushes in), **Footsie player** (grounded and walks in) |
+| Footwork rhythm × Escape | **Slippery** (stutter-steps and back dashes out), **Fencer** (stutter-steps but holds ground), **Bailer** (walks steadily, then back dashes out), **Planted** (walks steadily and holds ground) |""",
+
+    "scoring": """# How the scores are calculated
+- **Spectra scores (1-5):** each spectrum's raw value for a player in a set is compared with every other player-set in the database. The cut points are the 20th, 40th, 60th and 80th percentiles of that pool, leaving out the configured player (whose sets are most of the data); each other player counts equally, and players with under 10 games count for less. Below the 20th percentile scores 1, above the 80th scores 5.
+- **Character adjustment:** before the cut points, a raw value is shifted by the gap between its character's average and the all-character average, so a Cammy who jumps like an average Cammy reads as middle. A character's average is pulled toward the pool average when there's little data on it (20 player-sets of weight). Composure, Adaptability and Variety aren't adjusted.
+- **Profile scores:** a player's profile shows the average of their set scores, rounded; set-only spectra (Composure, Adaptability, Variety) are left out.
+- **Reviewer's call:** a Full review can overrule a computed score when the video shows the number is wrong; the site shows the computed score in the tooltip.
+- **Recalibration:** the cut points and character averages are recalculated as the database grows (tools spectra_calibrate.py), so a score can move a little without the player changing.
+- **Player archetype:** from 5+ sets on one character: each behaviour standardised against the character's average and matched to each archetype's signature; the best match wins at 0.45+, otherwise Balanced.
+- **Set style:** cut points from the pool's percentiles of pressing on defense, Drive Rush pressure, jumps above the character's average and counter hits.
+- **Prediction grades:** right winner and score, right winner only, or wrong winner; sets left unfinished (e.g. 1-1) get no grade, and predictions written after the result was seen are left out of accuracy.""",
 
     "archetypes": """# Player archetypes and set styles
 A **player archetype** describes a player on one character, from 5+ sets on it. Each behaviour is measured against that character's own average (fireball volume is the exception), then scored against each archetype's signature; if none stands out, Balanced. A close second shows as "with ...". A Full review can overrule it (reviewer's call).
