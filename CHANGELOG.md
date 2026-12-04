@@ -5,7 +5,7 @@ Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 ## 2026-12-04 (throws moved to Offense / Defense)
 - Set page: throws and command grabs are left out of "Where the damage started" (Button Economy) and "Buttons that won neutral" (Neutral / Footsies).
 - Offense / Defense tab: new Throws section. Offense: throws landed, throw damage and its share of damage dealt, damage per throw, throw attempts, the share that landed or got caught, net damage per attempt. Defense: times thrown, throw damage taken and its share, throw techs. "Throws landed" moved there from the Offense list.
-- GET /sets/{key} adds throw_attempts (normal throws pressed as a decision, with their outcome, from press_outcomes).
+- GET /sets/{key} adds throw_attempts: offensive normal throw attempts with their outcome. The publisher keeps them as a small throw_attempts table (derive/extras.py) before dropping press_outcomes; wake-up and after-block throw presses are techs and are left out.
 
 ## 2026-12-04 (movement spectra, style labels, Glossary page)
 - Six new spectra from the tools (Press value; Footwork rhythm, Direction, Neutral posture, Gap-closing, Escape from neutral movement) in publish/common.py (ends and score words), traits HIGH_END, the set page (which now lists all twenty spectra; it still had the first ten) and the About page; Initiative's definition changed (share of neutral exchanges started).

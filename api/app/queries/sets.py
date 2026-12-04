@@ -42,9 +42,8 @@ def detail(set_key):
         "lethal_chances": rows("select l.*, h.kd_adv as route_taken_oki from lethal_chances l left join hits h on h.hit_id = l.hit_id where l.set_key=:k order by l.replay_id, l.round, l.round_timer desc", k=k)
         if one("select 1 as x from sqlite_master where type='table' and name='lethal_chances'") else [],
         # 2026-12-04: throw attempts (normal throws) and what came of each, for the Offense / Defense tab's throw section
-        "throw_attempts": rows("""select replay_id, round, round_timer, player_id, outcome, damage from press_outcomes
-                                  where set_key=:k and move = 'Throw attempt'""", k=k)
-        if one("select 1 as x from sqlite_master where type='table' and name='press_outcomes'") else [],
+        "throw_attempts": rows("select replay_id, round, round_timer, player_id, outcome, damage from throw_attempts where set_key=:k", k=k)
+        if one("select 1 as x from sqlite_master where type='table' and name='throw_attempts'") else [],
     }
 
 

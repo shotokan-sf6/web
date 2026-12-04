@@ -30,6 +30,11 @@ def build(con, cfg):
                    outcome, count(*), sum(coalesce(damage, 0))
             from press_outcomes group by 1, 2, 3, 4, 5, 6""")
         n += con.execute("select count(*) from press_summary").fetchone()[0]
+        # 2026-12-04: offensive throw attempts (not techs: wake-up and after-block throw presses are techs) for the set page's Throws section
+        con.execute("drop table if exists throw_attempts")
+        con.execute("""create table throw_attempts as select set_key, replay_id, round, round_timer, player_id, outcome, damage
+                       from press_outcomes where move = 'Throw attempt' and ctx not in ('wake-up', 'after blocking')""")
+        con.execute("create index if not exists ix_throw_attempts_set on throw_attempts (set_key)")
         con.execute("drop table press_outcomes")
     for t, cols in (("jump_ins", "defender_id, set_key"), ("whiff_windows", "punisher_id, set_key"), ("punish_windows", "defender_id, set_key"),
                     ("corner_time", "player_id, set_key"), ("fireball_rushes", "player_id, set_key")):
