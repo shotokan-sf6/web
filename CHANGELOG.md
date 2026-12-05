@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-04 (Italy flag)
+- Player flags: Italy (`it`) country badge (green, white and red stripes) and in the Players page country filter.
+
 ## 2026-12-04 (throws moved to Offense / Defense)
 - Set page: throws and command grabs are left out of "Where the damage started" (Button Economy) and "Buttons that won neutral" (Neutral / Footsies).
 - Offense / Defense tab: new Throws section. Offense: throws landed, throw damage and its share of damage dealt, damage per throw, throw attempts, the share that landed or got caught, net damage per attempt. Defense: times thrown, throw damage taken and its share, throw techs. "Throws landed" moved there from the Offense list.

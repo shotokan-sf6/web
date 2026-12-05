@@ -11,7 +11,7 @@
   let pick = $state('');
   // flag filter (2026-12-03): one flag from player_flags, grouped as notable / communities / countries
   let flagPick = $state('');
-  const COUNTRY = new Set(['ca', 'do', 'fr', 'gb', 'jp', 'kr', 'mx', 'no', 'us']);
+  const COUNTRY = new Set(['ca', 'do', 'fr', 'gb', 'it', 'jp', 'kr', 'mx', 'no', 'us']);
   const flagOptions = (list: any[]) => {
     const seen = new Map<string, { flag: string; label: string; n: number }>();
     for (const p of list) for (const f of p.flags ?? []) {

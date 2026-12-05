@@ -2,7 +2,7 @@
   // Badge for a player flag (player_flags): "admin" = a pig face + "Boss Hog" (the site admin); "notable" = ★ Notable player; "azfgc" = Arizona state flag + AZFGC;
   // "og" = a gold crown + OG (a long-time veteran of the scene); community groups with their own logo (static/badges/*.png):
   // "fightrise" = FightRise, "nfc" = Newbie Fight Club, "exdojo" = E.X. Dojo;
-  // country codes (ca, do, fr, jp, kr, mx, no, gb, us) = that country's flag + its name. Flags are drawn as SVG because flag emoji
+  // country codes (ca, do, fr, it, jp, kr, mx, no, gb, us) = that country's flag + its name. Flags are drawn as SVG because flag emoji
   // don't render on Windows. compact = icon only (player lists).
   let { flag, compact = false }: { flag: { flag: string; label: string; note?: string | null }; compact?: boolean } = $props();
 
@@ -10,6 +10,7 @@
     ca: { name: 'Canada', bg: '#D52B1E', who: 'Canadian player' },
     do: { name: 'Dominican Republic', bg: '#002D62', who: 'Dominican player' },
     fr: { name: 'France', bg: '#002654', who: 'French player' },
+    it: { name: 'Italy', bg: '#008C45', who: 'Italian player' },
     jp: { name: 'Japan', bg: '#BC002D', who: 'Japanese player' },
     kr: { name: 'South Korea', bg: '#0047A0', who: 'South Korean player' },
     mx: { name: 'Mexico', bg: '#006847', who: 'Mexican player' },
@@ -78,6 +79,8 @@
           <circle cx="15" cy="10" r="2.6" fill="#8C5A2B" /><path d="M12.6 11.6 Q15 13.6 17.4 11.6" stroke="#006847" stroke-width=".8" fill="none" />
         {:else if flag.flag === 'fr'}
           <rect width="10" height="20" fill="#002654" /><rect x="10" width="10" height="20" fill="#fff" /><rect x="20" width="10" height="20" fill="#CE1126" />
+        {:else if flag.flag === 'it'}
+          <rect width="10" height="20" fill="#008C45" /><rect x="10" width="10" height="20" fill="#F4F5F0" /><rect x="20" width="10" height="20" fill="#CD212A" />
         {:else if flag.flag === 'jp'}
           <rect width="30" height="20" fill="#fff" />
           <circle cx="15" cy="10" r="6" fill="#BC002D" />
