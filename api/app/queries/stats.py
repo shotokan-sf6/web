@@ -281,6 +281,11 @@ def anti_airs(pid, sets):
             "as_jumper": {"jump_ins": len(ju), "results": dict(Counter(j["result"] for j in ju if j["defender_free"]).most_common())}}
 
 
+def _squares(d):
+    """Capture distance -> training-room squares (2 units a square; 1.5 units = 0.75 squares)."""
+    return None if d is None else round(d / 2, 2)
+
+
 def whiff_punishes(pid, sets, limit=20):
     keys = [x["set_key"] for x in sets]
     if not keys: return {"sets": 0}
@@ -290,6 +295,7 @@ def whiff_punishes(pid, sets, limit=20):
                       from whiff_windows where set_key in {q} and (whiffer_id=:pid or punisher_id=:pid)""", pid=pid, **p)
     except Exception:
         return {"note": "this snapshot has no whiff_windows (published before 2026-12-03)"}
+    for w in ws: w["distance_squares"] = _squares(w.pop("distance"))
     mine = [w for w in ws if w["punisher_id"] == pid and w["chance"]]; own = [w for w in ws if w["whiffer_id"] == pid and w["chance"]]
     hit = lambda w: (w["result"] or "").startswith("punished")
     return {"sets": len(keys), "chances": len(mine), "punished": sum(hit(w) for w in mine),
@@ -309,6 +315,7 @@ def block_punishes(pid, sets, limit=20):
                       from punish_windows where set_key in {q} and (defender_id=:pid or attacker_id=:pid)""", pid=pid, **p)
     except Exception:
         return {"note": "this snapshot has no punish_windows (published before 2026-12-03)"}
+    for x in ps: x["distance_squares"] = _squares(x.pop("distance"))
     mine = [x for x in ps if x["defender_id"] == pid]; given = [x for x in ps if x["attacker_id"] == pid]
     out = {"sets": len(keys)}
     for rg in ("close", "mid"):
@@ -746,5 +753,5 @@ def combo_library(character, starter=None, position=None, max_drive=None, max_su
     r.sort(key=lambda x: -(x["best"] or 0))
     return {"character": character, "routes": len(r), "top": [{"route": x["route"], "starter": x["starter"], "position": x["position"], "drive_bars": x["drive"],
             "super_bars": x["super"], "stocks": x["stocks"], "seen": x["seen"], "killed": x["killed"], "best_damage": x["best"],
-            "damage_by_starter_type": _j.loads(x["damage_json"] or "{}"), "max_distance": x["max_dist"], "oki": _j.loads(x["oki_json"] or "{}")} for x in r[:top]],
+            "damage_by_starter_type": _j.loads(x["damage_json"] or "{}"), "max_distance_squares": _squares(x["max_dist"]), "oki": _j.loads(x["oki_json"] or "{}")} for x in r[:top]],
             "note": "The route library the lethal check uses: routes landed 2+ times in the reviewed sets. Drive: DRC 3 bars, DR 1, each OD move 2."}

@@ -19,7 +19,8 @@ GLOSSARY = {
 - **Whiff-punish chance:** a whiffed ground normal or throw with a recovery window of 15+ frames while the punisher was free and in reach (reach is approximate). Shorter windows aren't counted: lights can't be whiff-punished on reaction.
 - **Block-punish window:** a blocked move at -5 or worse, by range (close / mid; far isn't a block punish).
 - **Anti-air rate:** jump-ins anti-aired / jump-ins the defender was free for (not in blockstun, a move, hitstun or knockdown).
-- **Cornered / cornering:** within 1.5 of the wall with the opponent on the inner side, live play only; shares of active frames.
+- **Distances** are in training-room squares (the capture's 2 units = 1 square), e.g. `distance_squares`, `max_distance_squares`.
+- **Cornered / cornering:** within 0.75 training-room squares of the wall with the opponent on the inner side, live play only; shares of active frames.
 - **Fireball Drive Rush (FDR):** a raw Drive Rush within 30 frames of the player's own fireball's recovery.
 - **Reversal timing:** pressing on the first 2 frames you're free after blocking or on wake-up (measured, not proof of intent).
 - **Counter hit / punish counter (how they're spotted):** a hit whose first-hit damage is at least 1.15x the move's base damage (wiki values) is a counter hit; a counter hit with at least 2 more frames of hitstun than the same move's other counter hits is a punish counter (the move caught the victim in recovery).

@@ -521,7 +521,7 @@ def get_frame_data(character: str, move: str | None = None) -> dict:
 def get_combo_library(character: str, starter: str | None = None, position: str | None = None, max_drive: float | None = None,
                       max_super: float | None = None, killed_only: bool = False) -> dict:
     """The combo route library the lethal check uses for a character: routes landed 2+ times, with the Drive / super they need,
-    where (midscreen / corner), best and median damage by starter type (clean / counter / punish counter), kills, max distance
+    where (midscreen / corner), best and median damage by starter type (clean / counter / punish counter), kills, max distance (training-room squares)
     and the oki after. Filters: starter, position, max_drive, max_super (what the player has), killed_only."""
     log.info("mcp tool=get_combo_library user=%s %s %s", current_label(), character, starter)
     return ST.combo_library(character, starter, position, max_drive, max_super, killed_only)

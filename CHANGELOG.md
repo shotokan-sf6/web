@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-05 (distances in training-room squares)
+- MCP block_punishes and whiff_punishes return `distance_squares` (training-room squares, capture units / 2) instead of raw `distance`; combo routes return `max_distance_squares`.
+- Glossary: distances are in training-room squares; corner zone is within 0.75 squares of the wall.
+
 ## 2026-12-05 (README)
 - README: E.X. Dojo is listed again among the community groups in the profile description.
 - README: removed the reference to E.X. Dojo.
