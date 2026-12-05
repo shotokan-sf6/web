@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-04 (walking-direction damage lenses)
+- Damage lenses: "Walked in" is now forward only; new lenses Hit walking back, Hit standing still, Thrown walking forward, Thrown walking back, Thrown standing still (glossary, MR-band lens list, damage pie label "Hit walking forward"). All sets were re-labelled from their captures.
+
 ## 2026-12-04 (Italy flag)
 - Player flags: Italy (`it`) country badge (green, white and red stripes) and in the Players page country filter.
 

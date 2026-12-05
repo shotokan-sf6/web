@@ -97,7 +97,13 @@ A **set style** describes one set, against everyone in the database: **Aggressiv
 
     "situations": """# Where damage was taken (the hit's "lens", from the victim's side)
 - **Counter-hit at mid range:** pressed in neutral and got counter-hit on the button's startup.
-- **Walked in:** moving (walking, dashing) into a hit or a throw.
+- **Walked in:** walking or dashing forward into a hit.
+- **Hit walking back:** hit while walking or dashing back.
+- **Hit standing still:** hit in neutral while standing or crouching, not moving.
+- **Thrown walking forward:** thrown in neutral while walking or dashing forward (likely a mistimed shimmy or walk-up).
+- **Thrown walking back:** thrown in neutral while walking or dashing back (likely trying to walk out of throw range).
+- **Thrown standing still:** thrown in neutral while standing or crouching.
+  (Until 2026-12-04 all six were one lens, "Walked in"; throws after blocking or on wake-up are still "Blocking, opened up".)
 - **Blocking, opened up:** was blocking (or just blocked / got up) and got hit or thrown anyway: a mixup, throw or frame trap worked.
 - **Challenging pressure:** pressed inside the opponent's blockstring or pressure and got hit.
 - **Challenging okizeme:** pressed on wake-up into the opponent's oki.

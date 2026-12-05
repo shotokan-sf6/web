@@ -2,8 +2,8 @@
   // Damage taken by situation: a donut of [label, pct] slices (top 5 + Other, summing to ~100), largest first, clockwise from 12 o'clock.
   // Slots 1-5 of the site's categorical palette (validated in ring order, wrap included, light and dark); "Other" is neutral grey.
   let { slices }: { slices: [string, number][] } = $props();
-  // display names for the analyzer's lenses (2026-11-28); others show as stored
-  const LABELS: Record<string, string> = { 'Jumped': 'Got anti-aired', 'Walked in': 'Hit while moving' };
+  // display names for the analyzer's lenses (2026-11-28; 'Walked in' is forward only since 2026-12-04); others show as stored
+  const LABELS: Record<string, string> = { 'Jumped': 'Got anti-aired', 'Walked in': 'Hit walking forward' };
   const name = (l: string) => LABELS[l] ?? l;
   const SLOT = ['var(--dp-s1)', 'var(--dp-s2)', 'var(--dp-s3)', 'var(--dp-s4)', 'var(--dp-s5)'];
   const R = 80, r0 = 50, C = 90;   // outer / inner radius, centre

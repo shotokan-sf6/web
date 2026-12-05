@@ -51,7 +51,7 @@ METRICS = [
     ("lethal_rate", "Lethal chances converted (%)", "Offense", "rate", ("lethals_converted", "lethal_chances")),
     ("damage_taken_pr", "Damage taken per round", "Defense", "value", None),
 ]
-LENSES = ["Counter-hit at mid range", "Walked in", "Jumped in on (no anti-air)", "Jumped", "Blocking, opened up", "Challenging pressure",
+LENSES = ["Counter-hit at mid range", "Walked in", "Hit walking back", "Hit standing still", "Thrown walking forward", "Thrown walking back", "Thrown standing still", "Jumped in on (no anti-air)", "Jumped", "Blocking, opened up", "Challenging pressure",
           "Challenging okizeme", "Pressed after turn ended", "Own offense beaten by a reversal", "Unsafe move punished", "Drive Rush / Impact checked",
           "Whiff punished", "Neutral skip"]
 SMALL = 15   # fewer player-sets than this: the page dims the band
