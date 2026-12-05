@@ -3,6 +3,7 @@
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
 ## 2026-12-05 (README)
+- README: E.X. Dojo is listed again among the community groups in the profile description.
 - README: removed the reference to E.X. Dojo.
 
 ## 2026-12-04 (walking-direction damage lenses)
