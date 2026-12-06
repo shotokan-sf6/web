@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-06 (lethal route counts)
+- Characters page: the "N lethal routes" count on each character tile was always 0 (it counted a `groups` key; lethal cells keep their routes in `entries`). It now counts the routes the character page's Lethal tables show. Test fixture gained lethal routes so the count is covered.
+
 ## 2026-12-05 (distances in training-room squares)
 - MCP block_punishes and whiff_punishes return `distance_squares` (training-room squares, capture units / 2) instead of raw `distance`; combo routes return `max_distance_squares`.
 - Glossary: distances are in training-room squares; corner zone is within 0.75 squares of the wall.

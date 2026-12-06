@@ -7,7 +7,11 @@ SHEET = {"char": "Ryu", "slug": "ryu", "starters": [{"starter": "2MK", "n": 40}]
                                                 "damage": 1200, "net": 1400, "carry": 1.5, "kd_adv": 20, "oki": 100, "side_switch": 0, "kd": 100}],
                                                 "drive": 0, "super": 0, "requires": "natural", "standing_only": False, "low_starter": True}],
                                      "ch": [], "pcdr": []}, "corner": {"clean": [], "ch": [], "pcdr": []}},
-         "utility": {"side_switch": []}, "lethal": {"midscreen": [], "corner": []}}
+         "utility": {"side_switch": []},
+         "lethal": {"midscreen": [{"sup": 3, "sup_label": "SA3", "dcat": "drc2", "dcat_label": "2 DRCs (4+ Drive)",
+                                   "entries": [{"route": "2MK > DRC > 5HP > SA3", "starter": "2MK", "n": 2, "kills": 1},
+                                               {"route": "5MP > DRC > 5HP > SA3", "starter": "5MP", "n": 2, "kills": 0}]}],
+                    "corner": []}}
 
 
 def test_no_sheets_in_demo(client):
@@ -31,7 +35,7 @@ def test_character_sheet(tmp_path, monkeypatch):
     from app.queries import combos
     monkeypatch.setattr(settings, "DB_PATH", str(tmp_path / "data" / "current.db"))
     lst = combos.all_()
-    assert lst[0]["slug"] == "ryu" and lst[0]["efficient_routes"] == 1 and lst[0]["starters"] == 1
+    assert lst[0]["slug"] == "ryu" and lst[0]["efficient_routes"] == 1 and lst[0]["starters"] == 1 and lst[0]["lethal_routes"] == 2
     d = combos.get("ryu")
     assert d["char"] == "Ryu" and d["efficient"]["midscreen"]["clean"][0]["starters"][0]["damage"] == 1200
     assert combos.get("ken") is None

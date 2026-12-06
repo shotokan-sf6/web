@@ -16,7 +16,7 @@ def all_():
         d = loads(r.pop("data"), {}) or {}
         r["starters"] = len(d.get("starters", []))
         r["efficient_routes"] = sum(len(g) for p in (d.get("efficient") or {}).values() for g in p.values())
-        r["lethal_routes"] = sum(len(c.get("groups", [])) for p in (d.get("lethal") or {}).values() for c in p)
+        r["lethal_routes"] = sum(len(c.get("entries") or []) for p in (d.get("lethal") or {}).values() for c in p)
         out.append(r)
     return out
 
