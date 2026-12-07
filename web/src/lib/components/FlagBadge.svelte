@@ -1,6 +1,6 @@
 <script lang="ts">
   // Badge for a player flag (player_flags): "admin" = a pig face + "Boss Hog" (the site admin); "notable" = ★ Notable player; "azfgc" = Arizona state flag + AZFGC;
-  // "og" = a gold crown + OG (a long-time veteran of the scene); community groups with their own logo (static/badges/*.png):
+  // "display_name" = a name tag + "aka <note>" (the name a player is known by; not a filter); "og" = a gold crown + OG (a long-time veteran of the scene); community groups with their own logo (static/badges/*.png):
   // "fightrise" = FightRise, "nfc" = Newbie Fight Club, "exdojo" = E.X. Dojo;
   // country codes (ca, do, fr, it, jp, kr, mx, no, gb, us) = that country's flag + its name. Flags are drawn as SVG because flag emoji
   // don't render on Windows. compact = icon only (player lists).
@@ -43,7 +43,7 @@
   const SH = 20 / 13;
   const dots = Array.from({ length: 20 }, (_, i) => ({ x: 1.3 + (i % 5) * 2.35, y: 1.3 + Math.floor(i / 5) * 2.6 }));
 
-  const title = $derived(flag.note && !country ? flag.note : flag.flag === 'azfgc' ? 'Arizona FGC player' : country ? country.who
+  const title = $derived(flag.flag === 'display_name' ? `Also known as ${flag.note ?? flag.label}` : flag.note && !country ? flag.note : flag.flag === 'azfgc' ? 'Arizona FGC player' : country ? country.who
     : flag.flag === 'og' ? 'OG: a long-time veteran of the fighting game scene' : group ? group.who
     : flag.flag === 'notable' ? (flag.note ?? 'Notable / pro player: their sets are worth studying for their character') : flag.label);
 </script>
@@ -141,6 +141,15 @@
     </svg>
     {#if !compact}<span>{flag.label}</span>{/if}
   </span>
+{:else if flag.flag === 'display_name'}
+  <span class="badge aka" class:compact {title}>
+    <svg viewBox="0 0 24 18" width={compact ? 18 : 20} height={compact ? 14 : 15} role="img" aria-label="Name tag">
+      <rect x="1" y="2" width="22" height="14" rx="2.5" fill="#fff" stroke="#1d4e89" stroke-width="1.2" />
+      <path d="M1 6.5 V4.5 A2.5 2.5 0 0 1 3.5 2 H20.5 A2.5 2.5 0 0 1 23 4.5 V6.5 Z" fill="#1d4e89" />
+      <rect x="5" y="10" width="14" height="1.6" rx=".8" fill="#1d4e89" opacity=".55" />
+    </svg>
+    {#if !compact}<span>aka {flag.note ?? flag.label}</span>{/if}
+  </span>
 {:else}
   <span class="badge" class:compact {title}>★{#if !compact} {flag.label}{/if}</span>
 {/if}
@@ -157,4 +166,6 @@
   .badge.grp.compact { background: none; }
   img { display: block; object-fit: contain; }
   .badge.hog.compact { background: none; }
+  .badge.aka { background: #1d4e89; }
+  .badge.aka.compact { background: none; }
 </style>

@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-07 (display_name badge)
+- The `display_name` flag (the name a player is known by, e.g. Punk, Dogura) has its own badge: a name tag with "aka <name>" (hover: "Also known as <name>"), instead of the generic "★ display_name". It no longer appears in the Players page's Flag filter.
+
 ## 2026-12-06 (About, Archetypes and traits text refreshed)
 - About: winner-vs-loser (1,105 sets), prediction accuracy (945 graded) and notable-player cards brought up to date; the Drive Reversal card split into wake-up (a loser's habit) and blockstun (even, and 93-94% against Drive Rush cancels and blocked specials); new "Oki: give the defender nothing to hit" card; wake-up card mentions invincible reversal rates (obs-0061, obs-0062, obs-0063).
 - Archetypes: set-style notes rewritten from the current ranked tables (2,098 player-sets; Fundamentalist now leads at 2000+).

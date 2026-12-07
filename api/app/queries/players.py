@@ -1,7 +1,7 @@
 from ..db import rows, one
 from ..util import loads
 
-FLAG_LABELS = {"admin": "Boss Hog", "notable": "Notable player", "og": "OG", "fightrise": "FightRise", "nfc": "Newbie Fight Club", "exdojo": "E.X. Dojo", "azfgc": "AZFGC", "ca": "Canada", "do": "Dominican Republic", "fr": "France", "mx": "Mexico", "jp": "Japan", "kr": "South Korea", "no": "Norway", "gb": "United Kingdom", "us": "United States"}   # flag -> badge text; unknown flags show as written
+FLAG_LABELS = {"admin": "Boss Hog", "notable": "Notable player", "og": "OG", "display_name": "Also known as", "fightrise": "FightRise", "nfc": "Newbie Fight Club", "exdojo": "E.X. Dojo", "azfgc": "AZFGC", "ca": "Canada", "do": "Dominican Republic", "fr": "France", "mx": "Mexico", "jp": "Japan", "kr": "South Korea", "no": "Norway", "gb": "United Kingdom", "us": "United States"}   # flag -> badge text; unknown flags show as written
 
 
 def _has_flags():

@@ -15,7 +15,7 @@
   const flagOptions = (list: any[]) => {
     const seen = new Map<string, { flag: string; label: string; n: number }>();
     for (const p of list) for (const f of p.flags ?? []) {
-      if (f.flag === 'admin') continue;
+      if (f.flag === 'admin' || f.flag === 'display_name') continue;   // not filter categories
       const o = seen.get(f.flag) ?? { flag: f.flag, label: f.label, n: 0 }; o.n += 1; seen.set(f.flag, o);
     }
     const all = [...seen.values()].sort((a, b) => a.label.localeCompare(b.label));
