@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-06 (About, Archetypes and traits text refreshed)
+- About: winner-vs-loser (1,105 sets), prediction accuracy (945 graded) and notable-player cards brought up to date; the Drive Reversal card split into wake-up (a loser's habit) and blockstun (even, and 93-94% against Drive Rush cancels and blocked specials); new "Oki: give the defender nothing to hit" card; wake-up card mentions invincible reversal rates (obs-0061, obs-0062, obs-0063).
+- Archetypes: set-style notes rewritten from the current ranked tables (2,098 player-sets; Fundamentalist now leads at 2000+).
+- Traits: note linking obs-0062 and obs-0063.
+
 ## 2026-12-06 (lethal route counts)
 - Characters page: the "N lethal routes" count on each character tile was always 0 (it counted a `groups` key; lethal cells keep their routes in `entries`). It now counts the routes the character page's Lethal tables show. Test fixture gained lethal routes so the count is covered.
 

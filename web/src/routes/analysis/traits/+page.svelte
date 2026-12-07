@@ -63,7 +63,7 @@
   </div>
 
   <h2 id="stands-out">What stands out</h2>
-  <p class="muted small">Newest measures (28 Nov 2026): the anti-air rate on jump-ins a player was free to answer, whiff-punish chances converted, and own whiffs punished. What they show so far: <a href="/analysis/observations#obs-0040">obs-0040</a>. Added 30 Nov 2026: lethal chances converted (<a href="/analysis/observations#obs-0048">obs-0048</a>), and burnouts recounted (<a href="/analysis/observations#obs-0047">obs-0047</a>).</p>
+  <p class="muted small">Newest measures (28 Nov 2026): the anti-air rate on jump-ins a player was free to answer, whiff-punish chances converted, and own whiffs punished. What they show so far: <a href="/analysis/observations#obs-0040">obs-0040</a>. Added 30 Nov 2026: lethal chances converted (<a href="/analysis/observations#obs-0048">obs-0048</a>), and burnouts recounted (<a href="/analysis/observations#obs-0047">obs-0047</a>). Added 6 Dec 2026: reversals (the wake-up Drive Reversal leans to the loser, the blockstun one is even, and invincible reversals don't separate winners: <a href="/analysis/observations#obs-0062">obs-0062</a>) and oki after Cammy and Mai knockdowns (<a href="/analysis/observations#obs-0063">obs-0063</a>).</p>
   {#if !top.length}<div class="notice">No stat separates winners from losers clearly yet. More sets will sharpen this.</div>{/if}
   <div class="grid">
     {#each top as t}
