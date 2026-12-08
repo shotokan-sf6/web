@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-08 (thanks)
+- About page: a "Thanks" section (AZFGC training partners, Newbie Fight Club beta testers, E.X. Dojo). README: the same note from .shog.
+
 ## 2026-12-08 (missed confirms vs wrong routes)
 - Lethal chances split misses into **missed confirm** (one button, not a light or 2MK, with nothing after it) and **wrong route** (a combo that went another way): the set Offense page's lethal bar and missed-lethals table (new Kind column), the player page's lethal tile, the `lethals` MCP tool (`missed_by_kind`), glossary, About and methods notes. Super-ending routes now count (tools 2026-12-08).
 

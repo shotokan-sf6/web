@@ -125,5 +125,10 @@ export const ABOUT: AboutItem[] = [
   "section": "What the data says",
   "title": "Observations",
   "body": "Dated notes on what the data shows and how the model changed are on the Observations page. When a finding stops holding as sets are added, a new note revises the old one instead of rewriting history."
+ },
+ {
+  "section": "Thanks",
+  "title": "Thank you",
+  "body": "SHOTOKAN wouldn't exist without the people who play, test and talk Street Fighter with .shog: the training partners in the AZFGC (Arizona FGC); the Newbie Fight Club players, for helping beta test it; and E.X. Dojo, for data gathering, discussion and training."
  }
 ];

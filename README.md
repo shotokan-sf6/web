@@ -124,3 +124,9 @@ Game win rates of every character against every other, filtered by set type (ran
 ## Related repos
 - [shotokan-sf6/tools](https://github.com/shotokan-sf6/tools): analysis tooling and the local database.
 - [shotokan-sf6/mods](https://github.com/shotokan-sf6/mods): REFramework capture scripts and move names.
+
+## Thanks
+A note from .shog, who made SHOTOKAN:
+- My training partners in the AZFGC (Arizona FGC).
+- The Newbie Fight Club players, for helping beta test SHOTOKAN.
+- E.X. Dojo, for data gathering, discussion and training.
