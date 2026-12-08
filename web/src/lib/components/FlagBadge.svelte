@@ -156,7 +156,7 @@
 
 <style>
   .badge { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin-left: 10px; font: 600 .8rem/1 system-ui, sans-serif; letter-spacing: .02em;
-           color: #fff; background: var(--accent); border-radius: 999px; padding: 5px 10px; }
+           color: var(--on-accent); background: var(--accent); border-radius: 999px; padding: 5px 10px; }
   .badge.compact { margin-left: 6px; padding: 0; background: none !important; color: var(--accent); }
   svg { display: block; border-radius: 2px; }
   .badge.hog { background: #b03a64; }

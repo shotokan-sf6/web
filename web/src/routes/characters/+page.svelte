@@ -5,7 +5,7 @@
   let data = $derived(api('/characters'));
 </script>
 
-<h1>Combos by Character</h1>
+<h1>Combo routes</h1>
 <p class="muted">Combo sheets built from every combo in the reviewed sets: the most efficient route from each common starter (clean hit, counter hit, punish counter or Drive Rush, midscreen and corner), side-switch routes, and the most damaging route for each Drive budget.</p>
 {#await data}<Loading />{:then r}
   {#if !r.data.length}<div class="notice">No combo sheets in this snapshot.</div>{:else}

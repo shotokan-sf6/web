@@ -1,11 +1,13 @@
 :root {
   --bg: #f7f6f2; --panel: #ffffff; --fg: #1d1d1b; --muted: #6b6a64; --line: #e3e1da;
-  --accent: #b5452b; --ok: #2f7d4f; --bad: #b3372d; --chip: #efede6; --chip-strong: #bdb9ae;
+  --accent: #b5452b; --on-accent: #ffffff; --ok: #276b43; --bad: #b3372d; --chip: #efede6; --chip-strong: #bdb9ae;
   --radius: 10px; --gap: 14px;
+  /* the two players in a set (same hues as the charts' first two series) */
+  --s1: #257de0; --s2: #d0601f;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #161614; --panel: #201f1c; --fg: #ecebe6; --muted: #a3a199; --line: #34332e; --chip: #2a2925; --chip-strong: #6a6860; --accent: #e07a5f; --ok: #6fbf8b; --bad: #e07065; }
+  :root { --bg: #161614; --panel: #201f1c; --fg: #ecebe6; --muted: #a3a199; --line: #34332e; --chip: #2a2925; --chip-strong: #6a6860; --accent: #e07a5f; --on-accent: #161614; --ok: #6fbf8b; --bad: #e07065; --s1: #4a9af0; --s2: #ee7a3c; }
 }
 * { box-sizing: border-box; }
 /* anchor targets clear the sticky site nav */
@@ -26,7 +28,7 @@ h3 { font-size: 1rem; margin: 0 0 6px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
 .grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .tiles { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
-.tile .v { font-family: Georgia, serif; font-size: 1.7rem; }
+.tile .v { font-size: 1.7rem; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.01em; }
 .chip { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 9px; font-size: .8rem; margin: 0 4px 4px 0; }
 .ok { color: var(--ok); } .bad { color: var(--bad); }
 table { border-collapse: collapse; width: 100%; font-size: .88rem; font-variant-numeric: tabular-nums; }
@@ -38,8 +40,14 @@ td.n, th.n { text-align: right; }
 .filters .field { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
 .filters .field > select, .filters .field > input { min-width: 0; flex: 1 1 auto; }   /* keep a label with its control when the row wraps */
 select, input[type=search], input[type=date] { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
-.try { border-left: 3px solid var(--ok); padding-left: 10px; margin: 8px 0; }
+/* a suggestion to try: a soft green tint, not a bar down one side */
+.try { background: color-mix(in srgb, var(--ok) 11%, transparent); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
+.card.try { background: color-mix(in srgb, var(--ok) 9%, var(--panel)); padding: 16px; }
 details > summary { cursor: pointer; color: var(--muted); }
+/* toggle buttons (one view of several): readable in both themes, the pressed one marked by weight and a stronger border */
+.toggle { font: inherit; font-size: .85rem; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.toggle:hover { border-color: var(--muted); }
+.toggle[aria-pressed=true] { background: var(--chip); border-color: var(--fg); font-weight: 600; }
 .notice { background: var(--chip); border-radius: var(--radius); padding: 14px 16px; }
 
 /* ---- Readability and mobile pass (2026-12-08) ---- */
@@ -49,10 +57,19 @@ h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); line-height: 1.2; }
 h2 { font-size: 1.2rem; line-height: 1.3; }
 /* prose keeps a readable measure; tables and grids still use the full width */
 main p, main li, main .notice, main .try { max-width: 75ch; }
+/* headings break evenly; paragraphs avoid a lone word on the last line */
+h1, h2, h3, h4 { text-wrap: balance; }
+main p, main li, td { text-wrap: pretty; }
+/* long text in table cells (glossary, notes) keeps a readable line length */
+.prose td { max-width: 60ch; }
+/* numbers line up in tables and figures */
+body { font-variant-numeric: lining-nums; }
+::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
 table { font-size: .9rem; }
 th { white-space: nowrap; }
 td.n, th.n, td.nowrap { white-space: nowrap; }
 select, input, textarea { max-width: 100%; }
+input::placeholder { color: var(--muted); opacity: 1; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* wide tables scroll sideways; a soft edge shadow shows there is more off-screen */
 .wrap {
@@ -74,6 +91,8 @@ select, input, textarea { max-width: 100%; }
   th, td { padding: 8px 10px; }
   /* text columns in scrolling tables keep a readable width instead of one word per line */
   .wrap td { min-width: 7ch; }
+  /* wide tables keep their first column (the row's label) in view while the rest scrolls sideways */
+  .wrap th:first-child, .wrap td:first-child { position: sticky; left: 0; z-index: 1; background: var(--wrap-bg); box-shadow: 1px 0 0 var(--line); }
   .tile .v { font-size: 1.45rem; }
   .small { font-size: .9rem; }
 }

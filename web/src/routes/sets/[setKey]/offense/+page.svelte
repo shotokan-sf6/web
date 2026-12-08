@@ -5,6 +5,7 @@
   import { page } from '$app/stores';
   import { api } from '$lib/api';
   import Loading from '$lib/components/Loading.svelte';
+  import Term from '$lib/components/Term.svelte';
   import SetHeader from '$lib/components/SetHeader.svelte';
   import TocLayout from '$lib/components/TocLayout.svelte';
   import PairColumns from '$lib/components/PairColumns.svelte';
@@ -90,7 +91,7 @@
       <div class="card">
         <StackBar parts={['Converted', 'Missed confirm', 'Wrong route']} fmt={f1}
                   rows={[a, b].map((p: any) => ({ name: `${p.name}${rate(p, 'lethals_converted', 'lethal_chances') != null ? ` · ${pct0(rate(p, 'lethals_converted', 'lethal_chances')!)}` : ''}`, values: lethalSplit(c, p) }))} />
-        <p class="muted small" style="margin-bottom:0">A lethal chance is a combo where a route this character has landed would have killed, with the Drive, super, position and range at the first hit. A missed confirm is one button that hit with nothing after it (a lone light or 2MK doesn't count: those can't be confirmed); a wrong route is a combo that took a route that didn't kill.</p>
+        <p class="muted small" style="margin-bottom:0">A lethal chance is a combo where a route this character has landed would have killed, with the Drive, super, position and range at the first hit. A <Term t="missed confirm">missed confirm</Term> is one button that hit with nothing after it (a lone light, 2MK, fireball or Drive Impact doesn't count: those can't be confirmed); a <Term t="wrong route">wrong route</Term> is a combo that took a route that didn't kill.</p>
       </div>
     </div>
     <div>
@@ -136,7 +137,7 @@
   </div>
   <p class="muted small">Throws are measured here rather than on Button Economy and Neutral, where they're left out of the starter lists. An attempt is a normal throw pressed as a decision (not a tech or a command grab). "Caught" means the attempt got hit (a shimmy, a counter hit, a reversal) before anything else happened. Taking a throw is often the safe choice: a delay tech that gets shimmied costs far more.</p>
 
-  <h2 id="lethals">Missed lethals</h2>
+  <h2 id="lethals">Missed <Term t="lethal chance">lethals</Term></h2>
   {#if !lethals(d).length}<p class="muted">No lethal chances recorded for {d.game ? 'this game' : 'this set'}{d0.lethal_chances?.length ? '' : ' (reviewed before the lethal check, or none found)'}.</p>
   {:else if !missedLethals(d).length}<p class="muted">Every lethal chance was converted ({lethals(d).length} of {lethals(d).length}).</p>
   {:else}
@@ -157,7 +158,7 @@
       {/each}
       </tbody>
     </table></div>
-    <p class="muted small">A lethal chance is a combo where a route this character has landed (same starter, position and range, within the Drive and super the player had) typically does at least the opponent's remaining life. The route shown is the cheapest one that kills. Kind: a missed confirm is one button (not a light or 2MK) that hit with nothing after it; a wrong route is a combo that went another way. "Left" is the frame advantage the route taken left (both players free again, after any knockdown); "leaves" is what the lethal route usually leaves on the combos where it didn't kill. "Likely" means that route hasn't killed in the database yet, or its damage comes from one combo.</p>
+    <p class="muted small">A lethal chance is a combo where a route this character has landed (same starter, position and range, within the Drive and super the player had) typically does at least the opponent's remaining life. The route shown is the cheapest one that kills. Kind: a missed confirm is one button (not a light, 2MK, fireball or Drive Impact) that hit with nothing after it; a wrong route is a combo that went another way. "Left" is the frame advantage the route taken left (both players free again, after any knockdown); "leaves" is what the lethal route usually leaves on the combos where it didn't kill. "Likely" means that route hasn't killed in the database yet, or its damage comes from one combo.</p>
   {/if}
 
   <div class="grid pair">

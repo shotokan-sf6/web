@@ -8,7 +8,7 @@
 <div class="filters" role="group" aria-label="Set type">
   <span class="small muted">Sets</span>
   {#each OPTS as [id, label]}
-    <button class="preset" class:on={value === id} onclick={() => (value = id)}>{label}</button>
+    <button class="preset" class:on={value === id} aria-pressed={value === id} onclick={() => (value = id)}>{label}</button>
   {/each}
 </div>
 

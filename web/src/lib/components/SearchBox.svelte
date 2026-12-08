@@ -6,6 +6,13 @@
   let q = $state('');
   let results: any[] = $state([]);
   let timer: ReturnType<typeof setTimeout>;
+  let input: HTMLInputElement;
+  // "/" jumps to the search box from anywhere on the page (not while typing in another field)
+  function slash(e: KeyboardEvent) {
+    const t = e.target as HTMLElement;
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || t.closest('input, textarea, select, [contenteditable]')) return;
+    e.preventDefault(); input?.focus();
+  }
 
   function onInput() {
     clearTimeout(timer);
@@ -28,8 +35,9 @@
   }
 </script>
 
+<svelte:window onkeydown={slash} />
 <div class="search" class:compact>
-  <input type="search" placeholder="Search player, CFN ID, or “a vs b”" bind:value={q} oninput={onInput}
+  <input type="search" placeholder="Search player, CFN ID, or “a vs b”" bind:this={input} bind:value={q} oninput={onInput}
          onkeydown={(e) => e.key === 'Enter' && results[0] && go(results[0])} aria-label="Search players" />
   {#if results.length}
     <ul>

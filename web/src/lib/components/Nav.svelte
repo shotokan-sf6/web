@@ -15,16 +15,16 @@
     { href: '/players', label: 'Players' },
     { href: '/sets', label: 'Sets' },
     { label: 'Stats', children: [
-      { href: '/analysis/mr-bands', label: 'Stats by MR' },
-      { href: '/matchups', label: 'Stats by Character' },
-      { href: '/analysis/archetypes', label: 'Archetype Stats' },
-      { href: '/analysis/traits', label: 'Winning Players Stats' }
+      { href: '/analysis/mr-bands', label: 'MR bands' },
+      { href: '/matchups', label: 'Character matchups' },
+      { href: '/analysis/archetypes', label: 'Archetypes' },
+      { href: '/analysis/traits', label: 'What winners do differently' }
     ] },
     { label: 'Library', children: [
       { href: '/analysis/observations', label: 'Observations' },
       ...(hasReports ? [{ href: '/reports', label: 'Reports' }] : []),
       { href: '/glossary', label: 'Glossary' },
-      { href: '/characters', label: 'Combos by Character' },
+      { href: '/characters', label: 'Combo routes' },
       { href: '/about', label: 'About' }
     ] }
   ]);
@@ -62,12 +62,12 @@
       {#each items as it}
         {#if 'children' in it}
           <div class="group">
-            <button type="button" class:active={groupActive(it)} aria-expanded={open === it.label} aria-haspopup="true"
+            <button type="button" class:active={groupActive(it)} aria-expanded={open === it.label} aria-controls={`menu-${it.label}`}
               onclick={() => (open = open === it.label ? '' : it.label)}>{it.label} <span class="caret" aria-hidden="true">▾</span></button>
             {#if open === it.label}
-              <div class="menu" role="menu">
+              <div class="menu" id={`menu-${it.label}`}>
                 {#each it.children as c}
-                  <a role="menuitem" href={c.href} class:active={active(c.href)} aria-current={active(c.href) ? 'page' : undefined}>{c.label}</a>
+                  <a href={c.href} class:active={active(c.href)} aria-current={active(c.href) ? 'page' : undefined}>{c.label}</a>
                 {/each}
               </div>
             {/if}
@@ -95,14 +95,14 @@
   nav { display: flex; flex-wrap: wrap; gap: 6px; font-size: .9rem; flex: 1; align-items: center; }
   nav a, .group > button { text-decoration: none; color: var(--fg); font: inherit; font-weight: 500; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--chip); cursor: pointer; transition: background .12s, border-color .12s; }
   nav a:hover, .group > button:hover { border-color: var(--accent); color: var(--accent); background: var(--panel); }
-  nav a.active, .group > button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  nav a.active, .group > button.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   nav a:focus-visible, .group > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .caret { font-size: .75em; margin-left: 2px; }
   .group { position: relative; }
   .menu { position: absolute; top: calc(100% + 6px); left: 0; min-width: 200px; display: flex; flex-direction: column; gap: 2px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); z-index: 20; }
   .menu a { border: none; border-radius: 6px; background: none; padding: 7px 10px; white-space: nowrap; }
   .menu a:hover { background: var(--chip); }
-  .menu a.active { background: var(--accent); color: #fff; }
+  .menu a.active { background: var(--accent); color: var(--on-accent); }
   .sub { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); flex: none; font-size: .85rem; }
   .sub a { padding: 4px 10px; }
   .group:last-child .menu { left: auto; right: 0; }

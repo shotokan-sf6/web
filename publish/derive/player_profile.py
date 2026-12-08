@@ -6,32 +6,34 @@ import collections, datetime, json, re, statistics
 from common import PROFILE_AXES as AXES, ENDS, spectrum_label, confidence_for, split_chars   # set-only spectra stay off profiles
 from .player_character import taken_pie, taken_dmg_add, per_game_for, recent_windows, lethal_counts, lethal_fields
 
+# What a spectrum extreme leaves open, and how opponents use it (2026-12-08: names the player, never "they"; the page
+# shows these as "What opponents can exploit", so the player reads them as what to tighten). {n} = the player's name.
 RULES = {
-    ("Temperament (defense)", 1): "they act on reversal timing after blocking and on wake-up: frame trap and meaty them, and block-then-punish their reversal",
-    ("Temperament (defense)", 2): "their first action after blocking is often on reversal timing: short-gap frame traps catch it",
-    ("Temperament (defense)", 4): "they wait and block: throw them, and take their Drive with plus strings",
-    ("Temperament (defense)", 5): "they almost never press on defense: walk up and throw, and shimmy only after they tech",
-    ("Temperament (offense)", 1): "they press again straight after a blocked attack: block, then hit the gap with your fastest button or perfect parry",
-    ("Temperament (offense)", 5): "their offense waits after a blocked attack: take your turn back with a fast button or walk-up throw",
-    ("Adaptability", 1): "they keep doing what you have already punished: punish it the same way again",
-    ("Adaptability", 2): "they are slow to drop what gets punished: repeat what worked until they change",
-    ("Adaptability", 5): "they adjust between games: show a new option each game rather than repeating the one that worked",
-    ("Risk tolerance", 4): "they take more risks than most: block first and punish the reversal, Drive Impact or jump",
-    ("Risk tolerance", 5): "they gamble (reversals, Drive Impact, raw Drive Rush, jumps): block, bait and punish the gambles",
-    ("Risk tolerance", 1): "they take few risks: open them up with throws and Drive pressure, not big reads",
-    ("Initiative", 1): "they wait for you: walk them to the corner in small steps instead of pressing into their pokes",
-    ("Initiative", 4): "they walk forward a lot: stand at your poke range and whiff-punish or counter-poke the walk-in",
-    ("Initiative", 5): "they come forward: hold your space with pokes and anti-airs and whiff-punish their approach",
-    ("Composure", 4): "they get busier after taking damage: block first after you land a big combo",
-    ("Composure", 5): "they press more after a big hit or a lost round: stay patient and block right after you land damage",
-    ("Variety", 1): "their after-block and wake-up choices are scripted: read the default and hard-punish it",
-    ("Variety", 2): "they lean on one or two defensive defaults: find them early and call them out",
-    ("Resource use", 1): "they sit on Drive and super: respect their reversal and parry, and don't gamble into full meter",
-    ("Resource use", 5): "they spend Drive freely: block their pressure, make them spend, and corner them when they burn out",
-    ("Cash-in", 1): "they spend Drive and super before landing anything (rushes, parries, OD into block): let them spend, block, and punish the empty gauge",
-    ("Cash-in", 5): "their Drive and super go into combos that land: deny the first hit, and respect a full gauge once they confirm",
-    ("Space", 1): "they give ground and spend rounds cornered: keep them there with plus strings and throws, and cover the jump out",
-    ("Space", 5): "they take ground and keep you cornered: don't walk back into the wall, and spend Drive or a reversal to get out",
+    ("Temperament (defense)", 1): "{n} acts on reversal timing after blocking and on wake-up: frame traps, meaties and block-then-punish on the reversal",
+    ("Temperament (defense)", 2): "{n}'s first action after blocking is often on reversal timing: short-gap frame traps catch it",
+    ("Temperament (defense)", 4): "{n} waits and blocks: throws, and plus strings that take Drive",
+    ("Temperament (defense)", 5): "{n} almost never presses on defense: walk-up throws, with shimmies only after a tech",
+    ("Temperament (offense)", 1): "{n} presses again straight after a blocked attack: block, then the fastest button or a perfect parry in the gap",
+    ("Temperament (offense)", 5): "{n}'s offense waits after a blocked attack: a fast button or walk-up throw takes the turn back",
+    ("Adaptability", 1): "{n} keeps doing what has already been punished: the same punish works again",
+    ("Adaptability", 2): "{n} is slow to drop what gets punished: repeating what worked keeps working",
+    ("Adaptability", 5): "{n} adjusts between games: a new option each game works better than repeating the one that worked",
+    ("Risk tolerance", 4): "{n} takes more risks than most: blocking first, then punishing the reversal, Drive Impact or jump",
+    ("Risk tolerance", 5): "{n} gambles (reversals, Drive Impact, raw Drive Rush, jumps): blocking, baiting and punishing the gambles",
+    ("Risk tolerance", 1): "{n} takes few risks: throws and Drive pressure open {n} up more than big reads",
+    ("Initiative", 1): "{n} waits for the opponent: small steps toward the corner work better than pressing into {n}'s pokes",
+    ("Initiative", 4): "{n} walks forward a lot: standing at poke range to whiff-punish or counter-poke the walk-in",
+    ("Initiative", 5): "{n} comes forward: holding space with pokes and anti-airs, and whiff-punishing the approach",
+    ("Composure", 4): "{n} gets busier after taking damage: blocking first right after a big combo lands",
+    ("Composure", 5): "{n} presses more after a big hit or a lost round: patience and blocking right after landing damage",
+    ("Variety", 1): "{n}'s after-block and wake-up choices are scripted: reading the default and punishing it hard",
+    ("Variety", 2): "{n} leans on one or two defensive defaults: finding them early and calling them out",
+    ("Resource use", 1): "{n} sits on Drive and super: respecting the reversal and parry, and not gambling into full meter",
+    ("Resource use", 5): "{n} spends Drive freely: blocking the pressure, making {n} spend, and cornering {n} at burnout",
+    ("Cash-in", 1): "{n} spends Drive and super before landing anything (rushes, parries, OD into block): letting {n} spend, blocking, and punishing the empty gauge",
+    ("Cash-in", 5): "{n}'s Drive and super go into combos that land: denying the first hit, and respecting a full gauge once {n} confirms",
+    ("Space", 1): "{n} gives ground and spends rounds cornered: plus strings and throws keep {n} there; cover the jump out",
+    ("Space", 5): "{n} takes ground and keeps opponents cornered: not walking back into the wall, and spending Drive or a reversal to get out",
 }
 SKIP_PATTERNS = ("first action after blocking",)
 
@@ -204,7 +206,7 @@ def build(con, cfg):
         summ = f"{top or 'Unread'} {chars.most_common(1)[0][0]} player{' (' + lean + ')' if lean else ''}. Played {vs}."
         ext = [x for x in spectra if x["score"] in (1, 5)]
         if ext: summ += " Stands out on: " + ", ".join(f"{x['axis']} ({x['label'].lower()})" for x in ext) + "."
-        tips = [RULES[(x["axis"], x["score"])] for x in spectra if (x["axis"], x["score"]) in RULES]
+        tips = [RULES[(x["axis"], x["score"])].format(n=p["name"]) for x in spectra if (x["axis"], x["score"]) in RULES]
         notes = []
         # newest reviews first, so the notes describe how they play now
         reads = con.execute(f"""select r.counter_note from reads r join sets s on s.set_key = r.set_key
@@ -217,8 +219,8 @@ def build(con, cfg):
                 frag = re.sub(r"^(What costs (you|him|her|them)( in this set)?|How to beat (this|them|him|her)): ", "", frag)
                 if frag and frag not in notes: notes.append(frag)
         # stored as JSON lists (the page shows them as bullets): tips from their spectrum extremes, then notes from their newest reviews
-        beat = json.dumps(dict(tips=[x[0].upper() + x[1:] for x in tips[:4]],
-                               notes_label=("What cost them" if p["name"] == me else "From the reviews") if notes else None,
+        beat = json.dumps(dict(tips=[x[:1].upper() + x[1:] for x in tips[:4]],
+                               notes_label=(f"What cost {p['name']}" if p["name"] == me else "From the reviews") if notes else None,
                                notes=[x[0].upper() + x[1:] for x in notes[:5]]))
 
         con.execute("insert into player_profile values (?,?,?,?,?, ?,?,?,?,?,?, ?,?,?,?, ?, ?,?,?,?,?,?, ?,?,?,?,?, ?,?,?,?)", (

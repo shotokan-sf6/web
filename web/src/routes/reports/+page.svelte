@@ -9,7 +9,7 @@
 <h1>Reports</h1>
 <p class="muted">Write-ups on players and sets, built from the same capture data as the rest of the site.</p>
 {#await data}<Loading />{:then r}
-  {#if !r.data.length}<div class="notice">No reports published.</div>{/if}
+  {#if !r.data.length}<div class="notice">No reports yet. Training-group reports appear here when they are published.</div>{/if}
   {#each r.data as x (x.report_id)}
     <a class="card report" href={`/reports/${x.report_id}`}>
       <div class="muted small">{x.written_at}{#if x.players.length} · {x.players.map((p: any) => p.name).join(', ')}{/if}</div>

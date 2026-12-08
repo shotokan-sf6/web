@@ -94,7 +94,7 @@
   .pick { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
   .pick button { all: unset; display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; }
   .pick button:hover, .pick button:focus-visible { border-color: var(--accent); }
-  .btn { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  .btn { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; }
   th.icon, td.icon { width: 1%; white-space: nowrap; text-align: center; padding: 3px 10px; }
   .open { display: inline-block; border-radius: 6px; line-height: 0; border: 1px solid transparent; transition: border-color .12s, transform .12s; }
   .open img { display: block; border-radius: 5px; }

@@ -116,7 +116,7 @@
 
 {#await data}<Loading />{:then r}
   {@const d = r.data}
-  <p class="small"><a href="/characters">Combos by Character</a> /</p>
+  <p class="small"><a href="/characters">Combo routes</a> /</p>
   <h1>{d.char} combos</h1>
   <p class="muted">From {d.combos.toLocaleString()} {d.char} combos in the reviewed sets. Common starters:
     {#each d.starters as s}<span class="chip">{s.starter} <span class="muted">{s.n}</span></span>{/each}</p>

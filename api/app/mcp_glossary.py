@@ -15,7 +15,7 @@ GLOSSARY = {
 - **Drive Rush classes:** raw drive rush (from neutral, 1 bar; Drive Parry > Drive Rush is raw even inside a blockstring); pressure drive rush cancel (from a blocked normal, 3 bars); combo drive rush cancel (inside a combo, 3 bars). Raw Drive Rush is fairly low risk; it's a leak only when it keeps getting checked and the player doesn't adjust.
 - **Throw vs throw tech:** a throw is offensive (trying to throw); a throw tech is defensive (pressing throw to break one, on wake-up or after blocking).
 - **Burnout:** Drive empty. A burnout spent on a combo that kills isn't counted.
-- **Lethal chance:** a combo where a route the character has landed (the combo library) would have killed with the Drive, super, position and range at the first hit. Converted = the round ended. A miss is either a **missed confirm** (one button that hit with nothing after it; a lone light or 2MK never counts, since it can't be confirmed) or a **wrong route** (the player combo'd, but another route would have killed). Since 8 Dec 2026 super-ending routes are offered too.
+- **Lethal chance:** a combo where a route the character has landed (the combo library) would have killed with the Drive, super, position and range at the first hit. Converted = the round ended. A miss is either a **missed confirm** (one button that hit with nothing after it; a lone light, 2MK, fireball or Drive Impact never counts, since it can't be confirmed) or a **wrong route** (the player combo'd, but another route would have killed). Since 8 Dec 2026 super-ending routes are offered too.
 - **Whiff-punish chance:** a whiffed ground normal or throw with a recovery window of 15+ frames while the punisher was free and in reach (reach is approximate). Shorter windows aren't counted: lights can't be whiff-punished on reaction.
 - **Block-punish window:** a blocked move at -5 or worse, by range (close / mid; far isn't a block punish).
 - **Anti-air rate:** jump-ins anti-aired / jump-ins the defender was free for (not in blockstun, a move, hitstun or knockdown).
@@ -62,12 +62,12 @@ A style label names a pair of spectra when both lean clearly one way: a score of
 
 | Pair | Labels |
 |---|---|
-| Resource use × Cash-in | **Converter** (spends a lot, and it lands in combos), **Leaky spender** (spends a lot on things that don't become damage), **Banker** (spends little, all of it in combos), **Hoarder** (spends little, and wastes it) |
-| Button economy × Press value | **Bully** (presses a lot and it pays), **Spammer** (presses a lot for little), **Observer-sniper** (few presses, each one counts), **Passive** (few presses, little damage) |
-| Initiative × Risk tolerance | **Gambler** (starts exchanges with risky options), **Grinder** (starts them with safe options), **Reversal gambler** (waits, then takes big risks on defense), **Gun-shy** (likely overly cautious: waits and takes no risks) |
-| Temperament (defense) × Defense method | **Parry-masher** (parries on reversal timing), **Masher** (presses buttons on reversal timing), **Reader** (parries on purpose, late), **Holder** (blocks patiently) |
+| Resource use × Cash-in | **Converter** (spends a lot, and it lands in combos), **Loose spender** (spends a lot on things that don't become damage), **Banker** (spends little, all of it in combos), **Hoarder** (spends little, and wastes it) |
+| Button economy × Press value | **Bully** (presses a lot and it pays), **Volume presser** (presses a lot for little), **Observer-sniper** (few presses, each one counts), **Quiet** (few presses, little damage) |
+| Initiative × Risk tolerance | **Gambler** (starts exchanges with risky options), **Grinder** (starts them with safe options), **Reversal gambler** (waits, then takes big risks on defense), **Cautious** (likely overly cautious: waits and takes no risks) |
+| Temperament (defense) × Defense method | **Early parrier** (parries on reversal timing), **Early presser** (presses buttons on reversal timing), **Reader** (parries on purpose, late), **Holder** (blocks patiently) |
 | Offense mix × Temperament (offense) | **Throw-looper** (throws often, right away), **Shimmy player** (throws, but delays or holds to bait techs), **Plus-frame presser** (strikes again right away), **Stagger player** (delayed strikes and frame traps) |
-| Direction × Space | **Herder** (walks forward and uses the threat of moving in to corner the opponent), **Walks into trouble** (walks forward but still ends up cornered), **Controller** (walks back but takes ground with pokes and fireballs), **Pushed** (retreats and gets cornered) |
+| Direction × Space | **Herder** (walks forward and uses the threat of moving in to corner the opponent), **Cornered advancer** (walks forward but still ends up cornered), **Controller** (walks back but takes ground with pokes and fireballs), **Pushed back** (retreats and gets cornered) |
 | Neutral × Gap-closing | **Neutral skipper** (jumps, and dashes or rushes in), **Air-skipper** (jumps in, otherwise walks), **Rusher** (grounded, but dashes or rushes in), **Footsie player** (grounded and walks in) |
 | Footwork rhythm × Escape | **Slippery** (stutter-steps and back dashes out), **Fencer** (stutter-steps but holds ground), **Bailer** (walks steadily, then back dashes out), **Planted** (walks steadily and holds ground) |""",
 

@@ -118,12 +118,12 @@
       {#if c.by_opponent?.length}
         <div class="card">
           <h3>Head to head</h3>
-          <div class="wrap"><table><thead><tr><th>Opponent</th><th class="n">Sets W-L</th><th class="n">Games W-L</th><th class="n">Win %</th><th style="width:28%"></th><th class="icon">h2h notes</th></tr></thead>
+          <div class="wrap"><table><thead><tr><th>Opponent</th><th class="n">Sets W-L</th><th class="n">Games W-L</th><th class="n">Win %</th><th style="width:34%"><span class="sr">Win rate bar</span></th></tr></thead>
             <tbody>{#each hp.rows as o (o.opp_id)}
               <tr class:dim={o.games < SMALL} title={`${o.sets_won} sets won, ${o.sets_lost} lost; ${o.won} games won, ${o.lost} lost vs ${o.name}${o.sets.length > o.sets_won + o.sets_lost ? ` (${o.sets.length - o.sets_won - o.sets_lost} unfinished)` : ''}`}>
                 <td><a href={`/h2h/${pid}/${o.opp_id}`}>{o.name}</a></td><td class="n">{o.sets_won}-{o.sets_lost}</td><td class="n">{o.won}-{o.lost}</td><td class="n">{o.win_pct}%</td>
                 <td><div class="bar"><div class="fill" style:width={`${o.win_pct}%`}></div><div class="mid"></div></div></td>
-                <td class="icon"><a class="open" href={`/h2h/${pid}/${o.opp_id}`} title={`Open the head to head with ${o.name}`}><img src="/catnote.png" width="28" height="27" alt={`Open the head to head with ${o.name}`} /></a></td></tr>
+</tr>
             {/each}</tbody></table></div>
           <Pager page={hp.page} onpage={(n) => (h2hPage = n)} />
           <p class="muted small">Opponents A-Z. Unfinished sets count in games but not in sets. Click a name for the full head to head.</p>
@@ -135,6 +135,7 @@
 {/if}
 
 <style>
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .preset { font: inherit; font-size: .85rem; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
   .preset.on { background: var(--chip); border-color: var(--muted); font-weight: 600; }
   .bar { position: relative; height: 10px; background: var(--chip); border-radius: 5px; overflow: hidden; }

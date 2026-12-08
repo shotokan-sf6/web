@@ -2,6 +2,16 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-08 (design critique fixes)
+- Set pages: one header (names, characters and score once; one meta line; tabs in one sideways row), a "What decided it" list at the top, players side by side in one comparison table (`PairColumns` is now a table), spectra as dot rows (`SpectraCompare`, also on the player Behaviour profile) in place of the radar, prediction after Games and labelled as written before the review. The Fixes tab is "What to practise" and falls back to each player's habits when there are no hand-written fixes.
+- Wording: style labels renamed to describe, not judge (Parry-masher → Early parrier, Leaky spender → Loose spender, Spammer → Volume presser, Gun-shy → Cautious, Walks into trouble → Cornered advancer, Masher → Early presser, Passive → Quiet, Pushed → Pushed back) in the site, glossary and MCP glossary. Habits and read notes name the player instead of "Their" / "How to beat this" (`wording.ts`); tips in player profiles name the player (publish). New `Term` hover definitions linking to the glossary. Menu items and headings in plain words (Stats by MR band, Character matchups, What winners do differently, Combo routes, Behaviour profile).
+- Phones: set lists become stacked rows; wide tables keep their first column in view; the player page has one "Habits from" window for Per game average and Strengths and weaknesses, and uses the shared table of contents.
+- Home leads with the latest sets and a "Back to <player>" link (remembered locally); Players list gets a sort control and a legend; "/" focuses search; loading skeletons and plain error messages.
+- Accessibility: dark-mode active pills use dark text (`--on-accent`), nav dropdowns drop the ARIA menu roles, darker light-mode green, placeholder contrast, recent-set chips say W / L in text, `aria-pressed` on toggles.
+- Player header shows the latest MR per character (API `by_character[].latest_mr`). Stats by MR notes show a headline and first sentence with the numbers folded away. The cat-note column on the head-to-head win-rate table is gone.
+- Typography: lining tabular numbers in tiles, balanced headings, pretty paragraphs, a tinted box in place of the side bar on tips. PRODUCT.md added (design context).
+- Methods: a lone fireball or lone Drive Impact is never a missed lethal (tools 2026-12-08).
+
 ## 2026-12-08 (thanks)
 - About page: a "Thanks" section (AZFGC training partners, Newbie Fight Club beta testers, E.X. Dojo). README: the same note from .shog.
 

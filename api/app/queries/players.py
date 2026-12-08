@@ -73,6 +73,11 @@ def profile(pid):
         p["by_character"] = []
     for c in p["by_character"]:
         c["per_game"] = loads(c.pop("per_game_json"), {}); c["spectra"] = loads(c.pop("spectra_json"), [])
+        # each character's latest MR (MR is per character; the header shows one per character, 2026-12-08)
+        last = rows("""select ps.mr, ps.league from player_set ps where ps.player_id=:pid and ps.character=:ch and ps.mr is not null
+                       order by coalesce((select max(g.played_time) from games g where g.set_key = ps.set_key), ps.played_date) desc limit 1""",
+                    pid=pid, ch=c["character"])
+        c["latest_mr"], c["latest_league"] = (last[0]["mr"], last[0]["league"]) if last else (None, None)
     # Opponents of the most recent sets, newest first (one link per opponent)
     p["top_opponents"] = rows("""select ps.opp_id as player_id, pp.name, count(*) as sets, sum(ps.won) as wins,
         max(coalesce((select min(g.played_time) from games g where g.set_key = ps.set_key), ps.played_date)) as last_played

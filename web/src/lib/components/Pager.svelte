@@ -29,7 +29,7 @@
 <style>
   .pager { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
   button { font: inherit; font-size: .85rem; min-width: 2.2em; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
-  button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   button:disabled { opacity: .4; cursor: default; }
   span.muted.small { margin-right: 6px; }
   @media (pointer: coarse) { button { min-height: 40px; min-width: 40px; } }

@@ -4,6 +4,7 @@
   import { page } from '$app/stores';
   import { api } from '$lib/api';
   import Loading from '$lib/components/Loading.svelte';
+  import Term from '$lib/components/Term.svelte';
   import SetHeader from '$lib/components/SetHeader.svelte';
   import TocLayout from '$lib/components/TocLayout.svelte';
   import PairColumns from '$lib/components/PairColumns.svelte';
@@ -30,7 +31,7 @@
   <TocLayout items={TOC} sticky>
   <GameFilter d={d0} />
   {#if d.game && !d.perGameStats}<p class="notice small">This set was reviewed before per-game stats were kept, so stat rows for one game are empty; hits, Drive and events still cover the game.</p>{/if}
-  <h2 id="presses">Decision presses</h2>
+  <h2 id="presses"><Term t="decision press">Decision presses</Term></h2>
   {#if c(st(a, 'decision_presses')) == null && c(st(b, 'decision_presses')) == null}
     <p class="muted">This set was reviewed before decision presses were counted.</p>
   {:else}
@@ -40,7 +41,6 @@
       { label: 'Decision presses', a: c(st(a, 'decision_presses')), b: c(st(b, 'decision_presses')), fmt: int },
       { label: 'Decision presses per round', a: perRound(a), b: perRound(b), fmt: f1 },
       { label: 'All presses per game', a: perGame(a, 'presses'), b: perGame(b, 'presses'), fmt: f1, note: 'incl. combos and oki' },
-      { label: 'Damage dealt', a: c(st(a, 'damage_dealt')), b: c(st(b, 'damage_dealt')), fmt: int },
       { label: 'Damage per decision press', a: perPress(a), b: perPress(b), fmt: int },
     ]} />
     <p class="muted small">A decision press is a new attack, special, super or throw started while nobody was being hit, knocked down or getting up: a choice to take a turn. Most players take 45-50% of a set's decision presses; damage per decision press shows who used their share better (the Economy of Buttons).</p>

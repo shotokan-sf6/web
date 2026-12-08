@@ -25,7 +25,7 @@
   const sx = (v: number) => 8 + ((v - 1) / 4) * 164;   // spectrum 1-5 on a 180px strip
 </script>
 
-<h1 id="top">Archetype Stats</h1>
+<h1 id="top">Archetypes</h1>
 <TocLayout items={TOC}>
 <p class="muted">Two kinds of label. A <b>player archetype</b> describes a player on one character, from all their sets on it (10 or more). A <b>set style</b> describes how someone played one set, and it moves from set to set. What each looks like, how to play against it, and how each does.</p>
 

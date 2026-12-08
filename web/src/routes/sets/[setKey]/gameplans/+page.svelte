@@ -4,6 +4,7 @@
   import { page } from '$app/stores';
   import { api } from '$lib/api';
   import Loading from '$lib/components/Loading.svelte';
+  import { habitTitle, habitFix } from '$lib/wording';
   import SetHeader from '$lib/components/SetHeader.svelte';
   import TocLayout from '$lib/components/TocLayout.svelte';
 
@@ -29,16 +30,16 @@
         {#if g.worked}<p class="small"><b>What worked:</b> {g.worked}</p>{/if}
         {#if g.better}<p class="small try">{g.better}</p>{/if}
       </div>{/each}</div>
-  {:else}<p class="muted">No hand-written gameplans for this set (Quick reviews don't have them).</p>{/if}
+  {:else}<p class="muted">Gameplans are written in Full reviews; this set had a Quick review. Each player's habits are below.</p>{/if}
 
   {#each d.players as p}
     <h2 id={slug(p.name)}>{p.name}'s habits <span class="muted small">({p.character}, {p.habits.length})</span></h2>
     {#if p.habits.length}
       <div class="grid">{#each byKind(p.habits) as h}
         <div class="card"><span class="chip" class:ok={h.kind === 'Strength'} class:bad={h.kind === 'Leak'}>{h.kind} · {h.area}</span>
-          <p class="small" style="margin:6px 0"><b>{h.habit}</b></p>
+          <p class="small" style="margin:6px 0"><b>{habitTitle(h.habit, p.name)}</b></p>
           <p class="small muted">Seen: {h.seen}{h.times ? ` (${h.times}×)` : ''}</p>
-          {#if h.fix}<p class="small try">{h.fix}</p>{/if}
+          {#if h.fix}{@const hf = habitFix(h.fix)}<p class="small try">{#if hf.forOpponent}<span class="muted">For opponents:</span> {/if}{hf.text}</p>{/if}
         </div>{/each}</div>
     {:else}<p class="muted">No habits recorded for {p.name} in this set.</p>{/if}
   {/each}

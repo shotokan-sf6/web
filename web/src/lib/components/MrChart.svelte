@@ -129,7 +129,7 @@
   {:else}
     <div class="head small">
       {#if series.length === 1}<span class="muted">{series[0].c} MR</span>{/if}
-      <span><b>{last.mr_after}</b> <span class="muted">now</span> · <span class={last.mr_after - first.mr >= 0 ? 'ok' : 'bad'}>{sign(last.mr_after - first.mr)}</span> <span class="muted">over {pts.length} games</span></span>
+      <span><b>{last.mr_after}</b> <span class="muted">now{last.character && !character ? ` on ${last.character}` : ""}</span> · <span class={last.mr_after - first.mr >= 0 ? 'ok' : 'bad'}>{sign(last.mr_after - first.mr)}</span> <span class="muted">over {pts.length} games</span></span>
     </div>
     <svg width={W} height={H} role="img" aria-label="MR over time">
       {#each yticks as v}<line x1={M.l} x2={W - M.r} y1={sy(v)} y2={sy(v)} class="grid" /><text x={M.l - 6} y={sy(v) + 4} class="tick" text-anchor="end">{v}</text>{/each}
@@ -163,7 +163,7 @@
     </details>
   {/if}
 </div>
-<p class="muted small">One step per game: games are evenly spaced whatever the time between them, and dotted lines mark a new day. From reviewed ranked games only (sets in this database), so matches that weren't reviewed don't show. Each game's change comes from the next game's MR, or for a set's last game from the MR formula (Elo, K=16, as sfbuff calculates it).</p>
+<p class="muted small">One step per game: games are evenly spaced whatever the time between them, and dotted lines mark a new day. From reviewed ranked games only (sets in this database), so matches that weren't reviewed don't show. Each game's change comes from the next game's MR, or for a set's last game from the ranked MR formula (each game puts 16 MR at stake, split by each player's chance to win).</p>
 
 <style>
   .mr { position: relative; padding: 12px 16px; --mr-s1: #257de0; --mr-s2: #f47230; --mr-s3: #00b894; }

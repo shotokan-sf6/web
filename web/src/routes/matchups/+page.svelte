@@ -13,7 +13,7 @@
   const SMALL = 5;
 </script>
 
-<h1>Stats by Character</h1>
+<h1>Character matchups</h1>
 <p class="muted">Game win rates for each character against every other character, across every reviewed game. Each game counts from both sides. The MR filter keeps games where the player using the character was in that band at the time.</p>
 
 {#await data}<Loading />{:then r}

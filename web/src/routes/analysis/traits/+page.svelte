@@ -4,10 +4,10 @@
   import TocLayout from '$lib/components/TocLayout.svelte';
   import Bar from '$lib/components/Bar.svelte';
 
-  // view: every decided set, the sets without the configured player, or the configured player's own wins vs losses
+  // view: every decided set, the sets without the configured player (.shog), or .shog's own wins vs losses
   let view = $state('all');
   let data = $derived(api('/analysis/traits?view=' + view));
-  const VIEWS: [string, string][] = [['all', 'All sets'], ['others', 'Everyone else'], ['me', 'You: wins vs losses']];
+  const VIEWS: [string, string][] = [['all', 'All sets'], ['others', 'Everyone else'], ['me', '.shog: wins vs losses']];
   const GROUPS = ['Offense', 'Defense', 'Drive', 'Neutral', 'Damage taken', 'Spectra'];
   const fmt = (r: any, v: number) => (r.unit === 'share' ? `${Math.round(v * 100)}%` : r.unit === 'score 1-5' ? v.toFixed(1) : v.toFixed(2));
   const hi = (v: number | null) => (v == null ? '—' : `${Math.round(v * 100)}%`);
@@ -22,11 +22,11 @@
   const rel = (x: any) => { const m = Math.max(Math.abs(x.winner), Math.abs(x.loser)); return m ? 50 + (50 * x.diff) / m : 50; };
 </script>
 
-<h1 id="top">Winning Players Stats</h1>
+<h1 id="top">What winners do differently</h1>
 <TocLayout items={toc(view)}>
-<div style="margin:6px 0 10px">
+<div class="filters" role="group" aria-label="Which sets">
   {#each VIEWS as [v, label]}
-    <button class="chip" style={view === v ? 'font-weight:700;outline:2px solid currentColor' : ''} onclick={() => (view = v)}>{label}</button>
+    <button class="toggle" aria-pressed={view === v} onclick={() => (view = v)}>{label}</button>
   {/each}
 </div>
 {#if view === 'me'}
@@ -35,13 +35,13 @@
   <p class="muted">The winner and the loser of the same set, compared stat by stat. Pairing inside a set keeps the opponent, matchup and day the same. Each set is weighted by its players' MR (higher-MR sets count more; weights in the analysis methods doc).{view === 'others' ? ' Sets with the configured player are left out, so this is everyone else.' : ''}</p>
 {/if}
 
-{#await data}<Loading />{:then r}
+{#await data}<Loading what="the winner and loser comparisons" />{:then r}
   {@const d = r.data}
   {#if d.view === 'me'}
     <div class="tiles">
       <div class="card tile"><div class="muted small">Your sets</div><div class="v">{d.won}-{d.lost}</div><div class="muted small">won-lost</div></div>
     </div>
-    {#if !d.rows.length}<div class="notice">No configured player in this snapshot, or no decided sets yet.</div>{/if}
+    {#if !d.rows.length}<div class="notice">No decided sets for this view yet.</div>{/if}
     {#each GROUPS as g}
       {@const rows = d.rows.filter((x: any) => x.group === g)}
       {#if rows.length}
@@ -100,7 +100,7 @@
     {/each}</tbody></table></div>
 
   {/if}
-  <p class="muted small" style="margin-top:16px">{view === 'all' ? 'Many reviewed sets include the configured player, so these numbers lean on their matches (the Everyone else view leaves them out); treat small differences as hints.' : 'Treat small differences as hints.'} Spectra are 1-5 (for Composure, higher means tilts more). Composure and Adaptability describe the set more than the player: almost none of their spread is between players (5-6%, against 20-35% for the other spectra), so read them per set, not as a trait. Damage-taken rows are shares of each player's own damage taken, so lower is better.{view === 'me' ? ' The bar shows the difference relative to the larger side: right means higher in wins.' : ' The bar shows how often the winner was higher, from the 50% line; bold stat names are the clear differences listed under What stands out.'}</p>
+  <p class="muted small" style="margin-top:16px">{view === 'all' ? "Many reviewed sets include .shog, the site's creator, so these numbers lean on .shog's matches (the Everyone else view leaves them out); treat small differences as hints." : 'Treat small differences as hints.'} Spectra are 1-5 (for Composure, higher means tilts more). Composure and Adaptability describe the set more than the player: almost none of their spread is between players (5-6%, against 20-35% for the other spectra), so read them per set, not as a trait. Damage-taken rows are shares of each player's own damage taken, so lower is better.{view === 'me' ? ' The bar shows the difference relative to the larger side: right means higher in wins.' : ' The bar shows how often the winner was higher, from the 50% line; bold stat names are the clear differences listed under What stands out.'}</p>
 {:catch e}<Loading error={e} />{/await}
 </TocLayout>
 

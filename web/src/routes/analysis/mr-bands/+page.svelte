@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Stats by MR: how players differ by MR band (GET /analysis/mr-bands). Bands are columns; each row is one measure,
+  // Stats by MR band: how players differ by MR band (GET /analysis/mr-bands). Bands are columns; each row is one measure,
   // with the band means and n, and a trend line across the bands (low to high MR) beside it. Notes at the top are
   // hand-written from these numbers (web/src/lib/mrBandsNotes.ts). A table of contents on the left jumps to each table.
   import { api } from '$lib/api';
@@ -24,7 +24,7 @@
   const ARCH_C = ['var(--am-1)', 'var(--am-2)', 'var(--am-3)', 'var(--am-4)'];
 </script>
 
-<h1 id="top">Stats by MR</h1>
+<h1 id="top">Stats by MR band</h1>
 <TocLayout items={TOC}>
 <p class="muted">How players differ by MR band. Each player in each reviewed set counts once, in the band of their MR at that set. A cell is the band's average (hover for the median and how many player-sets it's from); the line beside each row is the same numbers from low MR to high.</p>
 
@@ -34,14 +34,16 @@
   <button class="preset" class:on={view === 'others'} onclick={() => (view = 'others')}>Without the site owner</button>
 </div>
 
-{#await data}<Loading />{:then r}
+{#await data}<Loading what="the MR band numbers" />{:then r}
   {@const d = r.data}
   {@const ids = d.bands.map((b: any) => b.id)}
   {@const labels = d.bands.map((b: any) => b.label)}
 
   <h2 id="notes">What changes with MR</h2>
   <p class="muted small">Notes as of {NOTES_AS_OF}: {NOTES_SAMPLE}</p>
-  <div class="grid">{#each NOTES as n}<div class="card"><div class="muted small">{n.topic}</div><h3 style="margin-top:4px">{n.title}</h3><p>{n.body}</p></div>{/each}</div>
+  <div class="grid">{#each NOTES as n}{@const [first, ...rest] = n.body.split(/(?<=\.)\s+(?=[A-Z])/)}
+    <div class="card note"><h3>{n.title}</h3><p>{first}</p>
+      {#if rest.length}<details><summary>The numbers <span class="small">({n.topic})</span></summary><p class="small">{rest.join(' ')}</p></details>{/if}</div>{/each}</div>
 
   {@const maxEff = Math.max(0.01, ...d.biggest_differences.map((x: any) => Math.abs(x.effect)))}
   <h2 id="biggest">Biggest differences between neighbouring bands</h2>
@@ -97,6 +99,8 @@
 </TocLayout>
 
 <style>
+  .note h3 { margin-top: 0; text-wrap: balance; }
+  .note p { text-wrap: pretty; }
   .preset { font: inherit; font-size: .85rem; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
   .preset.on { background: var(--chip); border-color: var(--muted); font-weight: 600; }
   .dim { opacity: .5; } .dimcard { opacity: .6; }

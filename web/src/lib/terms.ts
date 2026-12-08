@@ -1,0 +1,15 @@
+// One-line definitions for the site's own vocabulary (2026-12-08), shown where a term is used (Term.svelte) and linked to
+// its Glossary section. Keep them short and in step with api/app/mcp_glossary.py, which holds the full text.
+export const TERMS: Record<string, { def: string; topic: string }> = {
+  'decision press': { def: 'A new attack, special, super or throw started while nobody was being hit, knocked down or getting up: a choice to take a turn.', topic: 'terms' },
+  'press value': { def: 'Damage per decision press: how much each turn taken was worth.', topic: 'spectra' },
+  spectra: { def: 'Twenty 1-5 scores between two opposite ends (e.g. impulsive to mindful), most measured against the player’s character.', topic: 'spectra' },
+  'style label': { def: 'A name for a pair of spectra that both lean clearly one way (1-2 or 4-5), e.g. Converter.', topic: 'labels' },
+  archetype: { def: 'How someone plays across 5 or more sets on one character (e.g. Rushdown, Counter-puncher).', topic: 'archetypes' },
+  'set style': { def: 'How someone played one set: Aggressive, Balanced, Defensive or Fundamentalist.', topic: 'archetypes' },
+  'lethal chance': { def: 'A combo where a route the character has landed would have killed with the Drive, super, position and range at the first hit.', topic: 'terms' },
+  'missed confirm': { def: 'One button hit with nothing after it when a combo would have killed. A lone light, 2MK, fireball or Drive Impact never counts.', topic: 'terms' },
+  'wrong route': { def: 'A combo landed, but another route would have killed.', topic: 'terms' },
+  'cash-in': { def: 'How much of the Drive and super spent went into combos that landed.', topic: 'spectra' },
+  'punish counter': { def: 'A hit on a move’s startup or recovery: extra damage and hitstun.', topic: 'terms' },
+};

@@ -31,18 +31,24 @@
       <div class="small muted">{d.a.name}: {s.a_archetype ?? '—'} · {d.b.name}: {s.b_archetype ?? '—'}{s.has_prediction ? ` · prediction ${s.prediction_correct ? '✓' : '✗'}` : ''}</div>
     </a>{/each}</div>
 
-  <h2>How they play each other</h2>
+  <h2>How {d.a.name} and {d.b.name} play each other</h2>
   <p class="muted small">Per game against each other vs against everyone. Big differences show how this pairing changes their game.</p>
   <div class="grid">
     {#each [['a', d.a], ['b', d.b]] as [k, p]}
       {@const sd = d.sides[k]}
       <div class="card"><h3>{p.name}</h3>
         <p class="small">Archetype here: {Object.entries(sd.archetypes_here).map(([x, n]) => `${x} (${n})`).join(', ')} · usually {sd.archetype_overall ?? '—'}</p>
+        {#if sd.pairing.games === sd.overall.games}
+          <table><thead><tr><th>Per game</th><th class="n">vs {k === 'a' ? d.b.name : d.a.name}</th></tr></thead>
+            <tbody>{#each M as [m, l]}<tr><td>{l}</td><td class="n">{num(sd.pairing[m])}</td></tr>{/each}</tbody></table>
+          <p class="muted small">All of {p.name}'s {sd.pairing.games} reviewed games are against {k === 'a' ? d.b.name : d.a.name}, so there is nothing else to compare with.</p>
+        {:else}
         <table><thead><tr><th>Per game</th><th class="n">vs {k === 'a' ? d.b.name : d.a.name}</th><th class="n">Overall</th><th class="n">Δ</th></tr></thead>
           <tbody>{#each M as [m, l]}{@const dl = delta(sd.pairing[m], sd.overall[m])}
             <tr><td>{l}</td><td class="n">{num(sd.pairing[m])}</td><td class="n">{num(sd.overall[m])}</td>
               <td class="n" style:font-weight={dl != null && Math.abs(dl) >= 50 ? 700 : 400}>{dl == null ? '—' : (dl > 0 ? '+' : '') + dl + '%'}</td></tr>{/each}</tbody></table>
         <p class="muted small">{sd.pairing.games} games vs {sd.overall.games} overall.</p>
+        {/if}
       </div>
     {/each}
   </div>

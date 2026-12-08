@@ -30,7 +30,7 @@
 <p class="muted">What makes a winning player, what makes a struggling player, and how the model's view changes over time. Revisions are kept and linked.</p>
 <div class="filters"><select bind:value={topic}><option value="">All topics</option><option>Winning</option><option>Struggling</option><option>Model change</option><option>Other</option></select></div>
 {#await data}<Loading />{:then r}
-  {#if !r.data.length}<div class="notice">No observations published yet. They're written locally as markdown files and shipped with each snapshot (see docs/pages/observations.md).</div>{/if}
+  {#if !r.data.length}<div class="notice">No observations yet. They appear here as findings from the reviews are written up.</div>{/if}
   {@const pg = paged(r.data)}
   {#if pg.page.pages > 1}<Pager page={pg.page} onpage={turn} />{/if}
   {#each pg.rows as o (o.obs_id)}

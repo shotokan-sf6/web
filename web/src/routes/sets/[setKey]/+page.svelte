@@ -1,13 +1,15 @@
 <script lang="ts">
-  // Set page, Summary tab: prediction, story of the set, players (spectra radar, reads, numbers), the games, and every
-  // hit at the bottom. Gameplans and habits, and fixes and drills, are on their own tabs. A table of contents on the left jumps to each section.
+  // Set page, Summary tab: what decided the set, the story, players side by side (reads, numbers, spectra), the games,
+  // the prediction and its grade, and every hit at the bottom. Gameplans and habits, and fixes and drills, are on their own tabs. A table of contents on the left jumps to each section.
   import { page } from '$app/stores';
   import { api } from '$lib/api';
   import SpectrumBar from '$lib/components/SpectrumBar.svelte';
   import Loading from '$lib/components/Loading.svelte';
+  import Term from '$lib/components/Term.svelte';
   import SetHeader from '$lib/components/SetHeader.svelte';
   import TocLayout from '$lib/components/TocLayout.svelte';
-  import Radar from '$lib/components/Radar.svelte';
+  import SpectraCompare from '$lib/components/SpectraCompare.svelte';
+  import { counterNote } from '$lib/wording';
   import StyleLabels from '$lib/components/StyleLabels.svelte';
   import { ENDS } from '$lib/styleLabels';
 
@@ -35,10 +37,23 @@
   }
   // "what happened" as bullet points: one per sentence (a sentence ends at . ! ? before a capital, digit or bracket)
   const bullets = (t?: string | null) => (t ?? '').split(/(?<=[.!?])\s+(?=[A-Z0-9(])/).map((x) => x.trim()).filter(Boolean);
-  const toc = (d: any): [string, string][] => [['top', 'Return to top'], ...(d.predictions.length ? [['prediction', 'Prediction'] as [string, string]] : []),
+  // the two or three facts that decided the set: the review's top story rows, else the graded prediction's "what happened"
+  const decided = (d: any): { text: string; detail?: string; pol?: string }[] => {
+    const rows = (d.docs.story ?? []).filter((x: any) => x.scope === 'set' && x.confidence !== 'Low').sort((a: any, b: any) => a.rank - b.rank);
+    if (rows.length) return rows.slice(0, 3).map((x: any) => ({ text: x.headline, detail: x.try_this ? `Try this: ${x.try_this}` : undefined, pol: x.polarity === 'Strength' ? 'Worked' : 'Cost' }));
+    // very short sentences ("Swept.") join the next one rather than standing as a fact of their own
+    const out: string[] = [];
+    for (const t of d.predictions.flatMap((p: any) => bullets(p.body.what_happened))) {
+      if (out.length && out[out.length - 1].length < 25) out[out.length - 1] += ' ' + t; else out.push(t);
+    }
+    return out.slice(0, 3).map((t: string) => ({ text: t }));
+  };
+  const toc = (d: any): [string, string][] => [['top', 'Return to top'], ...(decided(d).length ? [['decided', 'What decided it'] as [string, string]] : []),
     ...(d.docs.story?.length ? [['story', 'Story of the set'] as [string, string]] : []), ['players', 'Players'],
     ...(d.docs.tournament?.length ? [['tournament', 'Tournament review'] as [string, string]] : []),
-    ['games', 'Games'], ['hits', 'Every hit']];
+    ['games', 'Games'], ...(d.predictions.length ? [['prediction', 'Prediction'] as [string, string]] : []), ['hits', 'Every hit']];
+  // round winners as one entry per round, for the pips
+  const roundList = (g: any) => String(g.round_winners ?? '').split(/,\s*/).filter(Boolean);
   let hitFilter = $state('');
 </script>
 
@@ -47,16 +62,12 @@
   {@const names = Object.fromEntries(d.players.map((p: any) => [p.player_id, p.name]))}
   <SetHeader {d} active="summary" />
   <TocLayout items={toc(d)}>
-  {#each d.predictions as p, i}
-    <h2 id={i === 0 ? 'prediction' : undefined}>Prediction</h2>
-    <div class="card">
-      <span class="chip" class:ok={p.correct === 1} class:bad={p.correct === 0}>{p.verdict}</span>
-      <p><b>Predicted:</b> {p.predicted}<br /><b>Actual:</b> {p.actual}</p>
-      {#if p.body.predicted_path}<p><b>Path:</b> {p.body.predicted_path}</p>{/if}
-      {#if bullets(p.body.what_happened).length}<ul class="pts">{#each bullets(p.body.what_happened) as x}<li>{x}</li>{/each}</ul>{/if}
-      {#if p.body.lessons}<p class="try"><b>Lessons:</b> {p.body.lessons}</p>{/if}
-    </div>
-  {/each}
+  {@const facts = decided(d)}
+  {#if facts.length}
+    <h2 id="decided">What decided it</h2>
+    <ol class="decided">{#each facts as f}<li>{#if f.pol}<span class="chip" class:ok={f.pol === 'Worked'} class:bad={f.pol === 'Cost'}>{f.pol === 'Worked' ? 'Worked' : 'Cost rounds'}</span> {/if}{f.text}{#if f.detail}<span class="small muted next">{f.detail}</span>{/if}</li>{/each}</ol>
+    <p class="small"><a href={`/sets/${d.summary.set_key}/fixes`}>What to practise from this set →</a></p>
+  {/if}
 
   {#if d.docs.story?.length}
     <h2 id="story">Story of the set</h2>
@@ -74,45 +85,52 @@
   {/if}
 
   <h2 id="players">Players</h2>
-  {#if d.players.some((p: any) => p.spectra?.length)}
-    <div class="card">
-      <h3>Spectra in this set</h3>
-      <div class="grid">{#each d.players as p}<div><span class="muted small">{p.name}</span><StyleLabels spectra={p.spectra} /></div>{/each}</div>
-      <Radar axes={AXES} series={d.players.map((p: any) => ({ name: `${p.name} (${p.character})`, values: AXES.map((a) => p.spectra.find((x: any) => x.axis === a)?.score ?? null) }))} />
-      <details style="margin-top:10px"><summary>Show the spectra breakdown</summary>
-        <div class="grid" style="margin-top:8px">{#each d.players as p}
+  {@const ps = d.players}
+  {@const ks = ps.map((p: any) => kpis(d, p.player_id))}
+  {@const drs = ps.map((p: any) => drive(d, p.player_id))}
+  <div class="wrap card" style="padding:0"><table class="cmp">
+    <thead><tr><th scope="col">In this set</th>{#each ps as p, i}<th scope="col" class="n"><i class={`dot d${i}`} aria-hidden="true"></i><a href={`/players/${p.player_id}`}>{p.name}</a> <span class="muted">{p.character}</span></th>{/each}</tr></thead>
+    <tbody>
+      {#if ps.some((p: any) => p.read)}<tr><th scope="row"><Term t="set style">Set style</Term></th>{#each ps as p}<td class="n">{p.read?.archetype ?? '—'}</td>{/each}</tr>{/if}
+      {#each Object.keys(ks[0] ?? {}) as l}<tr><th scope="row">{l}</th>{#each ks as k}<td class="n">{k[l]}</td>{/each}</tr>{/each}
+      <tr><th scope="row">Drive spent (bars)</th>{#each drs as x}<td class="n">{x.spent}</td>{/each}</tr>
+      <tr><th scope="row">… on Drive Rush cancels</th>{#each drs as x}<td class="n">{x.cancels}</td>{/each}</tr>
+      <tr><th scope="row">… on parries</th>{#each drs as x}<td class="n">{x.parry}</td>{/each}</tr>
+      <tr><th scope="row">… on Drive Impact / OD</th>{#each drs as x}<td class="n">{x.impact} / {x.od}</td>{/each}</tr>
+      <tr><th scope="row">Drive lost blocking / getting hit</th>{#each drs as x}<td class="n">{x.lost_block} / {x.lost_hit}</td>{/each}</tr>
+      <tr><th scope="row">Drive gained</th>{#each drs as x}<td class="n">{x.gained}</td>{/each}</tr>
+      <tr><th scope="row">Damage taken, mostly from</th>{#each ps as p}<td class="n wraps">{#each share(d, p.player_id, 'situation').slice(0, 2) as [a, b]}<span class="nowrap">{a} {b}%</span> {/each}</td>{/each}</tr>
+    </tbody></table></div>
+  {#if ps.some((p: any) => p.read?.evidence || p.read?.counter_note)}
+    <div class="grid" style="margin-top:var(--gap)">{#each ps as p}{#if p.read}
+      <div class="card"><h3>{p.name}: {p.read.archetype}</h3><p class="small muted">{p.read.lean} · confidence {p.read.confidence}</p>
+        {#if p.read.counter_note}<p class="small try">{counterNote(p.read.counter_note, p.name)}</p>{/if}
+        {#if p.read.evidence}<details><summary class="small">What the read is based on</summary><p class="small">{p.read.evidence}</p></details>{/if}</div>{/if}{/each}</div>
+  {/if}
+  {#if ps.some((p: any) => p.spectra?.length)}
+    <h3 style="margin-top:20px"><Term t="spectra">Spectra</Term> in this set</h3>
+    <div class="grid">{#each ps as p}<div><span class="muted small">{p.name}</span><StyleLabels spectra={p.spectra} /></div>{/each}</div>
+    <div class="card"><SpectraCompare series={ps.map((p: any) => ({ name: p.name, values: Object.fromEntries(AXES.map((a) => [a, p.spectra.find((x: any) => x.axis === a)?.score ?? null])) }))} />
+      <details style="margin-top:10px"><summary>What each score is based on</summary>
+        <div class="grid" style="margin-top:8px">{#each ps as p}
           <div><h3>{p.name}</h3>{#each AXES as a}{@const sp = p.spectra.find((x: any) => x.axis === a)}{#if sp}<SpectrumBar s={{ ...sp, left: ENDS[a][0], right: ENDS[a][1] }} />{/if}{/each}</div>
         {/each}</div>
-      </details>
-    </div>
+      </details></div>
   {/if}
-  <div class="grid" style="margin-top:var(--gap)">
-    {#each d.players as p}
-      {@const k = kpis(d, p.player_id)}
-      {@const dr = drive(d, p.player_id)}
-      <div class="card">
-        <h3><a href={`/players/${p.player_id}`}>{p.name}</a> · {p.character}</h3>
-        {#if p.read}<p><span class="chip">{p.read.archetype}</span> <span class="muted small">{p.read.lean} · confidence {p.read.confidence}</span></p>
-          <p class="small">{p.read.evidence}</p>{#if p.read.counter_note}<p class="small try">{p.read.counter_note}</p>{/if}{/if}
-        <div class="small">{#each Object.entries(k) as [l, v]}<span class="chip">{l}: {v}</span>{/each}</div>
-        <p class="small muted">Drive over {dr.rounds} rounds: spent {dr.spent} (Drive Rush cancels {dr.cancels}, parry {dr.parry}, Impact {dr.impact}, OD {dr.od}),
-          lost {dr.lost_block} blocking and {dr.lost_hit} getting hit, gained {dr.gained}.</p>
-        <p class="small muted">Damage taken by situation: {share(d, p.player_id, 'situation').slice(0, 4).map(([a, b]) => `${a} ${b}%`).join(', ')}</p>
-        {#if p.baseline?.length}
-          {@const bl = p.baseline.filter((x: any) => x.baseline != null)}
-          <details><summary>vs their last {p.baseline[0].window_days} days ({bl.length ? `${bl[0].n_sets} earlier sets` : 'no earlier sets'})</summary>
-            {#if bl.length}<table class="small"><thead><tr><th>Stat</th><th>This set</th><th>Usual</th><th>Change</th></tr></thead><tbody>
-              {#each bl as x}
-                {@const pct = x.label.startsWith('Pressed') || x.label.startsWith('Held') || x.label.startsWith('Share')}
-                {@const f = (v: number) => (pct ? `${Math.round(v * 100)}%` : Math.abs(v) >= 100 ? Math.round(v).toString() : v.toFixed(2))}
-                <tr><td>{x.label}{x.metric.startsWith('spectrum') ? ' (raw)' : ''}</td><td>{f(x.value)}</td><td>{f(x.baseline)}</td>
-                  <td>{x.delta > 0 ? '+' : ''}{f(x.delta)}{x.delta_score ? ` (${x.delta_score > 0 ? '+' : ''}${x.delta_score} on the 1-5 scale)` : ''}</td></tr>
-              {/each}</tbody></table>{/if}</details>
-        {/if}
-        <p class="small"><a href={`/sets/${d.summary.set_key}/gameplans`}>Gameplan and habits ({p.habits.length}) →</a></p>
-      </div>
-    {/each}
-  </div>
+  {#each ps as p}
+    {#if p.baseline?.length}
+      {@const bl = p.baseline.filter((x: any) => x.baseline != null)}
+      <details style="margin-top:8px"><summary>{p.name} vs their last {p.baseline[0].window_days} days ({bl.length ? `${bl[0].n_sets} earlier sets` : 'no earlier sets'})</summary>
+        {#if bl.length}<div class="wrap"><table class="small"><thead><tr><th>Stat</th><th class="n">This set</th><th class="n">Usual</th><th class="n">Change</th></tr></thead><tbody>
+          {#each bl as x}
+            {@const pct = x.label.startsWith('Pressed') || x.label.startsWith('Held') || x.label.startsWith('Share')}
+            {@const f = (v: number) => (pct ? `${Math.round(v * 100)}%` : Math.abs(v) >= 100 ? Math.round(v).toString() : v.toFixed(2))}
+            <tr><td>{x.label}{x.metric.startsWith('spectrum') ? ' (raw)' : ''}</td><td class="n">{f(x.value)}</td><td class="n">{f(x.baseline)}</td>
+              <td class="n">{x.delta > 0 ? '+' : ''}{f(x.delta)}{x.delta_score ? ` (${x.delta_score > 0 ? '+' : ''}${x.delta_score} on the 1-5 scale)` : ''}</td></tr>
+          {/each}</tbody></table></div>{/if}</details>
+    {/if}
+  {/each}
+  <p class="small"><a href={`/sets/${d.summary.set_key}/gameplans`}>Gameplans and habits ({ps.map((p: any) => `${p.name} ${p.habits.length}`).join(', ')}) →</a></p>
 
   {#if d.docs.tournament?.length}
     <h2 id="tournament">Tournament review</h2>
@@ -123,15 +141,30 @@
   {/if}
 
   <h2 id="games">Games</h2>
-  <div class="grid">
-    {#each d.games as g}
+  {@const pi = Object.fromEntries(d.players.map((p: any, i: number) => [p.name, i]))}
+  <p class="legend small muted">One mark per round, in order: {#each d.players as p, i}<span><i class={`dot d${i}`} aria-hidden="true"></i>{p.name}</span>{/each}</p>
+  <div class="wrap card" style="padding:0"><table class="games">
+    <thead><tr><th scope="col">Game</th><th scope="col">Won by</th><th scope="col">Rounds</th><th scope="col">What happened</th></tr></thead>
+    <tbody>{#each d.games as g}
       {@const sg = (d.docs.story_games || []).find((x: any) => x.game_id === g.replay_id || x.game_no === g.game_no)}
-      <div class="card"><h3>Game {g.game_no} · <span class="muted">{g.replay_id}</span></h3>
-        <p>{names[g.winner_player_id]} won {g.round_score} <span class="muted small">({g.round_winners})</span></p>
-        {#if sg}<p class="small">{sg.summary}</p>{#if sg.turning_point}<p class="small"><b>Turning point:</b> {sg.turning_point}</p>{/if}{/if}
-      </div>
-    {/each}
-  </div>
+      {@const rl = roundList(g)}
+      <tr><td class="nowrap"><b>G{g.game_no}</b> <span class="muted small">{g.replay_id}</span></td>
+        <td class="nowrap">{names[g.winner_player_id] ?? '—'} <span class="muted">{g.round_score}</span></td>
+        <td class="nowrap"><span class="pips" role="img" aria-label={rl.map((w: string, i: number) => `R${i + 1} ${w}`).join(', ')}>{#each rl as w, i}<i class={`dot d${pi[w] ?? 9}`} title={`R${i + 1}: ${w}`}></i>{/each}</span></td>
+        <td class="small">{#if sg}{sg.summary}{#if sg.turning_point} <b>Turning point:</b> {sg.turning_point}{/if}{:else}<span class="muted">—</span>{/if}</td></tr>
+    {/each}</tbody></table></div>
+
+  {#each d.predictions as p, i}
+    <h2 id={i === 0 ? 'prediction' : undefined}>Prediction <span class="muted small">(written before the set was reviewed)</span></h2>
+    <div class="card">
+      <span class="chip" class:ok={p.correct === 1} class:bad={p.correct === 0}>{p.verdict}</span>
+      <p><b>Predicted:</b> {p.predicted}<br /><b>Actual:</b> {p.actual}</p>
+      {#if p.body.predicted_path}<p><b>Path:</b> {p.body.predicted_path}</p>{/if}
+      {#if bullets(p.body.what_happened).length}<ul class="pts">{#each bullets(p.body.what_happened) as x}<li>{x}</li>{/each}</ul>{/if}
+      {#if p.body.lessons}<p class="try"><b>Lessons:</b> {p.body.lessons}</p>{/if}
+    </div>
+  {/each}
+
 
   <h2 id="hits">Every hit</h2>
   <details><summary>{d.hits.length} hits</summary>
@@ -148,4 +181,25 @@
 
 <style>
   .pts { margin: 6px 0 10px; padding-left: 1.2em; } .pts li { margin: 3px 0; }
+  .decided { margin: 0 0 8px; padding-left: 1.4em; font-size: 1.05rem; line-height: 1.5; }
+  .decided li { margin: 0 0 10px; max-width: 70ch; }
+  .decided .next { display: block; margin-top: 2px; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--chip-strong); vertical-align: -1px; margin-right: 6px; }
+  .dot.d0 { background: var(--s1); }
+  .dot.d1 { background: transparent; border: 2.5px solid var(--s2); }
+  .pips { display: inline-flex; gap: 2px; }
+  .pips .dot { margin-right: 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; max-width: none; }
+  .cmp th[scope=row] { font-weight: 500; color: var(--fg); white-space: normal; }
+  .cmp thead th { color: var(--fg); font-weight: 600; }
+  .cmp td.wraps { white-space: normal; }
+  .cmp td.wraps span { display: inline-block; }
+  /* phones: two player columns must fit 390px, so names stack over their character and cells tighten */
+  @media (max-width: 700px) {
+    .cmp { table-layout: fixed; width: 100%; }
+    .cmp th, .cmp td { min-width: 0; padding: 6px 8px; font-size: .88rem; }
+    .cmp thead th .muted { display: block; }
+    .cmp th[scope=row] { width: 42%; }
+  }
+  .games td { vertical-align: top; }
 </style>
