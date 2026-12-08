@@ -219,18 +219,17 @@ def lethals(pid, sets, limit=30):
     q, p = _in("k", keys)
     try:
         ls = rows(f"""select set_key, replay_id, round, round_timer, attacker_id, victim_id, starter, hit_kind, victim_hp, drive_before, super_before,
-                             position, converted, damage, route_taken, lethal_route, lethal_route_damage, confidence
+                             position, converted, damage, route_taken, lethal_route, lethal_route_damage, confidence, miss_kind
                       from lethal_chances where set_key in {q} and (attacker_id=:pid or victim_id=:pid)""", pid=pid, **p)
     except Exception:
         return {"note": "this snapshot has no lethal_chances"}
     mine = [x for x in ls if x["attacker_id"] == pid]; theirs = [x for x in ls if x["victim_id"] == pid]
     missed = sorted([x for x in mine if not x["converted"]], key=lambda x: (x["set_key"], x["replay_id"], x["round"], -(x["round_timer"] or 0)), reverse=True)
-    cat = Counter("from a counter hit" if x["hit_kind"] in ("counter hit", "punish counter") else "with super available" if (x["super_before"] or 0) >= 3 else "other"
-                  for x in mine if not x["converted"])
+    cat = Counter(x.get("miss_kind") or "other" for x in mine if not x["converted"])   # missed confirm / wrong route (2026-12-08)
     return {"sets": len(keys), "converted": sum(1 for x in mine if x["converted"]), "chances": len(mine),
             "opponents_converted": sum(1 for x in theirs if x["converted"]), "opponents_chances": len(theirs),
             "missed_by_kind": dict(cat), "missed": [{k: x[k] for k in ("set_key", "replay_id", "round", "round_timer", "starter", "hit_kind", "victim_hp", "drive_before",
-                                                                       "super_before", "position", "damage", "route_taken", "lethal_route", "lethal_route_damage", "confidence")}
+                                                                       "super_before", "position", "damage", "route_taken", "lethal_route", "lethal_route_damage", "confidence", "miss_kind")}
                                                     for x in missed[:limit]]}
 
 

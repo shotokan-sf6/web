@@ -15,7 +15,7 @@ GLOSSARY = {
 - **Drive Rush classes:** raw drive rush (from neutral, 1 bar; Drive Parry > Drive Rush is raw even inside a blockstring); pressure drive rush cancel (from a blocked normal, 3 bars); combo drive rush cancel (inside a combo, 3 bars). Raw Drive Rush is fairly low risk; it's a leak only when it keeps getting checked and the player doesn't adjust.
 - **Throw vs throw tech:** a throw is offensive (trying to throw); a throw tech is defensive (pressing throw to break one, on wake-up or after blocking).
 - **Burnout:** Drive empty. A burnout spent on a combo that kills isn't counted.
-- **Lethal chance:** a combo where a route the character has landed (the combo library) would have killed with the Drive, super, position and range at the first hit. Converted = the round ended.
+- **Lethal chance:** a combo where a route the character has landed (the combo library) would have killed with the Drive, super, position and range at the first hit. Converted = the round ended. A miss is either a **missed confirm** (one button that hit with nothing after it; a lone light or 2MK never counts, since it can't be confirmed) or a **wrong route** (the player combo'd, but another route would have killed). Since 8 Dec 2026 super-ending routes are offered too.
 - **Whiff-punish chance:** a whiffed ground normal or throw with a recovery window of 15+ frames while the punisher was free and in reach (reach is approximate). Shorter windows aren't counted: lights can't be whiff-punished on reaction.
 - **Block-punish window:** a blocked move at -5 or worse, by range (close / mid; far isn't a block punish).
 - **Anti-air rate:** jump-ins anti-aired / jump-ins the defender was free for (not in blockstun, a move, hitstun or knockdown).

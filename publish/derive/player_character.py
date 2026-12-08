@@ -67,25 +67,32 @@ def per_game_for(con, pid, sets, character=None, has_gs=True):
 
 
 def lethal_counts(con, pid=None, keys=None, character=None):
-    """{(player_id, character): [lethal chances, converted]} from lethal_chances (combos where a library route would have
-    killed, or that killed; 2026-11-30), by the attacker's character in that game. Empty when the table is missing."""
+    """{(player_id, character): [lethal chances, converted, missed confirms, wrong routes]} from lethal_chances (combos where a
+    library route would have killed, or that killed; 2026-11-30; miss kinds 2026-12-08: a missed confirm is a lone button other
+    than a light or 2MK, a wrong route is a combo that took another route), by the attacker's character in that game. Empty
+    when the table is missing."""
     if not _has(con, "lethal_chances"): return {}
-    sql = """select l.attacker_id, h.attacker_char, count(*), sum(l.converted) from lethal_chances l join hits h using (hit_id)
-             where 1=1"""
+    mk = "miss_kind" in [r[1] for r in con.execute("pragma table_info(lethal_chances)")]
+    sql = f"""select l.attacker_id, h.attacker_char, count(*), sum(l.converted),
+             {"sum(l.miss_kind='missed confirm'), sum(l.miss_kind='wrong route')" if mk else "0, 0"}
+             from lethal_chances l join hits h using (hit_id) where 1=1"""
     args = []
     if pid is not None: sql += " and l.attacker_id=?"; args.append(pid)
     if keys is not None: sql += f" and l.set_key in ({','.join('?' * len(keys))})"; args += list(keys)
     if character: sql += " and h.attacker_char=?"; args.append(character)
-    out = collections.defaultdict(lambda: [0, 0])
-    for a, ch, n, c in con.execute(sql + " group by 1, 2", args):
-        out[(a, ch)][0] += n; out[(a, ch)][1] += c or 0
+    out = collections.defaultdict(lambda: [0, 0, 0, 0])
+    for a, ch, n, c, mc, wr in con.execute(sql + " group by 1, 2", args):
+        v = out[(a, ch)]; v[0] += n; v[1] += c or 0; v[2] += mc or 0; v[3] += wr or 0
     return out
 
 
 def lethal_fields(counts):
-    """lethal_pct / lethal_chances / lethals_converted for a [chances, converted] pair (summed over keys)."""
+    """lethal_pct / lethal_chances / lethals_converted / lethal_missed_confirm / lethal_wrong_route, summed over keys."""
+    counts = list(counts)
     n = sum(v[0] for v in counts); c = sum(v[1] for v in counts)
-    return dict(lethal_pct=round(100 * c / n) if n else None, lethal_chances=int(n), lethals_converted=int(c))
+    mc = sum(v[2] for v in counts if len(v) > 2); wr = sum(v[3] for v in counts if len(v) > 3)
+    return dict(lethal_pct=round(100 * c / n) if n else None, lethal_chances=int(n), lethals_converted=int(c),
+                lethal_missed_confirm=int(mc), lethal_wrong_route=int(wr))
 
 
 def recent_windows(sets, today):

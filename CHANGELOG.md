@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-08 (missed confirms vs wrong routes)
+- Lethal chances split misses into **missed confirm** (one button, not a light or 2MK, with nothing after it) and **wrong route** (a combo that went another way): the set Offense page's lethal bar and missed-lethals table (new Kind column), the player page's lethal tile, the `lethals` MCP tool (`missed_by_kind`), glossary, About and methods notes. Super-ending routes now count (tools 2026-12-08).
+
 ## 2026-12-08 (archetypes v2)
 - Player archetypes (tools `player_archetype.py` v2): 10+ sets on a character (was 5+); every behaviour is measured against the character's and the MR band's average; Rushdown/Observer and Counter-puncher/Wall are the two ends of one axis each; Grappler only for characters with a command grab, new **Throw-heavy** for the rest; the label is the winner across 100 resamples of the player's sets, with a close second shown as "A / B" (player tile, Archetype Stats "Who is which").
 - Set styles v2 (tools `quick_review_reads.py` / `archetype_calibrate.py`): built from choices, not results. Fundamentalist now means few whiffs per press and a high anti-air rate with middling aggression (it used counter hits, which mostly recorded who won); Defensive is checked first.

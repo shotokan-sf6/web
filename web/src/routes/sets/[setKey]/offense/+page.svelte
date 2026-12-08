@@ -51,6 +51,8 @@
   };
   const n0 = (v: number | null) => Math.max(0, v ?? 0);
   // [done, not done] out of a number of chances, for a stacked bar
+  // converted / missed confirm / wrong route (lethal_check.py miss kinds, 2026-12-08); older snapshots: all misses as wrong route
+  const lethalSplit = (c: any, p: any) => { const n = n0(c(st(p, 'lethal_chances'))), k = n0(c(st(p, 'lethals_converted'))), mc = n0(c(st(p, 'lethal_missed_confirm'))); return [k, mc, Math.max(0, n - k - mc)]; };
   const split2 = (c: any, p: any, done: string, of: string) => { const n = n0(c(st(p, of))), k = n0(c(st(p, done))); return [k, Math.max(0, n - k)]; };
   const optValues = (p: any, pre: string) => {
     const n = st(p, `${pre}_n`) ?? 0, xs = OPT.map((k) => st(p, `${pre}_${k}`) ?? 0);
@@ -86,9 +88,9 @@
       ]} />
       <h3 style="margin-top:16px">Lethal chances</h3>
       <div class="card">
-        <StackBar parts={['Converted', 'Missed']} colors={['var(--sb-1)', 'var(--chip-strong)']} fmt={f1}
-                  rows={[a, b].map((p: any) => ({ name: `${p.name}${rate(p, 'lethals_converted', 'lethal_chances') != null ? ` · ${pct0(rate(p, 'lethals_converted', 'lethal_chances')!)}` : ''}`, values: split2(c, p, 'lethals_converted', 'lethal_chances') }))} />
-        <p class="muted small" style="margin-bottom:0">A lethal chance is a combo where a route this character has landed would have killed, with the Drive, super, position and range at the first hit.</p>
+        <StackBar parts={['Converted', 'Missed confirm', 'Wrong route']} fmt={f1}
+                  rows={[a, b].map((p: any) => ({ name: `${p.name}${rate(p, 'lethals_converted', 'lethal_chances') != null ? ` · ${pct0(rate(p, 'lethals_converted', 'lethal_chances')!)}` : ''}`, values: lethalSplit(c, p) }))} />
+        <p class="muted small" style="margin-bottom:0">A lethal chance is a combo where a route this character has landed would have killed, with the Drive, super, position and range at the first hit. A missed confirm is one button that hit with nothing after it (a lone light or 2MK doesn't count: those can't be confirmed); a wrong route is a combo that took a route that didn't kill.</p>
       </div>
     </div>
     <div>
@@ -139,7 +141,7 @@
   {:else if !missedLethals(d).length}<p class="muted">Every lethal chance was converted ({lethals(d).length} of {lethals(d).length}).</p>
   {:else}
     <div class="wrap card" style="padding:0"><table class="small">
-      <thead><tr><th>When</th><th>Player</th><th class="n">Opp. life</th><th class="n">Drive / super</th><th>Route taken</th><th>Route that would have killed</th><th>Confidence</th></tr></thead>
+      <thead><tr><th>When</th><th>Player</th><th class="n">Opp. life</th><th class="n">Drive / super</th><th>Kind</th><th>Route taken</th><th>Route that would have killed</th><th>Confidence</th></tr></thead>
       <tbody>
       {#each missedLethals(d) as x}
         <tr>
@@ -147,6 +149,7 @@
           <td>{playerName(d, x.attacker_id)}</td>
           <td class="n">{int(x.victim_hp)}</td>
           <td class="n">{x.drive_before?.toFixed(1)} / {Math.floor(x.super_before ?? 0)}</td>
+          <td class="nowrap">{x.miss_kind ?? '—'}</td>
           <td>{x.route_taken} <span class="muted">({int(x.damage)}, {x.hit_kind}, {x.position}{x.route_taken_oki != null ? `; left ${adv(x.route_taken_oki)}` : ''})</span></td>
           <td>{x.lethal_route} <span class="muted">({int(x.lethal_route_damage)} typical{x.lethal_route_oki != null ? `; leaves ${adv(x.lethal_route_oki)} when it doesn't kill` : ''})</span></td>
           <td>{x.confidence}</td>
@@ -154,7 +157,7 @@
       {/each}
       </tbody>
     </table></div>
-    <p class="muted small">A lethal chance is a combo where a route this character has landed (same starter, position and range, within the Drive and super the player had) typically does at least the opponent's remaining life. The route shown is the cheapest one that kills. "Left" is the frame advantage the route taken left (both players free again, after any knockdown); "leaves" is what the lethal route usually leaves on the combos where it didn't kill. "Likely" means that route hasn't killed in the database yet, or its damage comes from one combo.</p>
+    <p class="muted small">A lethal chance is a combo where a route this character has landed (same starter, position and range, within the Drive and super the player had) typically does at least the opponent's remaining life. The route shown is the cheapest one that kills. Kind: a missed confirm is one button (not a light or 2MK) that hit with nothing after it; a wrong route is a combo that went another way. "Left" is the frame advantage the route taken left (both players free again, after any knockdown); "leaves" is what the lethal route usually leaves on the combos where it didn't kill. "Likely" means that route hasn't killed in the database yet, or its damage comes from one combo.</p>
   {/if}
 
   <div class="grid pair">

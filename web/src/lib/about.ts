@@ -84,7 +84,7 @@ export const ABOUT: AboutItem[] = [
  {
   "section": "Top player habits",
   "title": "Finish the round when you can",
-  "body": "A lethal chance is a combo where a route your character has landed in the database (same starter, position and range, within the Drive and super you had) would have killed. From 1800 MR up players convert 87% of them; below 1800, 79-80%. The dropped ones are mostly counter hits left unconfirmed, and nearly half needed no meter at all: when the opponent is low, any confirm wins the round (obs-0048)."
+  "body": "A lethal chance is a combo where a route your character has landed in the database (same starter, position and range, within the Drive and super you had) would have killed. From 1800 MR up players convert 87% of them; below 1800, 79-80%. The dropped ones are mostly counter hits left unconfirmed, and nearly half needed no meter at all: when the opponent is low, any confirm wins the round (obs-0048). Since 8 December 2026 a miss is split into a missed confirm (one button that hit, not a light or 2MK, with nothing after it) and a wrong route (a combo that went another way), and routes that end in a super count."
  },
  {
   "section": "Top player habits",
