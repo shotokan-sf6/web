@@ -7,7 +7,7 @@
 
 Nothing here holds credentials: uploads use your SSH key/agent.
 """
-import argparse, datetime, json, os, shutil, sqlite3, subprocess, sys
+import argparse, gzip, datetime, json, os, shutil, sqlite3, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -214,31 +214,55 @@ def install_local(snap, data_dir, keep=5):
     return cur
 
 
-def upload(snap, target):
+def compress(snap):
+    """gzip the snapshot for upload (SQLite files shrink a lot); swap_snapshot.sh unpacks .db.gz on the server."""
+    gz = snap + ".gz"
+    with open(snap, "rb") as src, gzip.open(gz, "wb", compresslevel=6) as dst:
+        shutil.copyfileobj(src, dst, 1 << 20)
+    return gz
+
+
+def upload(snap, target, compressed=False):
     host, path = target.split(":", 1)
-    subprocess.run(["scp", snap, f"{host}:{path.rstrip('/')}/incoming/"], check=True)
-    subprocess.run(["ssh", host, f"sudo -u shotokan /srv/shotokan/deploy/swap_snapshot.sh {path.rstrip('/')}/incoming/{os.path.basename(snap)}"], check=True)
+    send = compress(snap) if compressed else snap
+    if compressed:
+        print(f"compressed {os.path.getsize(snap) / 1e6:.0f} MB -> {os.path.getsize(send) / 1e6:.0f} MB")
+    try:
+        subprocess.run(["scp", send, f"{host}:{path.rstrip('/')}/incoming/"], check=True)
+        subprocess.run(["ssh", host, f"sudo -u shotokan /srv/shotokan/deploy/swap_snapshot.sh {path.rstrip('/')}/incoming/{os.path.basename(send)}"], check=True)
+    finally:
+        if send != snap and os.path.exists(send):
+            os.remove(send)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--source", required=True)
+    ap.add_argument("--source", help="sf6.db to build from (not needed with --upload)")
     ap.add_argument("--out", help="data folder to install into (creates snapshots/ and current.db)")
     ap.add_argument("--target", help="user@host:/srv/shotokan/data to upload to")
     ap.add_argument("--config", help="JSON: {merge: {local: canonical}, rename: {cfn_id: name}, observations_dir, reports_dir, frame_data_dir, combo_library_dir, anonymize}")
     ap.add_argument("--anonymize", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--upload", metavar="SNAPSHOT", help="upload (and/or install) a snapshot already built by a dry run, instead of building again")
+    ap.add_argument("--no-compress", action="store_true", help="upload the .db uncompressed even if the config sets compress_upload")
     a = ap.parse_args(argv)
+    if not a.source and not a.upload:
+        ap.error("--source is required unless --upload is given")
     cfg = json.load(open(a.config)) if a.config else {}
     if a.anonymize: cfg["anonymize"] = True
     for k in ("observations_dir", "reports_dir", "frame_data_dir", "combo_library_dir"):   # relative to the config file (absolute paths pass through)
         if cfg.get(k) and a.config:
             cfg[k] = os.path.join(os.path.dirname(os.path.abspath(a.config)), cfg[k])
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    work = os.path.join(HERE, "out"); os.makedirs(work, exist_ok=True)
-    snap = os.path.join(work, f"shotokan_web-{stamp}.db")
-    counts = build(a.source, snap, cfg)
-    print("built", snap, counts)
+    if a.upload:                                     # reuse a dry run's snapshot: validate it again (seconds), skip the build
+        snap = a.upload
+        if not os.path.exists(snap):
+            print("no such snapshot:", snap); return 1
+    else:
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        work = os.path.join(HERE, "out"); os.makedirs(work, exist_ok=True)
+        snap = os.path.join(work, f"shotokan_web-{stamp}.db")
+        counts = build(a.source, snap, cfg)
+        print("built", snap, counts)
     errs = validate(snap)
     if errs:
         print("VALIDATION FAILED:\n  " + "\n  ".join(errs)); return 1
@@ -246,7 +270,7 @@ def main(argv=None):
     if a.dry_run:
         return 0
     if a.target:
-        upload(snap, a.target); print("uploaded and swapped on", a.target)
+        upload(snap, a.target, compressed=bool(cfg.get("compress_upload")) and not a.no_compress); print("uploaded and swapped on", a.target)
     if a.out:
         print("installed", install_local(snap, a.out))
     return 0

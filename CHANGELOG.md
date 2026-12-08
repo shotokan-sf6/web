@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-07 (faster publish)
+- `publish.py --upload <snapshot>` uploads a snapshot a dry run already built (re-validated first) instead of building it again; `--source` is only needed when building.
+- Compressed uploads: with `"compress_upload": true` in publish.json the snapshot is gzipped before `scp` (217 MB -> 36 MB in about 3 s) and `deploy/swap_snapshot.sh` unpacks `.db.gz` uploads before its checks. `--no-compress` overrides the config. Install the new `swap_snapshot.sh` on the server before turning it on.
+
 ## 2026-12-07 (display_name badge)
 - The `display_name` flag (the name a player is known by, e.g. Punk, Dogura) has its own badge: a name tag with "aka <name>" (hover: "Also known as <name>"), instead of the generic "★ display_name". It no longer appears in the Players page's Flag filter.
 

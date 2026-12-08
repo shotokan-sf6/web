@@ -1,8 +1,11 @@
 #!/bin/sh
-# Install an uploaded snapshot atomically:  swap_snapshot.sh /srv/shotokan/data/incoming/shotokan_web-YYYYMMDD-HHMMSS.db
+# Install an uploaded snapshot atomically:  swap_snapshot.sh /srv/shotokan/data/incoming/shotokan_web-YYYYMMDD-HHMMSS.db[.gz]
 set -eu
 SNAP="$1"; DATA="${SHOTOKAN_DATA:-/srv/shotokan/data}"; KEEP="${SHOTOKAN_KEEP:-5}"; MAJOR="1"; MIN_MINOR="1"
 [ -f "$SNAP" ] || { echo "no such file: $SNAP"; exit 1; }
+case "$SNAP" in                       # compressed upload (publish.py with compress_upload): unpack next to it first
+  *.db.gz) OUT="${SNAP%.gz}"; gzip -dc "$SNAP" > "$OUT.part" && mv "$OUT.part" "$OUT" && rm -f "$SNAP"; SNAP="$OUT" ;;
+esac
 python3 - "$SNAP" "$MAJOR" "$MIN_MINOR" <<'PY'
 import sqlite3, sys
 con = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
