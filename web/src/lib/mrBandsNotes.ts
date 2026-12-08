@@ -43,7 +43,7 @@ export const NOTES: Note[] = [
   },
   {
     topic: 'Archetypes',
-    title: 'Fundamentalist wins in every band; Balanced pays off at 2000+',
-    body: 'Set styles in ranked: Fundamentalist wins 63-80% of its sets in every band and becomes the most common read from 1800 up (30% at 1800-1999, 33% at 2000+, winning 80% there). Aggressive is the most common read from 1400 to 1699 (33-35%) and wins 39-49% there, 56-62% from 1800 up. Balanced wins 30-46% of its sets below 2000 and 57% at 2000+. Defensive wins the fewest in every band (0-19% below 2000, 32% at 2000+).'
+    title: 'Every set style wins more at 2000+; waiting only pays at the top',
+    body: 'Set styles in ranked (v2 from 8 Dec 2026, built from choices, not results): Fundamentalist wins 61-75% of its sets in every band. Aggressive is the most common read below 1800 (33-38%) and wins 40-43% there, 55% at 1800-1999 and 64% at 2000+. Defensive wins 23-37% below 2000 and 56% at 2000+, where it is the most common read (32%). Balanced wins 38-45% below 2000 and 57% at 2000+.'
   },
 ];

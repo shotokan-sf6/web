@@ -1,4 +1,4 @@
-"""Archetypes: player archetypes (pooled per player + character, 5+ sets, 2026-12-03) and how the four set styles
+"""Archetypes: player archetypes (pooled per player + character, 10+ sets, v2 2026-12-08) and how the four set styles
 (Aggressive, Balanced, Defensive, Fundamentalist; set styles keep the name Fundamentalist, Sean 2026-12-03, while the
 player archetype is Footsies Enjoyer; hand-written reads labelled Footsies Enjoyer count as Fundamentalist) are spread, how they do,
 and how they do against each other (docs/pages/archetype-predictions.md). The unit is a player-set with a read.
@@ -13,7 +13,7 @@ from .mr_bands import context_ok
 MAIN = ["Aggressive", "Balanced", "Defensive", "Fundamentalist"]
 OLD = {"Footsies Enjoyer": "Fundamentalist"}   # hand-written reads and snapshots from 2026-12-03 used the player-archetype name
 # player archetypes in display order (tools/player_archetype.py)
-PLAYER_ARCH = ["Rushdown", "Footsies Enjoyer", "Space controller", "Counter-puncher", "Observer", "Wall", "Maniac", "Zoner", "Grappler", "Balanced"]
+PLAYER_ARCH = ["Rushdown", "Observer", "Counter-puncher", "Wall", "Maniac", "Footsies Enjoyer", "Space controller", "Zoner", "Grappler", "Throw-heavy", "Balanced"]
 # hand-written (Full review) leans use free words; map the common ones onto the generated tags so they count together
 _SYN = {"throws": "throw-heavy", "throw loop": "throw-heavy", "throws and shimmies": "throw-heavy", "anti-airs": "anti-airs a lot",
         "raw drive rush": "Drive Rush pressure", "drive rush": "Drive Rush pressure", "counter-pokes": "counter-pokes and punishes"}
@@ -33,7 +33,7 @@ def _arch(a):
 
 
 def player_archetypes():
-    """Player archetypes (5+ sets on one character): per archetype the players, their sets and record. Empty before snapshot 1.6."""
+    """Player archetypes (10+ sets on one character): per archetype the players, their sets and record. Empty before snapshot 1.6."""
     try:
         r = rows("""select pa.player_id, p.name, pa.character, pa.archetype, pa.computed, pa.secondary, pa.sets, pa.sets_won, pa.sets_decided,
                            pa.evidence, pa.override_reason from player_archetype pa join players p using (player_id) order by pa.sets desc""")

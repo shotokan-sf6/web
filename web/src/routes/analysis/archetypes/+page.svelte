@@ -27,10 +27,10 @@
 
 <h1 id="top">Archetype Stats</h1>
 <TocLayout items={TOC}>
-<p class="muted">Two kinds of label. A <b>player archetype</b> describes a player on one character, from all their sets on it (5 or more). A <b>set style</b> describes how someone played one set, and it moves from set to set. What each looks like, how to play against it, and how each does.</p>
+<p class="muted">Two kinds of label. A <b>player archetype</b> describes a player on one character, from all their sets on it (10 or more). A <b>set style</b> describes how someone played one set, and it moves from set to set. What each looks like, how to play against it, and how each does.</p>
 
 <h2 id="players">Player archetypes</h2>
-<p class="muted small">As of {PLAYER_ARCH_AS_OF}. Each behaviour is compared with that character's own average, so a Cammy isn't Rushdown just for being Cammy (fireball volume is the one exception, since zoning is partly the kit). The archetype whose signature fits best wins; if none stands out the player is Balanced, and a close second shows as "with" a second archetype. Pooled over 5+ sets, a player's archetype held in 78-97% of split-half checks, against about half for a single set's style. A Full review can overrule the numbers (Reviewer's call).</p>
+<p class="muted small">As of {PLAYER_ARCH_AS_OF}. Each behaviour is compared with that character's own average and with players in the same MR band (below 1600, 1600-1799, 1800-1999, 2000+), so a Cammy isn't Rushdown just for being Cammy and a low-MR player isn't a Maniac for doing what most players at that level do (fireball volume is the one exception, since zoning is partly the kit). The archetype whose signature fits best wins; if none stands out the player is Balanced. Players often sit between two styles, so each label is checked across 100 resamples of the player's sets: "A / B" means B won at least a fifth of them. A Full review can overrule the numbers (Reviewer's call).</p>
 <div class="grid">{#each PLAYER_ARCH_NOTES as n}
   <div class="card"><h3>{n.archetype}</h3><p>{n.looks}</p><p class="small"><b>Playing against it:</b> {n.beat}</p></div>
 {/each}</div>
@@ -43,9 +43,9 @@
     <thead><tr><th>Archetype</th><th class="n">Players</th><th class="n">Sets</th><th class="n">Sets won</th><th>Players (character, sets)</th></tr></thead>
     <tbody>{#each pa as a}
       <tr><td>{a.archetype}</td><td class="n">{a.pools}</td><td class="n">{a.sets}</td><td class="n">{a.win_pct == null ? '—' : `${a.win_pct}% (${a.won} of ${a.decided})`}</td>
-        <td class="small">{#each a.players as p, i}{i ? ', ' : ''}<a href={`/players/${p.player_id}`}>{p.name}</a> ({p.character}, {p.sets}){#if p.override_reason}<span class="muted" title={`Reviewer's call: ${p.override_reason} (computed ${p.computed})`}> *</span>{/if}{/each}{#if !a.players.length}<span class="muted">none yet</span>{/if}</td></tr>
+        <td class="small">{#each a.players as p, i}{i ? ', ' : ''}<a href={`/players/${p.player_id}`}>{p.name}</a> {p.secondary ? ` / ${p.secondary}` : ''} ({p.character}, {p.sets}){#if p.override_reason}<span class="muted" title={`Reviewer's call: ${p.override_reason} (computed ${p.computed})`}> *</span>{/if}{/each}{#if !a.players.length}<span class="muted">none yet</span>{/if}</td></tr>
     {/each}</tbody></table></div>
-  <p class="muted small">Players with 5+ sets on a character, every set type. * = reviewer's call (hover for the computed archetype). Win rates lean on who happens to have many sets; read them as hints.</p>
+  <p class="muted small">Players with 10+ sets on a character, every set type; a player shown as "A / B" is listed under A. * = reviewer's call (hover for the computed archetype). Win rates lean on who happens to have many sets; read them as hints.</p>
   {/if}
 {:catch e}<Loading error={e} />{/await}
 

@@ -23,7 +23,7 @@ SOURCE = {
     "player_flags": None,      # notable / pro players (tools: shared_core_db.py flag); optional
     "lethal_chances": None,    # combos where a library route would have killed (tools: lethal_check.py); optional
     "character_combos": None,  # per-character combo sheets: efficient, side-switch and lethal routes (tools: character_combos.py); optional
-    "player_archetypes": None, "player_archetype_override": None,   # player archetypes, 5+ sets per character (tools: player_archetype.py); optional
+    "player_archetypes": None, "player_archetype_override": None,   # player archetypes, 10+ sets per character (tools: player_archetype.py); optional
     # 2026-12-03, for the MCP server (docs/mcp.md); all optional. combo_routes and press_outcomes are summarised by
     # derive/extras.py and the raw rows dropped (they are the two big ones); the rest ship as they are.
     "jump_ins": None, "whiff_windows": None, "punish_windows": None, "corner_time": None,

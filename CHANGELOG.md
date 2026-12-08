@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-08 (archetypes v2)
+- Player archetypes (tools `player_archetype.py` v2): 10+ sets on a character (was 5+); every behaviour is measured against the character's and the MR band's average; Rushdown/Observer and Counter-puncher/Wall are the two ends of one axis each; Grappler only for characters with a command grab, new **Throw-heavy** for the rest; the label is the winner across 100 resamples of the player's sets, with a close second shown as "A / B" (player tile, Archetype Stats "Who is which").
+- Set styles v2 (tools `quick_review_reads.py` / `archetype_calibrate.py`): built from choices, not results. Fundamentalist now means few whiffs per press and a high anti-air rate with middling aggression (it used counter hits, which mostly recorded who won); Defensive is checked first.
+- Archetype Stats notes, the Stats by MR set-style note, About, the MCP glossary and server text, and docs (analysis-methods, data-model) rewritten for v2.
+
 ## 2026-12-08 (charts: damage taken, spectra radar, set-page comparisons)
 - Damage taken by situation (player Summary and the set Neutral tab): the donut names every situation at 5%+ (up to the 8 categorical slots) and folds the rest into a grey Other; a bar per situation shows its share, damage per game and total, with "Show all" for every situation.
 - Publish: `taken_share` is now every lens as `[lens, pct, damage]`, and the share comes from the summed `taken_dmg` (it was the mean of per-set shares, which let one small set inflate a lens next to its raw damage). Needs a new snapshot.

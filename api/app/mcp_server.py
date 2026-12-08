@@ -17,9 +17,9 @@ log = logging.getLogger("shotokan.mcp")
 
 INSTRUCTIONS = """SHOTOKAN: reviewed Street Fighter 6 sets (replay captures analysed frame by frame) and what they say about players.
 Start with search_players (a name or CFN ID) to get a player_id, then get_player / get_player_sets / get_set.
-Terms: a set is a match between two players (ranked FT2 or a custom-room block); a player archetype is pooled over 5+ sets on one
-character (Rushdown, Footsies Enjoyer, Space controller, Counter-puncher, Observer, Wall, Maniac, Zoner, Grappler, Balanced); a set
-style is how someone played one set (Aggressive, Balanced, Defensive, Fundamentalist). Spectra are 1-5 scores between two opposite
+Terms: a set is a match between two players (ranked FT2 or a custom-room block); a player archetype is pooled over 10+ sets on one
+character (Rushdown, Observer, Counter-puncher, Wall, Maniac, Footsies Enjoyer, Space controller, Zoner, Grappler, Throw-heavy, Balanced;
+"A / B" when the player sits between two); a set style is how someone played one set (Aggressive, Balanced, Defensive, Fundamentalist). Spectra are 1-5 scores between two opposite
 ends. Timestamps are written G1 R2 @77 (game, round, round timer). The data is about real players; it is shared with you by invitation,
 so don't republish it."""
 
@@ -144,7 +144,7 @@ def get_character(slug: str) -> dict:
 
 @mcp.tool(annotations=RO)
 def archetypes(band: str | None = None, ranked_only: bool = True) -> dict:
-    """Player archetypes (who is which, 5+ sets per character) and set styles: share, win rates, head to head, spectra by style."""
+    """Player archetypes (who is which, 10+ sets per character) and set styles: share, win rates, head to head, spectra by style."""
     return _call("archetypes", RA.archetypes, band=band, context="ranked" if ranked_only else "all")
 
 

@@ -77,24 +77,25 @@ A style label names a pair of spectra when both lean clearly one way: a score of
 - **Profile scores:** a player's profile shows the average of their set scores, rounded; set-only spectra (Composure, Adaptability, Variety) are left out.
 - **Reviewer's call:** a Full review can overrule a computed score when the video shows the number is wrong; the site shows the computed score in the tooltip.
 - **Recalibration:** the cut points and character averages are recalculated as the database grows (tools spectra_calibrate.py), so a score can move a little without the player changing.
-- **Player archetype:** from 5+ sets on one character: each behaviour standardised against the character's average and matched to each archetype's signature; the best match wins at 0.45+, otherwise Balanced.
-- **Set style:** cut points from the pool's percentiles of pressing on defense, Drive Rush pressure, jumps above the character's average and counter hits.
+- **Player archetype:** from 10+ sets on one character: each behaviour standardised against the character's average and the MR band's, matched to each archetype's signature (the best match wins at 0.45+, otherwise Balanced); the label is the winner across 100 resamples of the player's sets, with a close second shown as "A / B".
+- **Set style:** cut points from the pool's percentiles of pressing on defense, Drive Rush pressure and jumps above the character's average (aggression), and whiffs per press and anti-air rate (fundamentals).
 - **Prediction grades:** right winner and score, right winner only, or wrong winner; sets left unfinished (e.g. 1-1) get no grade, and predictions written after the result was seen are left out of accuracy.""",
 
     "archetypes": """# Player archetypes and set styles
-A **player archetype** describes a player on one character, from 5+ sets on it. Each behaviour is measured against that character's own average (fireball volume is the exception), then scored against each archetype's signature; if none stands out, Balanced. A close second shows as "with ...". A Full review can overrule it (reviewer's call).
-- **Rushdown:** presses and Drive Rushes more than the character's average; rarely parries on defense.
-- **Footsies Enjoyer:** anti-airs, whiff-punishes and perfect-parries more; whiffs little.
-- **Space controller:** Drive Reversals, throws, takes ground; presses less on defense.
-- **Counter-puncher:** presses on defense at reversal timing; lands punish counters and counter hits.
-- **Observer:** few buttons, little Drive Rush, parries on defense: lets the opponent act first (the observant player in the Economy of Buttons).
-- **Wall:** perfect parries and throw techs well above the character; almost never presses on defense.
-- **Maniac:** big risks: wake-up reversals, Drive Impacts and OD gambles, pressing when minus, jumps and other neutral skips.
-- **Zoner:** lots of fireballs, fewer Drive Rushes, anti-airs; less aggressive than a Space controller.
-- **Grappler:** throws and command grabs far above the character's average.
-- **Balanced:** nothing stands out against the character's average.
+A **player archetype** describes a player on one character, from 10+ sets on it (v2, 8 Dec 2026). Each behaviour is measured against that character's own average and against players in the same MR band (below 1600, 1600-1799, 1800-1999, 2000+), so a low-MR player isn't a Maniac just for doing what most players at that level do; fireball volume is the exception. Each archetype is scored on its own signature; the label is the one that wins most of 100 resamples of the player's sets, and "A / B" means the player sits between two (B wins at least a fifth of the resamples). If none stands out, Balanced. A Full review can overrule it (reviewer's call).
+- **Rushdown:** presses more buttons and Drive Rushes more (raw, pressure and combo cancels). The opposite end of Observer.
+- **Observer:** presses few buttons and Drive Rushes little: lets the opponent act first (the observant player in the Economy of Buttons).
+- **Counter-puncher:** presses on defense, often at reversal timing, and lands counter hits and punish counters. The opposite end of Wall.
+- **Wall:** holds block and parries instead of pressing on defense.
+- **Maniac:** big risks: wake-up reversals, Drive Impacts and OD gambles, jumps and other neutral skips.
+- **Footsies Enjoyer:** whiffs little, anti-airs and whiff-punishes more.
+- **Space controller:** holds more of the screen (pushes the opponent toward the corner) and Drive Reversals out of pressure.
+- **Zoner:** lots of fireballs and anti-airs.
+- **Grappler:** throws far above the character's average, on a character with a command grab (Zangief, Manon, Lily, Alex, E. Honda).
+- **Throw-heavy:** the same on any other character.
+- **Balanced:** nothing stands out.
 
-A **set style** describes one set, against everyone in the database: **Aggressive** (presses after blocking and on wake-up, Drive Rush pressure, jumps more than their character), **Defensive** (the opposite), **Fundamentalist** (lands counter hits and punish counters without being aggressive; not the same as the Footsies Enjoyer player archetype), **Balanced** (in between). Players with 4+ sets match their usual set style in only about half their sets.""",
+A **set style** describes one set, against everyone in the database, from choices rather than results (v2, 8 Dec 2026): **Aggressive** (presses after blocking and on wake-up, Drive Rush pressure, jumps more than their character; the pool's top 30%), **Defensive** (the bottom 30%), **Fundamentalist** (middling aggression with few whiffs per press and a high anti-air rate; not the same as the Footsies Enjoyer player archetype), **Balanced** (the rest). Until 8 Dec, Fundamentalist was built on counter hits and punish counters, which mostly record who won the set. A player's set style moves from set to set; the player archetype is the steady label.""",
 
     "situations": """# Where damage was taken (the hit's "lens", from the victim's side)
 - **Counter-hit at mid range:** pressed in neutral and got counter-hit on the button's startup.

@@ -4,7 +4,7 @@ Renamed from "Archetype matchups" on 2026-11-26; `/analysis/archetype-prediction
 
 ## Player archetypes (2026-12-03)
 - **Player archetypes** at the top: one card per archetype (what it looks like against the character's average, how to play against it). Text in `web/src/lib/archetypeNotes.ts` (`PLAYER_ARCH_NOTES`, dated).
-- **Who is which:** per archetype, the number of players (player + character pools with 5+ sets), their sets and set win rate, and every player with their character and set count (links to profiles; `*` marks a reviewer's call, the tooltip shows the computed archetype). Not affected by the set or MR filters (it always uses every set type).
+- **Who is which:** per archetype, the number of players (player + character pools with 10+ sets; 5+ before 8 Dec 2026), their sets and set win rate, and every player with their character and set count (links to profiles; `*` marks a reviewer's call, the tooltip shows the computed archetype). Not affected by the set or MR filters (it always uses every set type).
 - The four per-set reads below are now called **set styles**. The set style keeps the name **Fundamentalist** (Sean, 3 Dec 2026); **Footsies Enjoyer** is only the player archetype. Hand-written reads that say Footsies Enjoyer count as Fundamentalist.
 - How player archetypes are computed: the tools' `player_archetype.py` (see `data-model.md`, `player_archetypes`). Design and evidence: `work/proposals/archetypes-v2.md` in the coaching folder.
 

@@ -50,7 +50,7 @@ def list_all():
                        latest_band_label, archetype, last_date
                 from player_profile order by lower(name)""")
     pa = player_archetypes()
-    for p in r:   # archetype = the set style seen most often; player_archetype = the pooled one on their main character (5+ sets)
+    for p in r:   # archetype = the set style seen most often; player_archetype = the pooled one on their main character (10+ sets)
         a = pa.get(p["player_id"])
         p["player_archetype"] = a[0]["archetype"] if a else None
         p["player_archetype_char"] = a[0]["character"] if a else None
