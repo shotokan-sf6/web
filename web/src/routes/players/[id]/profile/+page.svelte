@@ -8,6 +8,7 @@
   import Loading from '$lib/components/Loading.svelte';
   import PlayerHeader from '$lib/components/PlayerHeader.svelte';
   import SpectrumBar from '$lib/components/SpectrumBar.svelte';
+  import Radar from '$lib/components/Radar.svelte';
   import StyleLabels from '$lib/components/StyleLabels.svelte';
 
   let id = $derived($page.params.id);
@@ -65,6 +66,11 @@
 
     <div class="col card">
       <h3>Spectra{pc ? ` on ${pc.character}` : ''}</h3>
+      {#each [(pc ? pc.spectra : p.spectra) ?? []] as sp}
+        {#if sp.filter((x: any) => x.score != null).length >= 3}
+          <Radar axes={sp.map((x: any) => x.axis)} series={[{ name: p.name, values: sp.map((x: any) => x.score ?? null) }]} />
+        {/if}
+      {/each}
       <StyleLabels spectra={pc ? pc.spectra : p.spectra} />
       {#each (pc ? pc.spectra : p.spectra) as s}<SpectrumBar {s} />{/each}
     </div>

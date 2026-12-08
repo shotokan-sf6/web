@@ -111,8 +111,8 @@
   <p class="muted small">Over {pg.games} games{pc && pc.stats_source === 'sets' ? ' (from whole-set stats: these sets were reviewed before per-game stats were kept)' : ''}. Opponents (all time{pc ? ', all characters' : ''}) counter-hit them {num(p.opp_did.counter_hits_taken)}×, anti-aired them {num(p.opp_did.anti_aired)}× and threw them {num(p.opp_did.thrown)}× a game.</p>
   {#if pg.taken_share?.length}
     <h3 id="damage" class="anchor" style="margin-top:16px">Damage taken by situation{pc ? ` on ${pc.character}` : ''}</h3>
-    <DamagePie slices={pg.taken_share} />
-    <p class="muted small">Share of the damage they took that the analyzer could place, averaged over the sets in this window; super damage and unclear hits are left out. Hover a slice or a row.</p>
+    <DamagePie slices={pg.taken_share} games={pg.games} />
+    <p class="muted small">Each situation's part of the damage they took that the analyzer could place, over the sets in this window: share, damage per game and total. Super damage and unclear hits are left out. Hover a slice or a row.</p>
   {/if}
 
   {:else}

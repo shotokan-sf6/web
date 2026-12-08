@@ -6,7 +6,8 @@
   import Loading from '$lib/components/Loading.svelte';
   import SetHeader from '$lib/components/SetHeader.svelte';
   import TocLayout from '$lib/components/TocLayout.svelte';
-  import Versus from '$lib/components/Versus.svelte';
+  import PairColumns from '$lib/components/PairColumns.svelte';
+  import StackBar from '$lib/components/StackBar.svelte';
   import DamagePie from '$lib/components/DamagePie.svelte';
   import Bar from '$lib/components/Bar.svelte';
   import { st, rate, pct0, int, f1, damageBy, starters, scope, per, isThrow } from '$lib/setStats';
@@ -20,15 +21,21 @@
   // seconds cornering the opponent (frames / 60); per game on All games
   const secs = (p: any) => { const f = st(p, 'cornering_frames'); return f == null ? null : f / 60; };
   const frac = (p: any, k: string) => { const t = st(p, 'active_frames'); return t ? (100 * (st(p, k) ?? 0)) / t : null; };
-  // damage taken by lens as pie slices: top 5 plus Other, as % of the hits the analyzer could place
-  const lensPie = (d: any, pid: number): [string, number][] => {
+  // damage taken by lens: every lens as [lens, % of the damage the analyzer could place, raw damage], largest first
+  const lensPie = (d: any, pid: number): [string, number, number][] => {
     const m = damageBy(d, pid, 'lens', 'taken'); delete m['unclear']; delete m['Unclear / super'];
     const xs = Object.entries(m).sort((x, y) => y[1] - x[1]), tot = xs.reduce((s, x) => s + x[1], 0);
-    if (!tot) return [];
-    const top: [string, number][] = xs.slice(0, 5).map(([k, v]) => [k, Math.round((1000 * v) / tot) / 10]);
-    const rest = Math.round((100 - top.reduce((s, x) => s + x[1], 0)) * 10) / 10;
-    return xs.length > 5 && rest > 0 ? [...top, ['Other', rest]] : top;
+    return tot ? xs.map(([k, v]) => [k, Math.round((1000 * v) / tot) / 10, v]) : [];
   };
+  const n0 = (v: number | null) => Math.max(0, v ?? 0);
+  // what happened to the jump-ins a player was free to answer (stopped includes the anti-airs)
+  const AIR = ['Anti-aired', 'Parried or landing punished', 'Hit them', 'Blocked', 'Other (empty jump, whiff)'];
+  const air = (c: any, p: any) => {
+    const free = n0(c(st(p, 'jump_ins_free'))), aa = n0(c(st(p, 'jump_ins_anti_aired'))), stop = n0(c(st(p, 'jump_ins_stopped')));
+    const hit = n0(c(st(p, 'jump_ins_hit'))), blk = n0(c(st(p, 'jump_ins_blocked')));
+    return [aa, Math.max(0, stop - aa), hit, blk, Math.max(0, free - stop - hit - blk)];
+  };
+  const PC = ['var(--sb-1)', 'var(--sb-2)'];
 </script>
 
 {#await data}<Loading />{:then r}
@@ -56,49 +63,60 @@
   <p class="muted small">Hits that started in neutral (nobody pressuring, knocked down or getting up), by the move that started them. Throws are left out here; see the Throws section of <a href={`/sets/${key}/offense#throws`}>Offense / Defense</a>.</p>
 
   <h2 id="lenses">Damage taken by lens</h2>
-  <div class="grid">{#each d.players as p}
+  <div class="stack">{#each d.players as p}
     {@const sl = lensPie(d, p.player_id)}
     <div><h3>{p.name} <span class="muted small">({p.character})</span></h3>
-      {#if sl.length}<DamagePie slices={sl} />{:else}<p class="muted small">No hits on {p.name} could be placed in this set.</p>{/if}
+      {#if sl.length}<DamagePie slices={sl} games={d.game ? 1 : d.games.length} />{:else}<p class="muted small">No hits on {p.name} could be placed in this set.</p>{/if}
     </div>
   {/each}</div>
 
   <h2 id="air">Jump-ins and anti-airs</h2>
   {#if c(st(a, 'jump_ins')) == null && c(st(b, 'jump_ins')) == null}<p class="muted">This set was reviewed before jump-ins were measured.</p>
   {:else}
-    <Versus {names} rows={[
-      { label: 'Jump-ins faced', a: c(st(a, 'jump_ins')), b: c(st(b, 'jump_ins')) },
-      { label: 'Free to anti-air', a: c(st(a, 'jump_ins_free')), b: c(st(b, 'jump_ins_free')), note: 'not in their own move, blockstun, hitstun or a knockdown' },
+    <div class="card">
+      <StackBar parts={AIR} fmt={f1} rows={[a, b].map((p: any) => ({ name: p.name, values: air(c, p) }))} />
+      <p class="muted small" style="margin-bottom:0">What happened to the jump-ins each player faced while free to answer them ({d.game ? 'in this game' : 'per game'}). Jump-ins taken while busy (in their own move, blockstun, hitstun or a knockdown) aren't counted: {a.name} {f1(n0(c(st(a, 'jump_ins_busy'))))}, {b.name} {f1(n0(c(st(b, 'jump_ins_busy'))))}.</p>
+    </div>
+    <PairColumns {names} items={[
       { label: 'Anti-aired (when free)', a: rate(a, 'jump_ins_anti_aired', 'jump_ins_free'), b: rate(b, 'jump_ins_anti_aired', 'jump_ins_free'), fmt: pct0, note: 'anti-air, air-to-air or trade' },
       { label: 'Stopped (when free)', a: rate(a, 'jump_ins_stopped', 'jump_ins_free'), b: rate(b, 'jump_ins_stopped', 'jump_ins_free'), fmt: pct0, note: 'also parried or landing punished' },
-      { label: 'Jump-ins that hit while free', a: c(st(a, 'jump_ins_hit')), b: c(st(b, 'jump_ins_hit')) },
-      { label: 'Jump-ins blocked while free', a: c(st(a, 'jump_ins_blocked')), b: c(st(b, 'jump_ins_blocked')), note: 'gives the jumper their offense' },
-      { label: '… of those, opened up', a: c(st(a, 'jump_ins_blocked_opened')), b: c(st(b, 'jump_ins_blocked_opened')), note: 'hit within 2 s' },
-      { label: 'Jump-ins taken while busy', a: c(st(a, 'jump_ins_busy')), b: c(st(b, 'jump_ins_busy')), note: 'not counted against the anti-air rate' },
-      { label: 'Anti-airs landed', a: c(st(a, 'anti_airs')), b: c(st(b, 'anti_airs')) },
+      { label: 'Jump-ins faced', a: c(st(a, 'jump_ins')), b: c(st(b, 'jump_ins')), fmt: f1 },
+      { label: 'Blocked, then opened up', a: c(st(a, 'jump_ins_blocked_opened')), b: c(st(b, 'jump_ins_blocked_opened')), fmt: f1, note: 'hit within 2 s' },
+      { label: 'Anti-airs landed', a: c(st(a, 'anti_airs')), b: c(st(b, 'anti_airs')), fmt: f1 },
     ]} />
   {/if}
 
   <h2 id="space">Space</h2>
-  <Versus {names} rows={[
-    { label: 'Time cornering the opponent', a: frac(a, 'cornering_frames'), b: frac(b, 'cornering_frames'), fmt: pct0, note: 'of live time' },
-    { label: 'Time cornering the opponent (seconds)', a: c(secs(a)), b: c(secs(b)), fmt: (v: number) => `${v.toFixed(1)} s`, note: d.game ? 'seconds in this game' : 'seconds per game' },
-    { label: 'Cornered the opponent', a: c(st(b, 'cornered_entries')), b: c(st(a, 'cornered_entries')), note: 'times' },
+  {#if frac(a, 'cornering_frames') != null || frac(b, 'cornering_frames') != null}
+    {@const ca = frac(a, 'cornering_frames') ?? 0}
+    {@const cb = frac(b, 'cornering_frames') ?? 0}
+    <div class="card sbwrap">
+      <StackBar pct fmt={(v: number) => `${Math.round(v)}%`} parts={[`${a.name} cornering ${b.name}`, 'Nobody cornered', `${b.name} cornering ${a.name}`]}
+                colors={[PC[0], 'var(--chip-strong)', PC[1]]} rows={[{ name: 'Live time', values: [ca, Math.max(0, 100 - ca - cb), cb] }]} />
+    </div>
+  {/if}
+  <PairColumns {names} items={[
+    { label: 'Time cornering the opponent', a: c(secs(a)), b: c(secs(b)), fmt: (v: number) => `${v.toFixed(1)} s`, note: d.game ? 'in this game' : 'per game' },
+    { label: 'Cornered the opponent', a: c(st(b, 'cornered_entries')), b: c(st(a, 'cornered_entries')), fmt: f1, note: 'times' },
   ]} />
 
   <h2 id="whiffs">Whiff punishing</h2>
   {#if c(st(a, 'whiff_chances')) == null && c(st(b, 'whiff_chances')) == null}<p class="muted">This set was reviewed before whiff punishes were measured.</p>
   {:else}
-    <Versus {names} rows={[
-      { label: 'Reactable whiff-punish chances', a: c(st(a, 'whiff_chances')), b: c(st(b, 'whiff_chances')), note: 'the opponent whiffed with 15+ frames of recovery, in reach, while this player was free' },
-      { label: 'Reactable chances converted', a: c(st(a, 'whiff_punishes')), b: c(st(b, 'whiff_punishes')) },
-      { label: 'Reactable conversion rate', a: rate(a, 'whiff_punishes', 'whiff_chances'), b: rate(b, 'whiff_punishes', 'whiff_chances'), fmt: pct0 },
-      { label: 'Opponent whiffs (<15f recovery)', a: c(st(a, 'whiff_short_chances')), b: c(st(b, 'whiff_short_chances')), note: "too quick to react to reliably, but in range of this player's normals" },
-      { label: '<15f whiffs converted', a: rate(a, 'whiff_short_punishes', 'whiff_short_chances'), b: rate(b, 'whiff_short_punishes', 'whiff_short_chances'), fmt: pct0, note: 'spacing traps and pre-pressed buttons' },
+    <div class="card">
+      <StackBar parts={['Punished', 'Missed']} colors={['var(--sb-1)', 'var(--chip-strong)']} fmt={f1}
+                rows={[a, b].map((p: any) => ({ name: p.name, values: [n0(c(st(p, 'whiff_punishes'))), Math.max(0, n0(c(st(p, 'whiff_chances'))) - n0(c(st(p, 'whiff_punishes'))))] }))} />
+      <p class="muted small" style="margin-bottom:0">Reactable whiff-punish chances ({d.game ? 'in this game' : 'per game'}): the opponent whiffed with 15+ frames of recovery, in reach, while this player was free.</p>
+    </div>
+    <PairColumns {names} items={[
+      { label: 'Reactable chances converted', a: rate(a, 'whiff_punishes', 'whiff_chances'), b: rate(b, 'whiff_punishes', 'whiff_chances'), fmt: pct0 },
+      { label: 'Short whiffs (<15f) converted', a: rate(a, 'whiff_short_punishes', 'whiff_short_chances'), b: rate(b, 'whiff_short_punishes', 'whiff_short_chances'), fmt: pct0, note: 'spacing traps, pre-pressed buttons' },
+      { label: 'Short whiffs in range', a: c(st(a, 'whiff_short_chances')), b: c(st(b, 'whiff_short_chances')), fmt: f1 },
     ]} />
     <p class="muted small">Reactable chances are whiffs a player could punish on reaction; short whiffs (under 15 frames) can only be punished with a spacing trap or a button already pressed.</p>
   {/if}
   </TocLayout>
 {:catch e}<Loading error={e} />{/await}
 
-<style>.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }</style>
+<style>.stack { display: grid; gap: var(--gap); } .stack h3 { margin-top: 8px; } .card + :global(.pc) { margin-top: 12px; } .sbwrap { margin-bottom: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }</style>

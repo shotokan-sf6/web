@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-08 (charts: damage taken, spectra radar, set-page comparisons)
+- Damage taken by situation (player Summary and the set Neutral tab): the donut names every situation at 5%+ (up to the 8 categorical slots) and folds the rest into a grey Other; a bar per situation shows its share, damage per game and total, with "Show all" for every situation.
+- Publish: `taken_share` is now every lens as `[lens, pct, damage]`, and the share comes from the summed `taken_dmg` (it was the mean of per-set shares, which let one small set inflate a lens next to its raw damage). Needs a new snapshot.
+- Player Behavioral Profile: a spectra radar for the player above the spectrum bars.
+- Set pages: new `PairColumns` (two vertical bars per stat, each panel on its own scale), `ShareSplit` (a 100% split with a 50% mark) and `DriveFlow` (Drive out vs in per round, with the net). Button Economy, Drive Efficiency, Neutral/Footsies and Offense/Defense use them in place of the Versus split tables; the share of decision presses now actually draws (it was hidden). Jump-ins, whiff punishes, lethal chances, punish windows and throw attempts show as stacked outcome bars; Space shows live time split three ways. `StackBar` takes optional per-part colours and a wider name column.
+
 ## 2026-12-08 (mobile and readability pass)
 - Phones (700px and narrower): the header scrolls away instead of sticking (sticky filter bars sit at the top instead); the search box gets its own row; the Stats/Library sub-pages and each page's section links are one sideways-scrolling row instead of a wrapped block.
 - Tables: dates, scores, game scores and MR stay on one line; wide tables scroll inside their card with an edge shadow when there is more to see; scrolling tables contain their positioned bar fills and screen-reader labels (Archetype Stats and Winning Players Stats no longer scroll sideways on phones).

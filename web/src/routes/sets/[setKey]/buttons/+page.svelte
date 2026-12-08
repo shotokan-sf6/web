@@ -6,7 +6,8 @@
   import Loading from '$lib/components/Loading.svelte';
   import SetHeader from '$lib/components/SetHeader.svelte';
   import TocLayout from '$lib/components/TocLayout.svelte';
-  import Versus from '$lib/components/Versus.svelte';
+  import PairColumns from '$lib/components/PairColumns.svelte';
+  import ShareSplit from '$lib/components/ShareSplit.svelte';
   import Bar from '$lib/components/Bar.svelte';
   import { st, perGame, pct0, f1, int, starters, scope, per, isThrow } from '$lib/setStats';
   import GameFilter from '$lib/components/GameFilter.svelte';
@@ -15,7 +16,6 @@
   let data = $derived(api(`/sets/${key}`));
   let game = $derived($page.url.searchParams.get('game') ?? '');
   const TOC: [string, string][] = [['top', 'Return to top'], ['presses', 'Decision presses'], ['starters', 'Where the damage started']];
-  const share = (x: number | null, y: number | null) => (x == null || y == null || !(x + y) ? null : (100 * x) / (x + y));
   const perPress = (p: any) => { const n = st(p, 'decision_presses'); return n ? (st(p, 'damage_dealt') ?? 0) / n : null; };
   const perRound = (p: any) => { const n = st(p, 'press_rounds'); return n ? (st(p, 'decision_presses') ?? 0) / n : null; };
 </script>
@@ -34,11 +34,12 @@
   {#if c(st(a, 'decision_presses')) == null && c(st(b, 'decision_presses')) == null}
     <p class="muted">This set was reviewed before decision presses were counted.</p>
   {:else}
-    <Versus names={[`${a.name} (${a.character})`, `${b.name} (${b.character})`]} rows={[
+    {@const names = [`${a.name} (${a.character})`, `${b.name} (${b.character})`] as [string, string]}
+    <ShareSplit {names} label="Share of the set's decision presses" a={c(st(a, 'decision_presses'))} b={c(st(b, 'decision_presses'))} />
+    <PairColumns {names} items={[
       { label: 'Decision presses', a: c(st(a, 'decision_presses')), b: c(st(b, 'decision_presses')), fmt: int },
-      { label: 'Share of the set\'s decision presses', a: share(c(st(a, 'decision_presses')), c(st(b, 'decision_presses'))), b: share(c(st(b, 'decision_presses')), c(st(a, 'decision_presses'))), fmt: pct0, noBar: true },
       { label: 'Decision presses per round', a: perRound(a), b: perRound(b), fmt: f1 },
-      { label: 'All presses per game', a: perGame(a, 'presses'), b: perGame(b, 'presses'), fmt: f1, note: 'including combos and oki' },
+      { label: 'All presses per game', a: perGame(a, 'presses'), b: perGame(b, 'presses'), fmt: f1, note: 'incl. combos and oki' },
       { label: 'Damage dealt', a: c(st(a, 'damage_dealt')), b: c(st(b, 'damage_dealt')), fmt: int },
       { label: 'Damage per decision press', a: perPress(a), b: perPress(b), fmt: int },
     ]} />

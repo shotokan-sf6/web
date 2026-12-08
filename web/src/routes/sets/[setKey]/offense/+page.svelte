@@ -7,9 +7,9 @@
   import Loading from '$lib/components/Loading.svelte';
   import SetHeader from '$lib/components/SetHeader.svelte';
   import TocLayout from '$lib/components/TocLayout.svelte';
-  import Versus from '$lib/components/Versus.svelte';
+  import PairColumns from '$lib/components/PairColumns.svelte';
   import StackBar from '$lib/components/StackBar.svelte';
-  import { st, rate, pct0, int, damageBy, eventCount, scope, per, isThrow } from '$lib/setStats';
+  import { st, rate, pct0, int, f1, damageBy, eventCount, scope, per, isThrow } from '$lib/setStats';
   import GameFilter from '$lib/components/GameFilter.svelte';
 
   let key = $derived($page.params.setKey);
@@ -43,11 +43,15 @@
     const caught = att.filter((x: any) => CAUGHT.has(x.outcome));
     const sum = (xs: any[]) => xs.reduce((s: number, h: any) => s + (h.damage || 0), 0);
     const dmg = sum(mine), lost = -caught.reduce((s: number, x: any) => s + (x.damage || 0), 0);
-    return { landed: mine.length, dmg, share: dealt ? (100 * dmg) / dealt : null, per: mine.length ? dmg / mine.length : null,
+    const landedN = att.filter((x: any) => x.outcome === 'throw').length;
+    return { landedN, caughtN: caught.length, landed: mine.length, dmg, share: dealt ? (100 * dmg) / dealt : null, per: mine.length ? dmg / mine.length : null,
              attempts: att.length || null, landedPct: att.length ? (100 * att.filter((x: any) => x.outcome === 'throw').length) / att.length : null,
              caughtPct: att.length ? (100 * caught.length) / att.length : null, lost, net: att.length ? (dmg - lost) / att.length : null,
              takenN: taken.length, takenDmg: sum(taken), takenShare: gotHit ? (100 * sum(taken)) / gotHit : null };
   };
+  const n0 = (v: number | null) => Math.max(0, v ?? 0);
+  // [done, not done] out of a number of chances, for a stacked bar
+  const split2 = (c: any, p: any, done: string, of: string) => { const n = n0(c(st(p, of))), k = n0(c(st(p, done))); return [k, Math.max(0, n - k)]; };
   const optValues = (p: any, pre: string) => {
     const n = st(p, `${pre}_n`) ?? 0, xs = OPT.map((k) => st(p, `${pre}_${k}`) ?? 0);
     return [...xs, Math.max(0, n - xs.reduce((s, v) => s + v, 0))];
@@ -71,54 +75,60 @@
     <p class="muted small" style="margin-bottom:0">Where each player's damage came from: neutral, their pressure, oki after a knockdown, punishes, or while defending (reversals and counter-pokes).</p>
   </div>
 
-  <div class="grid pair">
+  <div class="full">
     <div>
       <h2 id="offense">Offense</h2>
-      <Versus {names} rows={[
-        { label: 'Counter hits', a: c(st(a, 'counter_hits')), b: c(st(b, 'counter_hits')) },
-        { label: 'Punish counters', a: c(st(a, 'punish_counters')), b: c(st(b, 'punish_counters')) },
-        { label: 'Pressure Drive Rush cancels', a: c(st(a, 'pressure_drive_rush_cancel')), b: c(st(b, 'pressure_drive_rush_cancel')) },
+      <PairColumns {names} items={[
+        { label: 'Counter hits', a: c(st(a, 'counter_hits')), b: c(st(b, 'counter_hits')), fmt: f1 },
+        { label: 'Punish counters', a: c(st(a, 'punish_counters')), b: c(st(b, 'punish_counters')), fmt: f1 },
+        { label: 'Pressure Drive Rush cancels', a: c(st(a, 'pressure_drive_rush_cancel')), b: c(st(b, 'pressure_drive_rush_cancel')), fmt: f1 },
         { label: 'Damage dealt', a: c(st(a, 'damage_dealt')), b: c(st(b, 'damage_dealt')), fmt: int },
-        { label: 'Lethal chances', a: c(st(a, 'lethal_chances')), b: c(st(b, 'lethal_chances')), note: 'a combo where a route this character has landed would have killed, with the Drive, super, position and range at the first hit' },
-        { label: 'Lethals converted', a: c(st(a, 'lethals_converted')), b: c(st(b, 'lethals_converted')) },
-        { label: 'Lethal conversion rate', a: rate(a, 'lethals_converted', 'lethal_chances'), b: rate(b, 'lethals_converted', 'lethal_chances'), fmt: pct0 },
       ]} />
+      <h3 style="margin-top:16px">Lethal chances</h3>
+      <div class="card">
+        <StackBar parts={['Converted', 'Missed']} colors={['var(--sb-1)', 'var(--chip-strong)']} fmt={f1}
+                  rows={[a, b].map((p: any) => ({ name: `${p.name}${rate(p, 'lethals_converted', 'lethal_chances') != null ? ` · ${pct0(rate(p, 'lethals_converted', 'lethal_chances')!)}` : ''}`, values: split2(c, p, 'lethals_converted', 'lethal_chances') }))} />
+        <p class="muted small" style="margin-bottom:0">A lethal chance is a combo where a route this character has landed would have killed, with the Drive, super, position and range at the first hit.</p>
+      </div>
     </div>
     <div>
       <h2 id="punish">Punishes</h2>
-      <Versus {names} rows={[
-        { label: 'Close punish windows', a: c(st(a, 'punish_windows_close')), b: c(st(b, 'punish_windows_close')), note: 'a blocked unsafe move in range' },
-        { label: 'Punished (close)', a: rate(a, 'punishes_landed_close', 'punish_windows_close'), b: rate(b, 'punishes_landed_close', 'punish_windows_close'), fmt: pct0 },
-        { label: 'Mid-range punish windows', a: c(st(a, 'punish_windows_mid')), b: c(st(b, 'punish_windows_mid')) },
-        { label: 'Punished (mid range)', a: rate(a, 'punishes_landed_mid', 'punish_windows_mid'), b: rate(b, 'punishes_landed_mid', 'punish_windows_mid'), fmt: pct0 },
-      ]} />
+      <div class="card">
+        <StackBar parts={['Punished', 'Not punished']} colors={['var(--sb-1)', 'var(--chip-strong)']} fmt={f1}
+                  rows={[a, b].flatMap((p: any) => [['close', 'close'], ['mid', 'mid range']].map(([k, l]) => ({ name: `${p.name}, ${l}${rate(p, `punishes_landed_${k}`, `punish_windows_${k}`) != null ? ` · ${pct0(rate(p, `punishes_landed_${k}`, `punish_windows_${k}`)!)}` : ''}`, values: split2(c, p, `punishes_landed_${k}`, `punish_windows_${k}`) })))} />
+        <p class="muted small" style="margin-bottom:0">Punish windows: a blocked unsafe move (-5 or worse) in range, {d.game ? 'in this game' : 'per game'}, and how many each player punished.</p>
+      </div>
     </div>
   </div>
 
   {@const ta = throwStats(d, a.player_id)}
   {@const tb = throwStats(d, b.player_id)}
   <h2 id="throws">Throws</h2>
-  <div class="grid pair">
+  <div class="full">
     <div>
       <h3>Throw offense</h3>
-      <Versus {names} rows={[
-        { label: 'Throws landed', a: c(ta.landed), b: c(tb.landed), note: 'normal throws and command grabs' },
+      {#if ta.attempts || tb.attempts}
+        <div class="card" style="margin-bottom:12px">
+          <StackBar parts={['Landed', 'Caught (shimmied, hit)', 'Neither (teched, whiffed)']} colors={['var(--sb-1)', 'var(--sb-2)', 'var(--chip-strong)']} fmt={f1}
+                    rows={[[a, ta], [b, tb]].map(([p, t]: any) => ({ name: p.name, values: [c(t.landedN) ?? 0, c(t.caughtN) ?? 0, Math.max(0, (c(t.attempts) ?? 0) - (c(t.landedN) ?? 0) - (c(t.caughtN) ?? 0))] }))} />
+          <p class="muted small" style="margin-bottom:0">Throw attempts {d.game ? 'in this game' : 'per game'}: normal throws pressed as a decision.</p>
+        </div>
+      {/if}
+      <PairColumns {names} items={[
+        { label: 'Throws landed', a: c(ta.landed), b: c(tb.landed), fmt: f1, note: 'incl. command grabs' },
         { label: 'Throw damage', a: c(ta.dmg), b: c(tb.dmg), fmt: int },
-        { label: 'Share of damage dealt', a: ta.share, b: tb.share, fmt: pct0 },
+        { label: 'Share of own damage', a: ta.share, b: tb.share, fmt: pct0 },
         { label: 'Damage per throw', a: ta.per, b: tb.per, fmt: int },
-        { label: 'Throw attempts', a: c(ta.attempts), b: c(tb.attempts), note: 'normal throws pressed as a decision' },
-        { label: 'Attempts that landed', a: ta.landedPct, b: tb.landedPct, fmt: pct0 },
-        { label: 'Attempts caught (shimmied, hit)', a: ta.caughtPct, b: tb.caughtPct, fmt: pct0 },
-        { label: 'Net damage per attempt', a: ta.net, b: tb.net, fmt: int, note: 'throw damage minus damage taken when a throw attempt got caught, per attempt (likely)' },
+        { label: 'Net damage per attempt', a: ta.net, b: tb.net, fmt: int, note: 'likely' },
       ]} />
     </div>
     <div>
       <h3>Throw defense</h3>
-      <Versus {names} rows={[
-        { label: 'Thrown', a: c(ta.takenN), b: c(tb.takenN), note: 'normal throws and command grabs taken' },
+      <PairColumns {names} items={[
+        { label: 'Thrown', a: c(ta.takenN), b: c(tb.takenN), fmt: f1, note: 'incl. command grabs' },
         { label: 'Throw damage taken', a: c(ta.takenDmg), b: c(tb.takenDmg), fmt: int },
         { label: 'Share of damage taken', a: ta.takenShare, b: tb.takenShare, fmt: pct0 },
-        { label: 'Throw techs', a: c(st(a, 'throw_techs')), b: c(st(b, 'throw_techs')) },
+        { label: 'Throw techs', a: c(st(a, 'throw_techs')), b: c(st(b, 'throw_techs')), fmt: f1 },
       ]} />
     </div>
   </div>
@@ -165,17 +175,19 @@
   </div>
 
   <h2 id="defense">Defense</h2>
-  <Versus {names} rows={[
+  <PairColumns {names} items={[
     { label: 'Attacked first after blocking', a: rate(a, 'after_block_attack', 'after_block_n'), b: rate(b, 'after_block_attack', 'after_block_n'), fmt: pct0 },
     { label: 'Attacked first on wake-up', a: rate(a, 'wake_up_attack', 'wake_up_n'), b: rate(b, 'wake_up_attack', 'wake_up_n'), fmt: pct0 },
-    { label: 'Throw techs', a: c(st(a, 'throw_techs')), b: c(st(b, 'throw_techs')), note: 'pressing throw to escape one' },
-    { label: 'Perfect parries', a: c(eventCount(d, a.player_id, 'perfect parry')), b: c(eventCount(d, b.player_id, 'perfect parry')) },
-    { label: 'Drive Reversals', a: c(st(a, 'drive_reversals')), b: c(st(b, 'drive_reversals')) },
+    { label: 'Throw techs', a: c(st(a, 'throw_techs')), b: c(st(b, 'throw_techs')), fmt: f1, note: 'pressing throw to escape one' },
+    { label: 'Perfect parries', a: c(eventCount(d, a.player_id, 'perfect parry')), b: c(eventCount(d, b.player_id, 'perfect parry')), fmt: f1 },
+    { label: 'Drive Reversals', a: c(st(a, 'drive_reversals')), b: c(st(b, 'drive_reversals')), fmt: f1 },
   ]} />
   </TocLayout>
 {:catch e}<Loading error={e} />{/await}
 
 <style>
   .pair { align-items: start; }
+  .full > div + div { margin-top: 8px; }
+  .full h3 { margin-top: 18px; }
   .pair h2 { margin-top: 24px; }
 </style>

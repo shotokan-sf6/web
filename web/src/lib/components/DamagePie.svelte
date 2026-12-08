@@ -1,63 +1,136 @@
 <script lang="ts">
-  // Damage taken by situation: a donut of [label, pct] slices (top 5 + Other, summing to ~100), largest first, clockwise from 12 o'clock.
-  // Slots 1-5 of the site's categorical palette (validated in ring order, wrap included, light and dark); "Other" is neutral grey.
-  let { slices }: { slices: [string, number][] } = $props();
+  // Damage taken by situation (2026-12-08): a donut plus a bar per situation with its share and raw damage.
+  // slices: [label, pct, damage total | null], every situation, largest share first (publish/derive taken_pie).
+  // The donut names each situation at 5%+ (up to the palette's 8 slots, fixed order, never cycled) and folds the rest
+  // into a grey "Other"; "Show all" lists every situation in the bars. A bar wears its slice's colour, so colour follows
+  // the situation; situations inside Other are grey. Older snapshots send [label, pct] with an "Other" row: still drawn.
+  let { slices, games = 0 }: { slices: [string, number, (number | null)?][]; games?: number } = $props();
   // display names for the analyzer's lenses (2026-11-28; 'Walked in' is forward only since 2026-12-04); others show as stored
   const LABELS: Record<string, string> = { 'Jumped': 'Got anti-aired', 'Walked in': 'Hit walking forward' };
   const name = (l: string) => LABELS[l] ?? l;
-  const SLOT = ['var(--dp-s1)', 'var(--dp-s2)', 'var(--dp-s3)', 'var(--dp-s4)', 'var(--dp-s5)'];
+  const SLOT = ['var(--dp-s1)', 'var(--dp-s2)', 'var(--dp-s3)', 'var(--dp-s4)', 'var(--dp-s5)', 'var(--dp-s6)', 'var(--dp-s7)', 'var(--dp-s8)'];
+  const MIN = 5;   // a situation gets its own slice at 5% of the damage or more
   const R = 80, r0 = 50, C = 90;   // outer / inner radius, centre
-  const color = (label: string, i: number) => (label === 'Other' ? 'var(--muted)' : SLOT[i] ?? 'var(--muted)');
-  let hover = $state<number | null>(null);
-  const pt = (a: number, rad: number) => [C + rad * Math.sin(a), C - rad * Math.cos(a)];
-  const arcs = $derived.by(() => {
-    const tot = slices.reduce((s, x) => s + x[1], 0) || 1; let a = 0;
-    return slices.map(([label, v], i) => {
-      const a0 = a, a1 = a + (2 * Math.PI * v) / tot; a = a1;
-      const big = a1 - a0 > Math.PI ? 1 : 0;
-      const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), [x2, y2] = pt(a1, r0), [x3, y3] = pt(a0, r0);
-      const d = slices.length === 1
-        ? `M${C} ${C - R}A${R} ${R} 0 1 1 ${C - 0.01} ${C - R}ZM${C} ${C - r0}A${r0} ${r0} 0 1 0 ${C + 0.01} ${C - r0}Z`
-        : `M${x0} ${y0}A${R} ${R} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${big} 0 ${x3} ${y3}Z`;
-      return { label: name(label), v, d, fill: color(label, i) };
+
+  type Row = { key: string; label: string; v: number; dmg: number | null; fill: string; slice: number };
+  // every situation with its colour and the donut slice it belongs to
+  const rows = $derived.by(() => {
+    const own = slices.filter(([l, v]) => l !== 'Other' && v >= MIN).slice(0, SLOT.length).map(([l]) => l);
+    return slices.map(([l, v, d], i): Row => {
+      const k = own.indexOf(l);
+      return { key: l, label: l === 'Other' ? 'Other' : name(l), v, dmg: d ?? null, fill: k >= 0 ? SLOT[k] : 'var(--muted)', slice: k >= 0 ? k : own.length };
     });
   });
-  const fmt = (v: number) => `${Math.round(v)}%`;
+  // donut slices: the named ones, then Other (everything under 5%)
+  const groups = $derived.by(() => {
+    const named = rows.filter((r) => r.fill !== 'var(--muted)');
+    const rest = rows.filter((r) => r.fill === 'var(--muted)');
+    const g = named.map((r) => ({ label: r.label, v: r.v, dmg: r.dmg, fill: r.fill, n: 1 }));
+    if (rest.length) g.push({ label: 'Other', v: rest.reduce((s, r) => s + r.v, 0), dmg: rest.some((r) => r.dmg != null) ? rest.reduce((s, r) => s + (r.dmg ?? 0), 0) : null, fill: 'var(--muted)', n: rest.length });
+    return g;
+  });
+  const pt = (a: number, rad: number) => [C + rad * Math.sin(a), C - rad * Math.cos(a)];
+  const arcs = $derived.by(() => {
+    const tot = groups.reduce((s, x) => s + x.v, 0) || 1; let a = 0;
+    return groups.map((g) => {
+      const a0 = a, a1 = a + (2 * Math.PI * g.v) / tot; a = a1;
+      const big = a1 - a0 > Math.PI ? 1 : 0;
+      const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), [x2, y2] = pt(a1, r0), [x3, y3] = pt(a0, r0);
+      const d = groups.length === 1
+        ? `M${C} ${C - R}A${R} ${R} 0 1 1 ${C - 0.01} ${C - R}ZM${C} ${C - r0}A${r0} ${r0} 0 1 0 ${C + 0.01} ${C - r0}Z`
+        : `M${x0} ${y0}A${R} ${R} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${big} 0 ${x3} ${y3}Z`;
+      return { ...g, d };
+    });
+  });
+
+  let hover = $state<number | null>(null);   // donut slice index
+  let all = $state(false);
+  const hasDmg = $derived(rows.some((r) => r.dmg != null));
+  const maxV = $derived(Math.max(...rows.map((r) => r.v), 1));
+  const shown = $derived(all ? rows : rows.filter((r) => r.fill !== 'var(--muted)'));
+  const hidden = $derived(rows.length - rows.filter((r) => r.fill !== 'var(--muted)').length);
+  const pctf = (v: number) => `${v < 10 ? v.toFixed(1) : Math.round(v)}%`;
+  const int = (v: number) => Math.round(v).toLocaleString('en-US');
+  const perGame = (d: number | null) => (d == null || !games ? null : d / games);
 </script>
 
 <div class="dp card">
-  <svg viewBox="0 0 180 180" width="180" height="180" role="img"
-       aria-label={`Damage taken by situation: ${slices.map(([l, v]) => `${name(l)} ${fmt(v)}`).join(', ')}`}>
-    {#each arcs as s, i}
-      <path d={s.d} fill={s.fill} stroke="var(--panel)" stroke-width="2" fill-rule="evenodd"
-            opacity={hover == null || hover === i ? 1 : 0.35} role="presentation"
-            onmouseenter={() => (hover = i)} onmouseleave={() => (hover = null)}><title>{s.label}: {fmt(s.v)}</title></path>
-    {/each}
-    {#if hover != null}
-      <text x={C} y={C - 2} text-anchor="middle" class="big">{fmt(arcs[hover].v)}</text>
-      <text x={C} y={C + 14} text-anchor="middle" class="tick">of damage taken</text>
-    {:else}
-      <text x={C} y={C + 4} text-anchor="middle" class="tick">damage taken</text>
-    {/if}
-  </svg>
-  <table class="legend">
-    <thead><tr><th>Where it came from</th><th class="n">Share</th></tr></thead>
-    <tbody>{#each arcs as s, i}
-      <tr class:on={hover === i} onmouseenter={() => (hover = i)} onmouseleave={() => (hover = null)}>
-        <td><span class="key" style:background={s.fill}></span>{s.label}</td><td class="n">{fmt(s.v)}</td></tr>
+  <div class="top">
+    <svg viewBox="0 0 180 180" width="180" height="180" role="img"
+         aria-label={`Damage taken by situation: ${groups.map((g) => `${g.label} ${pctf(g.v)}`).join(', ')}`}>
+      {#each arcs as s, i}
+        <path d={s.d} fill={s.fill} stroke="var(--panel)" stroke-width="2" fill-rule="evenodd"
+              opacity={hover == null || hover === i ? 1 : 0.35} role="presentation"
+              onmouseenter={() => (hover = i)} onmouseleave={() => (hover = null)}><title>{s.label}: {pctf(s.v)}{s.n > 1 ? ` (${s.n} situations under ${MIN}%)` : ''}</title></path>
+      {/each}
+      {#if hover != null}
+        <text x={C} y={C - 2} text-anchor="middle" class="big">{pctf(arcs[hover].v)}</text>
+        <text x={C} y={C + 14} text-anchor="middle" class="tick">of damage taken</text>
+      {:else}
+        <text x={C} y={C + 4} text-anchor="middle" class="tick">damage taken</text>
+      {/if}
+    </svg>
+    <ul class="legend">
+      {#each arcs as s, i}
+        <li class:on={hover === i} onmouseenter={() => (hover = i)} onmouseleave={() => (hover = null)}>
+          <span class="key" style:background={s.fill}></span>{s.label}{#if s.n > 1}<span class="muted sub">({s.n} under {MIN}%)</span>{/if}
+          <span class="pv">{pctf(s.v)}</span></li>
+      {/each}
+    </ul>
+  </div>
+
+  <table class="bars">
+    <thead><tr><th>Situation</th><th class="barcol">Share of damage taken</th>{#if hasDmg}<th class="n">Per game</th><th class="n">Total</th>{/if}</tr></thead>
+    <tbody>{#each shown as r}
+      <tr class:on={hover != null && hover === r.slice && r.fill !== 'var(--muted)'} class:minor={r.fill === 'var(--muted)'}
+          onmouseenter={() => { if (r.fill !== 'var(--muted)') hover = r.slice; }} onmouseleave={() => (hover = null)}>
+        <td class="lbl"><span class="key" style:background={r.fill}></span>{r.label}</td>
+        <td class="barcol"><div class="track" title={`${r.label}: ${pctf(r.v)} of damage taken${r.dmg != null ? `, ${int(r.dmg)} damage` : ''}`}>
+          <div class="fill" style:width={`${(100 * r.v) / maxV}%`} style:background={r.fill}></div>
+          <span class="pv">{pctf(r.v)}</span></div></td>
+        {#if hasDmg}<td class="n">{perGame(r.dmg) != null ? int(perGame(r.dmg)!) : '—'}</td><td class="n">{r.dmg != null ? int(r.dmg) : '—'}</td>{/if}
+      </tr>
     {/each}</tbody>
   </table>
+  {#if hidden > 0}
+    <button type="button" class="more" aria-expanded={all} onclick={() => (all = !all)}>
+      {all ? `Show only situations at ${MIN}% or more` : `Show all ${rows.length} situations (${hidden} more under ${MIN}%)`}</button>
+  {/if}
 </div>
 
 <style>
-  .dp { display: flex; flex-wrap: wrap; gap: 20px; align-items: center;
-        --dp-s1: #257de0; --dp-s2: #f47230; --dp-s3: #00b894; --dp-s4: #f2a600; --dp-s5: #ee7fac; }
-  @media (prefers-color-scheme: dark) { .dp { --dp-s1: #338ced; --dp-s2: #e76624; --dp-s3: #00a888; --dp-s4: #d28e05; --dp-s5: #e24d8b; } }
-  .dp svg { flex: none; }
+  .dp { --dp-s1: #257de0; --dp-s2: #f47230; --dp-s3: #00b894; --dp-s4: #f2a600; --dp-s5: #ee7fac; --dp-s6: #008a17; --dp-s7: #6a4ce2; --dp-s8: #ec4647; }
+  @media (prefers-color-scheme: dark) { .dp { --dp-s1: #338ced; --dp-s2: #e76624; --dp-s3: #00a888; --dp-s4: #d28e05; --dp-s5: #e24d8b; --dp-s6: #0aac23; --dp-s7: #9887ef; --dp-s8: #eb6263; } }
+  .top { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin-bottom: 14px; }
+  .top svg { flex: none; }
   .dp path { cursor: default; transition: opacity .12s; }
   .big { fill: var(--fg); font-family: Georgia, serif; font-size: 22px; }
   .tick { fill: var(--muted); font-size: 11px; }
-  .legend { flex: 1; min-width: 240px; width: auto; }
-  .legend tr.on td { background: var(--chip); }
-  .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+  .legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 220px; columns: 2 220px; column-gap: 24px; font-size: .9rem; }
+  .legend li { display: flex; align-items: baseline; gap: 0; padding: 3px 6px; border-radius: 6px; break-inside: avoid; max-width: none; }
+  .legend li.on { background: var(--chip); }
+  .legend .sub { margin-left: .35em; }
+  .legend .pv { margin-left: auto; padding-left: 10px; font-variant-numeric: tabular-nums; color: var(--fg); }
+  .key { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+  .bars td { vertical-align: middle; }
+  .bars .lbl { white-space: nowrap; }
+  .bars tr.on td { background: var(--chip); }
+  .bars tr.minor .lbl { color: var(--muted); }
+  .barcol { width: 45%; }
+  .track { display: flex; align-items: center; gap: 8px; }
+  .fill { height: 12px; min-width: 2px; border-radius: 0 4px 4px 0; flex: none; }
+  .track .pv { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .more { margin-top: 10px; font: inherit; font-size: .9rem; color: var(--fg); background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .more:hover { border-color: var(--accent); color: var(--accent); }
+  @media (max-width: 700px) {
+    /* bars stack under their label so the bar keeps a usable width */
+    .bars thead { display: none; }
+    .bars tr { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .bars td { border: 0; padding: 0; }
+    .bars .lbl { grid-column: 1 / -1; white-space: normal; }
+    .bars .barcol { width: auto; }
+    .bars td.n::before { color: var(--muted); font-size: .8rem; margin-right: 4px; }
+    .bars td.n:nth-child(3)::before { content: 'per game'; }
+    .bars td.n:nth-child(4)::before { content: 'total'; }
+  }
 </style>

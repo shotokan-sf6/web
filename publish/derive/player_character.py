@@ -10,15 +10,24 @@ from common import PROFILE_AXES as AXES, ENDS, spectrum_label, split_chars   # s
 PG = ("throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries")
 
 
-def taken_pie(share):
-    """{lens: [per-set share, ...]} -> [[lens, pct], ...]: the top 5 plus Other, as shares of the classified damage (sums to 100)."""
+def taken_pie(share, dmg=None):
+    """{lens: [per-set share, ...]} (+ {lens: total damage}) -> [[lens, pct, damage], ...] for every lens, largest share first.
+    With raw damage (taken_dmg) the share is each lens's part of the summed damage, so share and damage always agree
+    (2026-12-08); sets without taken_dmg fall back to the mean per-set share. The page groups small slices itself."""
+    dmg = {k: v for k, v in (dmg or {}).items() if v > 0}
+    if dmg:
+        tot = sum(dmg.values())
+        return [[k, round(100 * v / tot, 1), int(v)] for k, v in sorted(dmg.items(), key=lambda x: -x[1])]
     sh = sorted(((statistics.mean(v), k) for k, v in share.items() if v), reverse=True)
     tot = sum(v for v, k in sh)
     if not tot: return None
-    pie = [[k, round(100 * v / tot, 1)] for v, k in sh[:5]]
-    rest = round(100 - sum(x[1] for x in pie), 1)
-    if len(sh) > 5 and rest > 0: pie.append(["Other", rest])
-    return pie
+    return [[k, round(100 * v / tot, 1), None] for v, k in sh]
+
+
+def taken_dmg_add(dmg, metric, value):
+    """Add a set_stats 'taken_dmg: <lens>' row to {lens: total} (super / unclear left out, as in the shares)."""
+    k = metric.split(": ", 1)[1]
+    if k != "Unclear / super": dmg[k] += value or 0
 
 
 def per_game_for(con, pid, sets, character=None, has_gs=True):
@@ -34,12 +43,13 @@ def per_game_for(con, pid, sets, character=None, has_gs=True):
             covered.add(r["set_key"])
             if r["metric"] == "games": games += r["value"] or 0
             elif not r["metric"].startswith("taken_"): m[r["metric"]] += r["value"] or 0
-    share = collections.defaultdict(list)
+    share = collections.defaultdict(list); dmg = collections.defaultdict(float)
     for s in sets:
         for r in con.execute("select metric, value from set_stats where player_id=? and set_key=?", (pid, s["set_key"])):
             if r["metric"].startswith("taken_share:"):
                 k = r["metric"].split(": ", 1)[1]
                 if k != "Unclear / super": share[k].append(r["value"])
+            elif r["metric"].startswith("taken_dmg:"): taken_dmg_add(dmg, r["metric"], r["value"])
             elif s["set_key"] in covered: continue
             elif r["metric"] == "games": games += r["value"] or 0
             elif not r["metric"].startswith("taken_"): m[r["metric"]] += r["value"] or 0
@@ -51,7 +61,7 @@ def per_game_for(con, pid, sets, character=None, has_gs=True):
               whiff_punish_pct=pct("whiff_punishes", "whiff_chances"), whiff_chances=int(m.get("whiff_chances", 0)), games=int(g),
               sets=len(sets), first=sets[0]["played_date"], last=sets[-1]["played_date"])
     pg.update(lethal_fields(lethal_counts(con, pid, keys, character).values()))
-    pie = taken_pie(share)
+    pie = taken_pie(share, dmg)
     if pie: pg["taken_share"] = pie
     return pg
 
@@ -143,11 +153,15 @@ def build(con, cfg):
                 (spw if r["won"] else spl)[key][r["axis"]].append(r["score"])
     # damage taken by situation under the set's character (the page's pie): mean of each set's shares
     share = collections.defaultdict(lambda: collections.defaultdict(list))
+    dmg = collections.defaultdict(lambda: collections.defaultdict(float))
     for r in con.execute("""select ss.player_id, ps.character, ss.metric, ss.value from set_stats ss
-                            join player_set ps on ps.set_key = ss.set_key and ps.player_id = ss.player_id where ss.metric like 'taken_share:%'"""):
+                            join player_set ps on ps.set_key = ss.set_key and ps.player_id = ss.player_id
+                            where ss.metric like 'taken_share:%' or ss.metric like 'taken_dmg:%'"""):
         k = r["metric"].split(": ", 1)[1]
-        if k != "Unclear / super":
-            for ch in split_chars(r["character"]): share[(r["player_id"], ch)][k].append(r["value"])
+        if k == "Unclear / super": continue
+        for ch in split_chars(r["character"]):
+            if r["metric"].startswith("taken_share:"): share[(r["player_id"], ch)][k].append(r["value"])
+            else: dmg[(r["player_id"], ch)][k] += r["value"] or 0
     keys = set(g_n) | set(sets_n)
     lethal = lethal_counts(con)
     n = 0
@@ -160,7 +174,7 @@ def build(con, cfg):
                   anti_air_pct=pct("jump_ins_anti_aired", "jump_ins_free"), jump_ins_free=int(m.get("jump_ins_free", 0)),
                   whiff_punish_pct=pct("whiff_punishes", "whiff_chances"), whiff_chances=int(m.get("whiff_chances", 0)), games=int(gms))
         pg.update(lethal_fields([lethal[key]] if key in lethal else []))
-        pie = taken_pie(share[key])
+        pie = taken_pie(share[key], dmg[key])
         if pie: pg["taken_share"] = pie
         pg["windows"] = {k: per_game_for(con, pid, v, ch, has_gs) for k, v in recent_windows(ordered[key], today).items()}
         spectra = []

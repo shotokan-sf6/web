@@ -4,7 +4,7 @@ Aggregates every set a player is in. Sentences are built from the numbers only (
 the tools repo's profiles_from_db.py)."""
 import collections, datetime, json, re, statistics
 from common import PROFILE_AXES as AXES, ENDS, spectrum_label, confidence_for, split_chars   # set-only spectra stay off profiles
-from .player_character import taken_pie, per_game_for, recent_windows, lethal_counts, lethal_fields
+from .player_character import taken_pie, taken_dmg_add, per_game_for, recent_windows, lethal_counts, lethal_fields
 
 RULES = {
     ("Temperament (defense)", 1): "they act on reversal timing after blocking and on wake-up: frame trap and meaty them, and block-then-punish their reversal",
@@ -185,11 +185,12 @@ def build(con, cfg):
                                        for ch in chars if ch for cs in [[s for s in sets if ch in split_chars(s["character"])]]}
 
         # damage taken
-        share = collections.defaultdict(list)
-        for r in con.execute(f"select metric, value from set_stats where player_id=? and set_key in ({ph}) and metric like 'taken_share:%'", [pid, *keys]):
+        share = collections.defaultdict(list); dmg = collections.defaultdict(float)
+        for r in con.execute(f"select metric, value from set_stats where player_id=? and set_key in ({ph}) and (metric like 'taken_share:%' or metric like 'taken_dmg:%')", [pid, *keys]):
+            if r["metric"].startswith("taken_dmg:"): taken_dmg_add(dmg, r["metric"], r["value"]); continue
             k = r["metric"].split(": ", 1)[1]
             if k != "Unclear / super": share[k].append(r["value"])
-        pie = taken_pie(share)   # damage taken by situation, for the page's pie
+        pie = taken_pie(share, dmg)   # damage taken by situation, for the page's pie
         if pie: per_game["taken_share"] = pie
         # Per game average and the pie over the Last 10 sets / Last 7 days (all time is the numbers above)
         has_gs = bool(con.execute("select 1 from sqlite_master where type='table' and name='game_stats'").fetchone())
