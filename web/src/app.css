@@ -35,8 +35,53 @@ th { color: var(--muted); font-weight: 500; }
 td.n, th.n { text-align: right; }
 .wrap { overflow-x: auto; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
-.filters .field { display: inline-flex; align-items: center; gap: 6px; }   /* keep a label with its control when the row wraps */
+.filters .field { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
+.filters .field > select, .filters .field > input { min-width: 0; flex: 1 1 auto; }   /* keep a label with its control when the row wraps */
 select, input[type=search], input[type=date] { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
 .try { border-left: 3px solid var(--ok); padding-left: 10px; margin: 8px 0; }
 details > summary { cursor: pointer; color: var(--muted); }
 .notice { background: var(--chip); border-radius: var(--radius); padding: 14px 16px; }
+
+/* ---- Readability and mobile pass (2026-12-08) ---- */
+html { -webkit-text-size-adjust: 100%; }
+body { line-height: 1.55; }
+h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); line-height: 1.2; }
+h2 { font-size: 1.2rem; line-height: 1.3; }
+/* prose keeps a readable measure; tables and grids still use the full width */
+main p, main li, main .notice, main .try { max-width: 75ch; }
+table { font-size: .9rem; }
+th { white-space: nowrap; }
+td.n, th.n, td.nowrap { white-space: nowrap; }
+select, input, textarea { max-width: 100%; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* wide tables scroll sideways; a soft edge shadow shows there is more off-screen */
+.wrap {
+  --wrap-bg: var(--bg);
+  position: relative; -webkit-overflow-scrolling: touch;
+  background:
+    linear-gradient(to right, var(--wrap-bg) 30%, transparent) left / 24px 100% no-repeat local,
+    linear-gradient(to left, var(--wrap-bg) 30%, transparent) right / 24px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.35), transparent) left / 10px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.35), transparent) right / 10px 100% no-repeat scroll;
+  background-color: var(--wrap-bg);
+}
+.wrap.card { --wrap-bg: var(--panel); }
+@media (max-width: 700px) {
+  main { padding: 14px 12px 48px; }
+  /* iOS zooms into inputs under 16px */
+  select, input, textarea, button { font-size: 16px; }
+  .card { padding: 12px; }
+  th, td { padding: 8px 10px; }
+  /* text columns in scrolling tables keep a readable width instead of one word per line */
+  .wrap td { min-width: 7ch; }
+  .tile .v { font-size: 1.45rem; }
+  .small { font-size: .9rem; }
+}
+/* touch screens: controls at least 40px tall */
+@media (pointer: coarse) {
+  select, input[type=search], input[type=date], input[type=text] { min-height: 40px; }
+  .filters button, button.chip, .chip-btn { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

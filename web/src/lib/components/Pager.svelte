@@ -32,4 +32,5 @@
   button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   button:disabled { opacity: .4; cursor: default; }
   span.muted.small { margin-right: 6px; }
+  @media (pointer: coarse) { button { min-height: 40px; min-width: 40px; } }
 </style>

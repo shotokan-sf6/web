@@ -77,10 +77,10 @@
       <div class="wrap card" style="padding:0"><table>
         <thead><tr><th>Date</th><th>Players</th><th>Score</th><th>Games</th><th>MR / league</th><th>Context</th><th>Review</th><th>Prediction</th><th class="icon">Set notes</th></tr></thead>
         <tbody>{#each r.data as s}
-          <tr><td><a href={`/sets/${s.set_key}`}>{s.played_date}</a></td>
+          <tr><td class="nowrap"><a href={`/sets/${s.set_key}`}>{s.played_date}</a></td>
             <td><a href={`/players/${s.p1_id}`} class:ok={s.winner_id === s.p1_id}>{s.p1_name}</a> ({s.p1_char}) vs <a href={`/players/${s.p2_id}`} class:ok={s.winner_id === s.p2_id}>{s.p2_name}</a> ({s.p2_char})</td>
-            <td><a href={`/sets/${s.set_key}`}>{s.p1_games}-{s.p2_games}</a></td><td class="muted">{s.game_scores}</td>
-            <td class="small">{rank(s.p1_mr, s.p1_league)} / {rank(s.p2_mr, s.p2_league)}</td>
+            <td class="nowrap"><a href={`/sets/${s.set_key}`}>{s.p1_games}-{s.p2_games}</a></td><td class="muted nowrap">{s.game_scores}</td>
+            <td class="small nowrap">{rank(s.p1_mr, s.p1_league)} / {rank(s.p2_mr, s.p2_league)}</td>
             <td>{contextLabel[s.context] ?? s.context}</td><td>{s.review}</td>
             <td>{s.has_prediction ? (s.prediction_correct === 1 ? '✓' : s.prediction_correct === 0 ? '✗' : '~') : ''}</td>
             <td class="icon"><a class="open" href={`/sets/${s.set_key}`} title={`Open the set review: ${s.played_date}, ${s.p1_name} vs ${s.p2_name}`}><img src="/catnote.png" width="28" height="27" alt={`Open the set ${s.p1_name} vs ${s.p2_name}`} /></a></td></tr>

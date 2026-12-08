@@ -40,8 +40,17 @@
   function outside(e: MouseEvent) { if (!(e.target as HTMLElement).closest('.group')) open = ''; }
 
   // publish the header's height as --nav-h, so sticky page bars (filters, tables of contents) sit right under it
+  // On phones the header isn't sticky (it would cover a quarter of the screen), so sticky bars sit at the top instead.
   let navH = $state(0);
-  $effect(() => { if (navH) document.documentElement.style.setProperty('--nav-h', `${navH}px`); });
+  let narrow = $state(false);
+  onMount(() => {
+    const mq = window.matchMedia('(max-width: 700px)');
+    narrow = mq.matches;
+    const on = (e: MediaQueryListEvent) => (narrow = e.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  });
+  $effect(() => { if (navH) document.documentElement.style.setProperty('--nav-h', narrow ? '0px' : `${navH}px`); });
 </script>
 
 <svelte:window onclick={outside} onkeydown={(e) => { if (e.key === 'Escape') open = ''; }} />
@@ -96,4 +105,19 @@
   .menu a.active { background: var(--accent); color: #fff; }
   .sub { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); flex: none; font-size: .85rem; }
   .sub a { padding: 4px 10px; }
+  .group:last-child .menu { left: auto; right: 0; }
+  @media (max-width: 700px) {
+    header { position: static; padding: 8px 12px; }
+    .top { gap: 8px 10px; }
+    .top :global(.search.compact) { width: 100%; order: 3; }
+    nav { flex: 1 1 auto; }
+    /* sub-pages: one row that scrolls sideways, not a wrapped block */
+    .sub { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 8px -12px 0; padding: 8px 12px 2px; }
+    .sub::-webkit-scrollbar { display: none; }
+    .sub a { white-space: nowrap; flex: none; }
+  }
+  @media (pointer: coarse) {
+    nav a, .group > button { min-height: 40px; display: inline-flex; align-items: center; }
+    .menu a { padding: 11px 12px; }
+  }
 </style>

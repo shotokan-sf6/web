@@ -152,7 +152,7 @@
   .toc a { text-decoration: none; color: var(--muted); font-size: .88rem; padding: 4px 0; }
   .toc a:hover, .toc a:focus-visible { color: var(--accent); }
   @media (max-width: 820px) {
-    .layout { grid-template-columns: 1fr; gap: 8px; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 4px 14px; border-left: 0; padding-left: 0; }
   }
   .navlink.won { border-color: var(--ok); }

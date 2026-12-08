@@ -18,9 +18,9 @@
   <div class="wrap card" style="padding:0"><table>
     <thead><tr><th>Reviewed</th><th>Played</th><th>Players</th><th>Score</th><th>Review</th></tr></thead>
     <tbody>{#each m.data.recent_sets as s}
-      <tr><td>{s.reviewed_at ? s.reviewed_at.slice(0, 10) : '—'}</td><td><a href={`/sets/${s.set_key}`}>{s.played_date}</a></td>
+      <tr><td class="nowrap">{s.reviewed_at ? s.reviewed_at.slice(0, 10) : '—'}</td><td class="nowrap"><a href={`/sets/${s.set_key}`}>{s.played_date}</a></td>
         <td><a href={`/players/${s.p1_id}`}>{s.p1_name}</a> ({s.p1_char}) vs <a href={`/players/${s.p2_id}`}>{s.p2_name}</a> ({s.p2_char})
           · <a class="small muted" href={`/h2h/${s.p1_id}/${s.p2_id}`}>head to head</a></td>
-        <td><a href={`/sets/${s.set_key}`}>{s.p1_games}-{s.p2_games}</a></td><td>{s.review}</td></tr>
+        <td class="nowrap"><a href={`/sets/${s.set_key}`}>{s.p1_games}-{s.p2_games}</a></td><td>{s.review}</td></tr>
     {/each}</tbody></table></div>
 {:catch e}<Loading error={e} />{/await}

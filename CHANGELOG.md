@@ -2,6 +2,13 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-08 (mobile and readability pass)
+- Phones (700px and narrower): the header scrolls away instead of sticking (sticky filter bars sit at the top instead); the search box gets its own row; the Stats/Library sub-pages and each page's section links are one sideways-scrolling row instead of a wrapped block.
+- Tables: dates, scores, game scores and MR stay on one line; wide tables scroll inside their card with an edge shadow when there is more to see; scrolling tables contain their positioned bar fills and screen-reader labels (Archetype Stats and Winning Players Stats no longer scroll sideways on phones).
+- Nothing is wider than the screen: filter fields and selects shrink to fit, and single-column page layouts use `minmax(0, 1fr)` so a wide table can't stretch them.
+- Touch screens: buttons, menu items, filters and pager buttons at least 40px tall; inputs use 16px text so iOS doesn't zoom in.
+- Readability on every screen: more line height, prose capped at about 75 characters a line, slightly larger table text, small text larger on phones, a visible keyboard focus ring everywhere, and reduced motion respected.
+
 ## 2026-12-08 (navigation, Stats by MR notes, players filter)
 - Navigation: two dropdown groups. **Stats** holds Stats by MR, Stats by Character, Archetype Stats and Winning Players Stats; **Library** holds Observations, Reports (when the snapshot has any), Glossary, Combos by Character and About. The group holding the current page shows its pages as a second row under the header. URLs are unchanged.
 - Page titles renamed to match: Archetypes -> Archetype Stats, What winning players do -> Winning Players Stats, Characters -> Combos by Character.
