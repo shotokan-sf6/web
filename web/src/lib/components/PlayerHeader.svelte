@@ -25,7 +25,7 @@
 
 <style>
   .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 16px; border-bottom: 1px solid var(--line); }
-  .tabs a { padding: 7px 14px; text-decoration: none; color: var(--muted); font-size: .92rem; font-weight: 600;
+  .tabs a { padding: 7px 14px; text-decoration: none; color: var(--muted); font-size: var(--fs-small); font-weight: 600;
             border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tabs a:hover { color: var(--accent); }
   .tabs a.on { color: var(--fg); border-bottom-color: var(--accent); }

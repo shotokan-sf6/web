@@ -89,7 +89,7 @@
       ]} />
       <h3 style="margin-top:16px">Lethal chances</h3>
       <div class="card">
-        <StackBar parts={['Converted', 'Missed confirm', 'Wrong route']} fmt={f1}
+        <StackBar parts={['Converted', 'Missed confirm', 'Wrong route']} colors={['var(--ok)', 'var(--c2)', 'var(--c3)']} fmt={f1}
                   rows={[a, b].map((p: any) => ({ name: `${p.name}${rate(p, 'lethals_converted', 'lethal_chances') != null ? ` · ${pct0(rate(p, 'lethals_converted', 'lethal_chances')!)}` : ''}`, values: lethalSplit(c, p) }))} />
         <p class="muted small" style="margin-bottom:0">A lethal chance is a combo where a route this character has landed would have killed, with the Drive, super, position and range at the first hit. A <Term t="missed confirm">missed confirm</Term> is one button that hit with nothing after it (a lone light, 2MK, fireball or Drive Impact doesn't count: those can't be confirmed); a <Term t="wrong route">wrong route</Term> is a combo that took a route that didn't kill.</p>
       </div>
@@ -97,7 +97,7 @@
     <div>
       <h2 id="punish">Punishes</h2>
       <div class="card">
-        <StackBar parts={['Punished', 'Not punished']} colors={['var(--sb-1)', 'var(--chip-strong)']} fmt={f1}
+        <StackBar parts={['Punished', 'Not punished']} colors={['var(--ok)', 'var(--chip-strong)']} fmt={f1}
                   rows={[a, b].flatMap((p: any) => [['close', 'close'], ['mid', 'mid range']].map(([k, l]) => ({ name: `${p.name}, ${l}${rate(p, `punishes_landed_${k}`, `punish_windows_${k}`) != null ? ` · ${pct0(rate(p, `punishes_landed_${k}`, `punish_windows_${k}`)!)}` : ''}`, values: split2(c, p, `punishes_landed_${k}`, `punish_windows_${k}`) })))} />
         <p class="muted small" style="margin-bottom:0">Punish windows: a blocked unsafe move (-5 or worse) in range, {d.game ? 'in this game' : 'per game'}, and how many each player punished.</p>
       </div>
@@ -112,7 +112,7 @@
       <h3>Throw offense</h3>
       {#if ta.attempts || tb.attempts}
         <div class="card" style="margin-bottom:12px">
-          <StackBar parts={['Landed', 'Caught (shimmied, hit)', 'Neither (teched, whiffed)']} colors={['var(--sb-1)', 'var(--sb-2)', 'var(--chip-strong)']} fmt={f1}
+          <StackBar parts={['Landed', 'Caught (shimmied, hit)', 'Neither (teched, whiffed)']} colors={['var(--ok)', 'var(--c2)', 'var(--chip-strong)']} fmt={f1}
                     rows={[[a, ta], [b, tb]].map(([p, t]: any) => ({ name: p.name, values: [c(t.landedN) ?? 0, c(t.caughtN) ?? 0, Math.max(0, (c(t.attempts) ?? 0) - (c(t.landedN) ?? 0) - (c(t.caughtN) ?? 0))] }))} />
           <p class="muted small" style="margin-bottom:0">Throw attempts {d.game ? 'in this game' : 'per game'}: normal throws pressed as a decision.</p>
         </div>

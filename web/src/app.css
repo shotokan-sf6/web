@@ -1,13 +1,37 @@
 :root {
-  --bg: #f7f6f2; --panel: #ffffff; --fg: #1d1d1b; --muted: #6b6a64; --line: #e3e1da;
-  --accent: #b5452b; --on-accent: #ffffff; --ok: #276b43; --bad: #b3372d; --chip: #efede6; --chip-strong: #bdb9ae;
+  /* Desk by day (DESIGN.md, 2026-12-08). Street Fighter cues: gi-white canvas, black-belt ink, Ryu's red headband as the coach's ink;
+     player one is Hadoken blue (Ryu), player two Shoryuken flame orange (Ken). Validated for colour-blind separation and 4.5:1 text. */
+  --bg: #f3f2ee; --panel: #ffffff; --fg: #17191e; --muted: #5a5f6a; --line: #d9d8d2;
+  --chip: #e8e7e2; --chip-strong: #b9bcc4;
+  --accent: #17191e; --on-accent: #ffffff;          /* interactive states are ink on gi: colour is kept for players and results */
+  --ok: #1d7340; --bad: #c32c20;                    /* --bad is the headband red: the stamp, lesson numerals and a lost result */
+  --stamp: #c32c20; --time: #7d6200;
+  --s1: #2a78d6; --s2: #d9620f;                     /* player fills: bars, dots, strips */
+  /* categories that are not players (situations, options, outcomes): never blue or orange, which mean the players; validated as adjacent pairs */
+  --c1: #00a88a; --c2: #bd8100; --c3: #6a4ce2; --c4: #e26a9c; --c5: #3c9a2e;
+  --p1: #1d63b8; --p2: #a84a08;                     /* player text: names in the players' colours */
   --radius: 10px; --gap: 14px;
-  /* the two players in a set (same hues as the charts' first two series) */
-  --s1: #257de0; --s2: #d0601f;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg);
+  /* type roles (DESIGN.md, 2026-12-08): every font-size in the site uses one of these */
+  --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-num: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --fs-display: clamp(1.75rem, 1.3rem + 2vw, 2.4rem);  /* page title, set header names */
+  --fs-headline: 1.375rem;   /* section headings (h2) */
+  --fs-title: 1.0625rem;     /* card and panel headings (h3) */
+  --fs-lead: 1.0625rem;      /* a page's opening line, "What decided it" */
+  --fs-body: 1rem;
+  --fs-small: .875rem;       /* tables, controls, secondary text */
+  --fs-caption: .8125rem;    /* meta lines, legends, chips */
+  --fs-figure: 1.75rem;      /* a tile's headline figure */
+  --fs-chart: 12px;          /* chart axis and tick labels */
+  font-family: var(--font-body); font-size: var(--fs-body); color: var(--fg); background: var(--bg);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #161614; --panel: #201f1c; --fg: #ecebe6; --muted: #a3a199; --line: #34332e; --chip: #2a2925; --chip-strong: #6a6860; --accent: #e07a5f; --on-accent: #161614; --ok: #6fbf8b; --bad: #e07065; --s1: #4a9af0; --s2: #ee7a3c; }
+  /* the dark desk: black-belt background, gi-white text */
+  :root { --bg: #0f1115; --panel: #161920; --fg: #ebe8e1; --muted: #9ba1ae; --line: #2a2f3a; --chip: #1f232c; --chip-strong: #4a505c;
+    --accent: #ebe8e1; --on-accent: #0f1115; --ok: #62c98c; --bad: #f0564a; --stamp: #f0564a; --time: #e9cf5c;
+    --s1: #3d8fe6; --s2: #e8731c; --p1: #6cb6ff; --p2: #ffa04d;
+    --c1: #00b39a; --c2: #c08c0a; --c3: #9887ef; --c4: #e46fa0; --c5: #4fb83e; }
 }
 * { box-sizing: border-box; }
 /* anchor targets clear the sticky site nav */
@@ -18,23 +42,31 @@
 .with-sticky [id] { scroll-margin-top: calc(var(--nav-h, 56px) + 72px); }
 body { margin: 0; }
 a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 3px; }
-a:hover { color: var(--accent); }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
 main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
-h1 { font-family: Georgia, serif; font-weight: 400; font-size: 2rem; margin: 6px 0 4px; }
-h2 { font-size: 1.15rem; margin: 30px 0 10px; }
-h3 { font-size: 1rem; margin: 0 0 6px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-display); letter-spacing: -0.005em; margin: 6px 0 4px; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-headline); letter-spacing: .005em; margin: 34px 0 10px; }
+h3 { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-title); letter-spacing: .01em; margin: 0 0 6px; }
+h4 { font-family: var(--font-display); font-weight: 500; }
 .muted { color: var(--muted); }
-.small { font-size: .85rem; }
+.small { font-size: var(--fs-small); }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
 .grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .tiles { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
-.tile .v { font-size: 1.7rem; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.01em; }
-.chip { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 9px; font-size: .8rem; margin: 0 4px 4px 0; }
+.tile .v { font-family: var(--font-num); font-size: var(--fs-figure); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; line-height: 1.15; }
+/* a tile whose value is a word (archetype), not a figure */
+.tile .v.word { font-family: var(--font-display); font-size: 1.4rem; letter-spacing: 0; }
+.chip { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 9px; font-size: var(--fs-caption); margin: 0 4px 4px 0; }
 .ok { color: var(--ok); } .bad { color: var(--bad); }
-table { border-collapse: collapse; width: 100%; font-size: .88rem; font-variant-numeric: tabular-nums; }
+table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-weight: 500; }
 td.n, th.n { text-align: right; }
+/* measured figures (counts, damage, MR, frames, scores, timestamps) in the number face so columns line up */
+td.n, .num, time { font-family: var(--font-num); font-size: .94em; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; }
+th { font-family: var(--font-display); font-weight: 500; font-size: 1.02em; letter-spacing: .01em; }
+/* a right-aligned cell that holds words, not a figure */
+td.n.txt { font-family: var(--font-body); font-size: inherit; letter-spacing: 0; }
 .wrap { overflow-x: auto; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
 .filters .field { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
@@ -45,7 +77,7 @@ select, input[type=search], input[type=date] { font: inherit; color: var(--fg); 
 .card.try { background: color-mix(in srgb, var(--ok) 9%, var(--panel)); padding: 16px; }
 details > summary { cursor: pointer; color: var(--muted); }
 /* toggle buttons (one view of several): readable in both themes, the pressed one marked by weight and a stronger border */
-.toggle { font: inherit; font-size: .85rem; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.toggle { font: inherit; font-size: var(--fs-small); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
 .toggle:hover { border-color: var(--muted); }
 .toggle[aria-pressed=true] { background: var(--chip); border-color: var(--fg); font-weight: 600; }
 .notice { background: var(--chip); border-radius: var(--radius); padding: 14px 16px; }
@@ -53,8 +85,9 @@ details > summary { cursor: pointer; color: var(--muted); }
 /* ---- Readability and mobile pass (2026-12-08) ---- */
 html { -webkit-text-size-adjust: 100%; }
 body { line-height: 1.55; }
-h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); line-height: 1.2; }
-h2 { font-size: 1.2rem; line-height: 1.3; }
+h1 { line-height: 1.1; }
+h2 { line-height: 1.2; }
+h3 { line-height: 1.25; }
 /* prose keeps a readable measure; tables and grids still use the full width */
 main p, main li, main .notice, main .try { max-width: 75ch; }
 /* headings break evenly; paragraphs avoid a lone word on the last line */
@@ -64,8 +97,7 @@ main p, main li, td { text-wrap: pretty; }
 .prose td { max-width: 60ch; }
 /* numbers line up in tables and figures */
 body { font-variant-numeric: lining-nums; }
-::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
-table { font-size: .9rem; }
+::selection { background: color-mix(in srgb, var(--s1) 35%, transparent); }
 th { white-space: nowrap; }
 td.n, th.n, td.nowrap { white-space: nowrap; }
 select, input, textarea { max-width: 100%; }
@@ -93,8 +125,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
   .wrap td { min-width: 7ch; }
   /* wide tables keep their first column (the row's label) in view while the rest scrolls sideways */
   .wrap th:first-child, .wrap td:first-child { position: sticky; left: 0; z-index: 1; background: var(--wrap-bg); box-shadow: 1px 0 0 var(--line); }
-  .tile .v { font-size: 1.45rem; }
-  .small { font-size: .9rem; }
+  :root { --fs-figure: 1.5rem; --fs-small: .9375rem; --fs-caption: .875rem; }
 }
 /* touch screens: controls at least 40px tall */
 @media (pointer: coarse) {
@@ -104,3 +135,6 @@ input::placeholder { color: var(--muted); opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* light text on a dark page reads thinner: a little more leading and tracking */
+@media (prefers-color-scheme: dark) { body { line-height: 1.6; letter-spacing: .005em; } }

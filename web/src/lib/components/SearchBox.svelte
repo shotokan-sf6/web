@@ -56,6 +56,6 @@
   .search.compact { width: min(100%, 300px); }
   input { width: 100%; }
   ul { position: absolute; z-index: 10; left: 0; right: 0; list-style: none; margin: 4px 0 0; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
-  button { all: unset; display: block; width: 100%; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: .9rem; }
+  button { all: unset; display: block; width: 100%; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: var(--fs-small); }
   button:hover, button:focus-visible { background: var(--chip); }
 </style>

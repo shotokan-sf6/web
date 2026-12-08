@@ -11,3 +11,6 @@ __pycache__/
 node_modules/
 web/build/
 web/.svelte-kit/
+
+# Impeccable design hook scan cache
+.impeccable/hook.cache.json

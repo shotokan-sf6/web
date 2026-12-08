@@ -28,8 +28,7 @@
 </div>
 
 <style>
-  .sb { --sb-1: #257de0; --sb-2: #f47230; --sb-3: #00b894; --sb-4: #f2a600; --sb-5: #ee7fac; --sb-6: #008a17; }
-  @media (prefers-color-scheme: dark) { .sb { --sb-1: #338ced; --sb-2: #e76624; --sb-3: #00a888; --sb-4: #d28e05; --sb-5: #e24d8b; --sb-6: #0aac23; } }
+  .sb { --sb-1: var(--c1); --sb-2: var(--c2); --sb-3: var(--c3); --sb-4: var(--c4); --sb-5: var(--c5); --sb-6: var(--chip-strong); }
   .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
   .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   .row { display: grid; grid-template-columns: minmax(170px, 240px) 1fr; gap: 10px; align-items: center; margin: 6px 0; }

@@ -8,7 +8,7 @@
   // display names for the analyzer's lenses (2026-11-28; 'Walked in' is forward only since 2026-12-04); others show as stored
   const LABELS: Record<string, string> = { 'Jumped': 'Got anti-aired', 'Walked in': 'Hit walking forward' };
   const name = (l: string) => LABELS[l] ?? l;
-  const SLOT = ['var(--dp-s1)', 'var(--dp-s2)', 'var(--dp-s3)', 'var(--dp-s4)', 'var(--dp-s5)', 'var(--dp-s6)', 'var(--dp-s7)', 'var(--dp-s8)'];
+  const SLOT = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)'];   // situations are not players: no blue / orange
   const MIN = 5;   // a situation gets its own slice at 5% of the damage or more
   const R = 80, r0 = 50, C = 90;   // outer / inner radius, centre
 
@@ -99,14 +99,12 @@
 </div>
 
 <style>
-  .dp { --dp-s1: #257de0; --dp-s2: #f47230; --dp-s3: #00b894; --dp-s4: #f2a600; --dp-s5: #ee7fac; --dp-s6: #008a17; --dp-s7: #6a4ce2; --dp-s8: #ec4647; }
-  @media (prefers-color-scheme: dark) { .dp { --dp-s1: #338ced; --dp-s2: #e76624; --dp-s3: #00a888; --dp-s4: #d28e05; --dp-s5: #e24d8b; --dp-s6: #0aac23; --dp-s7: #9887ef; --dp-s8: #eb6263; } }
   .top { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin-bottom: 14px; }
   .top svg { flex: none; }
   .dp path { cursor: default; transition: opacity .12s; }
-  .big { fill: var(--fg); font-family: Georgia, serif; font-size: 22px; }
-  .tick { fill: var(--muted); font-size: 11px; }
-  .legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 220px; columns: 2 220px; column-gap: 24px; font-size: .9rem; }
+  .big { fill: var(--fg); font-family: var(--font-num); font-weight: 700; font-size: 22px; }
+  .tick { fill: var(--muted); font-family: var(--font-num); font-size: var(--fs-chart); }
+  .legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 220px; columns: 2 220px; column-gap: 24px; font-size: var(--fs-small); }
   .legend li { display: flex; align-items: baseline; gap: 0; padding: 3px 6px; border-radius: 6px; break-inside: avoid; max-width: none; }
   .legend li.on { background: var(--chip); }
   .legend .sub { margin-left: .35em; }
@@ -120,7 +118,7 @@
   .track { display: flex; align-items: center; gap: 8px; }
   .fill { height: 12px; min-width: 2px; border-radius: 0 4px 4px 0; flex: none; }
   .track .pv { font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .more { margin-top: 10px; font: inherit; font-size: .9rem; color: var(--fg); background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .more { margin-top: 10px; font: inherit; font-size: var(--fs-small); color: var(--fg); background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
   .more:hover { border-color: var(--accent); color: var(--accent); }
   @media (max-width: 700px) {
     /* bars stack under their label so the bar keeps a usable width */
@@ -129,7 +127,7 @@
     .bars td { border: 0; padding: 0; }
     .bars .lbl { grid-column: 1 / -1; white-space: normal; }
     .bars .barcol { width: auto; }
-    .bars td.n::before { color: var(--muted); font-size: .8rem; margin-right: 4px; }
+    .bars td.n::before { color: var(--muted); font-size: var(--fs-caption); margin-right: 4px; }
     .bars td.n:nth-child(3)::before { content: 'per game'; }
     .bars td.n:nth-child(4)::before { content: 'total'; }
   }

@@ -49,7 +49,7 @@
 </script>
 
 {#if flag.flag === 'azfgc'}
-  <span class="badge" style="background:#002868" class:compact {title}>
+  <span class="badge" style="background:#002868; color:#ffffff" class:compact {title}>
     <svg viewBox="0 0 30 20" width={compact ? 18 : 21} height={compact ? 12 : 14} role="img" aria-label="Arizona flag">
       <clipPath id="azclip"><rect width="30" height="20" rx="1.5" /></clipPath>
       <g clip-path="url(#azclip)">
@@ -155,7 +155,7 @@
 {/if}
 
 <style>
-  .badge { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin-left: 10px; font: 600 .8rem/1 system-ui, sans-serif; letter-spacing: .02em;
+  .badge { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin-left: 10px; font: 600 var(--fs-caption)/1 var(--font-body); letter-spacing: .02em;
            color: var(--on-accent); background: var(--accent); border-radius: 999px; padding: 5px 10px; }
   .badge.compact { margin-left: 6px; padding: 0; background: none !important; color: var(--accent); }
   svg { display: block; border-radius: 2px; }

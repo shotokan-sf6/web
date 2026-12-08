@@ -38,10 +38,9 @@
 </div>
 
 <style>
-  .radar { --rd-1: #257de0; --rd-2: #f47230; }
-  @media (prefers-color-scheme: dark) { .radar { --rd-1: #338ced; --rd-2: #e76624; } }
+  .radar { --rd-1: var(--s1); --rd-2: var(--s2); }
   svg { display: block; margin: 0 auto; overflow: visible; }
-  .lbl { fill: var(--muted); font-size: 11px; }
+  .lbl { fill: var(--muted); font-size: var(--fs-chart); }
   .legend { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; margin-top: 6px; }
   .legend button { font: inherit; background: none; border: 0; color: var(--fg); cursor: default; padding: 0; }
   .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }

@@ -83,7 +83,7 @@
     <div class="card tile" title="Games won out of games played; sets won out of sets played under it."><div class="muted small">Win rate</div><div class="v">{winPct(rec.games_won, rec.games_lost)}</div><div class="muted small">sets {winPct(rec.sets_won, rec.sets - rec.sets_won)}</div></div>
     <div class="card tile play" title={paC ? paC.evidence + (paC.override_reason ? ` Reviewer's call: ${paC.override_reason} (the numbers said ${paC.computed}).` : '') : 'A player archetype needs 10+ sets on one character.'}>
       <div class="muted small">Plays as</div>
-      <div class="v" style="font-size:1.25rem">{paC ? paC.archetype + (paC.secondary ? ` / ${paC.secondary}` : '') : (arch.archetype ?? '—')}</div>
+      <div class="v word">{paC ? paC.archetype + (paC.secondary ? ` / ${paC.secondary}` : '') : (arch.archetype ?? '—')}</div>
       <div class="muted small">{#if paC}<Term t="archetype">Archetype</Term>{paC && !pc && pa.length ? ` on ${paC.character}` : ''}, {paC.sets} sets{paC.override_reason ? " · reviewer's call" : ''}.
         {#if arch.archetype}Usual <Term t="set style">set style</Term> {arch.archetype}{arch.rate == null ? '' : `, varies in ${Math.round(arch.rate * 100)}% of sets`}.{/if}
         {:else}Usual <Term t="set style">set style</Term> in {arch.n} of {rec.sets} sets{arch.rate == null ? '' : `, varies in ${Math.round(arch.rate * 100)}%`}. An <Term t="archetype">archetype</Term> needs 10+ sets on one character.{/if}</div></div>
@@ -146,15 +146,15 @@
   @media (max-width: 520px) { .tile.play { grid-column: auto; } }
   .navlinks { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
   .navlink { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px;
-             background: var(--panel, transparent); color: var(--fg, inherit); text-decoration: none; font-size: .88rem; font-weight: 600;
+             background: var(--panel, transparent); color: var(--fg, inherit); text-decoration: none; font-size: var(--fs-small); font-weight: 600;
              transition: border-color .12s, color .12s, background .12s; }
   .navlink:hover, .navlink:focus-visible { border-color: var(--accent); color: var(--accent); }
   .navlink.primary { border-color: var(--accent); color: var(--accent); }
   .navlink.primary:hover { background: var(--accent); color: var(--panel); }
-  .navlink .score { font-variant-numeric: tabular-nums; color: var(--muted, #777); font-weight: 500; }
+  .navlink .score { font-family: var(--font-num); font-size: .92em; font-variant-numeric: tabular-nums; color: var(--muted, #777); font-weight: 500; }
   .navlink:hover .score { color: inherit; }
   .seg { display: flex; gap: 6px; margin: 4px 0 8px; }
-  .seg button { font: inherit; font-size: .85rem; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); cursor: pointer; }
+  .seg button { font: inherit; font-size: var(--fs-small); padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); cursor: pointer; }
   .seg button:hover { border-color: var(--accent); }
   .seg button.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .pts { margin: 6px 0 0; padding-left: 1.2em; } .pts li { margin: 3px 0; }</style>

@@ -136,7 +136,7 @@
 
 <style>
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .preset { font: inherit; font-size: .85rem; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+  .preset { font: inherit; font-size: var(--fs-small); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
   .preset.on { background: var(--chip); border-color: var(--muted); font-weight: 600; }
   .bar { position: relative; height: 10px; background: var(--chip); border-radius: 5px; overflow: hidden; }
   .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); opacity: .75; }

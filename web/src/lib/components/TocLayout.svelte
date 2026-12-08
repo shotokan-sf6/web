@@ -15,7 +15,7 @@
 <style>
   .layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: start; }
   .toc { position: sticky; top: calc(var(--nav-h, 56px) + 16px); display: flex; flex-direction: column; gap: 2px; border-left: 2px solid var(--line); padding-left: 10px; margin-top: 8px; }
-  .toc a { text-decoration: none; color: var(--muted); font-size: .88rem; padding: 4px 0; }
+  .toc a { text-decoration: none; color: var(--muted); font-size: var(--fs-small); padding: 4px 0; }
   .toc a:hover, .toc a:focus-visible { color: var(--accent); }
   @media (max-width: 820px) {
     .layout { grid-template-columns: minmax(0, 1fr); gap: 8px; }

@@ -25,8 +25,7 @@
   {/each}</tbody></table></div>
 
 <style>
-  .vs { --vs-1: #257de0; --vs-2: #f47230; }
-  @media (prefers-color-scheme: dark) { .vs { --vs-1: #338ced; --vs-2: #e76624; } }
+  .vs { --vs-1: var(--s1); --vs-2: var(--s2); }
   .split { display: flex; gap: 2px; height: 10px; min-width: 80px; }
   .split div { height: 100%; border-radius: 3px; min-width: 2px; }
   .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }

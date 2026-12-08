@@ -103,8 +103,7 @@
 <style>
   .dim { opacity: .5; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .am { --am-1: #257de0; --am-2: #f47230; --am-3: #00b894; --am-4: #f2a600; }
-  @media (prefers-color-scheme: dark) { .am { --am-1: #338ced; --am-2: #e76624; --am-3: #00a888; --am-4: #d28e05; } }
+  .am { --am-1: var(--c1); --am-2: var(--c2); --am-3: var(--c3); --am-4: var(--c4); }
   .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 4px 0 8px; }
   .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   svg { display: block; }

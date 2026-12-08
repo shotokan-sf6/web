@@ -65,7 +65,7 @@
   {@const facts = decided(d)}
   {#if facts.length}
     <h2 id="decided">What decided it</h2>
-    <ol class="decided">{#each facts as f}<li>{#if f.pol}<span class="chip" class:ok={f.pol === 'Worked'} class:bad={f.pol === 'Cost'}>{f.pol === 'Worked' ? 'Worked' : 'Cost rounds'}</span> {/if}{f.text}{#if f.detail}<span class="small muted next">{f.detail}</span>{/if}</li>{/each}</ol>
+    <ol class="decided">{#each facts as f, i}<li><span class="n num" aria-hidden="true">{i + 1}</span><div>{#if f.pol}<span class="chip" class:ok={f.pol === 'Worked'} class:bad={f.pol === 'Cost'}>{f.pol === 'Worked' ? 'Worked' : 'Cost rounds'}</span> {/if}{f.text}{#if f.detail}<span class="small muted next">{f.detail}</span>{/if}</div></li>{/each}</ol>
     <p class="small"><a href={`/sets/${d.summary.set_key}/fixes`}>What to practise from this set →</a></p>
   {/if}
 
@@ -89,9 +89,9 @@
   {@const ks = ps.map((p: any) => kpis(d, p.player_id))}
   {@const drs = ps.map((p: any) => drive(d, p.player_id))}
   <div class="wrap card" style="padding:0"><table class="cmp">
-    <thead><tr><th scope="col">In this set</th>{#each ps as p, i}<th scope="col" class="n"><i class={`dot d${i}`} aria-hidden="true"></i><a href={`/players/${p.player_id}`}>{p.name}</a> <span class="muted">{p.character}</span></th>{/each}</tr></thead>
+    <thead><tr><th scope="col">In this set</th>{#each ps as p, i}<th scope="col" class="n"><i class={`dot d${i}`} aria-hidden="true"></i><a class={`pn${i}`} href={`/players/${p.player_id}`}>{p.name}</a> <span class="muted">{p.character}</span></th>{/each}</tr></thead>
     <tbody>
-      {#if ps.some((p: any) => p.read)}<tr><th scope="row"><Term t="set style">Set style</Term></th>{#each ps as p}<td class="n">{p.read?.archetype ?? '—'}</td>{/each}</tr>{/if}
+      {#if ps.some((p: any) => p.read)}<tr><th scope="row"><Term t="set style">Set style</Term></th>{#each ps as p}<td class="n txt">{p.read?.archetype ?? '—'}</td>{/each}</tr>{/if}
       {#each Object.keys(ks[0] ?? {}) as l}<tr><th scope="row">{l}</th>{#each ks as k}<td class="n">{k[l]}</td>{/each}</tr>{/each}
       <tr><th scope="row">Drive spent (bars)</th>{#each drs as x}<td class="n">{x.spent}</td>{/each}</tr>
       <tr><th scope="row">… on Drive Rush cancels</th>{#each drs as x}<td class="n">{x.cancels}</td>{/each}</tr>
@@ -99,7 +99,7 @@
       <tr><th scope="row">… on Drive Impact / OD</th>{#each drs as x}<td class="n">{x.impact} / {x.od}</td>{/each}</tr>
       <tr><th scope="row">Drive lost blocking / getting hit</th>{#each drs as x}<td class="n">{x.lost_block} / {x.lost_hit}</td>{/each}</tr>
       <tr><th scope="row">Drive gained</th>{#each drs as x}<td class="n">{x.gained}</td>{/each}</tr>
-      <tr><th scope="row">Damage taken, mostly from</th>{#each ps as p}<td class="n wraps">{#each share(d, p.player_id, 'situation').slice(0, 2) as [a, b]}<span class="nowrap">{a} {b}%</span> {/each}</td>{/each}</tr>
+      <tr><th scope="row">Damage taken, mostly from</th>{#each ps as p}<td class="n txt wraps">{#each share(d, p.player_id, 'situation').slice(0, 2) as [a, b], i}{#if i}{', '}{/if}<span class="nowrap">{a} <span class="num">{b}%</span></span>{/each}</td>{/each}</tr>
     </tbody></table></div>
   {#if ps.some((p: any) => p.read?.evidence || p.read?.counter_note)}
     <div class="grid" style="margin-top:var(--gap)">{#each ps as p}{#if p.read}
@@ -181,8 +181,10 @@
 
 <style>
   .pts { margin: 6px 0 10px; padding-left: 1.2em; } .pts li { margin: 3px 0; }
-  .decided { margin: 0 0 8px; padding-left: 1.4em; font-size: 1.05rem; line-height: 1.5; }
-  .decided li { margin: 0 0 10px; max-width: 70ch; }
+  /* numbered lessons (DESIGN.md): big headband-red numerals, most important first */
+  .decided { list-style: none; margin: 0 0 8px; padding: 0; font-size: var(--fs-lead); line-height: 1.5; }
+  .decided li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 4px; margin: 0 0 12px; max-width: 72ch; }
+  .decided .n { color: var(--stamp); font-size: 1.6rem; font-weight: 700; line-height: 1; padding-top: 1px; }
   .decided .next { display: block; margin-top: 2px; }
   .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--chip-strong); vertical-align: -1px; margin-right: 6px; }
   .dot.d0 { background: var(--s1); }
@@ -192,12 +194,13 @@
   .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; max-width: none; }
   .cmp th[scope=row] { font-weight: 500; color: var(--fg); white-space: normal; }
   .cmp thead th { color: var(--fg); font-weight: 600; }
+  .cmp a.pn0 { color: var(--p1); } .cmp a.pn1 { color: var(--p2); }
   .cmp td.wraps { white-space: normal; }
   .cmp td.wraps span { display: inline-block; }
   /* phones: two player columns must fit 390px, so names stack over their character and cells tighten */
   @media (max-width: 700px) {
     .cmp { table-layout: fixed; width: 100%; }
-    .cmp th, .cmp td { min-width: 0; padding: 6px 8px; font-size: .88rem; }
+    .cmp th, .cmp td { min-width: 0; padding: 6px 8px; font-size: var(--fs-small); }
     .cmp thead th .muted { display: block; }
     .cmp th[scope=row] { width: 42%; }
   }

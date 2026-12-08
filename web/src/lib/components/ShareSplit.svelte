@@ -20,8 +20,7 @@
 {/if}
 
 <style>
-  .ss { --ss-1: #257de0; --ss-2: #f47230; margin: 4px 0 14px; }
-  @media (prefers-color-scheme: dark) { .ss { --ss-1: #338ced; --ss-2: #e76624; } }
+  .ss { --ss-1: var(--s1); --ss-2: var(--s2); margin: 4px 0 14px; }
   .cap { color: var(--muted); margin-bottom: 4px; }
   .ends { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
   .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }

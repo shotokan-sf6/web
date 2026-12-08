@@ -2,6 +2,14 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-08 (Replay Desk redesign)
+- DESIGN.md (new): the site's design system, "The Replay Desk": a dark analyst's desk plus a light "desk by day", following the device setting. `.impeccable/design.json` holds its example components.
+- Type: Barlow (prose), Barlow Condensed (headings, table headers, logo) and JetBrains Mono (measured figures: table numbers, tiles, scores, MR, chart ticks), self-hosted via @fontsource (no Google requests). The 22 one-off font sizes are now named roles (`--fs-*`).
+- Colour, from Street Fighter: player one Hadoken blue (Ryu), player two Shoryuken orange (Ken), Ryu's red headband for the result stamp, lesson numbers and a lost result, gi white and black belt for the two themes; interactive states are neutral (ink on gi). Player names on set pages in their colours. Non-player categories use teal / gold / violet / pink / green; outcome bars are coloured by meaning (converted / punished green, missed gold). All palettes pass a colour-blind and contrast check in both themes.
+- New set-page components: the round strip (one cell per round, by winner, grouped by game), the result stamp (Summary and What to practise), and numbered "What decided it" lessons.
+- Comparison tables (`PairColumns`): one bar per player instead of a split bar. Percentages sit on their own 0-100% track; counts share a scale from zero. Split bars remain only for true shares of a whole.
+- Fixes: AZFGC badge text readable; damage-taken cell separators.
+
 ## 2026-12-08 (design critique fixes)
 - Set pages: one header (names, characters and score once; one meta line; tabs in one sideways row), a "What decided it" list at the top, players side by side in one comparison table (`PairColumns` is now a table), spectra as dot rows (`SpectraCompare`, also on the player Behaviour profile) in place of the radar, prediction after Games and labelled as written before the review. The Fixes tab is "What to practise" and falls back to each player's habits when there are no hand-written fixes.
 - Wording: style labels renamed to describe, not judge (Parry-masher → Early parrier, Leaky spender → Loose spender, Spammer → Volume presser, Gun-shy → Cautious, Walks into trouble → Cornered advancer, Masher → Early presser, Passive → Quiet, Pushed → Pushed back) in the site, glossary and MCP glossary. Habits and read notes name the player instead of "Their" / "How to beat this" (`wording.ts`); tips in player profiles name the player (publish). New `Term` hover definitions linking to the glossary. Menu items and headings in plain words (Stats by MR band, Character matchups, What winners do differently, Combo routes, Behaviour profile).

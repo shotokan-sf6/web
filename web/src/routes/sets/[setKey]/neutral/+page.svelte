@@ -35,7 +35,7 @@
     const hit = n0(c(st(p, 'jump_ins_hit'))), blk = n0(c(st(p, 'jump_ins_blocked')));
     return [aa, Math.max(0, stop - aa), hit, blk, Math.max(0, free - stop - hit - blk)];
   };
-  const PC = ['var(--sb-1)', 'var(--sb-2)'];
+  const PC = ['var(--s1)', 'var(--s2)'];   // the two players' colours
 </script>
 
 {#await data}<Loading />{:then r}
@@ -104,7 +104,7 @@
   {#if c(st(a, 'whiff_chances')) == null && c(st(b, 'whiff_chances')) == null}<p class="muted">This set was reviewed before whiff punishes were measured.</p>
   {:else}
     <div class="card">
-      <StackBar parts={['Punished', 'Missed']} colors={['var(--sb-1)', 'var(--chip-strong)']} fmt={f1}
+      <StackBar parts={['Punished', 'Missed']} colors={['var(--ok)', 'var(--chip-strong)']} fmt={f1}
                 rows={[a, b].map((p: any) => ({ name: p.name, values: [n0(c(st(p, 'whiff_punishes'))), Math.max(0, n0(c(st(p, 'whiff_chances'))) - n0(c(st(p, 'whiff_punishes'))))] }))} />
       <p class="muted small" style="margin-bottom:0">Reactable whiff-punish chances ({d.game ? 'in this game' : 'per game'}): the opponent whiffed with 15+ frames of recovery, in reach, while this player was free.</p>
     </div>

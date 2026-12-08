@@ -15,8 +15,8 @@
 
 <style>
   .spec { margin-bottom: 10px; }
-  .axis { font-size: .85rem; font-weight: 600; }
-  .bar { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--muted); }
+  .axis { font-size: var(--fs-small); font-weight: 600; }
+  .bar { display: flex; align-items: center; gap: 6px; font-size: var(--fs-caption); color: var(--muted); }
   .dots { display: inline-flex; gap: 4px; }
   i { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--line); display: inline-block; }
   i.range { background: var(--chip); }

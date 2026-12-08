@@ -31,7 +31,7 @@
 {:catch e}<Loading error={e} />{/await}
 
 <style>
-  .lede { font-size: 1.08rem; max-width: 62ch; margin: 4px 0 14px; text-wrap: pretty; }
+  .lede { font-size: var(--fs-lead); max-width: 62ch; margin: 4px 0 14px; text-wrap: pretty; }
   .resume { display: inline-block; font-weight: 600; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; }
   .latest td { vertical-align: baseline; }
 </style>

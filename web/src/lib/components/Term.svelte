@@ -15,7 +15,7 @@
   .term { position: relative; color: inherit; text-decoration: underline dotted; text-decoration-color: var(--muted); text-underline-offset: 3px; cursor: help; }
   .tip { position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: min(320px, 80vw); padding: 8px 10px;
          background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.22);
-         font-size: .82rem; font-weight: 400; line-height: 1.4; text-transform: none; letter-spacing: 0; white-space: normal;
+         font-size: var(--fs-caption); font-weight: 400; line-height: 1.4; text-transform: none; letter-spacing: 0; white-space: normal;
          opacity: 0; visibility: hidden; transition: opacity .12s ease-out; pointer-events: none; }
   .term:hover .tip, .term:focus-visible .tip { opacity: 1; visibility: visible; }
 </style>

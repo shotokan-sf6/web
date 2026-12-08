@@ -101,13 +101,12 @@
 <style>
   .note h3 { margin-top: 0; text-wrap: balance; }
   .note p { text-wrap: pretty; }
-  .preset { font: inherit; font-size: .85rem; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+  .preset { font: inherit; font-size: var(--fs-small); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
   .preset.on { background: var(--chip); border-color: var(--muted); font-weight: 600; }
   .dim { opacity: .5; } .dimcard { opacity: .6; }
   .nh { font-weight: 400; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .mix { --am-1: #257de0; --am-2: #f47230; --am-3: #00b894; --am-4: #f2a600; }
-  @media (prefers-color-scheme: dark) { .mix { --am-1: #338ced; --am-2: #e76624; --am-3: #00a888; --am-4: #d28e05; } }
+  .mix { --am-1: var(--c1); --am-2: var(--c2); --am-3: var(--c3); --am-4: var(--c4); }
   .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
   .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   .mixrow { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; margin: 6px 0; }

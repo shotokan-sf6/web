@@ -10,7 +10,7 @@
   {#each sets as s}
     <li><a class="row" href={`/sets/${s.set_key}`}>
       <span class="top"><b>{s.opponent}</b> <span class="muted">{s.character} vs {s.opp_character}</span></span>
-      <span class="res" class:ok={s.won === true || s.won === 1} class:bad={s.won === false || s.won === 0}>{s.won == null ? 'Unfinished' : s.won ? 'Won' : 'Lost'} {s.games_won}–{s.games_lost}</span>
+      <span class="res" class:ok={s.won === true || s.won === 1} class:bad={s.won === false || s.won === 0}>{s.won == null ? "Unfinished" : s.won ? "Won" : "Lost"} <span class="num">{s.games_won}–{s.games_lost}</span></span>
       <span class="sub muted small">{s.played_date}{ctxOf(s) ? ` · ${ctxOf(s)}` : ''} · {s.review} review · {rank(s.opp_mr, s.opp_league)}</span>
     </a></li>
   {/each}

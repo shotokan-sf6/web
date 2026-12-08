@@ -35,14 +35,14 @@
 
 <style>
   .sc { --m0: var(--s1); --m1: var(--s2); }
-  h4 { margin: 14px 0 4px; font-size: .8rem; font-weight: 600; color: var(--muted); }
+  h4 { margin: 14px 0 4px; font-size: var(--fs-caption); font-weight: 600; color: var(--muted); }
   h4:first-of-type { margin-top: 4px; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 0 0 4px; max-width: none; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .row { display: grid; grid-template-columns: minmax(9rem, 12rem) minmax(5rem, 1fr) auto minmax(5rem, 1fr); align-items: center; gap: 4px 10px;
-         padding: 3px 0; border-bottom: 1px solid var(--line); font-size: .85rem; }
+         padding: 3px 0; border-bottom: 1px solid var(--line); font-size: var(--fs-small); }
   .axis { font-weight: 600; }
-  .end { color: var(--muted); font-size: .8rem; }
+  .end { color: var(--muted); font-size: var(--fs-caption); }
   .end.l { text-align: right; }
   .slots { display: inline-flex; gap: 3px; }
   .slot { width: 30px; height: 22px; border-radius: 6px; background: var(--chip); display: inline-flex; align-items: center; justify-content: center; gap: 2px; }

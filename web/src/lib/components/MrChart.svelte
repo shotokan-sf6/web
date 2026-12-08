@@ -129,7 +129,7 @@
   {:else}
     <div class="head small">
       {#if series.length === 1}<span class="muted">{series[0].c} MR</span>{/if}
-      <span><b>{last.mr_after}</b> <span class="muted">now{last.character && !character ? ` on ${last.character}` : ""}</span> · <span class={last.mr_after - first.mr >= 0 ? 'ok' : 'bad'}>{sign(last.mr_after - first.mr)}</span> <span class="muted">over {pts.length} games</span></span>
+      <span><b class="num">{last.mr_after}</b> <span class="muted">now{last.character && !character ? ` on ${last.character}` : ""}</span> · <span class={last.mr_after - first.mr >= 0 ? 'ok' : 'bad'}>{sign(last.mr_after - first.mr)}</span> <span class="muted">over {pts.length} games</span></span>
     </div>
     <svg width={W} height={H} role="img" aria-label="MR over time">
       {#each yticks as v}<line x1={M.l} x2={W - M.r} y1={sy(v)} y2={sy(v)} class="grid" /><text x={M.l - 6} y={sy(v) + 4} class="tick" text-anchor="end">{v}</text>{/each}
@@ -147,7 +147,7 @@
       <div class="tip small" style:left={`${Math.max(0, Math.min(hover.x + 12, W - 200))}px`}>
         <div class="muted">Game {hover.game} of {n} · {hover.at}</div>
         {#each hover.rows as r}
-          <div class="row"><span class="key" style:background={color(r.c)}></span><b>{r.p!.mr_after}</b>
+          <div class="row"><span class="key" style:background={color(r.c)}></span><b class="num">{r.p!.mr_after}</b>
             <span class={r.p!.change >= 0 ? 'ok' : 'bad'}>{sign(r.p!.change)}</span>
             <span class="muted">{series.length > 1 ? r.c + ' · ' : ''}{r.p!.won ? 'W' : 'L'} vs {r.p!.opponent ?? '?'} ({r.p!.opp_mr})</span></div>
         {/each}
@@ -166,20 +166,20 @@
 <p class="muted small">One step per game: games are evenly spaced whatever the time between them, and dotted lines mark a new day. From reviewed ranked games only (sets in this database), so matches that weren't reviewed don't show. Each game's change comes from the next game's MR, or for a set's last game from the ranked MR formula (each game puts 16 MR at stake, split by each player's chance to win).</p>
 
 <style>
-  .mr { position: relative; padding: 12px 16px; --mr-s1: #257de0; --mr-s2: #f47230; --mr-s3: #00b894; }
-  @media (prefers-color-scheme: dark) { .mr { --mr-s1: #338ced; --mr-s2: #e76624; --mr-s3: #00a888; } }
+  .mr { position: relative; padding: 12px 16px; --mr-s1: #2a78d6; --mr-s2: #d9620f; --mr-s3: #00b894; }
+  @media (prefers-color-scheme: dark) { .mr { --mr-s1: #3d8fe6; --mr-s2: #e8731c; --mr-s3: #00a888; } }
   .dim { opacity: .55; }
   .head { display: flex; gap: 14px; margin-bottom: 4px; }
   svg { display: block; overflow: visible; }
   .grid { stroke: var(--line); stroke-width: 1; }
-  .tick { fill: var(--muted); font-size: 11px; }
+  .tick { fill: var(--muted); font-family: var(--font-num); font-size: var(--fs-chart); }
   .cross { stroke: var(--muted); stroke-width: 1; }
   .day { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; }
   .tip { position: absolute; top: 34px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; pointer-events: none; min-width: 200px; box-shadow: 0 2px 8px rgb(0 0 0 / .08); }
   .row { display: flex; gap: 6px; align-items: center; }
   .key { display: inline-block; width: 12px; height: 2px; border-radius: 1px; margin-right: 4px; vertical-align: middle; }
   .legend { display: flex; gap: 14px; margin-top: 4px; }
-  .preset { font: inherit; font-size: .85rem; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+  .preset { font: inherit; font-size: var(--fs-small); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
   .preset.on { background: var(--chip); border-color: var(--muted); font-weight: 600; }
   .preset:disabled { opacity: .45; cursor: default; }
   details { margin-top: 8px; }

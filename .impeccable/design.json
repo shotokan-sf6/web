@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T23:32:48.239908+00:00",
+  "title": "Design System: SHOTOKAN",
+  "extensions": {
+    "colorMeta": {
+      "black-belt": {
+        "role": "neutral",
+        "displayName": "Black Belt",
+        "tonalRamp": [
+          "#07080b",
+          "#0f1115",
+          "#161920",
+          "#1f232c",
+          "#2a2f3a",
+          "#4a505c",
+          "#9ba1ae",
+          "#ebe8e1"
+        ]
+      },
+      "hadoken-blue": {
+        "role": "primary",
+        "displayName": "Hadoken Blue (player one, Ryu)",
+        "tonalRamp": [
+          "#0b2a52",
+          "#14407a",
+          "#1d63b8",
+          "#2a78d6",
+          "#3d8fe6",
+          "#6cb6ff",
+          "#b3d8ff",
+          "#e3f0ff"
+        ]
+      },
+      "shoryuken-orange": {
+        "role": "primary",
+        "displayName": "Shoryuken Orange (player two, Ken)",
+        "tonalRamp": [
+          "#4a1f06",
+          "#71300b",
+          "#a84a08",
+          "#d9620f",
+          "#e8731c",
+          "#ffa04d",
+          "#ffcca8",
+          "#ffeedf"
+        ]
+      },
+      "headband-red": {
+        "role": "secondary",
+        "displayName": "Headband Red",
+        "tonalRamp": [
+          "#4a130d",
+          "#7a2016",
+          "#c32c20",
+          "#f0564a",
+          "#f5826f",
+          "#f9b0a3",
+          "#fde0da",
+          "#fff4f1"
+        ]
+      },
+      "round-timer-yellow": {
+        "role": "secondary",
+        "displayName": "Round Timer Yellow"
+      },
+      "win-green": {
+        "role": "secondary",
+        "displayName": "Win Green"
+      },
+      "gi-white": {
+        "role": "neutral",
+        "displayName": "Gi White"
+      },
+      "day-canvas": {
+        "role": "neutral",
+        "displayName": "Day Canvas"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Player names in the set header."
+      },
+      "score": {
+        "displayName": "Score",
+        "purpose": "The set score and result stamp."
+      },
+      "numeric": {
+        "displayName": "Numeric",
+        "purpose": "Every measured figure and timestamp."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Habits, notes and reports."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 8px 24px rgba(0,0,0,.35)",
+        "purpose": "Dropdown menus and tooltips only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": "120ms ease",
+        "purpose": "Hover and pressed states; none under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "700px"
+      },
+      {
+        "name": "toc",
+        "value": "820px"
+      },
+      {
+        "name": "max",
+        "value": "1100px"
+      }
+    ],
+    "status": "provisional: direction chosen 2026-12-08, not yet applied to app.css"
+  },
+  "components": [
+    {
+      "name": "Round strip",
+      "kind": "custom",
+      "refersTo": "meter-cell-p1",
+      "description": "One cell per round, coloured by who won it.",
+      "html": "<div class=\"ds-strip\"><i class=\"a\"></i><i class=\"a\"></i><i class=\"b\"></i><i class=\"a\"></i><i class=\"a\"></i><i></i></div><div class=\"ds-cap\">Rounds 4–1 · G1 G2 G3</div>",
+      "css": ".ds-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;width:260px}.ds-strip i{height:14px;border-radius:2px;background:#1f232c}.ds-strip i.a{background:#3d8fe6}.ds-strip i.b{background:#e8731c}.ds-cap{font:.75rem 'JetBrains Mono',monospace;color:#9ba1ae;margin-top:4px}"
+    },
+    {
+      "name": "Result stamp",
+      "kind": "custom",
+      "refersTo": "result-stamp",
+      "description": "The set result, top right of story pages.",
+      "html": "<div class=\"ds-stamp\"><div>5–0<small>Won</small></div></div>",
+      "css": ".ds-stamp{width:78px;height:78px;border:3px solid #f0564a;border-radius:50%;color:#f0564a;display:grid;place-items:center;text-align:center;font:700 1.25rem/1 'Barlow Condensed',sans-serif;transform:rotate(-8deg)}.ds-stamp small{display:block;font-size:.7rem;margin-top:2px}"
+    },
+    {
+      "name": "Numbered lessons",
+      "kind": "custom",
+      "refersTo": "lesson-numeral",
+      "description": "What decided it / What to practise.",
+      "html": "<ol class=\"ds-lessons\"><li><b>1</b><span>Player B anti-aired 10 of 22 free jump-ins.</span></li><li><b>2</b><span>Player A punish-countered 28 times to 17.</span></li></ol>",
+      "css": ".ds-lessons{list-style:none;margin:0;padding:0;color:#ebe8e1;font:1rem/1.5 Barlow,system-ui,sans-serif}.ds-lessons li{display:grid;grid-template-columns:34px 1fr;gap:8px;margin:8px 0}.ds-lessons b{font:700 1.4rem/1 'JetBrains Mono',monospace;color:#f0564a}"
+    },
+    {
+      "name": "Split bar",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "One stat, both players.",
+      "html": "<div class=\"ds-stat\"><span class=\"l\">Punish counters</span><span>28</span><div class=\"s\"><i class=\"a\" style=\"flex:28\"></i><i class=\"b\" style=\"flex:17\"></i></div><span class=\"r\">17</span></div>",
+      "css": ".ds-stat{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;font:.8rem 'JetBrains Mono',monospace;color:#ebe8e1;width:320px}.ds-stat .l{grid-column:1/-1;font:500 .9rem 'Barlow Condensed',sans-serif;color:#9ba1ae}.ds-stat .s{display:flex;gap:2px;height:6px}.ds-stat .a{background:#3d8fe6}.ds-stat .b{background:#e8731c}.ds-stat .r{text-align:right}"
+    },
+    {
+      "name": "Timestamped event",
+      "kind": "custom",
+      "refersTo": "timestamp",
+      "description": "A moment in the set.",
+      "html": "<div class=\"ds-ev\"><span class=\"t\">G1 R2 @77</span><span>Missed lethal: 2MP alone at 1,200 life.</span></div>",
+      "css": ".ds-ev{display:grid;grid-template-columns:80px 1fr;color:#ebe8e1;font:1rem Barlow,sans-serif}.ds-ev .t{font:.76rem 'JetBrains Mono',monospace;color:#e9cf5c;padding-top:3px}"
+    },
+    {
+      "name": "Nav pill",
+      "kind": "nav",
+      "refersTo": "nav-pill",
+      "description": "Main navigation item.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Players</a><a href=\"#\" class=\"on\" aria-current=\"page\">Sets</a><a href=\"#\">Stats</a></nav>",
+      "css": ".ds-nav{display:flex;gap:6px}.ds-nav a{font:500 .9rem Barlow,sans-serif;color:#ebe8e1;background:#1f232c;border:1px solid #2a2f3a;border-radius:999px;padding:6px 12px;text-decoration:none;transition:border-color .12s}.ds-nav a:hover{border-color:#ebe8e1}.ds-nav a:focus-visible{outline:2px solid #ebe8e1;outline-offset:2px}.ds-nav a.on{background:#ebe8e1;border-color:#ebe8e1;color:#0f1115}"
+    },
+    {
+      "name": "Search input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Player or CFN search.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search player, CFN ID, or a vs b\">",
+      "css": ".ds-input{font:1rem Barlow,sans-serif;color:#ebe8e1;background:#161920;border:1px solid #2a2f3a;border-radius:6px;padding:6px 10px;width:260px}.ds-input::placeholder{color:#9ba1ae}.ds-input:focus-visible{outline:2px solid #ebe8e1;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Replay Desk",
+    "overview": "SHOTOKAN reads like the station an analyst sits at after a session: a dark desk, the set laid out as instruments, every number traceable to a frame. It borrows the game's own vocabulary (the frame meter, the round timer, the blue and orange of two players) so an SF6 player recognises it as Street Fighter data before reading a word. Density is welcome on data pages; the instruments carry it, not decoration.\n\nTwo moments come from the gym wall instead of the desk. The result of a set is a **stamp**, and the things to take away are **numbered lessons** in big red numerals. These are where the site speaks to the player as a coach: warm, direct, short. Everywhere else stays quiet and precise.\n\nThe site has two kinds of pages, and the system serves both. **Story pages** (set Summary, What to practise, reports) lead with the stamp and the lessons. **Data pages** (Offense, Drive, Neutral, Every hit, Stats) are panels of instruments: split bars, meter strips, timestamped events and tables.",
+    "keyCharacteristics": [
+      "Two desks, dark and light (\"desk by day\"), following the device setting; panels a step apart in tone from the page, separated by hairlines.",
+      "Player one is Hadoken Blue (Ryu) and player two is Shoryuken Orange (Ken) on set pages: charts, dots, strips and names.",
+      "Numbers, timestamps and scores in a monospaced face with tabular figures; headings in a condensed face; prose in a regular-width face.",
+      "The round strip (one cell per round, coloured by who won it) is the signature instrument.",
+      "Headband red is reserved for the stamp, lesson numerals and a lost result."
+    ],
+    "rules": [
+      {
+        "name": "The Two Corners Rule",
+        "body": "On set pages, Hadoken Blue is player one and Shoryuken Orange is player two: chart series, dots, strips, names. Never swap them. Outcome bars inside one player's row (converted / missed, won / lost) do not use them; that row already belongs to a player.",
+        "section": "colors"
+      },
+      {
+        "name": "The Coach's Ink Rule",
+        "body": "Headband Red marks the stamp, lesson numerals and a lost result. It is never a chart series or decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Belt and Gi Rule",
+        "body": "Interactive states (active nav, pressed toggles, focus, hover) are ink on gi: Gi White on the dark desk, Day Ink by day. Colour is spent on players and results, not on chrome.",
+        "section": "colors"
+      },
+      {
+        "name": "The Measured Figure Rule",
+        "body": "Anything the captures measured (counts, damage, MR, frames, timestamps) is set in the numeric face with tabular figures, so columns line up and a number reads as data.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plain Prose Rule",
+        "body": "Paragraphs never use the condensed or monospaced faces. Panel headings are sentence case, not tracked capitals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Desk Is Flat Rule",
+        "body": "Panels never cast shadows; a panel is a lighter tone with a hairline, nothing more.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep player one Hadoken Blue and player two Shoryuken Orange on every set element.",
+      "**Do** set measured figures and timestamps in JetBrains Mono with tabular figures.",
+      "**Do** lead story pages with the result stamp and numbered lessons, and data pages with panels of instruments.",
+      "**Do** keep text at least 4.5:1 against its background in both themes.",
+      "**Do** make every comparison fit a 390px screen."
+    ],
+    "donts": [
+      "**Don't** use Headband Red for chart series or decoration.",
+      "**Don't** add shadows to panels or cards.",
+      "**Don't** put long prose in the condensed or monospaced faces.",
+      "**Don't** use tracked all-caps labels above headings.",
+      "**Don't** show a result by colour alone; the stamp and chips always say won or lost."
+    ]
+  }
+}

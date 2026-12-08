@@ -91,8 +91,8 @@
 <style>
   header { padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 10; }
   .top { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-  .brand { font-family: Georgia, serif; font-size: 1.2rem; letter-spacing: .08em; text-decoration: none; }
-  nav { display: flex; flex-wrap: wrap; gap: 6px; font-size: .9rem; flex: 1; align-items: center; }
+  .brand { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; letter-spacing: .08em; text-decoration: none; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--fs-small); flex: 1; align-items: center; }
   nav a, .group > button { text-decoration: none; color: var(--fg); font: inherit; font-weight: 500; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--chip); cursor: pointer; transition: background .12s, border-color .12s; }
   nav a:hover, .group > button:hover { border-color: var(--accent); color: var(--accent); background: var(--panel); }
   nav a.active, .group > button.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
@@ -103,7 +103,7 @@
   .menu a { border: none; border-radius: 6px; background: none; padding: 7px 10px; white-space: nowrap; }
   .menu a:hover { background: var(--chip); }
   .menu a.active { background: var(--accent); color: var(--on-accent); }
-  .sub { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); flex: none; font-size: .85rem; }
+  .sub { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); flex: none; font-size: var(--fs-small); }
   .sub a { padding: 4px 10px; }
   .group:last-child .menu { left: auto; right: 0; }
   @media (max-width: 700px) {
