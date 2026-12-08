@@ -7,41 +7,93 @@
   // Reports only show up when the snapshot carries some (publish config reports_dir; none on a public build without it)
   let hasReports = $state(false);
   onMount(async () => { try { hasReports = (await api('/reports')).data.length > 0; } catch { /* older API: no reports */ } });
-  const base = [
+
+  // Top-level items: plain links, or a group with sub-pages (2026-12-08: Stats and Library). URLs are unchanged.
+  type Link = { href: string; label: string };
+  type Item = Link | { label: string; children: Link[] };
+  let items: Item[] = $derived([
     { href: '/players', label: 'Players' },
     { href: '/sets', label: 'Sets' },
-    { href: '/analysis/mr-bands', label: 'Stats by MR' },
-    { href: '/matchups', label: 'Stats by Character' },
-    { href: '/analysis/archetypes', label: 'Archetypes' },
-    { href: '/analysis/traits', label: 'What winning players do' },
-    { href: '/analysis/observations', label: 'Observations' },
-    { href: '/characters', label: 'Characters' },
-    { href: '/glossary', label: 'Glossary' },
-    { href: '/about', label: 'About' }
-  ];
-  let links = $derived(hasReports ? [...base.slice(0, -1), { href: '/reports', label: 'Reports' }, base[base.length - 1]] : base);
+    { label: 'Stats', children: [
+      { href: '/analysis/mr-bands', label: 'Stats by MR' },
+      { href: '/matchups', label: 'Stats by Character' },
+      { href: '/analysis/archetypes', label: 'Archetype Stats' },
+      { href: '/analysis/traits', label: 'Winning Players Stats' }
+    ] },
+    { label: 'Library', children: [
+      { href: '/analysis/observations', label: 'Observations' },
+      ...(hasReports ? [{ href: '/reports', label: 'Reports' }] : []),
+      { href: '/glossary', label: 'Glossary' },
+      { href: '/characters', label: 'Combos by Character' },
+      { href: '/about', label: 'About' }
+    ] }
+  ]);
+
+  const active = (href: string) => page.url.pathname === href || page.url.pathname.startsWith(href + '/');
+  const groupActive = (it: Item) => 'children' in it && it.children.some((c) => active(c.href));
+  // the group holding the current page shows its sub-pages as a second row
+  let current = $derived(items.find((it) => groupActive(it)) as { label: string; children: Link[] } | undefined);
+
+  // one open dropdown at a time; closes on navigation, outside click or Escape
+  let open = $state('');
+  $effect(() => { page.url.pathname; open = ''; });
+  function outside(e: MouseEvent) { if (!(e.target as HTMLElement).closest('.group')) open = ''; }
+
   // publish the header's height as --nav-h, so sticky page bars (filters, tables of contents) sit right under it
   let navH = $state(0);
   $effect(() => { if (navH) document.documentElement.style.setProperty('--nav-h', `${navH}px`); });
-  const active = (href: string) => page.url.pathname === href || page.url.pathname.startsWith(href + '/');
 </script>
 
+<svelte:window onclick={outside} onkeydown={(e) => { if (e.key === 'Escape') open = ''; }} />
+
 <header bind:clientHeight={navH}>
-  <a class="brand" href="/">SHOTOKAN</a>
-  <nav aria-label="Main">
-    {#each links as l}
-      <a href={l.href} class:active={active(l.href)} aria-current={active(l.href) ? 'page' : undefined}>{l.label}</a>
-    {/each}
-  </nav>
-  <SearchBox compact />
+  <div class="top">
+    <a class="brand" href="/">SHOTOKAN</a>
+    <nav aria-label="Main">
+      {#each items as it}
+        {#if 'children' in it}
+          <div class="group">
+            <button type="button" class:active={groupActive(it)} aria-expanded={open === it.label} aria-haspopup="true"
+              onclick={() => (open = open === it.label ? '' : it.label)}>{it.label} <span class="caret" aria-hidden="true">▾</span></button>
+            {#if open === it.label}
+              <div class="menu" role="menu">
+                {#each it.children as c}
+                  <a role="menuitem" href={c.href} class:active={active(c.href)} aria-current={active(c.href) ? 'page' : undefined}>{c.label}</a>
+                {/each}
+              </div>
+            {/if}
+          </div>
+        {:else}
+          <a href={it.href} class:active={active(it.href)} aria-current={active(it.href) ? 'page' : undefined}>{it.label}</a>
+        {/if}
+      {/each}
+    </nav>
+    <SearchBox compact />
+  </div>
+  {#if current}
+    <nav class="sub" aria-label={current.label}>
+      {#each current.children as c}
+        <a href={c.href} class:active={active(c.href)} aria-current={active(c.href) ? 'page' : undefined}>{c.label}</a>
+      {/each}
+    </nav>
+  {/if}
 </header>
 
 <style>
-  header { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 10; }
+  header { padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 10; }
+  .top { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
   .brand { font-family: Georgia, serif; font-size: 1.2rem; letter-spacing: .08em; text-decoration: none; }
-  nav { display: flex; flex-wrap: wrap; gap: 6px; font-size: .9rem; flex: 1; }
-  nav a { text-decoration: none; color: var(--fg); font-weight: 500; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--chip); transition: background .12s, border-color .12s; }
-  nav a:hover { border-color: var(--accent); color: var(--accent); background: var(--panel); }
-  nav a.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-  nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; font-size: .9rem; flex: 1; align-items: center; }
+  nav a, .group > button { text-decoration: none; color: var(--fg); font: inherit; font-weight: 500; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--chip); cursor: pointer; transition: background .12s, border-color .12s; }
+  nav a:hover, .group > button:hover { border-color: var(--accent); color: var(--accent); background: var(--panel); }
+  nav a.active, .group > button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  nav a:focus-visible, .group > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .caret { font-size: .75em; margin-left: 2px; }
+  .group { position: relative; }
+  .menu { position: absolute; top: calc(100% + 6px); left: 0; min-width: 200px; display: flex; flex-direction: column; gap: 2px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); z-index: 20; }
+  .menu a { border: none; border-radius: 6px; background: none; padding: 7px 10px; white-space: nowrap; }
+  .menu a:hover { background: var(--chip); }
+  .menu a.active { background: var(--accent); color: #fff; }
+  .sub { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); flex: none; font-size: .85rem; }
+  .sub a { padding: 4px 10px; }
 </style>

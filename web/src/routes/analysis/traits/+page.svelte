@@ -22,7 +22,7 @@
   const rel = (x: any) => { const m = Math.max(Math.abs(x.winner), Math.abs(x.loser)); return m ? 50 + (50 * x.diff) / m : 50; };
 </script>
 
-<h1 id="top">What winning players do</h1>
+<h1 id="top">Winning Players Stats</h1>
 <TocLayout items={toc(view)}>
 <div style="margin:6px 0 10px">
   {#each VIEWS as [v, label]}

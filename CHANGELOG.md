@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-08 (navigation, Stats by MR notes, players filter)
+- Navigation: two dropdown groups. **Stats** holds Stats by MR, Stats by Character, Archetype Stats and Winning Players Stats; **Library** holds Observations, Reports (when the snapshot has any), Glossary, Combos by Character and About. The group holding the current page shows its pages as a second row under the header. URLs are unchanged.
+- Page titles renamed to match: Archetypes -> Archetype Stats, What winning players do -> Winning Players Stats, Characters -> Combos by Character.
+- Stats by MR: the hand-written notes rewritten from the ranked band numbers as of 8 Dec (2,563 player-sets, up from 382 on 26 Nov), including the new Under Master and Below 1400 bands.
+- Players page: each filter label stays with its control when the filter row wraps (the Flag label was left at the end of the first row).
+
 ## 2026-12-07 (faster publish)
 - `publish.py --upload <snapshot>` uploads a snapshot a dry run already built (re-validated first) instead of building it again; `--source` is only needed when building.
 - Compressed uploads: with `"compress_upload": true` in publish.json the snapshot is gzipped before `scp` (217 MB -> 36 MB in about 3 s) and `deploy/swap_snapshot.sh` unpacks `.db.gz` uploads before its checks. `--no-compress` overrides the config. Install the new `swap_snapshot.sh` on the server before turning it on.

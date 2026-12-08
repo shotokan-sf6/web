@@ -45,19 +45,19 @@
   {@const pg = paged(shown(r.data))}
   {@const fo = flagOptions(r.data)}
   <div class="filters">
-    <label class="small" for="player-pick">Player</label>
+    <span class="field"><label class="small" for="player-pick">Player</label>
     <select id="player-pick" bind:value={pick} onchange={() => pick && goto(`/players/${pick}`)}>
       <option value="">Choose a player…</option>
       {#each r.data as p}<option value={String(p.player_id)}>{p.name} ({chars(p)}, {p.sets} set{p.sets === 1 ? '' : 's'})</option>{/each}
-    </select>
+    </select></span>
     <input type="search" placeholder="Filter by name, character or CFN ID" bind:value={filter} aria-label="Filter players" style="min-width:240px" />
-    <label class="small" for="flag-pick">Flag</label>
+    <span class="field"><label class="small" for="flag-pick">Flag</label>
     <select id="flag-pick" bind:value={flagPick}>
       <option value="">All players</option>
       {#each fo.notable as o}<option value={o.flag}>★ {o.label} ({o.n})</option>{/each}
       {#if fo.groups.length}<optgroup label="Communities">{#each fo.groups as o}<option value={o.flag}>{o.label} ({o.n})</option>{/each}</optgroup>{/if}
       {#if fo.countries.length}<optgroup label="Countries">{#each fo.countries as o}<option value={o.flag}>{o.label} ({o.n})</option>{/each}</optgroup>{/if}
-    </select>
+    </select></span>
   </div>
   <div class="wrap card" style="padding:0"><table>
     <thead><tr><th>Player</th><th>CFN ID</th><th>Characters</th><th>Sets</th><th>Games</th><th>Rank</th><th title="Player archetype on their main character (5+ sets); greyed: usual set style">Archetype</th><th>Last set</th></tr></thead>

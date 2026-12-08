@@ -1,49 +1,49 @@
 // Hand-written notes for the Stats by MR page, read from the band numbers for ranked sets (the page's default) as of
 // the date below. The tables under them are live; when a note stops matching the table, rewrite the note (and its
 // date) rather than the data.
-export const NOTES_AS_OF = '2026-11-26';
-export const NOTES_SAMPLE = 'ranked sets only: 382 player-sets with a known band. There are no ranked Under Master sets yet and only 5 below 1400, so those columns are hints at most. 2000+ is 49 player-sets but only 7 players, most from two of them. Custom room and casual sets (the Other filter) are left out of the notes because training sets can be lopsided: Cammy wins 78% of her non-ranked games, against 66% overall.';
+export const NOTES_AS_OF = '2026-12-08';
+export const NOTES_SAMPLE = 'ranked sets only: 2,563 player-sets with a known band (7 left out with MR unknown). Under Master is 106 player-sets (53 players) and Below 1400 is 63 (29 players), so read those two columns as hints. Every band from 1400 up has 200+ player-sets; 1800-1999 (754) and 2000+ (827) are the largest. Custom room and casual sets (the Other filter) are left out of the notes because training sets can be lopsided.';
 
 export type Note = { topic: string; title: string; body: string };
 export const NOTES: Note[] = [
   {
     topic: 'Button economy',
     title: 'Higher bands don\'t press more; each press earns more',
-    body: 'Decision presses (new attacks started while nobody is in hitstun, blockstun or a knockdown) stay at 12.5 to 14 a round in every ranked band from 1400 up. What climbs is what each press earns: about 580-595 damage per press from 1400 to 1799, 640 at 1800-1999 and 660 at 2000+. Damage dealt per round rises from about 6,800-7,200 to 8,750, and damage taken falls from about 7,900 to 5,700. Getting better is less about taking more turns than about getting more from the turns you take.'
+    body: 'Decision presses (new attacks started while nobody is in hitstun, blockstun or a knockdown) fall from about 14 a round below 1400 to 11.5-12.5 from 1400 up, and stay there. What climbs is what each press earns: about 575 damage a press at 1400-1599, 630-645 from 1600 to 1999 and 712 at 2000+. Damage taken a round falls from about 7,850 below 1800 to 7,370 at 1800-1999 and 6,690 at 2000+. Getting better is less about taking more turns than about getting more from the turns you take, and giving less away.'
   },
   {
     topic: 'Drive economy',
-    title: 'More Drive spent, less of it on OD, more of it on hits',
-    body: 'Drive spent per round rises from about 6.3 bars at 1400-1599 to 7.5 at 2000+, while OD falls from 2.1 bars a round to 1.5. The clearest Drive change is the combo Drive Rush cancel: 0.6 a game at 1400-1599, 1.2-1.4 at 1600-1799, 1.5 at 1800-1999 and 1.8 at 2000+. Pressure cancels on block level off at about 1 a game from 1600 up. Raw Drive Rush is about 3 a game until 2000+ (4.5). Super spent per round rises from 0.5 to 0.85 bars, but a third or more of lost rounds still end with a full super in every band.'
+    title: 'More Drive spent, more of it on hits, fewer burnouts',
+    body: 'Drive spent a round rises from about 6.3 bars at 1400-1599 to 7.3 at 2000+. OD use doesn\'t climb with it (1.5-2.0 bars a round from 1400 up; Below 1400 spends 3.1, the most of any band). Combo Drive Rush cancels jump at 1600: 0.7-0.8 a game below, 1.3-1.5 from 1600 up. Pressure cancels on block level off at about 1 a game from 1600 up, and raw Drive Rush rises from about 2.5 below 1400 to 3.5-3.6 from 1800. Burnouts fall in every band: 0.95 a game below 1400, about 0.65 at 1400-1699, 0.56 at 1800-1999 and 0.50 at 2000+. Super spent a round rises from about 0.5 to 0.85 bars, but about a third of lost rounds still end with a full super in every band.'
   },
   {
     topic: 'Offense, pressure and oki',
-    title: 'Throws grow with rank; oki is steady from 1400 up',
-    body: 'Throws landed sit at about 1.4-1.6 a game below 1800, then rise to 1.8 at 1800-1999 and 2.7 at 2000+, the biggest jump between any two neighbouring bands. About 12-14% of damage comes from oki in every ranked band from 1400 up, and counter hits stay near 5 a game. Higher bands don\'t get more knockdowns; they get more from the throw.'
+    title: 'Throws grow from 1800; pressure and oki are steady from 1400',
+    body: 'Throws landed sit at about 1.45-1.65 a game from Below 1400 to 1700-1799, then rise to 1.84 at 1800-1999 and 1.92 at 2000+. Pressure is about 12-13% of damage dealt and oki 9-12% in every band from 1400 up; below 1400 two thirds of the damage comes from neutral. Punishes grow from 13% of damage below 1400 to about 20% from 1600 up. Counter hits stay near 4.5-5 a game, so higher bands don\'t land more of them; they get more from each hit and from the throw.'
   },
   {
     topic: 'Offense, pressure and oki',
     title: 'Lethal conversion steps up at 1800',
-    body: 'Added 30 Nov 2026. Lethal chances (a combo where a route the character has landed would have killed, within the Drive and super the player had) convert 80% at 1400-1599 and 79% at 1600-1799, then 87% at both 1800-1999 and 2000+ (attacker MR in that game; all set types). Counter hits are the chances dropped most (79%, against 88% after a clean hit). See obs-0048.'
+    body: 'Lethal chances (a combo where a route the character has landed would have killed, within the Drive and super the player had) convert 84-87% from 1400 to 1799, then 92.5% at 1800-1999 and 93.6% at 2000+. Under Master converts 76%. Counter hits are the chances dropped most (see obs-0048).'
   },
   {
     topic: 'Neutral',
-    title: 'Whiff punishing climbs with every band; anti-airs only at 2000+',
-    body: 'Added 28 Nov 2026 (548 ranked player-sets). The share of whiff-punish chances converted (a whiffed normal or throw with 15+ frames of recovery, in reach, while free) goes 38% at 1400-1599, 44-46% at 1600-1799, 53% at 1800-1999 and 61% at 2000+. The anti-air rate on jump-ins a player was free to answer stays at 28-38% below 2000 and jumps to 47% at 2000+, where jump-ins that hit a free player fall to 0.13 a game (0.28-0.41 below) and their own whiffs punished to 1.25 a game (1.45-1.87 below). See obs-0040.'
+    title: 'Whiff punishing and block punishing climb; jump-ins get through less',
+    body: 'The share of whiff-punish chances converted (a whiffed normal or throw with 15+ frames of recovery, in reach, while free) goes from 20-26% below 1400 and 31% at 1400-1599 to 45-49% from 1600 to 1999 and 53% at 2000+. Close block punish windows punished go from 28% below 1400 and 44% at 1400-1599 to 47-52% at 1600-1999 and 57% at 2000+. The anti-air rate on jump-ins a player was free to answer only moves from about 36-38% below 1800 to 41-42% from 1800 up, but jump-ins that hit a free player fall from 0.70-0.78 a game below 1400 to 0.35 at 1400-1599 and 0.20 at 2000+: higher bands get jumped at less and stop more of what comes. See obs-0040 and obs-0064.'
   },
   {
     topic: 'Defense',
-    title: 'Higher bands block more and press less on wake-up',
-    body: 'Holding block after a blocked string sits at 17-19.5% below 1800 and 24% from 1800 up. Holding block on wake-up goes from 18.5-21% to 23% at 1800-1999 and 27% at 2000+. Pressing a button on wake-up falls from about 31% at 1400-1599 to 25-27% from 1800 up. Perfect parries climb from 0.3 a game to 0.55 at 1800-1999 and 0.74 at 2000+. Anti-airs and throw techs barely change. Damage taken by lens (reviewed players only, as of this note; both players have lenses since 28 Nov): higher bands lose a larger share of their smaller damage total to mid-range counter hits, walk-in throws and being opened up while blocking. Their losses come from honest guesses, not from punished unsafe moves.'
+    title: 'Higher bands press less on wake-up and parry more',
+    body: 'Pressing a button on wake-up falls in every band, from about 34-35% below 1400 to 32% at 1400-1599, 29% at 1700-1799, 26% at 1800-1999 and 24% at 2000+. Holding block after a blocked string sits at about 19.5% from 1400 to 1799 and 22% from 1800 up; holding block on wake-up rises less (19-20% to 21-22%). Perfect parries double at 1800: 0.3-0.4 a game below, 0.63-0.65 from 1800 up. Anti-airs and throw techs barely change. By damage-taken lens, higher bands lose a larger share of a smaller total to being opened up while blocking (about 9.5% below 1600, 11-12% from 1700 up) and to pressing after their turn ended, and much less to being jumped in on (10% below 1600, 6% from 1600 up). Their losses come from honest guesses, not from punished jumps.'
   },
   {
     topic: 'Spectra',
-    title: 'Mindful offense and defense, and spending, rise at 1800',
-    body: 'The spectra change most between 1700-1799 and 1800-1999. Temperament (defense) moves from about 2.6-2.9 below 1800 to 3.5 at 1800-1999 and 3.8 at 2000+ (mindful). Temperament (offense) goes from 2.6-2.9 to about 3.4-3.5. Resource use rises from 2.85 at 1400-1599 to 3.8 at 2000+ (spendthrift, matching the Drive numbers). Risk tolerance eases from 3.1-3.4 to 2.9-3.0. Composure, Variety and Adaptability barely change across bands, so they describe the player more than the level.'
+    title: 'Mindful offense, spending and cashing in rise with MR',
+    body: 'Temperament (offense) climbs in every band from 1400 up: 2.5 at 1400-1599, 3.1 at 1700-1799, 3.3 at 1800-1999 and 3.45 at 2000+ (mindful). Temperament (defense) moves from about 2.6-2.8 below 1800 to 3.1 from 1800 up. Resource use (2.8 to 3.4), Cash-in (2.8 to 3.5) and Press value (3.1 to 3.55) rise from 1400-1599 to 2000+. Risk tolerance eases from 3.3 to 2.7, and Footwork rhythm (2.4 at 2000+ against 3.3 at 1400-1599) and the Neutral spectrum (3.6 to 2.7) fall. Composure and Adaptability barely change across bands, so they describe the player more than the level.'
   },
   {
     topic: 'Archetypes',
-    title: 'Aggressive is the common read; Balanced only pays off from 1800',
-    body: 'In ranked, Aggressive is the most common read in every band from 1400 to 1999 (44-65% of player-sets); at 2000+ Balanced takes over (65%). Below 1800 neither archetype wins most of its sets: Aggressive wins 31-41%, Balanced 19-37%. From 1800 up both win more, Aggressive 59% and Balanced 61% (89% at 2000+). Custom room sets had made Balanced look strong at 1700-1799 (70% with them, 37% ranked only).'
+    title: 'Fundamentalist wins in every band; Balanced pays off at 2000+',
+    body: 'Set styles in ranked: Fundamentalist wins 63-80% of its sets in every band and becomes the most common read from 1800 up (30% at 1800-1999, 33% at 2000+, winning 80% there). Aggressive is the most common read from 1400 to 1699 (33-35%) and wins 39-49% there, 56-62% from 1800 up. Balanced wins 30-46% of its sets below 2000 and 57% at 2000+. Defensive wins the fewest in every band (0-19% below 2000, 32% at 2000+).'
   },
 ];
