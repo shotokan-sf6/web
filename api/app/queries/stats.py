@@ -259,25 +259,156 @@ def _char_usage(character):
     return avg, sum(rd[x["set_key"]] for x in allp) or 1
 
 
-def anti_airs(pid, sets):
+ANTI_AIRED = ("anti-air", "air-to-air", "trade")   # same as tools/shared_core_antiair.py and set_stats jump_ins_anti_aired
+
+
+def _aa_block(free):
+    """Anti-air numbers for a list of free jump-ins at the defender."""
+    if not free: return {"free": 0}
+    aa = [j for j in free if j["result"] in ANTI_AIRED]
+    missed = [j for j in free if j["result"] in ("hit", "blocked")]
+    band = lambda d: None if d is None else ("under 1 square" if d / 2 < 1 else "1-2 squares" if d / 2 < 2 else "2+ squares")
+    by_d = defaultdict(lambda: [0, 0])
+    for j in free:
+        b = band(j["distance"])
+        if b: by_d[b][0] += 1; by_d[b][1] += j["result"] in ANTI_AIRED
+    return {"free": len(free), "anti_aired": len(aa), "anti_air_pct": round(100 * len(aa) / len(free), 1),
+            "ground_anti_airs": sum(j["result"] == "anti-air" for j in free), "air_to_airs": sum(j["result"] == "air-to-air" for j in free),
+            "trades": sum(j["result"] == "trade" for j in free),
+            "by_start_distance": {b: {"jump_ins": n, "anti_air_pct": round(100 * a / n, 1)} for b, (n, a) in sorted(by_d.items())},
+            "missed": len(missed),
+            "missed_pressed_nothing_pct": round(100 * sum(1 for j in missed if not j["pressed"]) / len(missed), 1) if missed else None,
+            "missed_pressed": dict(Counter(j["pressed"] for j in missed if j["pressed"]).most_common(6))}
+
+
+def anti_airs(pid, sets, by_direction=False):
     keys = [x["set_key"] for x in sets]
     if not keys: return {"sets": 0}
     q, p = _in("k", keys)
     try:
-        js = rows(f"""select jumper_id, defender_id, direction, jump_attack, result, defender_free, anti_air_with, opened
+        js = rows(f"""select jumper_id, defender_id, direction, jump_attack, result, defender_free, anti_air_with, opened, pressed, distance
                       from jump_ins where set_key in {q} and (jumper_id=:pid or defender_id=:pid)""", pid=pid, **p)
     except Exception:
         return {"note": "this snapshot has no jump_ins (published before 2026-12-03)"}
     de = [j for j in js if j["defender_id"] == pid]; ju = [j for j in js if j["jumper_id"] == pid]
     free = [j for j in de if j["defender_free"]]
     beat = Counter(j["jump_attack"] or "empty jump" for j in free if j["result"] in ("hit", "blocked"))
-    return {"sets": len(keys), "as_defender": {"jump_ins": len(de), "free": len(free), "anti_aired": sum(j["result"] == "anti-air" for j in free),
-            "anti_air_pct": round(100 * sum(j["result"] == "anti-air" for j in free) / len(free), 1) if free else None,
-            "results_when_free": dict(Counter(j["result"] for j in free).most_common()),
-            "anti_air_with": dict(Counter(j["anti_air_with"] for j in free if j["result"] == "anti-air" and j["anti_air_with"]).most_common(8)),
-            "jump_attacks_that_got_through": [{"jump_attack": k, "n": v} for k, v in beat.most_common(8)],
-            "blocked_then_opened_up": sum(1 for j in free if j["result"] == "blocked" and j["opened"])},
-            "as_jumper": {"jump_ins": len(ju), "results": dict(Counter(j["result"] for j in ju if j["defender_free"]).most_common())}}
+    out = {"jump_ins": len(de), **_aa_block(free),
+           "results_when_free": dict(Counter(j["result"] for j in free).most_common()),
+           "anti_air_with": dict(Counter(j["anti_air_with"] for j in free if j["result"] in ANTI_AIRED and j["anti_air_with"]).most_common(8)),
+           "jump_attacks_that_got_through": [{"jump_attack": k, "n": v} for k, v in beat.most_common(8)],
+           "blocked_then_opened_up": sum(1 for j in free if j["result"] == "blocked" and j["opened"])}
+    if by_direction:
+        out["by_direction"] = {d: _aa_block([j for j in free if j["direction"] == d]) for d in ("forward", "neutral")}
+    return {"sets": len(keys), "as_defender": out,
+            "as_jumper": {"jump_ins": len(ju), "results": dict(Counter(j["result"] for j in ju if j["defender_free"]).most_common())},
+            "definitions": "Forward and neutral jumps that made contact or landed within 0.9 squares (back jumps left out). Free = the defender "
+                           "could have anti-aired. anti_air_pct counts ground anti-airs, air-to-airs and trades (as the site and player_stats do). "
+                           "Distances in training-room squares."}
+
+
+# ---- wake-up and after-block choices (2026-12-08): timings (every free wake-up / after-block moment and what the player did,
+# with frames until the press) joined to defense_presses (each press's outcome) and to hits (punishes of a reversal)
+REVERSAL_SPECIALS = ("Cannon Spike", "Shoryuken", "Ryuuenjin (DP)", "Rising Uppercut", "Vertical Rolling", "Gou Shoryuken", "Tensenrin",
+                     "Scratch Wheel", "Tensho Kicks", "Tiger Uppercut", "Jackknife Maximum", "Flash Kick", "Sumo Headbutt", "Spinning Mixer")
+_REV = {s + " (OD)" for s in REVERSAL_SPECIALS}
+LANDED = ("clean hit", "counter hit", "punish counter", "reversal", "throw")
+
+
+def _is_reversal(move):
+    return move in _REV or move.startswith(("SA1", "SA2", "SA3", "CA"))
+
+
+def _choice(action, fu):
+    kind, _, m = (action or "").partition(": ")
+    if action == "nothing (30f)": return "held / walked"
+    if kind == "parry": return "drive_parry"
+    if m == "Throw attempt": return "throw_tech"
+    if m == "Drive Reversal": return "drive_reversal"
+    if kind == "jump": return "back_jump" if "JUMP_B" in m else ("neutral_jump" if "JUMP_N" in m else "forward_jump")
+    if kind == "dash": return "backdash" if "DASH_B" in m else "dash_forward"
+    if (kind in ("special", "super")) and _is_reversal(m): return "invincible_reversal"
+    if kind in ("special", "super"): return "other_special"
+    if kind == "atck":   # the four defensive timings of sf6-stagger-pressure-exdojo (reversal ~1, quick ~3, safe ~6, reactive ~12), plus late
+        f = fu or 0
+        return ("button_reversal_timing" if f <= 1 else "button_quick_delay" if f <= 4 else "button_safe_delay" if f <= 9
+                else "button_reactive_delay" if f <= 15 else "button_late")
+    return "other"
+
+
+def _outcome_group(o):
+    if o is None: return "unmatched"
+    if o in LANDED: return "landed"
+    if o in ("blocked", "parried"): return o
+    if o.startswith("got") or o == "whiff punished": return "got_hit"
+    return "whiffed_or_nothing"
+
+
+def defense_choices(pairs, character=None):
+    """pairs: (set_key, player_id) pairs (one player's sets or a group's). Wake-up and after-block choices with outcomes."""
+    pairs = set(pairs)
+    keys = sorted({k for k, _ in pairs}); pids = {p for _, p in pairs}
+    if not keys: return {"sets": 0}
+    q, p = _in("k", keys)
+    try:
+        dp = rows(f"select replay_id, player_id, round, round_timer, ctx, move, outcome, damage from defense_presses where set_key in {q}", **p)
+    except Exception:
+        return {"note": "this snapshot has no defense_presses (published before 2026-12-08)"}
+    chars = {}
+    for g in rows(f"select replay_id, p1_player_id, p2_player_id, p1_char, p2_char from games where set_key in {q}", **p):
+        chars[(g["replay_id"], g["p1_player_id"])] = g["p1_char"]; chars[(g["replay_id"], g["p2_player_id"])] = g["p2_char"]
+    ok = lambda rid, pid: pid in pids and (not character or (chars.get((rid, pid)) or "").lower() == character.lower())
+    press = defaultdict(list)
+    for x in dp:
+        if ok(x["replay_id"], x["player_id"]): press[(x["replay_id"], x["player_id"], x["round"], x["ctx"], x["move"])].append(x)
+    pun = defaultdict(list)
+    for h in rows(f"""select replay_id, victim_id, round, round_timer, victim_move, damage from hits where set_key in {q}
+                      and lens in ('Unsafe move punished', 'Whiff punished')""", **p):
+        if ok(h["replay_id"], h["victim_id"]) and h["victim_move"] and _is_reversal(h["victim_move"]):
+            pun[(h["replay_id"], h["victim_id"], h["round"], h["victim_move"])].append(h)
+    out = {}
+    for ev, ctx in (("wake-up", "wake-up"), ("after block", "after blocking")):
+        tl = [t for t in rows(f"""select set_key, replay_id, player_id, round, round_timer, action, frames_until from timings
+                                  where event=:ev and set_key in {q}""", ev=ev, **p)
+              if (t["set_key"], t["player_id"]) in pairs and ok(t["replay_id"], t["player_id"])]
+        free = [t for t in tl if t["action"] != "blocked/hit again"]
+        ch = Counter(); rev = defaultdict(Counter); btn = defaultdict(Counter); first_moves = Counter()
+        for t in free:
+            c_ = _choice(t["action"], t["frames_until"]); ch[c_] += 1
+            mv = (t["action"] or "").partition(": ")[2]
+            cand = [x for x in press.get((t["replay_id"], t["player_id"], t["round"], ctx, mv), []) if abs(x["round_timer"] - t["round_timer"]) <= 1]
+            x = cand[0] if cand else None
+            if c_ == "invincible_reversal":
+                r = rev[mv]; r["n"] += 1; g = _outcome_group(x and x["outcome"]); r[g] += 1
+                if x and x["damage"] > 0: r["dealt"] += x["damage"]
+                for h in pun.get((t["replay_id"], t["player_id"], t["round"], mv), []):
+                    if t["round_timer"] - 4 <= h["round_timer"] <= t["round_timer"]: r["punished"] += 1; r["taken"] += h["damage"]
+            elif c_.startswith("button_"):
+                b = btn[c_]; b["n"] += 1; b[_outcome_group(x and x["outcome"])] += 1; b["net"] += (x["damage"] if x else 0); b["matched"] += x is not None
+                if c_ == "button_reversal_timing": first_moves[mv] += 1
+        nf = len(free) or 1
+        revs = []
+        for mv, r in sorted(rev.items(), key=lambda z: -z[1]["n"]):
+            n = r["n"]
+            revs.append({"move": mv, "n": n, "landed": r["landed"], "blocked": r["blocked"], "parried": r["parried"],
+                         "whiffed_or_other": r["whiffed_or_nothing"] + r["got_hit"] + r["unmatched"], "landed_pct": round(100 * r["landed"] / n, 1),
+                         "damage_dealt": r["dealt"], "punished": r["punished"], "damage_taken": r["taken"], "net_per_use": round((r["dealt"] - r["taken"]) / n)})
+        buttons = {}
+        for k_, b in btn.items():
+            m = b["matched"] or 1
+            buttons[k_] = {"n": b["n"], "landed_pct": round(100 * b["landed"] / m, 1), "blocked_pct": round(100 * b["blocked"] / m, 1),
+                           "got_hit_pct": round(100 * b["got_hit"] / m, 1), "whiffed_pct": round(100 * b["whiffed_or_nothing"] / m, 1),
+                           "net_damage_per_press": round(b["net"] / m)}
+        out[ev.replace(" ", "_").replace("-", "_")] = {
+            "moments": len(tl), "free": len(free),
+            "choices_pct": {k_: round(100 * v / nf, 1) for k_, v in ch.most_common()},
+            "reversals": revs, "buttons_by_timing": buttons,
+            "reversal_timing_buttons_pct": {m_: round(100 * v / nf, 1) for m_, v in first_moves.most_common(8)}}
+    return {"sets": len(pairs), "players": len(pids), **out,
+            "definitions": "Shares are of free moments (the player wasn't already being hit or blocking a meaty). invincible_reversal = an OD "
+                           "DP-type special or a super (characters whose reversal isn't a DP-type special show near 0). Button timing, in frames "
+                           "after becoming free: reversal 0-1, quick delay 2-4, safe delay 5-9 (delayed tech), reactive delay 10-15, late 16-29. "
+                           "Reversal net_per_use = damage dealt minus punishes taken within 4 s; Drive and super spent aren't counted."}
 
 
 def _squares(d):

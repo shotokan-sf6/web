@@ -2,6 +2,7 @@
 
 - combo_route_summary: per set, player, character and route: combos, kills, damage, Drive and super spent before, carry,
   side switches (from the tools' combo_routes; damage = the victim's life before minus after).
+- defense_presses (2026-12-08): the wake-up and after-block presses one by one (for the MCP defense_choices tool).
 - press_summary: per set, player, character, situation (ctx), move and outcome: decision presses and their net damage (from
   the tools' press_outcomes, capture_extras.py). Throw presses on wake-up or after blocking are throw techs, as in
   full_review_decision_presses.py.
@@ -35,6 +36,12 @@ def build(con, cfg):
         con.execute("""create table throw_attempts as select set_key, replay_id, round, round_timer, player_id, outcome, damage
                        from press_outcomes where move = 'Throw attempt' and ctx not in ('wake-up', 'after blocking')""")
         con.execute("create index if not exists ix_throw_attempts_set on throw_attempts (set_key)")
+        # 2026-12-08: wake-up and after-block presses one by one, for the MCP's defense_choices (reversal outcomes by move,
+        # button timing outcomes); joined to timings by replay, round, timer and move
+        con.execute("drop table if exists defense_presses")
+        con.execute("""create table defense_presses as select set_key, replay_id, round, round_timer, player_id, character, ctx, move, outcome, damage
+                       from press_outcomes where ctx in ('wake-up', 'after blocking')""")
+        con.execute("create index if not exists ix_defense_presses on defense_presses (player_id, set_key)")
         con.execute("drop table press_outcomes")
     for t, cols in (("jump_ins", "defender_id, set_key"), ("whiff_windows", "punisher_id, set_key"), ("punish_windows", "defender_id, set_key"),
                     ("corner_time", "player_id, set_key"), ("fireball_rushes", "player_id, set_key")):

@@ -338,12 +338,42 @@ def move_usage(player_id: int, character: str, date_from: str | None = None, dat
 
 @mcp.tool(annotations=RO)
 def anti_airs(player_id: int, character: str | None = None, date_from: str | None = None, date_to: str | None = None,
-              context: str | None = None, opponent_character: str | None = None, last_n_sets: int | None = None) -> dict:
-    """Jump-ins at the player while they were free to act: how many were anti-aired and with what, what got through (jump
-    attacks that hit or were blocked), and how the player's own jump-ins fared. Window filters (all optional): character, date_from / date_to (YYYY-MM-DD), context ('ranked' or 'other'), opponent_character, last_n_sets (the newest N after the other filters). Rates are per round unless the name ends in _pct."""
+              context: str | None = None, opponent_character: str | None = None, last_n_sets: int | None = None,
+              by_direction: bool = False) -> dict:
+    """Jump-ins at the player while they were free to act: the anti-air rate (ground anti-airs, air-to-airs and trades, as on the
+    site), the rate by starting distance (squares), what the player pressed on the jumps that got through (often nothing),
+    what they anti-aired with, the jump attacks that hit or were blocked, and how the player's own jump-ins fared. Forward and
+    neutral jumps are combined; by_direction=true adds a split (only when the user asks for it). Window filters (all optional): character, date_from / date_to (YYYY-MM-DD), context ('ranked' or 'other'), opponent_character, last_n_sets (the newest N after the other filters). Rates are per round unless the name ends in _pct."""
     who, sets, win = _sets("anti_airs", player_id, character, date_from, date_to, context, opponent_character, last_n_sets)
     if who is None: return win
-    return {"window": win, **ST.anti_airs(player_id, sets)}
+    return {"window": win, **ST.anti_airs(player_id, sets, by_direction)}
+
+
+@mcp.tool(annotations=RO)
+def defense_choices(player_id: int | None = None, group: str | None = None, character: str | None = None, date_from: str | None = None,
+                    date_to: str | None = None, context: str | None = None, opponent_character: str | None = None,
+                    last_n_sets: int | None = None) -> dict:
+    """What a player (or a group) does with each free wake-up and each free moment after blocking: invincible reversal, hold,
+    Drive Parry, normal button by timing (reversal 0-1 frames, quick delay 2-4, safe delay 5-9, reactive delay 10-15, late 16-29), throw tech, jumps, backdash.
+    Plus each reversal move's results (landed, blocked, parried, punished, net damage per use) and each button timing's
+    results (landed, blocked, got hit, net damage per press) and the most used reversal-timing buttons. Give player_id, or group
+    'notables' / 'character' / 'all' (with character to narrow it) for a baseline. Window filters (all optional): character, date_from / date_to (YYYY-MM-DD), context ('ranked' or 'other'), opponent_character, last_n_sets (the newest N after the other filters). Rates are per round unless the name ends in _pct."""
+    if player_id is not None:
+        who, sets, win = _sets("defense_choices", player_id, character, date_from, date_to, context, opponent_character, last_n_sets)
+        if who is None: return win
+        return {"window": win, **ST.defense_choices({(s["set_key"], player_id) for s in sets}, character)}
+    log.info("mcp tool=defense_choices user=%s group=%s character=%s from=%s to=%s", current_label(), group, character, date_from, date_to)
+    if group == "notables": base = ST._group_sets(character=character, pids=ST.notable_ids(), context=context)
+    elif group in ("character", "all"):
+        if group == "character" and not character: return {"error": "group 'character' needs a character"}
+        base = ST._group_sets(character=character, context=context)
+    else:
+        return {"error": "give player_id, or group 'notables', 'character' or 'all'"}
+    if context == "other": base = [x for x in base if x["context"] != "ranked"]
+    if date_from: base = [x for x in base if (x["played_date"] or "") >= date_from]
+    if date_to: base = [x for x in base if (x["played_date"] or "") <= date_to]
+    win = {"group": group, "character": character, "date_from": date_from, "date_to": date_to, "context": context}
+    return {"window": win, **ST.defense_choices({(x["set_key"], x["player_id"]) for x in base}, character)}
 
 
 @mcp.tool(annotations=RO)

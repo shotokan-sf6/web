@@ -62,7 +62,7 @@ def test_report_tools(client):
     assert w["won"]["sets"] + w["lost"]["sets"] > 0
     d = call(client, "damage_breakdown", player_id=1)
     assert d["dealt_total"] >= 0 and "taken_by_lens" in d
-    for t in ("lethals", "anti_airs", "whiff_punishes", "block_punishes", "combo_routes", "decision_presses", "drive_economy"):
+    for t in ("lethals", "anti_airs", "whiff_punishes", "block_punishes", "combo_routes", "decision_presses", "drive_economy", "defense_choices"):
         r = call(client, t, player_id=1)   # the demo has none of the newer tables: a note, not an error
         assert isinstance(r, dict)
     m = call(client, "move_usage", player_id=1, character="Cammy")
@@ -70,6 +70,11 @@ def test_report_tools(client):
     n = call(client, "notables_comparison", min_sets=1)
     assert "players" in n
     assert call(client, "player_stats", player_id=99999)["status"] == 404
+    assert isinstance(call(client, "anti_airs", player_id=1, by_direction=True), dict)
+    for g in ("notables", "all"):   # group baselines need no player
+        assert isinstance(call(client, "defense_choices", group=g), dict)
+    assert "error" in call(client, "defense_choices", group="character")
+    assert "error" in call(client, "defense_choices")
 
 
 def test_prompts(client):

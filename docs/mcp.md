@@ -46,7 +46,8 @@ The numbers behind the coaching reports, for any player and window (`api/app/que
 | `lethals` | Lethal chances converted and missed, with the route taken and the route that would have killed | `lethal_chances` |
 | `drive_economy` | Drive and super spending, Drive lost blocking and to hits, Drive Rush classes, burnouts, and fireball Drive Rush value | `resources`, `set_stats`, `fireball_rushes` |
 | `move_usage` | Moves per round against the character's average | `usage` |
-| `anti_airs` | Free jump-ins: anti-aired with what, what got through, and the player's own jump-ins | `jump_ins` |
+| `anti_airs` | Free jump-ins: anti-air rate (ground, air-to-air and trades, as on the site), rate by starting distance, what was pressed on the misses, anti-aired with what, what got through, the player's own jump-ins; `by_direction` adds a forward / neutral split | `jump_ins` |
+| `defense_choices` | Free wake-ups and after-block moments: hold, Drive Parry, invincible reversal, buttons by timing (first frames / delayed / late), throw tech, jumps; reversal results by move with net damage per use; button-timing results. A player or a group (`notables`, `character`, `all`) | `timings`, `defense_presses`, `hits` |
 | `whiff_punishes` | Whiff-punish chances punished or missed, what was done instead; own punishable whiffs | `whiff_windows` |
 | `block_punishes` | Blocked -5 or worse by range, punished or what happened instead; unsafe moves thrown out | `punish_windows` |
 | `combo_routes` | Routes used, by starter and most used, with kills, damage, resources before, carry, side switches | `combo_route_summary` |
