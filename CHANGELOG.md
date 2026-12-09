@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-08 (observations as an analyst's log)
+- Observations page: each note is a log entry with a meta column (note number, date, topic tag with a coloured edge, "revises" link), the headline and first paragraph, and the rest folded ("Read the full note", or "Show full notes" for all).
+- Evidence: players, sets, pages and other notes are links (a note link jumps across pages); script and table paths fold into "Sources".
+- The topic filter lists every topic in the data (Archetypes, Offense and Resources were missing).
+
 ## 2026-12-08 (reports in the Dojo Board style)
 - Reports are restyled when served (`api/app/report_theme.py`): paper sheets on the desk wall (one per section), condensed headings, headband-red numerals on ordered lists, black-belt contents and chips, tally tables, practise and caveat cards. Report files are unchanged.
 - Site fonts copied to `web/static/fonts/` so reports can use them; the report CSP allows `font-src 'self'`.
