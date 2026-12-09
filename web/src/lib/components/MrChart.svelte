@@ -87,7 +87,14 @@
   const path = (s: { pts: Pt[] }) => {
     const p = s.pts; if (!p.length) return '';
     let d = `M${sx(idx.get(p[0])!).toFixed(1)},${sy(p[0].mr).toFixed(1)}`;
-    for (const q of p) d += ` L${sx(idx.get(q)! + 1).toFixed(1)},${sy(q.mr_after).toFixed(1)}`;
+    // a break where games on another character come between (2026-12-09): a flat line across them read as games played
+    let prev = idx.get(p[0])!;
+    for (const q of p) {
+      const j = idx.get(q)!;
+      if (j > prev + 1) d += ` M${sx(j).toFixed(1)},${sy(q.mr).toFixed(1)}`;
+      d += ` L${sx(j + 1).toFixed(1)},${sy(q.mr_after).toFixed(1)}`;
+      prev = j;
+    }
     return d;
   };
 
@@ -112,7 +119,7 @@
 
 <div class="filters" role="group" aria-label="MR date range">
   {#each PRESETS as [id, label]}
-    <button class="preset" class:on={preset === id} disabled={id === 'phase' && !lastPhase}
+    <button class="preset" class:on={preset === id} aria-pressed={preset === id} disabled={id === 'phase' && !lastPhase}
             title={id === 'phase' ? (lastPhase ? `${lastPhase.name ?? 'Phase'} from ${lastPhase.start}` : 'No phase dates set (publish config "phases")') : ''}
             onclick={() => pick(id)}>{label}</button>
   {/each}
@@ -154,7 +161,9 @@
       </div>
     {/if}
     {#if series.length > 1}
-      <div class="legend small">{#each series as s}<span><span class="key" style:background={color(s.c)}></span>{s.c}</span>{/each}</div>
+      <!-- per character: latest MR and the peak in this window (2026-12-09) -->
+      <div class="legend small">{#each series as s}<span><span class="key" style:background={color(s.c)}></span>{s.c} <b class="num">{s.pts[s.pts.length - 1].mr_after}</b>
+        <span class="muted">peak <span class="num">{Math.max(...s.pts.map((q) => q.mr_after))}</span>, {s.pts.length} game{s.pts.length === 1 ? '' : 's'}</span></span>{/each}</div>
     {/if}
     <details class="small"><summary>Table</summary>
       <div class="wrap"><table><thead><tr><th>When</th><th>Character</th><th>Opponent</th><th class="n">Before</th><th class="n">Change</th><th class="n">After</th><th>Source</th></tr></thead>

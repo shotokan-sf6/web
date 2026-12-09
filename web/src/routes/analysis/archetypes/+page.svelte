@@ -52,7 +52,12 @@
 <h2 id="four">Set styles</h2>
 <p class="muted small">Every reviewed set reads each player as one of four set styles. Fundamentalist is a set style; Footsies Enjoyer is the player archetype. Notes as of {ARCH_NOTES_AS_OF}, from ranked sets in all MR bands. The tables below follow the set and MR filters.</p>
 <div class="grid">{#each ARCH_NOTES as n}
-  <div class="card"><h3>{n.archetype}</h3><p>{n.body}</p><p class="small"><b>Why players lean this way:</b> {n.why}</p></div>
+  {@const sents = n.body.split(/(?<=\.)\s+(?=[A-Z0-9])/)}
+  {@const words = sents.filter((x) => !/\d/.test(x))}
+  {@const nums = sents.filter((x) => /\d/.test(x))}
+  <!-- 2026-12-09: what the style does stays in view; the counts and rates fold into "The numbers" (like Stats by MR band) -->
+  <div class="card"><h3>{n.archetype}</h3>{#if words.length}<p>{words.join(' ')}</p>{/if}<p class="small"><b>Why players lean this way:</b> {n.why}</p>
+    {#if nums.length}<details><summary class="small">The numbers</summary><p class="small">{nums.join(' ')}</p></details>{/if}</div>
 {/each}</div>
 <ul class="small" style="margin-top:12px">{#each ARCH_GENERAL as g}<li>{g}</li>{/each}</ul>
 

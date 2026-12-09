@@ -90,6 +90,8 @@
 
 <style>
   header { padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 10; }
+  /* phones (2026-12-09): the site header scrolls away, so only the page's own filter bar sticks (it was ~130px together) */
+  @media (max-width: 700px) { header { position: static; } }
   .sub.scrollrow { --wrap-bg: var(--panel); }   /* the scroll cue blends into the header panel */
   .top { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
   .brand { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; letter-spacing: .08em; text-decoration: none; }

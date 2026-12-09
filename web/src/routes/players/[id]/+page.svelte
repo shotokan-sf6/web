@@ -26,6 +26,15 @@
       ['after_block_attack_pct', 'Attacks first after blocking', null, true], ['wake_up_attack_pct', 'Attacks first on wake-up', 'wake_up_attack', true]]],
     ['Drive', [['raw_drive_rush', 'Raw Drive Rushes', 'raw_drive_rush', false], ['burnouts', 'Burnouts', 'burnouts', false]]]];
   const bandData = api('/analysis/mr-bands', { context: 'all' }).catch(() => null);
+  // which way is good (2026-12-09): +1 higher is better, -1 lower is better; tiles left out are style, not skill (raw Drive Rushes, attacking first)
+  const GOOD: Record<string, number> = { throws: 1, counter_hits: 1, punish_counters: 1, whiff_punish_pct: 1, lethal_pct: 1, anti_air_pct: 1, anti_airs: 1, throw_techs: 1, perfect_parries: 1, burnouts: -1 };
+  const vsBand = (k: string, v: number | null | undefined, med: number) => {
+    if (v == null || !isFinite(v)) return null;
+    const gap = Math.abs(v - med), close = gap <= Math.max(0.1 * Math.abs(med), 0.05);
+    if (close) return { word: 'at band', cls: '' };
+    const up = v > med, g = GOOD[k];
+    return { word: up ? 'above band' : 'below band', cls: g == null ? '' : (up ? g > 0 : g < 0) ? 'good' : 'weak' };
+  };
   const medianOf = (bd: any, label: string | null | undefined, key: string | null) => {
     if (!bd || !label || !key) return null;
     const b = bd.data.bands.find((x: any) => x.label === label);
@@ -38,7 +47,7 @@
   // the 5 most recent sets on the filter's character (or all), newest first, from the archetype timeline (played order)
   const recentSets = (tl: any[], ch: string) => tl.filter((t) => !ch || t.character === ch).slice(-5).reverse();
   const TOC: [string, string][] = [['top', 'Return to top'], ['mr', 'MR over time'], ['per-game', 'Per game average'],
-    ['damage', 'Damage taken by situation'], ['strengths', 'Strengths and weaknesses']];
+    ['damage', 'Damage taken by situation'], ['strengths', 'Strengths and leaks']];
   const winPct = (w: number, l: number) => (w + l ? Math.round((100 * w) / (w + l)) + '%' : '—');
   // strengths / leaks window: last 10 sets, last 7 days (before the snapshot was built) or all time
   const WINDOWS: [string, string][] = [['recent10', 'Last 10 sets'], ['last7', 'Last 7 days'], ['all', 'All time']];
@@ -46,7 +55,7 @@
   $effect(() => { id; win = 'recent10'; });
   // Per game average + damage pie window (same choices as strengths); all time is the main numbers, the others are
   // per_game.windows (publish 2026-11-28+; older snapshots: all time only)
-  // one window drives Per game average and Strengths and weaknesses (2026-12-08); MR over time keeps its own date range
+  // one window drives Per game average and Strengths and leaks (2026-12-08); MR over time keeps its own date range
   const pgWin = $derived(win);
   const pgOf = (src: any) => (pgWin === 'all' ? src : src?.windows ? src.windows[pgWin] : src);
   const points = (s?: string | null) => (s ?? '').split(/;\s+(?![^()]*\))/).map((x) => x.trim()).filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1));
@@ -123,7 +132,7 @@
           {#if k === 'anti_air_pct' && pg.jump_ins_free}<div class="muted small">of {pg.jump_ins_free}</div>{/if}
           {#if k === 'whiff_punish_pct' && pg.whiff_chances}<div class="muted small">of {pg.whiff_chances}</div>{/if}
           {#if k === 'lethal_pct' && pg.lethal_chances}<div class="muted small">{pg.lethals_converted} of {pg.lethal_chances}{#if pg.lethal_missed_confirm != null && pg.lethal_chances > pg.lethals_converted}; missed: {pg.lethal_missed_confirm} confirm{pg.lethal_missed_confirm === 1 ? '' : 's'}, {pg.lethal_wrong_route} wrong route{pg.lethal_wrong_route === 1 ? '' : 's'}{/if}</div>{/if}
-          {#if med != null}<div class="muted small ref">band median <span class="num">{isPct ? `${Math.round(med)}%` : num(med)}</span></div>{/if}</div>
+          {#if med != null}{@const vb = vsBand(k, pg[k], med)}<div class="muted small ref">band median <span class="num">{isPct ? `${Math.round(med)}%` : num(med)}</span>{#if vb}<span class="vb {vb.cls}">{vb.word}{vb.cls === 'good' ? ' (good)' : vb.cls === 'weak' ? ' (work on it)' : ''}</span>{/if}</div>{/if}</div>
       {/each}
     </div>
   {/each}
@@ -140,7 +149,7 @@
     <p class="muted">No sets in this window.</p>
   {/if}
 
-  <h2 id="strengths" class="anchor">Strengths and weaknesses{pc && charWin(p) ? ` on ${pc.character}` : ''}</h2>
+  <h2 id="strengths" class="anchor">Strengths and leaks{pc && charWin(p) ? ` on ${pc.character}` : ''}</h2>
   {#if pc && !charWin(p)}<p class="muted small">All characters (this snapshot has no per-character strengths yet).</p>{/if}
   {#if hw}
     <p class="muted small">{hw.sets} set{hw.sets === 1 ? '' : 's'}{hw.won != null ? ` (won ${hw.won}, lost ${hw.lost})` : ''}{hw.first ? `, ${hw.first === hw.last ? hw.first : `${hw.first} to ${hw.last}`}` : ''}{hw.games ? ` · ${hw.games} games` : ''}</p>
@@ -179,4 +188,7 @@
   .navlink.primary:hover { background: var(--accent); color: var(--panel); }
   .navlink .score { font-family: var(--font-num); font-size: .92em; font-variant-numeric: tabular-nums; color: var(--muted, #777); font-weight: 500; }
   .navlink:hover .score { color: inherit; }
-  .pts { margin: 6px 0 0; padding-left: 1.2em; } .pts li { margin: 3px 0; }</style>
+  .pts { margin: 6px 0 0; padding-left: 1.2em; } .pts li { margin: 3px 0; }  .vb { display: block; font-weight: 600; }
+  .vb.good { color: var(--ok); }
+  .vb.weak { color: var(--bad); }
+</style>

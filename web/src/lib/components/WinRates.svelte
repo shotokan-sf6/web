@@ -78,8 +78,8 @@
 </script>
 
 <div class="filters sticky-filter">
-  <button class="preset" class:on={!ranked} onclick={() => (ranked = false)}>All reviewed games</button>
-  <button class="preset" class:on={ranked} onclick={() => (ranked = true)}>Ranked only</button>
+  <button class="preset" class:on={!ranked} aria-pressed={!ranked} onclick={() => (ranked = false)}>All reviewed games</button>
+  <button class="preset" class:on={ranked} aria-pressed={ranked} onclick={() => (ranked = true)}>Ranked only</button>
   {#if chars.length > 1}
     <label class="small" for="wr-char" style="margin-left:8px">Character</label>
     <select id="wr-char" bind:value={pick}><option value="">All characters</option>{#each chars as c}<option value={c.character}>{c.character} ({c.games} games)</option>{/each}</select>

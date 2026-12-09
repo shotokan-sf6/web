@@ -4,6 +4,8 @@
   // hand-written from these numbers (web/src/lib/mrBandsNotes.ts). A table of contents on the left jumps to each table.
   import { api } from '$lib/api';
   import { num } from '$lib/format';
+  // decimals by size (2026-12-09): 1,234 / 12.3 / 1.23, so each measure reads at its own precision
+  const dp = (v: number | null | undefined) => (v == null ? 0 : Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2);
   import Loading from '$lib/components/Loading.svelte';
   import TocLayout from '$lib/components/TocLayout.svelte';
   import Spark from '$lib/components/Spark.svelte';
@@ -31,8 +33,8 @@
 
 <ContextFilter bind:value={context} />
 <div class="filters">
-  <button class="preset" class:on={view === 'all'} onclick={() => (view = 'all')}>Everyone</button>
-  <button class="preset" class:on={view === 'others'} onclick={() => (view = 'others')}>Without the site owner</button>
+  <button class="preset" class:on={view === 'all'} aria-pressed={view === 'all'} onclick={() => (view = 'all')}>Everyone</button>
+  <button class="preset" class:on={view === 'others'} aria-pressed={view === 'others'} onclick={() => (view = 'others')}>Without the site owner</button>
   <button class="preset" class:on={detail} aria-pressed={detail} onclick={() => (detail = !detail)}>Show medians and counts</button>
 </div>
 
@@ -50,13 +52,13 @@
   {@const maxEff = Math.max(0.01, ...d.biggest_differences.map((x: any) => Math.abs(x.effect)))}
   <h2 id="biggest">Biggest differences between neighbouring bands</h2>
   <div class="wrap card" style="padding:0"><table>
-    <thead><tr><th>Measure</th><th>From → to</th><th class="n">From</th><th class="n">To</th><th class="n">Size</th><th style="width:22%"><span class="sr">Size chart</span></th></tr></thead>
+    <thead><tr><th>Measure</th><th>From → to</th><th class="n">From</th><th class="n">To</th><th class="n" title="How far the band average moved, in spreads (standard deviations) of the measure">Change</th><th style="width:22%"><span class="sr">Change chart</span></th></tr></thead>
     <tbody>{#each d.biggest_differences as x}
       <tr><td>{x.label} <span class="muted small">({x.group})</span></td><td>{bandLabel(d, x.from)} → {bandLabel(d, x.to)}</td>
-        <td class="n">{num(x.from_mean, 2)}</td><td class="n">{num(x.to_mean, 2)}</td><td class="n">{x.effect > 0 ? '+' : ''}{x.effect}</td>
+        <td class="n">{num(x.from_mean, dp(x.from_mean))}</td><td class="n">{num(x.to_mean, dp(x.from_mean))}</td><td class="n">{x.effect > 0 ? '+' : ''}{Number(x.effect).toFixed(1)}</td>
         <td><Bar value={50 + (50 * x.effect) / maxEff} from={50} title={`${x.effect > 0 ? 'Up' : 'Down'} ${Math.abs(x.effect)} spreads from ${bandLabel(d, x.from)} to ${bandLabel(d, x.to)}`} /></td></tr>
     {/each}</tbody></table></div>
-  <p class="muted small">Size: the change in units of the measure's spread across all player-sets (the bar: right is up, left is down, against the biggest change shown). Only neighbouring MR bands with at least {d.small} player-sets are compared; Under Master is a league group, so it isn't. {d.unknown_left_out} player-sets with no MR or league are left out. Column headers show each band's player-sets (and players, with "Show medians and counts"); dimmed: fewer than {d.small}, read as a hint.</p>
+  <p class="muted small">Change: how far the average moved between the two bands, counted in spreads (standard deviations) of the measure across all player-sets, so different measures compare; +1.0 is a large move (the bar: right is up, left is down, against the biggest change shown). Only neighbouring MR bands with at least {d.small} player-sets are compared; Under Master is a league group, so it isn't. {d.unknown_left_out} player-sets with no MR or league are left out. Column headers show each band's player-sets (and players, with "Show medians and counts"); dimmed: fewer than {d.small}, read as a hint.</p>
 
   {#snippet bandTable(id: string, title: string, rows: any[], pctRows = false)}
     <h2 {id}>{title}</h2>

@@ -86,7 +86,7 @@
           onmouseenter={() => { if (r.fill !== 'var(--muted)') hover = r.slice; }} onmouseleave={() => (hover = null)}>
         <td class="lbl"><span class="key" style:background={r.fill}></span>{r.label}</td>
         <td class="barcol"><div class="track" title={`${r.label}: ${pctf(r.v)} of damage taken${r.dmg != null ? `, ${int(r.dmg)} damage` : ''}`}>
-          <div class="fill" style:width={`${(100 * r.v) / maxV}%`} style:background={r.fill}></div>
+          <div class="barbox"><div class="fill" style:width={`${(100 * r.v) / maxV}%`} style:background={r.fill}></div></div>
           <span class="pv">{pctf(r.v)}</span></div></td>
         {#if hasDmg}<td class="n">{perGame(r.dmg) != null ? int(perGame(r.dmg)!) : '—'}</td><td class="n">{r.dmg != null ? int(r.dmg) : '—'}</td>{/if}
       </tr>
@@ -117,10 +117,13 @@
   .barcol { width: 45%; }
   .track { display: flex; align-items: center; gap: 8px; }
   .fill { height: 12px; min-width: 2px; border-radius: 0 4px 4px 0; flex: none; }
-  .track .pv { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .track .pv { font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; min-width: 3.2em; text-align: right; }
+  .barbox { flex: 1; min-width: 0; }   /* the bar scales inside its own box, so the % beside it never overlaps (2026-12-09) */
+  .legend .pv { flex: none; }
   .more { margin-top: 10px; font: inherit; font-size: var(--fs-small); color: var(--fg); background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
   .more:hover { border-color: var(--accent); color: var(--accent); }
   @media (max-width: 700px) {
+    .legend { columns: 1; min-width: 0; }
     /* bars stack under their label so the bar keeps a usable width */
     .bars thead { display: none; }
     .bars tr { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }

@@ -6,7 +6,8 @@
   let { parts, rows, fmt = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1)), pct = false, unit = '', colors = null }:
     { parts: string[]; rows: { name: string; values: number[] }[]; fmt?: (v: number) => string; pct?: boolean; unit?: string; colors?: string[] | null } = $props();
   const C = ['var(--sb-1)', 'var(--sb-2)', 'var(--sb-3)', 'var(--sb-4)', 'var(--sb-5)', 'var(--sb-6)'];
-  const col = (i: number) => colors?.[i] ?? C[i] ?? 'var(--muted)';
+  // a catch-all "Other" slot is always neutral grey, never a category colour (2026-12-09)
+  const col = (i: number) => colors?.[i] ?? (/^other\b/i.test(parts[i] ?? '') ? 'var(--chip-strong)' : C[i]) ?? 'var(--muted)';
   const max = $derived(Math.max(1e-9, ...rows.map((r) => r.values.reduce((a, b) => a + Math.max(0, b), 0))));
 </script>
 

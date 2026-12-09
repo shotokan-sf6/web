@@ -9,13 +9,10 @@
   const s = $derived(d.summary);
   // the stat tabs share the game filter (?game=), so their links keep it
   const game = $derived($page.url.searchParams.get('game') ?? '');
-  const TABS: [Tab, string, string][] = [['summary', 'Summary', ''], ['gameplans', 'Gameplans and habits', '/gameplans'], ['fixes', 'What to practise', '/fixes'],
-    ['offense', 'Offense and defense', '/offense'], ['neutral', 'Neutral and footsies', '/neutral'], ['buttons', 'Button economy', '/buttons'], ['drive', 'Drive efficiency', '/drive']];
+  // short tab names (2026-12-09): all seven fit a phone row; the two groups are the review (story) and the stats
+  const TABS: [Tab, string, string][] = [['summary', 'Summary', ''], ['gameplans', 'Gameplans', '/gameplans'], ['fixes', 'Practise', '/fixes'],
+    ['offense', 'Offense', '/offense'], ['neutral', 'Neutral', '/neutral'], ['buttons', 'Buttons', '/buttons'], ['drive', 'Drive', '/drive']];
   const ctx = $derived([contextLabel[s.context] ?? s.context].find((x) => x && x !== '—') ?? '');
-  const rounds = $derived((d.games ?? []).reduce((a: [number, number], g: any) => {
-    const w = String(g.round_winners ?? '').split(/,\s*/);
-    return [a[0] + w.filter((x: string) => x === s.p1_name).length, a[1] + w.filter((x: string) => x === s.p2_name).length];
-  }, [0, 0] as [number, number]));
 </script>
 
 <div class="head">
@@ -31,12 +28,12 @@
   </div>
 </div>
 <RoundStrip games={d.games} p1={s.p1_name} p2={s.p2_name} />
-<p class="meta small muted">{s.played_date}{ctx ? ` · ${ctx}` : ''} · {s.format}{s.winner_id == null ? ' · unfinished' : ''}
-  {#if rounds[0] + rounds[1]} · rounds {rounds[0]}–{rounds[1]}{/if} · games {s.progression} · {rank(s.p1_mr, s.p1_league)} vs {rank(s.p2_mr, s.p2_league)}
-  · {s.review} review{s.note ? ` · ${s.note}` : ''}
-  · <a href={`/r/${s.set_key.split('_')[0]}`} title="A short link to this set, for sharing">short link</a></p>
+<p class="meta small muted">{s.played_date}{ctx ? ` · ${ctx}` : ''} · {s.format}{s.winner_id == null ? ' · unfinished' : ''} · {rank(s.p1_mr, s.p1_league)} vs {rank(s.p2_mr, s.p2_league)}
+  · {s.review} review · <a href={`/r/${s.set_key.split('_')[0]}`} title="A short link to this set, for sharing">short link</a></p>
+{#if s.note}<p class="meta small muted">{s.note}</p>{/if}
 <nav class="tabs scrollrow" aria-label="Set pages">
-  {#each TABS as [k, label, path]}
+  {#each TABS as [k, label, path], i}
+    {#if i === 3}<span class="sep" aria-hidden="true"></span>{/if}
     <a href={`/sets/${s.set_key}${path}${game && path && path !== '/gameplans' && path !== '/fixes' ? `?game=${game}` : ''}`} class:on={active === k} aria-current={active === k ? 'page' : undefined}>{label}</a>
   {/each}
 </nav>
@@ -59,4 +56,7 @@
             border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tabs a:hover { color: var(--accent); }
   .tabs a.on { color: var(--fg); border-bottom-color: var(--accent); }
+  .tabs .sep { flex: none; width: 1px; margin: 8px 4px; background: var(--line); }
+  /* phones: two rows (review tabs, then stats tabs) instead of a row that runs off the screen */
+  @media (max-width: 560px) { .tabs { flex-wrap: wrap; gap: 0; overflow: visible; } .tabs a { padding: 8px 10px; } .tabs .sep { flex-basis: 100%; height: 0; margin: 0; } }
 </style>

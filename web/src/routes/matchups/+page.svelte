@@ -6,10 +6,31 @@
   import BandFilter from '$lib/components/BandFilter.svelte';
   import ContextFilter from '$lib/components/ContextFilter.svelte';
 
-  let band = $state('all');
-  let context = $state('ranked');
-  let pick = $state('');
-  let view = $state('all');
+  import { page } from '$app/stores';
+  import { goto } from '$app/navigation';
+  import { tick } from 'svelte';
+  // the pick and the filters live in the URL (2026-12-09), so Back undoes them and a view can be shared:
+  // /matchups?c=Ryu&mr=1600-1699&ctx=all&view=others
+  const sp0 = $page.url.searchParams;
+  let band = $state(sp0.get('mr') ?? 'all');
+  let context = $state(sp0.get('ctx') ?? 'ranked');
+  let pick = $state(sp0.get('c') ?? '');
+  let view = $state(sp0.get('view') ?? 'all');
+  $effect(() => {
+    const u = new URLSearchParams();
+    if (pick) u.set('c', pick);
+    if (band !== 'all') u.set('mr', band);
+    if (context !== 'ranked') u.set('ctx', context);
+    if (view !== 'all') u.set('view', view);
+    const q = u.size ? `?${u}` : '';
+    if (q !== $page.url.search) goto(`/matchups${q}`, { replaceState: true, keepFocus: true, noScroll: true });
+  });
+  async function choose(c: string) {
+    pick = c;
+    await tick();   // on one-column layouts the detail sits below the whole table: bring it into view
+    const el = document.getElementById('mu-detail');
+    if (el && el.getBoundingClientRect().top > window.innerHeight) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
   let data = $derived(api('/matchups', { band: band === 'all' ? undefined : band, context, view: view === 'others' ? 'others' : undefined }));
   const SMALL = 5;
 </script>
@@ -22,8 +43,8 @@
   <ContextFilter bind:value={context} />
   <BandFilter bands={r.bands} bind:value={band} />
   <div class="filters">
-    <button class="preset" class:on={view === 'all'} onclick={() => (view = 'all')}>Everyone</button>
-    <button class="preset" class:on={view === 'others'} onclick={() => (view = 'others')}>Without the site owner</button>
+    <button class="preset" class:on={view === 'all'} aria-pressed={view === 'all'} onclick={() => (view = 'all')}>Everyone</button>
+    <button class="preset" class:on={view === 'others'} aria-pressed={view === 'others'} onclick={() => (view = 'others')}>Without the site owner</button>
   </div>
   {@const sel = d.find((c: any) => c.character === pick) ?? null}
   {#if !d.length}<p class="muted">No games in this band yet.</p>{:else}
@@ -32,12 +53,12 @@
       <thead><tr><th>Character</th><th class="n">Games</th><th class="n">W-L</th><th class="n">Win %</th><th style="width:30%"></th></tr></thead>
       <tbody>{#each d as c (c.character)}
         <tr class:sel={c.character === pick} class:dim={c.games_non_mirror < SMALL}>
-          <td><button class="linklike" onclick={() => (pick = c.character)}>{c.character}</button></td>
+          <td><button class="linklike" aria-pressed={c.character === pick} onclick={() => choose(c.character)}>{c.character}</button></td>
           <td class="n">{c.games}</td><td class="n">{c.won}-{c.lost}</td><td class="n">{c.win_pct == null ? '—' : c.win_pct + '%'}</td>
           <td>{#if c.win_pct != null}<div class="bar"><div class="fill" style:width={`${c.win_pct}%`}></div><div class="mid"></div></div>{/if}</td></tr>
       {/each}</tbody></table></div></div>
 
-    <div class="card">
+    <div class="card" id="mu-detail" style="scroll-margin-top:80px">
       {#if sel}
         <h3>{sel.character} vs each character <span class="muted small">{sel.won}-{sel.lost} outside mirrors</span></h3>
         <table><thead><tr><th>Opponent</th><th class="n">Games</th><th class="n">W-L</th><th class="n">Win %</th><th style="width:30%"></th></tr></thead>

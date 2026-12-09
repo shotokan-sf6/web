@@ -40,7 +40,8 @@
 
 <h1>Sets</h1>
 <form class="filters" onsubmit={(e) => { e.preventDefault(); search(); }}>
-  <input type="search" placeholder="Player, CFN ID or replay ID" bind:value={q} aria-label="Player name, CFN ID or replay ID" style="min-width:260px" />
+  <label class="small muted" for="set-q">Search sets</label>
+  <input id="set-q" type="search" placeholder="Player, CFN ID or replay ID" bind:value={q} style="min-width:260px" />
   <button class="btn" type="submit">Search</button>
   {#if params.player || params.q}<button class="btn ghost" type="button" onclick={() => { ridMsg = ''; update({ q: '', player: '' }); }}>All sets</button>{/if}
   {#if ridMsg}<span class="muted small" role="status">{ridMsg}</span>{/if}

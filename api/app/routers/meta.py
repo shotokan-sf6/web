@@ -9,7 +9,9 @@ router = APIRouter(tags=["meta"])
 @router.get("/meta")
 def meta():
     m = {r["key"]: r["value"] for r in db.rows("select key, value from snapshot_meta")}
-    counts = {t: db.one(f"select count(*) as n from {t}")["n"] for t in ("players", "sets", "games", "hits")}
+    # players = the Players page's list (player_profile: players with a published set), so Home and /players agree (2026-12-09)
+    counts = {"players": db.one("select count(*) as n from player_profile")["n"]}
+    counts |= {t: db.one(f"select count(*) as n from {t}")["n"] for t in ("sets", "games", "hits")}
     return wrap({"bands": loads(m.get("bands"), []), "jp_adjustment": m.get("jp_adjustment"), "counts": counts,
                  "recent_sets": Q.recent()})
 

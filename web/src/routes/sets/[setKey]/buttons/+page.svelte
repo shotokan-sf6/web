@@ -47,9 +47,10 @@
   {/if}
 
   <h2 id="starters">Where the damage started</h2>
+  <!-- one scale for both players (2026-12-09): the bars compare across the two panels, not just within each -->
+  {@const top = Math.max(1, ...d.players.map((q: any) => starters(d, q.player_id, (h) => !isThrow(h))[0]?.[1] ?? 0))}
   <div class="grid">{#each d.players as p}
     {@const xs = starters(d, p.player_id, (h) => !isThrow(h))}
-    {@const top = xs[0]?.[1] || 1}
     <div class="card"><h3>{p.name} <span class="muted small">({p.character})</span></h3>
       {#if xs.length}
         <table class="small"><thead><tr><th>Starter</th><th class="n">Hits</th><th class="n">Damage</th><th style="width:34%"><span class="sr">Chart</span></th></tr></thead>
@@ -57,7 +58,7 @@
       {:else}<p class="muted small">No hits.</p>{/if}
     </div>
   {/each}</div>
-  <p class="muted small">The move that started each damaging sequence (combos count under their first hit), top 8 by damage. Throws and command grabs are left out here; they're measured in the Throws section of <a href={`/sets/${key}/offense#throws`}>Offense / Defense</a>.</p>
+  <p class="muted small">The move that started each damaging sequence (combos count under their first hit), top 8 by damage. Both players' bars share one scale (the longest bar is the set's biggest starter). Throws and command grabs are left out here; they're measured in the Throws section of the <a href={`/sets/${key}/offense#throws`}>Offense</a> tab.</p>
   </TocLayout>
 {:catch e}<Loading error={e} />{/await}
 

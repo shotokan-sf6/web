@@ -44,9 +44,12 @@
     const caught = att.filter((x: any) => CAUGHT.has(x.outcome));
     const sum = (xs: any[]) => xs.reduce((s: number, h: any) => s + (h.damage || 0), 0);
     const dmg = sum(mine), lost = -caught.reduce((s: number, x: any) => s + (x.damage || 0), 0);
-    const landedN = att.filter((x: any) => x.outcome === 'throw').length;
+    // landed = the attempt is followed by that player's throw hit within 2 s of round timer (2026-12-09): the press outcome
+    // "throw" alone also covers teched throws (0 damage), which made "landed" bigger than the throws actually landed
+    const landedAtt = att.filter((x: any) => x.outcome === 'throw' && mine.some((h: any) => h.replay_id === x.replay_id && h.round === x.round && h.round_timer <= x.round_timer && x.round_timer - h.round_timer <= 2));
+    const landedN = landedAtt.length;
     return { landedN, caughtN: caught.length, landed: mine.length, dmg, share: dealt ? (100 * dmg) / dealt : null, per: mine.length ? dmg / mine.length : null,
-             attempts: att.length || null, landedPct: att.length ? (100 * att.filter((x: any) => x.outcome === 'throw').length) / att.length : null,
+             attempts: att.length || null, landedPct: att.length ? (100 * landedN) / att.length : null,
              caughtPct: att.length ? (100 * caught.length) / att.length : null, lost, net: att.length ? (dmg - lost) / att.length : null,
              takenN: taken.length, takenDmg: sum(taken), takenShare: gotHit ? (100 * sum(taken)) / gotHit : null };
   };
@@ -89,7 +92,7 @@
       ]} />
       <h3 style="margin-top:16px">Lethal chances</h3>
       <div class="card">
-        <StackBar parts={['Converted', 'Missed confirm', 'Wrong route']} colors={['var(--ok)', 'var(--c2)', 'var(--c3)']} fmt={f1}
+        <StackBar parts={['Converted', 'Missed confirm', 'Wrong route']} colors={['var(--ok)', 'var(--c2)', 'var(--c3)']} fmt={f1} unit={d.game ? ' chances' : ' chances a game'}
                   rows={[a, b].map((p: any) => ({ name: `${p.name}${rate(p, 'lethals_converted', 'lethal_chances') != null ? ` · ${pct0(rate(p, 'lethals_converted', 'lethal_chances')!)}` : ''}`, values: lethalSplit(c, p) }))} />
         <p class="muted small" style="margin-bottom:0">A lethal chance is a combo where a route this character has landed would have killed, with the Drive, super, position and range at the first hit. A <Term t="missed confirm">missed confirm</Term> is one button that hit with nothing after it (a lone light, 2MK, fireball or Drive Impact doesn't count: those can't be confirmed); a <Term t="wrong route">wrong route</Term> is a combo that took a route that didn't kill.</p>
       </div>
@@ -112,9 +115,9 @@
       <h3>Throw offense</h3>
       {#if ta.attempts || tb.attempts}
         <div class="card" style="margin-bottom:12px">
-          <StackBar parts={['Landed', 'Caught (shimmied, hit)', 'Neither (teched, whiffed)']} colors={['var(--ok)', 'var(--c2)', 'var(--chip-strong)']} fmt={f1}
+          <StackBar parts={['Landed', 'Caught (shimmied, hit)', 'Neither (teched, whiffed)']} colors={['var(--ok)', 'var(--c2)', 'var(--chip-strong)']} fmt={f1} unit={d.game ? ' attempts' : ' attempts a game'}
                     rows={[[a, ta], [b, tb]].map(([p, t]: any) => ({ name: p.name, values: [c(t.landedN) ?? 0, c(t.caughtN) ?? 0, Math.max(0, (c(t.attempts) ?? 0) - (c(t.landedN) ?? 0) - (c(t.caughtN) ?? 0))] }))} />
-          <p class="muted small" style="margin-bottom:0">Throw attempts {d.game ? 'in this game' : 'per game'}: normal throws pressed as a decision.</p>
+          <p class="muted small" style="margin-bottom:0">Throw attempts {d.game ? 'in this game' : 'per game'}: normal throws pressed as a decision. The table below counts every throw that landed, command grabs and throws outside a decision (after a hit, in a combo) included, so it can be higher.</p>
         </div>
       {/if}
       <PairColumns {names} items={[
@@ -141,19 +144,19 @@
   {#if !lethals(d).length}<p class="muted">No lethal chances recorded for {d.game ? 'this game' : 'this set'}{d0.lethal_chances?.length ? '' : ' (reviewed before the lethal check, or none found)'}.</p>
   {:else if !missedLethals(d).length}<p class="muted">Every lethal chance was converted ({lethals(d).length} of {lethals(d).length}).</p>
   {:else}
-    <div class="wrap card" style="padding:0"><table class="small">
+    <div class="wrap card" style="padding:0"><table class="small lethals">
       <thead><tr><th>When</th><th>Player</th><th class="n">Opp. life</th><th class="n">Drive / super</th><th>Kind</th><th>Route taken</th><th>Route that would have killed</th><th>Confidence</th></tr></thead>
       <tbody>
       {#each missedLethals(d) as x}
         <tr>
-          <td>G{gameNo(d0, x.replay_id)} R{x.round} @{x.round_timer}</td>
-          <td>{playerName(d, x.attacker_id)}</td>
-          <td class="n">{int(x.victim_hp)}</td>
-          <td class="n">{x.drive_before?.toFixed(1)} / {Math.floor(x.super_before ?? 0)}</td>
-          <td class="nowrap">{x.miss_kind ?? '—'}</td>
-          <td>{x.route_taken} <span class="muted">({int(x.damage)}, {x.hit_kind}, {x.position}{x.route_taken_oki != null ? `; left ${adv(x.route_taken_oki)}` : ''})</span></td>
-          <td>{x.lethal_route} <span class="muted">({int(x.lethal_route_damage)} typical{x.lethal_route_oki != null ? `; leaves ${adv(x.lethal_route_oki)} when it doesn't kill` : ''})</span></td>
-          <td>{x.confidence}</td>
+          <td data-l="When"><span class="ts">G{gameNo(d0, x.replay_id)} R{x.round} @{x.round_timer}</span></td>
+          <td data-l="Player">{playerName(d, x.attacker_id)}</td>
+          <td class="n" data-l="Opp. life">{int(x.victim_hp)}</td>
+          <td class="n" data-l="Drive / super">{x.drive_before?.toFixed(1)} / {Math.floor(x.super_before ?? 0)}</td>
+          <td class="nowrap" data-l="Kind">{x.miss_kind ?? '—'}</td>
+          <td class="wide" data-l="Took">{x.route_taken} <span class="muted">({int(x.damage)}, {x.hit_kind}, {x.position}{x.route_taken_oki != null ? `; left ${adv(x.route_taken_oki)}` : ''})</span></td>
+          <td class="wide" data-l="Would have killed">{x.lethal_route} <span class="muted">({int(x.lethal_route_damage)} typical{x.lethal_route_oki != null ? `; leaves ${adv(x.lethal_route_oki)} when it doesn't kill` : ''})</span></td>
+          <td data-l="Confidence">{x.confidence}</td>
         </tr>
       {/each}
       </tbody>
@@ -194,4 +197,12 @@
   .full > div + div { margin-top: 8px; }
   .full h3 { margin-top: 18px; }
   .pair h2 { margin-top: 24px; }
+  /* phones (2026-12-09): each missed lethal is a card; labels come from data-l */
+  @media (max-width: 700px) {
+    .lethals thead { display: none; }
+    .lethals tr { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    .lethals td { display: block; padding: 0; border: 0; text-align: left; white-space: normal; }
+    .lethals td::before { content: attr(data-l) ": "; color: var(--muted); }
+    .lethals td.wide { flex-basis: 100%; }
+  }
 </style>

@@ -38,7 +38,7 @@
               <span class="track"><span class="fill f0" style:width={`${w[0]}%`}></span></span>
               <span class="track"><span class="fill f1" style:width={`${w[1]}%`}></span></span>
             </span>{/if}</td>
-          <td class:lead={lead(it, 1)}>{show(it, it.b)}</td>
+          <td class="n2" class:lead={lead(it, 1)}>{show(it, it.b)}</td>
         </tr>
       {/each}
     </tbody>
@@ -63,5 +63,15 @@
   .k0 { background: var(--s1); } .k1 { background: var(--s2); }
   .key { margin-top: 4px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  @media (max-width: 560px) { .bar-h, .bar-c { width: 25%; min-width: 60px; } }
+  .n2 { font-family: var(--font-num); font-size: .94em; white-space: nowrap; }   /* player two's figure in the numeric face too (2026-12-09) */
+  /* phones (2026-12-09): the stat gets its own full-width line, then figure | bars | figure, so player two stays on screen */
+  @media (max-width: 560px) {
+    .pc thead tr, .pc tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
+    .pc thead th:first-child { display: none; }
+    .pc thead th.bar-h { visibility: hidden; }
+    th[scope=row] { grid-column: 1 / -1; min-width: 0; padding-bottom: 2px; border: 0; }
+    .pc td, .pc th { padding-top: 2px; padding-bottom: 2px; }
+    .pc tbody tr { padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .bar-h, .bar-c { width: auto; min-width: 0; }
+  }
 </style>

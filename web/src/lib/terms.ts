@@ -7,7 +7,7 @@ export const TERMS: Record<string, { def: string; topic: string }> = {
   'press value': { def: 'Damage per decision press: how much each turn taken was worth.', topic: 'spectra' },
   spectra: { def: 'Twenty 1-5 scores between two opposite ends (e.g. impulsive to mindful), most measured against the player’s character.', topic: 'spectra' },
   'style label': { def: 'A name for a pair of spectra that both lean clearly one way (1-2 or 4-5), e.g. Converter.', topic: 'labels' },
-  archetype: { def: 'How someone plays across 5 or more sets on one character (e.g. Rushdown, Counter-puncher).', topic: 'archetypes' },
+  archetype: { def: 'How someone plays across 10 or more sets on one character (e.g. Rushdown, Counter-puncher).', topic: 'archetypes' },
   'set style': { def: 'How someone played one set: Aggressive, Balanced, Defensive or Fundamentalist.', topic: 'archetypes' },
   'lethal chance': { def: 'A combo where a route the character has landed would have killed with the Drive, super, position and range at the first hit.', topic: 'terms' },
   'missed confirm': { def: 'One button hit with nothing after it when a combo would have killed. A lone light, 2MK, fireball or Drive Impact never counts.', topic: 'terms' },

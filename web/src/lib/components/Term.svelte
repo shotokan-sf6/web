@@ -6,16 +6,21 @@
   let { t, children }: { t: string; children?: Snippet } = $props();
   const e = $derived(TERMS[t.toLowerCase()]);
   const id = `term-${Math.random().toString(36).slice(2, 9)}`;
+  // touch screens (2026-12-09): the first tap shows the definition, a second tap opens the Glossary
+  let open = $state(false);
+  function tap(ev: MouseEvent) {
+    if (!open && matchMedia('(hover: none)').matches) { ev.preventDefault(); open = true; }
+  }
 </script>
 
-{#if e}<a class="term" href={`/glossary#${e.topic}`} aria-describedby={id}>{#if children}{@render children()}{:else}{t}{/if}<span class="tip" role="tooltip" {id}>{e.def}</span></a>
+{#if e}<a class="term" class:open href={`/glossary#${e.topic}`} aria-describedby={id} onclick={tap} onblur={() => (open = false)}>{#if children}{@render children()}{:else}{t}{/if}<span class="tip" role="tooltip" {id}>{e.def}</span></a>
 {:else}{#if children}{@render children()}{:else}{t}{/if}{/if}
 
 <style>
   .term { position: relative; color: inherit; text-decoration: underline dotted; text-decoration-color: var(--muted); text-underline-offset: 3px; cursor: help; }
-  .tip { position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: min(320px, 80vw); padding: 8px 10px;
+  .tip { position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: min(320px, calc(100vw - 32px)); padding: 8px 10px;
          background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.22);
          font-size: var(--fs-caption); font-weight: 400; line-height: 1.4; text-transform: none; letter-spacing: 0; white-space: normal;
-         opacity: 0; visibility: hidden; transition: opacity .12s ease-out; pointer-events: none; }
-  .term:hover .tip, .term:focus-visible .tip { opacity: 1; visibility: visible; }
+         display: none; pointer-events: none; }   /* display:none, not visibility:hidden: a hidden tip must not widen the page (2026-12-09) */
+  .term:hover .tip, .term:focus-visible .tip, .term.open .tip { display: block; }
 </style>

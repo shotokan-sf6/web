@@ -2,6 +2,15 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-09 (second critique, 26/40: phones first, all findings)
+- Phones: hidden tooltips no longer widen the page (display:none, width capped to the screen); the Games table, missed lethals and two-player comparison rows become cards or stacked rows; the Players table keeps name, characters, sets and rank; the site header scrolls away so only the page filter sticks; set tabs wrap into two rows (review / stats); DamagePie percentages sit beside their bars.
+- Matchups: the picked character and filters live in the URL (?c=&mr=&ctx=&view=), the result scrolls into view on one-column layouts, and the MR band is a select (BandFilter, also on Archetypes).
+- Correctness: landed throw attempts count only attempts followed by a throw hit (teched throws were counted as landed); Home's player count matches the Players page; the archetype tooltip says 10+ sets.
+- Consistency: Strengths / Leaks everywhere; a catch-all "Other" slot is grey; player two's figures in the numeric face; timestamps (G1 R2 @77) styled and kept on one line (TsText); selected toggles are inverted and carry aria-pressed; short set tab names, grouped.
+- Clarity: band medians say above / below band and whether that's good; MR bands "Size" is now "Change" (in spreads) with per-measure precision; lethal and throw totals carry their unit; one scale for both players' starter bars; the set meta line says the result once; replay IDs moved to a tooltip.
+- Recovery: an error / 404 page with next steps; the header search says when nothing matches and Enter falls back to the Players list (/players?q=); the Sets search has a visible label.
+- Reading: story items show headline and Try this with the detail folded; observation titles split into headline and dek; set-style numbers fold into "The numbers"; table-of-contents scroll-spy with Return to top last; MR chart breaks lines across games on another character and gives each character's latest and peak MR; tap shows term definitions and style-label notes on touch screens; small notes capped at 60ch; footer aligned on phones.
+
 ## 2026-12-09 (site critique fixes: harden, adapt, layout, distill, colour, clarify, optimize, polish)
 - Correctness: story chips only for "Worked well" / "To improve" (Change and Neutral rows no longer show as Cost); game scores read winner-first; set notes drop a stale "(rounds a-b)"; set summaries orient round scores by the winner; latest sets order by review date.
 - Matchups: an Everyone / "Without the site owner" toggle (`/matchups?view=others`).

@@ -12,6 +12,7 @@
   import SpectraCompare from '$lib/components/SpectraCompare.svelte';
   import { counterNote } from '$lib/wording';
   import StyleLabels from '$lib/components/StyleLabels.svelte';
+  import TsText from '$lib/components/TsText.svelte';
   import { ENDS } from '$lib/styleLabels';
 
   let key = $derived($page.params.setKey);
@@ -68,7 +69,7 @@
   {@const facts = decided(d)}
   {#if facts.length}
     <h2 id="decided">What decided it</h2>
-    <ol class="decided">{#each facts as f, i}<li><span class="n num" aria-hidden="true">{i + 1}</span><div>{#if f.pol}<span class="chip" class:ok={f.pol === 'Worked'} class:bad={f.pol === 'Cost'}>{f.pol === 'Worked' ? 'Worked' : 'Cost rounds'}</span> {/if}{f.text}{#if f.detail}<span class="small muted next">{f.detail}</span>{/if}</div></li>{/each}</ol>
+    <ol class="decided">{#each facts as f, i}<li><span class="n num" aria-hidden="true">{i + 1}</span><div>{#if f.pol}<span class="chip" class:ok={f.pol === 'Worked'} class:bad={f.pol === 'Cost'}>{f.pol === 'Worked' ? 'Strength' : 'Leak'}</span> {/if}{f.text}{#if f.detail}<span class="small muted next">{f.detail}</span>{/if}</div></li>{/each}</ol>
     <p class="small"><a href={`/sets/${d.summary.set_key}/fixes`}>What to practise from this set →</a></p>
   {/if}
 
@@ -76,14 +77,15 @@
     <h2 id="story">Story of the set</h2>
     {@const setRows = d.docs.story.filter((x: any) => x.scope === 'set' && x.confidence !== 'Low')}
     <div class="grid">
-      {#each [['Top highs', 'Worked well'], ['Top lows', 'To improve']] as [t, pol]}
+      {#each [['Strengths', 'Worked well'], ['Leaks', 'To improve']] as [t, pol]}
         <div class="card"><h3>{t}</h3>{#each setRows.filter((x: any) => (x.polarity === 'Strength' ? 'Worked well' : x.polarity) === pol).sort((a: any, b: any) => a.rank - b.rank).slice(0, 3) as x}
-          <p class="small"><b>{x.headline}</b><br />{x.detail} <span class="muted">({x.evidence})</span>{#if x.try_this}<span class="try" style="display:block">Try this: {x.try_this}</span>{/if}</p>{/each}</div>
+          <div class="story small"><b>{x.headline}</b>{#if x.try_this}<span class="try" style="display:block">Try this: {x.try_this}</span>{/if}
+            {#if x.detail || x.evidence}<details><summary>What happened</summary><p><TsText text={x.detail} /> {#if x.evidence}<span class="muted">(<TsText text={x.evidence} />)</span>{/if}</p></details>{/if}</div>{/each}</div>
       {/each}
     </div>
     <details><summary>All findings by category ({d.docs.story.length})</summary>
       {#each [...CATS, ...[...new Set(d.docs.story.map((x: any) => x.category))].filter((c: any) => c && !CATS.includes(c))] as c}{@const xs = d.docs.story.filter((x: any) => x.category === c)}{#if xs.length}<h3 style="margin-top:12px">{c}</h3>
-        {#each xs as x}<p class="small"><span class="chip">{x.polarity}{x.change ? ` · ${x.change}` : ''}</span><b>{x.headline}</b> {x.detail} <span class="muted">({x.scope === 'set' ? 'set' : x.scope}; {x.evidence}; {x.confidence})</span></p>{/each}{/if}{/each}
+        {#each xs as x}<p class="small"><span class="chip">{x.polarity}{x.change ? ` · ${x.change}` : ''}</span><b>{x.headline}</b> <TsText text={x.detail} /> <span class="muted">({x.scope === 'set' ? 'set' : x.scope}; <TsText text={x.evidence} />; {x.confidence})</span></p>{/each}{/if}{/each}
     </details>
   {/if}
 
@@ -151,10 +153,10 @@
     <tbody>{#each d.games as g}
       {@const sg = (d.docs.story_games || []).find((x: any) => x.game_id === g.replay_id || x.game_no === g.game_no)}
       {@const rl = roundList(g)}
-      <tr><td class="nowrap"><b>G{g.game_no}</b> <span class="muted small">{g.replay_id}</span></td>
+      <tr><td class="nowrap g"><b title={`Replay ${g.replay_id}`}>G{g.game_no}</b></td>
         <td class="nowrap">{names[g.winner_player_id] ?? '—'} <span class="muted">{winnerFirst(g.round_score)}</span></td>
         <td class="nowrap"><span class="pips" role="img" aria-label={rl.map((w: string, i: number) => `R${i + 1} ${w}`).join(', ')}>{#each rl as w, i}<i class={`dot d${pi[w] ?? 9}`} title={`R${i + 1}: ${w}`}></i>{/each}</span></td>
-        <td class="small">{#if sg}{sg.summary}{#if sg.turning_point} <b>Turning point:</b> {sg.turning_point}{/if}{:else}<span class="muted">—</span>{/if}</td></tr>
+        <td class="small what">{#if sg}<TsText text={sg.summary} />{#if sg.turning_point}{' '}<b>Turning point:</b> <TsText text={sg.turning_point} />{/if}{:else}<span class="muted">—</span>{/if}</td></tr>
     {/each}</tbody></table></div>
 
   {#each d.predictions as p, i}
@@ -208,4 +210,16 @@
     .cmp th[scope=row] { width: 42%; }
   }
   .games td { vertical-align: top; }
+  /* story items (2026-12-09): headline and Try this first, the numbers behind a disclosure */
+  .story { margin: 0 0 14px; }
+  .story details { margin-top: 4px; }
+  .story summary { cursor: pointer; color: var(--muted); width: fit-content; }
+  .story details p { margin: 6px 0 0; }
+  /* phones (2026-12-09): each game is a small card: game, winner and pips on one line, what happened below at full width */
+  @media (max-width: 700px) {
+    .games thead { display: none; }
+    .games tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    .games td { display: block; padding: 0; border: 0; }
+    .games td.what { flex-basis: 100%; }
+  }
 </style>

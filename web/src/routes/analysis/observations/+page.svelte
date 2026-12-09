@@ -63,13 +63,19 @@
   const tone = (t: string) => (t === 'Winning' ? 'win' : t === 'Struggling' ? 'lose' : t === 'Model change' ? 'model' : '');
   // local file paths in a note's text ("Write-up: `work/.../findings.md`.") mean nothing to readers; the files stay as they are (2026-12-09)
   const noPaths = (t: string) => (t ?? '').replace(/\s*Write-up:\s*`[^`]+`\.?/g, '');
+  // a long title becomes a headline and a dek (2026-12-09): split at the first ": " or "; " when the headline part is 25-80 chars
+  const splitTitle = (t: string): [string, string] => {
+    if (t.length <= 80) return [t, ''];
+    const m = t.match(/^(.{25,80}?)[:;] (.+)$/);
+    return m ? [m[1], m[2].charAt(0).toUpperCase() + m[2].slice(1)] : [t, ''];
+  };
 </script>
 
 <h1 id="top">Observations</h1>
 <p class="muted">What makes a winning player, what makes a struggling player, and how the model's view changes over time. Revisions are kept and linked.</p>
 <div class="filters">
   <select bind:value={topic} aria-label="Topic"><option value="">All topics</option>{#each topics as t}<option>{t}</option>{/each}</select>
-  <label class="small"><input type="checkbox" bind:checked={all} /> Show full notes</label>
+  <button type="button" class="preset" class:on={all} aria-pressed={all} onclick={() => (all = !all)}>Show full notes</button>
 </div>
 {#await data}<Loading />{:then r}
   {#if !r.data.length}<div class="notice">No observations yet. They appear here as findings from the reviews are written up.</div>{/if}
@@ -88,7 +94,7 @@
         {#if o.supersedes}<span class="small muted">Revises <a href={`#${o.supersedes}`} onclick={(e) => goTo(r.data, o.supersedes, e)}>{o.supersedes.replace('obs-', '#')}</a></span>{/if}
       </div>
       <div class="main">
-        <h2 class:long={o.title.length > 70}>{o.title}</h2>
+        <h2 class:long={splitTitle(o.title)[0].length > 70}>{splitTitle(o.title)[0]}</h2>{#if splitTitle(o.title)[1]}<p class="dek">{splitTitle(o.title)[1]}</p>{/if}
         <div class="md lead">{@html md(noPaths(b.lead))}</div>
         {#if n}
           <details open={all || open[o.obs_id]}>
@@ -129,6 +135,7 @@
   .topic.model { border-color: var(--time); }
   .main { min-width: 0; max-width: 74ch; }
   h2 { font-size: var(--fs-headline); line-height: 1.2; margin: 0 0 8px; }
+  .dek { margin: -2px 0 10px; color: var(--muted); font-size: var(--fs-lead); max-width: 60ch; }
   /* long headlines are sentences: the body face, not the condensed display face (DESIGN.md Plain Prose Rule, 2026-12-09) */
   h2.long { font-family: var(--font-body); font-size: var(--fs-lead); font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.35; }
   .lead { font-size: var(--fs-lead); }
