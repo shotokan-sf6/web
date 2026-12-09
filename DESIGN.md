@@ -262,6 +262,17 @@ Pills in Belt Raised with Gi White text; the active page inverts (Gi White pill,
 ### Inputs
 Belt Panel fill, Belt Hairline border, 6px corners; focus shows a 2px ring in the interactive accent (Gi White / Day Ink).
 
+## Reports: the Dojo Board
+Reports (coaching write-ups, Library > Reports) are the one place the Dojo Board look leads: the site direction keeps Dojo Board for "results stamp and lessons", and a report is all lessons.
+- Each report is a stand-alone HTML file with its own stylesheet; the API restyles it when serving it (`api/app/report_theme.py`), so the files never need editing. A new report only needs the shared class vocabulary below to look right.
+- **Wall and sheets:** the page is the desk wall (Black Belt by night, Belt Raised by day); every `<h2>` section directly in `<body>` or `<main>` becomes a paper sheet (#fbf8f1, ink #1b1a17, muted #5a5449, 4px corners, soft drop shadow). The title sheet carries a 6px Headband Red top rule.
+- **Type:** Barlow Condensed 700 headings (title fluid 2-2.9rem, sections 1.75rem), Barlow body at 16px, JetBrains Mono for `.num` and code. Paper ink colours: red #b3261b, green #1d6b3c, blue #1d5fb0, orange #9c4507, gold #7d6200 (all 4.5:1+ on paper).
+- **Numbered lessons:** every ordered list (outside the contents) gets Headband Red numerals in the numeric face; use `<ol>` only for a real order (priorities, steps).
+- **Belts:** the contents list, `.chip` and `.flag` are black belts (ink pills with paper text); `.flag.u` is an orange belt.
+- **Tallies:** tables have no grid, a 2px ink rule under the header (display face, no caps) and hairline rows; `.num` cells right-aligned.
+- **Classes:** `.better`/`.good` green, `.worse`/`.bad` red (always with a word); `.verdict` a small tilted stamp; `.try` a practise card (red left edge), `.caveat` (gold edge), `.box` (ink edge); `.lede`, `.byline`, `.meta`, `.note`.
+- Fonts come from `/fonts/` (copies of the @fontsource files); the report CSP allows `font-src 'self'` and nothing else external.
+
 ## Do's and Don'ts
 
 ### Do:

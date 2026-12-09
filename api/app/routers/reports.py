@@ -3,12 +3,14 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 from ..util import wrap
 from ..queries import reports as R
+from ..report_theme import apply as dojo
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
 # The report is shown in a sandboxed frame on the site. Belt and braces: no scripts, no network, only inline styles and
 # data: images, and only this site may frame it.
-CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+# font-src 'self' lets the Dojo Board theme (report_theme.py) use the site's fonts from /fonts/.
+CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
 
 
 @router.get("")
@@ -30,4 +32,4 @@ def report_html(report_id: str):
     h = R.html(report_id)
     if h is None:
         raise HTTPException(404, "no such report")
-    return HTMLResponse(h, headers={"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"})
+    return HTMLResponse(dojo(h), headers={"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"})

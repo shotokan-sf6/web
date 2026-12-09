@@ -20,7 +20,8 @@
 {:catch e}<Loading error={e} />{/await}
 
 <style>
-  .report { display: block; margin-bottom: 12px; text-decoration: none; color: inherit; }
+  /* each report is a Dojo Board sheet: the headband-red rule matches the title sheet inside the report */
+  .report { display: block; margin-bottom: 12px; text-decoration: none; color: inherit; border-top: 4px solid var(--stamp); }
   .report:hover h3 { color: var(--accent); }
   .report h3 { margin: 4px 0; }
   .report p { margin: 4px 0 0; }

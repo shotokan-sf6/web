@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-08 (reports in the Dojo Board style)
+- Reports are restyled when served (`api/app/report_theme.py`): paper sheets on the desk wall (one per section), condensed headings, headband-red numerals on ordered lists, black-belt contents and chips, tally tables, practise and caveat cards. Report files are unchanged.
+- Site fonts copied to `web/static/fonts/` so reports can use them; the report CSP allows `font-src 'self'`.
+- Reports list cards get the red title rule; the report frame loses its border. DESIGN.md: new "Reports: the Dojo Board" section.
+
 ## 2026-12-08 (Replay Desk redesign)
 - DESIGN.md (new): the site's design system, "The Replay Desk": a dark analyst's desk plus a light "desk by day", following the device setting. `.impeccable/design.json` holds its example components.
 - Type: Barlow (prose), Barlow Condensed (headings, table headers, logo) and JetBrains Mono (measured figures: table numbers, tiles, scores, MR, chart ticks), self-hosted via @fontsource (no Google requests). The 22 one-off font sizes are now named roles (`--fs-*`).

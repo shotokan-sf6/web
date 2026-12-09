@@ -28,5 +28,6 @@
 <svelte:window onresize={fit} />
 
 <style>
-  iframe { display: block; width: 100%; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; background: var(--panel); }
+  /* the report brings its own Dojo Board wall (api/app/report_theme.py) */
+  iframe { display: block; width: 100%; border: 0; border-radius: 6px; margin-top: 10px; background: transparent; }
 </style>
