@@ -3,6 +3,7 @@
   // the prediction and its grade, and every hit at the bottom. Gameplans and habits, and fixes and drills, are on their own tabs. A table of contents on the left jumps to each section.
   import { page } from '$app/stores';
   import { api } from '$lib/api';
+  import { winnerFirst } from '$lib/format';
   import SpectrumBar from '$lib/components/SpectrumBar.svelte';
   import Loading from '$lib/components/Loading.svelte';
   import Term from '$lib/components/Term.svelte';
@@ -38,9 +39,11 @@
   // "what happened" as bullet points: one per sentence (a sentence ends at . ! ? before a capital, digit or bracket)
   const bullets = (t?: string | null) => (t ?? '').split(/(?<=[.!?])\s+(?=[A-Z0-9(])/).map((x) => x.trim()).filter(Boolean);
   // the two or three facts that decided the set: the review's top story rows, else the graded prediction's "what happened"
+  // story polarity -> the chip on "What decided it" (2026-12-09: stories say 'Worked well', not 'Strength'; 'Change' and 'Neutral' get no chip)
+  const POL: Record<string, string> = { 'Worked well': 'Worked', Strength: 'Worked', 'To improve': 'Cost' };
   const decided = (d: any): { text: string; detail?: string; pol?: string }[] => {
     const rows = (d.docs.story ?? []).filter((x: any) => x.scope === 'set' && x.confidence !== 'Low').sort((a: any, b: any) => a.rank - b.rank);
-    if (rows.length) return rows.slice(0, 3).map((x: any) => ({ text: x.headline, detail: x.try_this ? `Try this: ${x.try_this}` : undefined, pol: x.polarity === 'Strength' ? 'Worked' : 'Cost' }));
+    if (rows.length) return rows.slice(0, 3).map((x: any) => ({ text: x.headline, detail: x.try_this ? `Try this: ${x.try_this}` : undefined, pol: POL[x.polarity] }));
     // very short sentences ("Swept.") join the next one rather than standing as a fact of their own
     const out: string[] = [];
     for (const t of d.predictions.flatMap((p: any) => bullets(p.body.what_happened))) {
@@ -110,7 +113,7 @@
   {#if ps.some((p: any) => p.spectra?.length)}
     <h3 style="margin-top:20px"><Term t="spectra">Spectra</Term> in this set</h3>
     <div class="grid">{#each ps as p}<div><span class="muted small">{p.name}</span><StyleLabels spectra={p.spectra} /></div>{/each}</div>
-    <div class="card"><SpectraCompare series={ps.map((p: any) => ({ name: p.name, values: Object.fromEntries(AXES.map((a) => [a, p.spectra.find((x: any) => x.axis === a)?.score ?? null])) }))} />
+    <div class="card"><SpectraCompare top={5} series={ps.map((p: any) => ({ name: p.name, values: Object.fromEntries(AXES.map((a) => [a, p.spectra.find((x: any) => x.axis === a)?.score ?? null])) }))} />
       <details style="margin-top:10px"><summary>What each score is based on</summary>
         <div class="grid" style="margin-top:8px">{#each ps as p}
           <div><h3>{p.name}</h3>{#each AXES as a}{@const sp = p.spectra.find((x: any) => x.axis === a)}{#if sp}<SpectrumBar s={{ ...sp, left: ENDS[a][0], right: ENDS[a][1] }} />{/if}{/each}</div>
@@ -149,7 +152,7 @@
       {@const sg = (d.docs.story_games || []).find((x: any) => x.game_id === g.replay_id || x.game_no === g.game_no)}
       {@const rl = roundList(g)}
       <tr><td class="nowrap"><b>G{g.game_no}</b> <span class="muted small">{g.replay_id}</span></td>
-        <td class="nowrap">{names[g.winner_player_id] ?? '—'} <span class="muted">{g.round_score}</span></td>
+        <td class="nowrap">{names[g.winner_player_id] ?? '—'} <span class="muted">{winnerFirst(g.round_score)}</span></td>
         <td class="nowrap"><span class="pips" role="img" aria-label={rl.map((w: string, i: number) => `R${i + 1} ${w}`).join(', ')}>{#each rl as w, i}<i class={`dot d${pi[w] ?? 9}`} title={`R${i + 1}: ${w}`}></i>{/each}</span></td>
         <td class="small">{#if sg}{sg.summary}{#if sg.turning_point} <b>Turning point:</b> {sg.turning_point}{/if}{:else}<span class="muted">—</span>{/if}</td></tr>
     {/each}</tbody></table></div>

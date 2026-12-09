@@ -43,7 +43,7 @@
       { label: 'All presses per game', a: perGame(a, 'presses'), b: perGame(b, 'presses'), fmt: f1, note: 'incl. combos and oki' },
       { label: 'Damage per decision press', a: perPress(a), b: perPress(b), fmt: int },
     ]} />
-    <p class="muted small">A decision press is a new attack, special, super or throw started while nobody was being hit, knocked down or getting up: a choice to take a turn. Most players take 45-50% of a set's decision presses; damage per decision press shows who used their share better (the Economy of Buttons).</p>
+    <p class="muted small">A decision press is a new attack, special, super or throw started while nobody was being hit, knocked down or getting up: a choice to take a turn. Most players take 45-50% of a set's decision presses; damage per decision press shows who used their share better (the <Term t="economy of buttons">Economy of Buttons</Term>).</p>
   {/if}
 
   <h2 id="starters">Where the damage started</h2>

@@ -23,7 +23,6 @@
   const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 </script>
 
-<svelte:head><title>Glossary · SHOTOKAN</title></svelte:head>
 {#await data}<Loading />{:then r}
   {@const topics = r.data}
   <TocLayout items={[['top', 'Return to top'], ...topics.map((t: any): [string, string] => [slug(t.topic), TITLES[t.topic] ?? t.topic])]}>

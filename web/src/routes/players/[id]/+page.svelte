@@ -14,8 +14,24 @@
 
   let id = $derived($page.params.id);
   let data = $derived(Promise.all([api(`/players/${id}`), api(`/players/${id}/archetypes`)]));
-  const PG: [string, string][] = [['throws', 'Throws'], ['throw_techs', 'Throw techs'], ['anti_airs', 'Anti-airs'], ['counter_hits', 'Counter hits'],
-    ['punish_counters', 'Punish counters'], ['raw_drive_rush', 'Raw Drive Rushes'], ['burnouts', 'Burnouts'], ['perfect_parries', 'Perfect parries']];
+  // Per game average in three groups (2026-12-09: 13 equal tiles read as one block). Each tile: [player key, label, MR band
+  // metric key or null, percent?, tooltip?]. The band median comes from /analysis/mr-bands for the player's latest band.
+  type Tile = [string, string, string | null, boolean, string?];
+  const GROUPS: [string, Tile[]][] = [
+    ['Offense', [['throws', 'Throws', 'throws', false], ['counter_hits', 'Counter hits', 'counter_hits', false], ['punish_counters', 'Punish counters', 'punish_counters', false],
+      ['whiff_punish_pct', 'Whiff-punish chances converted', 'whiff_punish_rate', true, 'Whiffed opponent normals or throws with 15+ frames of recovery, while they were free and in reach, that they punished.'],
+      ['lethal_pct', 'Lethals converted', 'lethal_rate', true]]],
+    ['Defense', [['anti_air_pct', 'Jump-ins anti-aired (when free)', 'anti_air_rate', true, 'Jump-ins anti-aired (anti-air, air-to-air or trade) out of the jump-ins they were free to anti-air. Jump-ins taken while busy (in their own move, blockstun, hitstun or a knockdown) are not counted.'],
+      ['anti_airs', 'Anti-airs', 'anti_airs', false], ['throw_techs', 'Throw techs', 'throw_techs', false], ['perfect_parries', 'Perfect parries', 'perfect_parries', false],
+      ['after_block_attack_pct', 'Attacks first after blocking', null, true], ['wake_up_attack_pct', 'Attacks first on wake-up', 'wake_up_attack', true]]],
+    ['Drive', [['raw_drive_rush', 'Raw Drive Rushes', 'raw_drive_rush', false], ['burnouts', 'Burnouts', 'burnouts', false]]]];
+  const bandData = api('/analysis/mr-bands', { context: 'all' }).catch(() => null);
+  const medianOf = (bd: any, label: string | null | undefined, key: string | null) => {
+    if (!bd || !label || !key) return null;
+    const b = bd.data.bands.find((x: any) => x.label === label);
+    const m = bd.data.metrics.find((x: any) => x.key === key);
+    return b && m && m.bands[b.id] && m.bands[b.id].n >= bd.data.small ? m.bands[b.id].median : null;
+  };
   let char = $state('');   // '' = all characters
   $effect(() => { id; char = ''; });
   const byChar = (p: any) => (char ? (p.by_character ?? []).find((c: any) => c.character === char) : null);
@@ -80,7 +96,7 @@
   <div class="tiles">
     <div class="card tile"><div class="muted small">Sets</div><div class="v">{rec.sets_won}-{rec.sets - rec.sets_won}</div></div>
     <div class="card tile"><div class="muted small">Games</div><div class="v">{rec.games_won}-{rec.games_lost}</div></div>
-    <div class="card tile" title="Games won out of games played; sets won out of sets played under it."><div class="muted small">Win rate</div><div class="v">{winPct(rec.games_won, rec.games_lost)}</div><div class="muted small">sets {winPct(rec.sets_won, rec.sets - rec.sets_won)}</div></div>
+    <div class="card tile" title="Sets won out of sets played; games won out of games played under it."><div class="muted small">Sets won</div><div class="v">{winPct(rec.sets_won, rec.sets - rec.sets_won)}</div><div class="muted small">games won {winPct(rec.games_won, rec.games_lost)}</div></div>
     <div class="card tile play" title={paC ? paC.evidence + (paC.override_reason ? ` Reviewer's call: ${paC.override_reason} (the numbers said ${paC.computed}).` : '') : 'A player archetype needs 10+ sets on one character.'}>
       <div class="muted small">Plays as</div>
       <div class="v word">{paC ? paC.archetype + (paC.secondary ? ` / ${paC.secondary}` : '') : (arch.archetype ?? '—')}</div>
@@ -97,19 +113,27 @@
   {#if !pgAll.windows && pgWin !== 'all'}<p class="muted small">This snapshot only has all-time numbers.</p>{/if}
   {#if pg}
   {#if pg.sets}<p class="muted small">{pg.sets} set{pg.sets === 1 ? '' : 's'}, {pg.first === pg.last ? pg.first : `${pg.first} to ${pg.last}`}</p>{/if}
-  <div class="tiles">
-    {#each PG as [k, l]}<div class="card tile"><div class="muted small">{l}</div><div class="v">{num(pg[k])}</div></div>{/each}
-    <div class="card tile"><div class="muted small">Attacks first after blocking</div><div class="v">{pct(pg.after_block_attack_pct)}</div></div>
-    <div class="card tile"><div class="muted small">Attacks first on wake-up</div><div class="v">{pct(pg.wake_up_attack_pct)}</div></div>
-    <div class="card tile" title="Jump-ins anti-aired (anti-air, air-to-air or trade) out of the jump-ins they were free to anti-air. Jump-ins taken while busy (in their own move, blockstun, hitstun or a knockdown) aren't counted."><div class="muted small">Jump-ins anti-aired (when free)</div><div class="v">{pct(pg.anti_air_pct)}</div>{#if pg.jump_ins_free}<div class="muted small">of {pg.jump_ins_free}</div>{/if}</div>
-    <div class="card tile" title="Whiffed opponent normals or throws with 15+ frames of recovery, while they were free and in reach, that they punished."><div class="muted small">Whiff-punish chances converted</div><div class="v">{pct(pg.whiff_punish_pct)}</div>{#if pg.whiff_chances}<div class="muted small">of {pg.whiff_chances}</div>{/if}</div>
-    <div class="card tile" title="Combos where a route from the character's combo library would have killed with the Drive, super, position and range they had at the first hit (or the combo killed), that they finished. Missed: a missed confirm is one button (not a light, 2MK, fireball or Drive Impact) that hit with nothing after it; a wrong route is a combo that went another way. Super routes count; Critical Art only at 25% life or less."><div class="muted small">Lethals converted</div><div class="v">{pct(pg.lethal_pct)}</div>{#if pg.lethal_chances}<div class="muted small">{pg.lethals_converted} of {pg.lethal_chances}{#if pg.lethal_missed_confirm != null && pg.lethal_chances > pg.lethals_converted}; missed: {pg.lethal_missed_confirm} confirm{pg.lethal_missed_confirm === 1 ? '' : 's'}, {pg.lethal_wrong_route} wrong route{pg.lethal_wrong_route === 1 ? '' : 's'}{/if}</div>{/if}</div>
-  </div>
+  {#await bandData then bd}
+  {@const band = p.latest_band_label}
+  {#each GROUPS as [g, tiles]}
+    <h3 class="tgroup">{g}</h3>
+    <div class="tiles">
+      {#each tiles as [k, l, bk, isPct, tip]}{@const med = medianOf(bd, band, bk)}
+        <div class="card tile" title={tip}><div class="muted small">{l}</div><div class="v">{isPct ? pct(pg[k]) : num(pg[k])}</div>
+          {#if k === 'anti_air_pct' && pg.jump_ins_free}<div class="muted small">of {pg.jump_ins_free}</div>{/if}
+          {#if k === 'whiff_punish_pct' && pg.whiff_chances}<div class="muted small">of {pg.whiff_chances}</div>{/if}
+          {#if k === 'lethal_pct' && pg.lethal_chances}<div class="muted small">{pg.lethals_converted} of {pg.lethal_chances}{#if pg.lethal_missed_confirm != null && pg.lethal_chances > pg.lethals_converted}; missed: {pg.lethal_missed_confirm} confirm{pg.lethal_missed_confirm === 1 ? '' : 's'}, {pg.lethal_wrong_route} wrong route{pg.lethal_wrong_route === 1 ? '' : 's'}{/if}</div>{/if}
+          {#if med != null}<div class="muted small ref">band median <span class="num">{isPct ? `${Math.round(med)}%` : num(med)}</span></div>{/if}</div>
+      {/each}
+    </div>
+  {/each}
+  {#if band}<p class="muted small">Band median: the middle player-set in {band}, this player's latest MR band (<a href="/analysis/mr-bands">Stats by MR band</a>). Per game unless it's a %.</p>{/if}
+  {/await}
   <p class="muted small">Over {pg.games} games{pc && pc.stats_source === 'sets' ? ' (from whole-set stats: these sets were reviewed before per-game stats were kept)' : ''}. Opponents (all time{pc ? ', all characters' : ''}) counter-hit them {num(p.opp_did.counter_hits_taken)}×, anti-aired them {num(p.opp_did.anti_aired)}× and threw them {num(p.opp_did.thrown)}× a game.</p>
   {#if pg.taken_share?.length}
     <h3 id="damage" class="anchor" style="margin-top:16px">Damage taken by situation{pc ? ` on ${pc.character}` : ''}</h3>
     <DamagePie slices={pg.taken_share} games={pg.games} />
-    <p class="muted small">Each situation's part of the damage they took that the analyzer could place, over the sets in this window: share, damage per game and total. Super damage and unclear hits are left out. Hover a slice or a row.</p>
+    <p class="muted small">Each situation's part of the damage they took that the analyzer could place, over the sets in this window: share, damage per game and total. Super damage and unclear hits are left out. Hover a row to find its slice.</p>
   {/if}
 
   {:else}
@@ -121,8 +145,8 @@
   {#if hw}
     <p class="muted small">{hw.sets} set{hw.sets === 1 ? '' : 's'}{hw.won != null ? ` (won ${hw.won}, lost ${hw.lost})` : ''}{hw.first ? `, ${hw.first === hw.last ? hw.first : `${hw.first} to ${hw.last}`}` : ''}{hw.games ? ` · ${hw.games} games` : ''}</p>
     <div class="grid">
-      <div class="card"><h3 class="ok">Strengths</h3>{#if points(hw.strengths).length}<ul class="pts">{#each points(hw.strengths) as x}<li>{x}</li>{/each}</ul>{:else}<p class="muted">—</p>{/if}</div>
-      <div class="card"><h3 class="bad">Leaks</h3>{#if points(hw.leaks).length}<ul class="pts">{#each points(hw.leaks) as x}<li>{x}</li>{/each}</ul>{:else}<p class="muted">—</p>{/if}</div>
+      <div class="card"><h3>Strengths</h3>{#if points(hw.strengths).length}<ul class="pts">{#each points(hw.strengths) as x}<li>{x}</li>{/each}</ul>{:else}<p class="muted">—</p>{/if}</div>
+      <div class="card"><h3>Leaks</h3>{#if points(hw.leaks).length}<ul class="pts">{#each points(hw.leaks) as x}<li>{x}</li>{/each}</ul>{:else}<p class="muted">—</p>{/if}</div>
     </div>
   {:else}
     <p class="muted">No sets in this window.</p>
@@ -143,8 +167,10 @@
   .navlink.won { border-color: var(--ok); }
   .navlink.lost { border-color: var(--bad); }
   .tile.play { grid-column: span 2; }
+  .tgroup { margin: 14px 0 6px; font-size: var(--fs-body); }
+  .ref { margin-top: 2px; }
   @media (max-width: 520px) { .tile.play { grid-column: auto; } }
-  .navlinks { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+  .navlinks { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
   .navlink { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px;
              background: var(--panel, transparent); color: var(--fg, inherit); text-decoration: none; font-size: var(--fs-small); font-weight: 600;
              transition: border-color .12s, color .12s, background .12s; }
@@ -153,8 +179,4 @@
   .navlink.primary:hover { background: var(--accent); color: var(--panel); }
   .navlink .score { font-family: var(--font-num); font-size: .92em; font-variant-numeric: tabular-nums; color: var(--muted, #777); font-weight: 500; }
   .navlink:hover .score { color: inherit; }
-  .seg { display: flex; gap: 6px; margin: 4px 0 8px; }
-  .seg button { font: inherit; font-size: var(--fs-small); padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); cursor: pointer; }
-  .seg button:hover { border-color: var(--accent); }
-  .seg button.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .pts { margin: 6px 0 0; padding-left: 1.2em; } .pts li { margin: 3px 0; }</style>

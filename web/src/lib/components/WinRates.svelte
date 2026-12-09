@@ -136,16 +136,9 @@
 
 <style>
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .preset { font: inherit; font-size: var(--fs-small); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
-  .preset.on { background: var(--chip); border-color: var(--muted); font-weight: 600; }
   .bar { position: relative; height: 10px; background: var(--chip); border-radius: 5px; overflow: hidden; }
   .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); opacity: .75; }
   .mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--muted); }
   tr.dim td { opacity: .55; }
-  th.icon, td.icon { width: 1%; white-space: nowrap; text-align: center; padding: 3px 10px; }
-  tr.dim td.icon { opacity: 1; }
-  .open { display: inline-block; border-radius: 6px; line-height: 0; border: 1px solid transparent; transition: border-color .12s, transform .12s; }
-  .open img { display: block; border-radius: 5px; }
-  .open:hover, .open:focus-visible { border-color: var(--accent); transform: scale(1.08); }
   .pair { margin-top: var(--gap); align-items: start; }
 </style>

@@ -33,8 +33,9 @@
 <RoundStrip games={d.games} p1={s.p1_name} p2={s.p2_name} />
 <p class="meta small muted">{s.played_date}{ctx ? ` · ${ctx}` : ''} · {s.format}{s.winner_id == null ? ' · unfinished' : ''}
   {#if rounds[0] + rounds[1]} · rounds {rounds[0]}–{rounds[1]}{/if} · games {s.progression} · {rank(s.p1_mr, s.p1_league)} vs {rank(s.p2_mr, s.p2_league)}
-  · {s.review} review{s.note ? ` · ${s.note}` : ''}</p>
-<nav class="tabs" aria-label="Set pages">
+  · {s.review} review{s.note ? ` · ${s.note}` : ''}
+  · <a href={`/r/${s.set_key.split('_')[0]}`} title="A short link to this set, for sharing">short link</a></p>
+<nav class="tabs scrollrow" aria-label="Set pages">
   {#each TABS as [k, label, path]}
     <a href={`/sets/${s.set_key}${path}${game && path && path !== '/gameplans' && path !== '/fixes' ? `?game=${game}` : ''}`} class:on={active === k} aria-current={active === k ? 'page' : undefined}>{label}</a>
   {/each}

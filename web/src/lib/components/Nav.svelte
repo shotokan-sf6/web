@@ -80,7 +80,7 @@
     <SearchBox compact />
   </div>
   {#if current}
-    <nav class="sub" aria-label={current.label}>
+    <nav class="sub scrollrow" aria-label={current.label}>
       {#each current.children as c}
         <a href={c.href} class:active={active(c.href)} aria-current={active(c.href) ? 'page' : undefined}>{c.label}</a>
       {/each}
@@ -90,6 +90,7 @@
 
 <style>
   header { padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 10; }
+  .sub.scrollrow { --wrap-bg: var(--panel); }   /* the scroll cue blends into the header panel */
   .top { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
   .brand { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; letter-spacing: .08em; text-decoration: none; }
   nav { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--fs-small); flex: 1; align-items: center; }

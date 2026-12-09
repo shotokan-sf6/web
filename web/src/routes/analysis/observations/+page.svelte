@@ -61,6 +61,8 @@
     if (p?.player_id) goto(`/players/${p.player_id}`);
   }
   const tone = (t: string) => (t === 'Winning' ? 'win' : t === 'Struggling' ? 'lose' : t === 'Model change' ? 'model' : '');
+  // local file paths in a note's text ("Write-up: `work/.../findings.md`.") mean nothing to readers; the files stay as they are (2026-12-09)
+  const noPaths = (t: string) => (t ?? '').replace(/\s*Write-up:\s*`[^`]+`\.?/g, '');
 </script>
 
 <h1 id="top">Observations</h1>
@@ -86,12 +88,12 @@
         {#if o.supersedes}<span class="small muted">Revises <a href={`#${o.supersedes}`} onclick={(e) => goTo(r.data, o.supersedes, e)}>{o.supersedes.replace('obs-', '#')}</a></span>{/if}
       </div>
       <div class="main">
-        <h2>{o.title}</h2>
-        <div class="md lead">{@html md(b.lead)}</div>
+        <h2 class:long={o.title.length > 70}>{o.title}</h2>
+        <div class="md lead">{@html md(noPaths(b.lead))}</div>
         {#if n}
           <details open={all || open[o.obs_id]}>
             <summary>{all || open[o.obs_id] ? 'The full note' : `Read the full note (${n} more ${n === 1 ? 'part' : 'parts'})`}</summary>
-            <div class="md">{@html md(b.rest)}</div>
+            <div class="md">{@html md(noPaths(b.rest))}</div>
           </details>
         {/if}
         {#if ev.links.length || ev.sources.length}
@@ -102,7 +104,7 @@
               {:else}<a class="chip" href={l.href}>{l.label}</a>{/if}
             {/each}
             {#if ev.sources.length}
-              <details class="src"><summary>Sources ({ev.sources.length})</summary><ul>{#each ev.sources as s}<li><code>{s}</code></li>{/each}</ul></details>
+              <details class="src"><summary>Scripts and tables behind this note ({ev.sources.length})</summary><ul>{#each ev.sources as s}<li><code>{s}</code></li>{/each}</ul></details>
             {/if}
           </div>
         {/if}
@@ -118,17 +120,19 @@
   .filters label { display: inline-flex; align-items: center; gap: 6px; }
   .log { border-top: 1px solid var(--line); margin-top: 8px; }
   .obs { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 6px 28px; padding: 22px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 80px; }
-  .obs:target { background: linear-gradient(90deg, color-mix(in srgb, var(--s1) 10%, transparent), transparent 60%); }
+  .obs:target { background: var(--chip); }
   .side { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-top: 3px; }
   .id { font-size: var(--fs-figure); font-weight: 700; line-height: 1; color: var(--fg); }
-  .topic { font-family: var(--font-display); font-weight: 500; font-size: var(--fs-small); padding: 1px 8px; border-radius: 3px; background: var(--chip); color: var(--fg); border-left: 3px solid var(--chip-strong); }
-  .topic.win { border-left-color: var(--ok); }
-  .topic.lose { border-left-color: var(--bad); }
-  .topic.model { border-left-color: var(--time); }
+  .topic { font-family: var(--font-display); font-weight: 500; font-size: var(--fs-small); padding: 1px 8px; border-radius: 3px; background: var(--chip); color: var(--fg); border: 1px solid var(--chip-strong); }   /* a full tinted border, not a side bar (2026-12-09) */
+  .topic.win { border-color: var(--ok); }
+  .topic.lose { border-color: var(--bad); }
+  .topic.model { border-color: var(--time); }
   .main { min-width: 0; max-width: 74ch; }
   h2 { font-size: var(--fs-headline); line-height: 1.2; margin: 0 0 8px; }
+  /* long headlines are sentences: the body face, not the condensed display face (DESIGN.md Plain Prose Rule, 2026-12-09) */
+  h2.long { font-family: var(--font-body); font-size: var(--fs-lead); font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.35; }
   .lead { font-size: var(--fs-lead); }
-  details > summary { cursor: pointer; color: var(--s1); font-weight: 600; font-size: var(--fs-small); margin: 2px 0 8px; width: fit-content; }
+  details > summary { cursor: pointer; color: var(--fg); text-decoration: underline; text-underline-offset: 2px; font-weight: 600; font-size: var(--fs-small); margin: 2px 0 8px; width: fit-content; }
   details[open] > summary { color: var(--muted); }
   .md :global(p) { margin: 0 0 10px; }
   .md :global(ul) { margin: 0 0 10px; padding-left: 20px; }

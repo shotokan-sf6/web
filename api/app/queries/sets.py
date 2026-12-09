@@ -65,7 +65,7 @@ def all_sets():
 
 
 def recent(limit=12):
-    """Latest reviewed sets: by the date each set was first reviewed (sets.reviewed_at, from tools 2026-11-26), then by
+    """Latest reviewed sets: by the day (not the time, 2026-12-09) each set was first reviewed (sets.reviewed_at, from tools 2026-11-26), then by
     played date. Older snapshots without reviewed_at fall back to the played date."""
     has = any(r["name"] == "reviewed_at" for r in rows("select name from pragma_table_info('sets')"))
     rev = "s.reviewed_at" if has else "null"
@@ -73,7 +73,7 @@ def recent(limit=12):
                           ss.p1_char, ss.p2_char, ss.p1_games, ss.p2_games, ss.winner_id
                    from set_summary ss join players a on a.player_id=ss.p1_id join players b on b.player_id=ss.p2_id
                    left join sets s on s.set_key = ss.set_key
-                   order by coalesce({rev}, ss.played_date) desc, ss.played_date desc, ss.set_key desc limit :n""", n=limit)
+                   order by substr(coalesce({rev}, ss.played_date), 1, 10) desc, ss.played_date desc, ss.set_key desc limit :n""", n=limit)
 
 
 def by_replay(replay_id):

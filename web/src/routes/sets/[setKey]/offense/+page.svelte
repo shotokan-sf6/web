@@ -166,7 +166,7 @@
       <h2 id="after-block">After blocking</h2>
       <div class="card">
         <StackBar parts={OPT_L} pct fmt={int} rows={d.players.map((p: any) => ({ name: `${p.name} (${st(p, 'after_block_n') ?? 0})`, values: optValues(p, 'after_block') }))} />
-        <p class="muted small" style="margin-bottom:0">The first thing each player did after blocking a string (count in brackets). Hover a segment for its share.</p>
+        <p class="muted small" style="margin-bottom:0">The first thing each player did after blocking a string (count in brackets). Small segments show their share on hover.</p>
       </div>
     </div>
     <div>

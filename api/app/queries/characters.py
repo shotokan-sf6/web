@@ -6,18 +6,23 @@ Cammy player was 1600-1699, whatever the Sagat player's MR. Mirror matches count
 from collections import defaultdict
 from ..db import rows
 from .mr_bands import _bands, context_ok
+from .traits import me_id
 
 
 def bands():
     return [{"id": "all", "label": "All"}] + [{"id": b["id"], "label": b["label"]} for b in _bands()]
 
 
-def character_stats(band=None, context="all"):
-    """context: 'ranked', 'other' (casual, custom room, local, tournament, unknown) or 'all'."""
+def character_stats(band=None, context="all", view="all"):
+    """context: 'ranked', 'other' (casual, custom room, local, tournament, unknown) or 'all'. view='others' leaves out every
+    set the configured player (settings 'me') played, whose games are most of the data (2026-12-09)."""
     band = None if band in (None, "", "all") else band
     ps = rows("select set_key, player_id, band, context from player_set")
     pb = {(r["set_key"], r["player_id"]): r["band"] for r in ps}
     keep_sets = {r["set_key"] for r in ps if context_ok(r["context"], context)}
+    if view == "others":
+        me = me_id()
+        keep_sets -= {r["set_key"] for r in ps if r["player_id"] == me}
     games = rows("""select g.set_key, g.p1_player_id as a, g.p2_player_id as b, g.p1_char as ca, g.p2_char as cb, g.winner_player_id as w
                     from games g where g.winner_player_id is not null and g.p1_char is not null and g.p2_char is not null""")
     m = defaultdict(lambda: defaultdict(lambda: [0, 0]))   # char -> opp char -> [won, games]

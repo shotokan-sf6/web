@@ -2,6 +2,21 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-09 (site critique fixes: harden, adapt, layout, distill, colour, clarify, optimize, polish)
+- Correctness: story chips only for "Worked well" / "To improve" (Change and Neutral rows no longer show as Cost); game scores read winner-first; set notes drop a stale "(rounds a-b)"; set summaries orient round scores by the winner; latest sets order by review date.
+- Matchups: an Everyone / "Without the site owner" toggle (`/matchups?view=others`).
+- Phones: stacked set rows with "Won by X", an "On this page" select instead of the scrolling contents row, edge shadows on scrolling rows, pie slices found by tapping the legend.
+- Layout: player summary tiles grouped (Offense / Defense / Drive) with the MR band median beside each; set Summary shows the 5 spectra where the players differ most, the rest behind "Show all"; style labels are plain glossary links with their definition on hover or focus; long observation headlines in the body face; text measure 66ch; reports past the newest two folded.
+- Distill: one Sets search field (a replay ID opens its set); the owner's badge only on the owner's page; "(set style)" written out in the Players list; badge names say what they mean.
+- Colour: characters on the MR chart use the categorical colours (blue / orange stay P1 / P2); red kept for the stamp, lesson numerals and losses; browser controls, selection and links in ink; observation topic chips without side bars.
+- Clarify: no local file paths in observations; Economy of Buttons, Plant and Harvest and Read or react in the Glossary and linked where used; footer date in ISO; a title per page.
+- Optimize: a loading bar between pages; short set links `/r/<replay ID>`; MR bands' biggest differences compare neighbouring MR bands only (not Under Master).
+
+## 2026-12-08 (MCP: defense choices, anti-air fixes)
+- New MCP tool `defense_choices`: what a player or a group (notables, a character, everyone) does with each free wake-up and after-block moment (hold, Drive Parry, invincible reversal, buttons by timing (reversal, quick, safe, reactive delay, late), throw tech, jumps), each reversal's results and net damage per use, and each button timing's results.
+- Snapshot: new table `defense_presses` (the wake-up and after-block presses one by one, from press_outcomes) built by `publish/derive/extras.py`.
+- `anti_airs`: the anti-air rate now counts air-to-airs and trades, matching the site and `player_stats` (it was ground anti-airs only); adds the rate by starting distance, what was pressed on the jump-ins that got through, and an optional forward / neutral split (`by_direction`).
+
 ## 2026-12-08 (observations as an analyst's log)
 - Observations page: each note is a log entry with a meta column (note number, date, topic tag with a coloured edge, "revises" link), the headline and first paragraph, and the rest folded ("Read the full note", or "Show full notes" for all).
 - Evidence: players, sets, pages and other notes are links (a note link jumps across pages); script and table paths fold into "Sources".

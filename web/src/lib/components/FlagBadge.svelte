@@ -3,7 +3,7 @@
   // "display_name" = a name tag + "aka <note>" (the name a player is known by; not a filter); "og" = a gold crown + OG (a long-time veteran of the scene); community groups with their own logo (static/badges/*.png):
   // "fightrise" = FightRise, "nfc" = Newbie Fight Club, "exdojo" = E.X. Dojo;
   // country codes (ca, do, fr, it, jp, kr, mx, no, gb, us) = that country's flag + its name. Flags are drawn as SVG because flag emoji
-  // don't render on Windows. compact = icon only (player lists).
+  // don't render on Windows. compact = icon only (player lists); the admin badge isn't shown compact. Accessible names say what a badge means, not what it draws.
   let { flag, compact = false }: { flag: { flag: string; label: string; note?: string | null }; compact?: boolean } = $props();
 
   const COUNTRIES: Record<string, { name: string; bg: string; who: string }> = {
@@ -50,7 +50,7 @@
 
 {#if flag.flag === 'azfgc'}
   <span class="badge" style="background:#002868; color:#ffffff" class:compact {title}>
-    <svg viewBox="0 0 30 20" width={compact ? 18 : 21} height={compact ? 12 : 14} role="img" aria-label="Arizona flag">
+    <svg viewBox="0 0 30 20" width={compact ? 18 : 21} height={compact ? 12 : 14} role="img" aria-label={title}>
       <clipPath id="azclip"><rect width="30" height="20" rx="1.5" /></clipPath>
       <g clip-path="url(#azclip)">
         <rect width="30" height="10" fill="#FED700" />
@@ -63,7 +63,7 @@
   </span>
 {:else if country}
   <span class="badge" style={`background:${country.bg}`} class:compact {title}>
-    <svg viewBox="0 0 30 20" width={compact ? 18 : 21} height={compact ? 12 : 14} role="img" aria-label={`${country.name} flag`}>
+    <svg viewBox="0 0 30 20" width={compact ? 18 : 21} height={compact ? 12 : 14} role="img" aria-label={title}>
       <clipPath id={`clip-${flag.flag}`}><rect width="30" height="20" rx="1.5" /></clipPath>
       <g clip-path={`url(#clip-${flag.flag})`}>
         {#if flag.flag === 'ca'}
@@ -118,21 +118,22 @@
   </span>
 {:else if group}
   <span class="badge grp" class:compact {title}>
-    <img src={group.icon} alt={`${group.name} logo`} width={compact ? 16 : 18} height={compact ? 16 : 18} />
+    <img src={group.icon} alt={title} width={compact ? 16 : 18} height={compact ? 16 : 18} />
     {#if !compact}<span>{group.name}</span>{/if}
   </span>
 {:else if flag.flag === 'og'}
   <span class="badge og" class:compact {title}>
-    <svg viewBox="0 0 24 18" width={compact ? 18 : 20} height={compact ? 14 : 15} role="img" aria-label="Crown">
+    <svg viewBox="0 0 24 18" width={compact ? 18 : 20} height={compact ? 14 : 15} role="img" aria-label={title}>
       <path d="M2.5 14.5 L1.5 4.5 L7 9 L12 2 L17 9 L22.5 4.5 L21.5 14.5 Z" fill="#F2C14E" stroke="#8a5a00" stroke-width="1" stroke-linejoin="round" />
       <rect x="2.5" y="14.5" width="19" height="2.4" rx=".6" fill="#E0A82E" stroke="#8a5a00" stroke-width="1" />
       <circle cx="12" cy="2" r="1.3" fill="#fff4c2" /><circle cx="1.5" cy="4.5" r="1.1" fill="#fff4c2" /><circle cx="22.5" cy="4.5" r="1.1" fill="#fff4c2" />
     </svg>
     {#if !compact}<span>OG</span>{/if}
   </span>
-{:else if flag.flag === 'admin'}
+{:else if flag.flag === 'admin' && !compact}
+  <!-- the site owner's badge is an in-joke: shown on the owner's own player page only, not in lists (2026-12-09) -->
   <span class="badge hog" class:compact {title}>
-    <svg viewBox="0 0 24 20" width={compact ? 18 : 20} height={compact ? 15 : 17} role="img" aria-label="Pig">
+    <svg viewBox="0 0 24 20" width={compact ? 18 : 20} height={compact ? 15 : 17} role="img" aria-label={title}>
       <path d="M4.2 7.2 L3 1.6 L8.4 4.2 Z M19.8 7.2 L21 1.6 L15.6 4.2 Z" fill="#e88aa8" stroke="#8a2f4f" stroke-width="1" stroke-linejoin="round" />
       <ellipse cx="12" cy="11" rx="9" ry="8" fill="#f7b6c8" stroke="#8a2f4f" stroke-width="1" />
       <circle cx="8.4" cy="8.6" r="1.1" fill="#3b1222" /><circle cx="15.6" cy="8.6" r="1.1" fill="#3b1222" />
@@ -143,7 +144,7 @@
   </span>
 {:else if flag.flag === 'display_name'}
   <span class="badge aka" class:compact {title}>
-    <svg viewBox="0 0 24 18" width={compact ? 18 : 20} height={compact ? 14 : 15} role="img" aria-label="Name tag">
+    <svg viewBox="0 0 24 18" width={compact ? 18 : 20} height={compact ? 14 : 15} role="img" aria-label={title}>
       <rect x="1" y="2" width="22" height="14" rx="2.5" fill="#fff" stroke="#1d4e89" stroke-width="1.2" />
       <path d="M1 6.5 V4.5 A2.5 2.5 0 0 1 3.5 2 H20.5 A2.5 2.5 0 0 1 23 4.5 V6.5 Z" fill="#1d4e89" />
       <rect x="5" y="10" width="14" height="1.6" rx=".8" fill="#1d4e89" opacity=".55" />
@@ -151,7 +152,7 @@
     {#if !compact}<span>aka {flag.note ?? flag.label}</span>{/if}
   </span>
 {:else}
-  <span class="badge" class:compact {title}>★{#if !compact} {flag.label}{/if}</span>
+  <span class="badge" class:compact {title} role={compact ? 'img' : undefined} aria-label={compact ? title : undefined}>★{#if !compact} {flag.label}{/if}</span>
 {/if}
 
 <style>

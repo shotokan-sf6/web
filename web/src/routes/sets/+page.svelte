@@ -4,6 +4,7 @@
   import { api } from '$lib/api';
   import { rank, contextLabel, parseJSON } from '$lib/format';
   import SetTable from '$lib/components/SetTable.svelte';
+  import MatchTable from '$lib/components/MatchTable.svelte';
   import Pager from '$lib/components/Pager.svelte';
   import Loading from '$lib/components/Loading.svelte';
 
@@ -21,30 +22,28 @@
     if (resetPage && !('page' in changes)) u.delete('page');
     goto(`/sets${u.size ? `?${u}` : ''}`, { keepFocus: true, noScroll: !('page' in changes) });
   }
-  const search = () => update({ q: q.trim(), player: '' });
-  const pick = (id: number) => update({ player: String(id), q: '' });
-  // replay ID search: look the game up and open its set (GET /replays/{id})
-  let rid = $state('');
+  // one search field (2026-12-09): a replay ID (9 letters and digits, with at least one of each) opens its set; anything else,
+  // or a replay ID no reviewed set has, searches player names and CFN IDs
   let ridMsg = $state('');
-  async function findReplay() {
-    const id = rid.trim().toUpperCase();
-    if (!id) return;
+  const looksLikeReplay = (t: string) => /^[A-Za-z0-9]{9}$/.test(t) && /\d/.test(t) && /[A-Za-z]/.test(t);
+  async function search() {
+    const t = q.trim();
     ridMsg = '';
-    try { const r: any = await api(`/replays/${encodeURIComponent(id)}`); goto(`/sets/${r.data.set_key}`); }
-    catch (e: any) { ridMsg = e?.status === 404 ? `No reviewed set has replay ${id}.` : String(e?.message ?? e); }
+    if (looksLikeReplay(t)) {
+      try { const r: any = await api(`/replays/${encodeURIComponent(t.toUpperCase())}`); goto(`/sets/${r.data.set_key}`); return; }
+      catch (e: any) { if (e?.status !== 404) { ridMsg = String(e?.message ?? e); return; } ridMsg = `No reviewed set has replay ${t.toUpperCase()}; searched players instead.`; }
+    }
+    update({ q: t, player: '' });
   }
+  const pick = (id: number) => update({ player: String(id), q: '' });
 </script>
 
 <h1>Sets</h1>
 <form class="filters" onsubmit={(e) => { e.preventDefault(); search(); }}>
-  <input type="search" placeholder="Player name or CFN ID" bind:value={q} aria-label="Player name or CFN ID" style="min-width:260px" />
+  <input type="search" placeholder="Player, CFN ID or replay ID" bind:value={q} aria-label="Player name, CFN ID or replay ID" style="min-width:260px" />
   <button class="btn" type="submit">Search</button>
-  {#if params.player || params.q}<button class="btn ghost" type="button" onclick={() => update({ q: '', player: '' })}>All sets</button>{/if}
-</form>
-<form class="filters" onsubmit={(e) => { e.preventDefault(); findReplay(); }}>
-  <input type="search" placeholder="Replay ID, e.g. 6MYFJX965" bind:value={rid} aria-label="Replay ID" style="min-width:260px;text-transform:uppercase" />
-  <button class="btn" type="submit">Find replay</button>
-  {#if ridMsg}<span class="bad small">{ridMsg}</span>{/if}
+  {#if params.player || params.q}<button class="btn ghost" type="button" onclick={() => { ridMsg = ''; update({ q: '', player: '' }); }}>All sets</button>{/if}
+  {#if ridMsg}<span class="muted small" role="status">{ridMsg}</span>{/if}
 </form>
 
 {#await data}<Loading />{:then r}
@@ -74,17 +73,7 @@
     {#if r.player}
       <SetTable sets={r.data} />
     {:else}
-      <div class="wrap card" style="padding:0"><table>
-        <thead><tr><th>Date</th><th>Players</th><th>Score</th><th>Games</th><th>MR / league</th><th>Context</th><th>Review</th><th>Prediction</th><th class="icon">Set notes</th></tr></thead>
-        <tbody>{#each r.data as s}
-          <tr><td class="nowrap"><a href={`/sets/${s.set_key}`}>{s.played_date}</a></td>
-            <td><a href={`/players/${s.p1_id}`} class:ok={s.winner_id === s.p1_id}>{s.p1_name}</a> ({s.p1_char}) vs <a href={`/players/${s.p2_id}`} class:ok={s.winner_id === s.p2_id}>{s.p2_name}</a> ({s.p2_char})</td>
-            <td class="nowrap"><a href={`/sets/${s.set_key}`}>{s.p1_games}-{s.p2_games}</a></td><td class="muted nowrap">{s.game_scores}</td>
-            <td class="small nowrap">{rank(s.p1_mr, s.p1_league)} / {rank(s.p2_mr, s.p2_league)}</td>
-            <td>{contextLabel[s.context] ?? s.context}</td><td>{s.review}</td>
-            <td>{s.has_prediction ? (s.prediction_correct === 1 ? '✓' : s.prediction_correct === 0 ? '✗' : '~') : ''}</td>
-            <td class="icon"><a class="open" href={`/sets/${s.set_key}`} title={`Open the set review: ${s.played_date}, ${s.p1_name} vs ${s.p2_name}`}><img src="/catnote.png" width="28" height="27" alt={`Open the set ${s.p1_name} vs ${s.p2_name}`} /></a></td></tr>
-        {/each}</tbody></table></div>
+      <MatchTable sets={r.data} />
     {/if}
     {#if r.page.pages > 1}<Pager page={r.page} onpage={(n) => update({ page: String(n) }, false)} />{/if}
   {/if}
@@ -95,9 +84,5 @@
   .pick button { all: unset; display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; }
   .pick button:hover, .pick button:focus-visible { border-color: var(--accent); }
   .btn { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; }
-  th.icon, td.icon { width: 1%; white-space: nowrap; text-align: center; padding: 3px 10px; }
-  .open { display: inline-block; border-radius: 6px; line-height: 0; border: 1px solid transparent; transition: border-color .12s, transform .12s; }
-  .open img { display: block; border-radius: 5px; }
-  .open:hover, .open:focus-visible { border-color: var(--accent); transform: scale(1.08); }
   .btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
 </style>

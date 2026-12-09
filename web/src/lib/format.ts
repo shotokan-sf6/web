@@ -15,3 +15,11 @@ export function parseJSON<T>(v: unknown, fallback: T): T {
   if (typeof v !== 'string') return v as T;
   try { return JSON.parse(v) as T; } catch { return fallback; }
 }
+
+/** A game's round score with the winner's rounds first ("1-2" -> "2-1"); games.round_score isn't reliably oriented (2026-12-09). */
+export function winnerFirst(rs?: string | null) {
+  const m = /^(\d+)-(\d+)$/.exec(rs ?? '');
+  if (!m) return rs ?? '';
+  const [a, b] = [Number(m[1]), Number(m[2])];
+  return `${Math.max(a, b)}-${Math.min(a, b)}`;
+}

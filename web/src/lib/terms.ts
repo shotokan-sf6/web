@@ -1,6 +1,8 @@
 // One-line definitions for the site's own vocabulary (2026-12-08), shown where a term is used (Term.svelte) and linked to
 // its Glossary section. Keep them short and in step with api/app/mcp_glossary.py, which holds the full text.
 export const TERMS: Record<string, { def: string; topic: string }> = {
+  'economy of buttons': { def: 'Coaching theory: every button pressed is a turn taken, with a cost. Damage per decision press shows who used their turns better.', topic: 'terms' },
+  'plant and harvest': { def: 'Coaching theory: show something early so the opponent adjusts, then use the option that beats their adjustment.', topic: 'terms' },
   'decision press': { def: 'A new attack, special, super or throw started while nobody was being hit, knocked down or getting up: a choice to take a turn.', topic: 'terms' },
   'press value': { def: 'Damage per decision press: how much each turn taken was worth.', topic: 'spectra' },
   spectra: { def: 'Twenty 1-5 scores between two opposite ends (e.g. impulsive to mindful), most measured against the player’s character.', topic: 'spectra' },

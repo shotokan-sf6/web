@@ -69,6 +69,9 @@ th { font-family: var(--font-display); font-weight: 500; font-size: 1.02em; lett
 td.n.txt { font-family: var(--font-body); font-size: inherit; letter-spacing: 0; }
 .wrap { overflow-x: auto; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
+/* filter pills (presets): shared by the context, band, owner and range filters */
+.preset { font: inherit; font-size: var(--fs-small); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+.preset.on { background: var(--chip); border-color: var(--muted); font-weight: 600; }
 .filters .field { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
 .filters .field > select, .filters .field > input { min-width: 0; flex: 1 1 auto; }   /* keep a label with its control when the row wraps */
 select, input[type=search], input[type=date] { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
@@ -89,7 +92,7 @@ h1 { line-height: 1.1; }
 h2 { line-height: 1.2; }
 h3 { line-height: 1.25; }
 /* prose keeps a readable measure; tables and grids still use the full width */
-main p, main li, main .notice, main .try { max-width: 75ch; }
+main p, main li, main .notice, main .try { max-width: 66ch; }   /* ch is the width of "0", wider than an average letter: 66ch is about 80 characters (2026-12-09) */
 /* headings break evenly; paragraphs avoid a lone word on the last line */
 h1, h2, h3, h4 { text-wrap: balance; }
 main p, main li, td { text-wrap: pretty; }
@@ -97,7 +100,7 @@ main p, main li, td { text-wrap: pretty; }
 .prose td { max-width: 60ch; }
 /* numbers line up in tables and figures */
 body { font-variant-numeric: lining-nums; }
-::selection { background: color-mix(in srgb, var(--s1) 35%, transparent); }
+::selection { background: color-mix(in srgb, var(--fg) 22%, transparent); }
 th { white-space: nowrap; }
 td.n, th.n, td.nowrap { white-space: nowrap; }
 select, input, textarea { max-width: 100%; }
@@ -115,6 +118,16 @@ input::placeholder { color: var(--muted); opacity: 1; }
   background-color: var(--wrap-bg);
 }
 .wrap.card { --wrap-bg: var(--panel); }
+/* rows of tabs or pills that scroll sideways on phones (hidden scrollbar): the same edge shadow says there is more (2026-12-09) */
+.scrollrow {
+  --wrap-bg: var(--bg);
+  background:
+    linear-gradient(to right, var(--wrap-bg) 30%, transparent) left / 24px 100% no-repeat local,
+    linear-gradient(to left, var(--wrap-bg) 30%, transparent) right / 24px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.35), transparent) left / 10px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.35), transparent) right / 10px 100% no-repeat scroll;
+  background-color: var(--wrap-bg);
+}
 @media (max-width: 700px) {
   main { padding: 14px 12px 48px; }
   /* iOS zooms into inputs under 16px */
@@ -138,3 +151,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 
 /* light text on a dark page reads thinner: a little more leading and tracking */
 @media (prefers-color-scheme: dark) { body { line-height: 1.6; letter-spacing: .005em; } }
+
+/* browser-drawn controls in ink, not the default blue (2026-12-09: blue means player one on set pages) */
+:root { accent-color: var(--fg); caret-color: var(--fg); }
+input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); opacity: .7; cursor: pointer; }

@@ -21,7 +21,7 @@
 
 <style>
   /* each report is a Dojo Board sheet: the headband-red rule matches the title sheet inside the report */
-  .report { display: block; margin-bottom: 12px; text-decoration: none; color: inherit; border-top: 4px solid var(--stamp); }
+  .report { display: block; margin-bottom: 12px; text-decoration: none; color: inherit; border-top: 4px solid var(--fg); }   /* ink, not headband red: red is kept for the stamp, lesson numerals and losses (Coach's Ink Rule, 2026-12-09) */
   .report:hover h3 { color: var(--accent); }
   .report h3 { margin: 4px 0; }
   .report p { margin: 4px 0 0; }

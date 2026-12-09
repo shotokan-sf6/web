@@ -166,8 +166,8 @@
 <p class="muted small">One step per game: games are evenly spaced whatever the time between them, and dotted lines mark a new day. From reviewed ranked games only (sets in this database), so matches that weren't reviewed don't show. Each game's change comes from the next game's MR, or for a set's last game from the ranked MR formula (each game puts 16 MR at stake, split by each player's chance to win).</p>
 
 <style>
-  .mr { position: relative; padding: 12px 16px; --mr-s1: #2a78d6; --mr-s2: #d9620f; --mr-s3: #00b894; }
-  @media (prefers-color-scheme: dark) { .mr { --mr-s1: #3d8fe6; --mr-s2: #e8731c; --mr-s3: #00a888; } }
+  /* characters take the categorical slots, not the player colours (Hadoken Blue / Shoryuken Orange mean P1 / P2 on set pages; 2026-12-09) */
+  .mr { position: relative; padding: 12px 16px; --mr-s1: var(--c1); --mr-s2: var(--c2); --mr-s3: var(--c3); }
   .dim { opacity: .55; }
   .head { display: flex; gap: 14px; margin-bottom: 4px; }
   svg { display: block; overflow: visible; }
@@ -179,8 +179,6 @@
   .row { display: flex; gap: 6px; align-items: center; }
   .key { display: inline-block; width: 12px; height: 2px; border-radius: 1px; margin-right: 4px; vertical-align: middle; }
   .legend { display: flex; gap: 14px; margin-top: 4px; }
-  .preset { font: inherit; font-size: var(--fs-small); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
-  .preset.on { background: var(--chip); border-color: var(--muted); font-weight: 600; }
   .preset:disabled { opacity: .45; cursor: default; }
   details { margin-top: 8px; }
 </style>

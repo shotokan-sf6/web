@@ -195,7 +195,7 @@ def mr_bands(view="all", context="all"):
         arche[b] = [{"archetype": a, "n": n, "pct": round(100 * n / tot) if tot else None,
                      "win_pct": round(100 * wins[a][0] / wins[a][1]) if wins[a][1] else None} for a, n in sorted(c.items(), key=lambda x: -x[1])]
 
-    # biggest differences between neighbouring bands (both with SMALL+ player-sets), in units of the metric's spread
+    # biggest differences between neighbouring MR bands (both with SMALL+ player-sets), in units of the metric's spread
     diffs = []
     allrows = metrics + spectra
     for r in allrows:
@@ -205,7 +205,8 @@ def mr_bands(view="all", context="all"):
         sd = pstdev(allv) if len(allv) > 2 else 0
         if not sd:
             continue
-        for a, b in zip(ids, ids[1:]):
+        mr_ids = [i for i in ids if i != "diamond_below"]   # Under Master is a league group, not a step on the MR ladder (2026-12-09)
+        for a, b in zip(mr_ids, mr_ids[1:]):
             x, y = r["bands"].get(a), r["bands"].get(b)
             if x and y and x["n"] >= SMALL and y["n"] >= SMALL:
                 diffs.append({"key": r["key"], "label": r["label"], "group": r["group"], "from": a, "to": b,

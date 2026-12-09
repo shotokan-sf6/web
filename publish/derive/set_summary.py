@@ -1,5 +1,17 @@
 """set_summary (one row per set) and predictions (from review_docs 'prediction')."""
+import re
 import json
+
+
+_RC = r"rounds?\s+\d+\s*[-–]\s*\d+"
+
+
+def _drop_round_counts(note):
+    """'Won 2-0 (rounds 4-2); ...' -> 'Won 2-0; ...'; '(rounds 2-0, 19,442 dealt)' -> '(19,442 dealt)'."""
+    note = re.sub(rf"\s*\({_RC}\)", "", note)
+    note = re.sub(rf"\({_RC}[,;]\s*", "(", note)
+    note = re.sub(rf"[,;]?\s*{_RC}", "", note)
+    return note.strip(" ,;") or None
 
 
 def build(con, cfg):
@@ -20,10 +32,17 @@ def build(con, cfg):
         preds[r["set_key"]] = out
     for s in con.execute("select * from sets").fetchall():
         games = con.execute("select game_no, round_score, winner_player_id, p1_player_id from games where set_key=? order by game_no", (s["set_key"],)).fetchall()
-        def oriented(g, pid):           # games.round_score is the game's P1 first; turn it to pid first
+        def oriented(g, pid):
+            # games.round_score isn't reliably P1 first (some ingests wrote it winner first: 752 sets showed scores from the
+            # wrong side, 2026-12-09), so orient by the game's winner, who has the higher number; fall back to P1 first
             rs = g["round_score"] or "?"
-            if "-" not in rs or g["p1_player_id"] == pid: return rs
-            x, y = rs.split("-", 1); return f"{y}-{x}"
+            if "-" not in rs: return rs
+            x, y = rs.split("-", 1)
+            try: hi, lo = max(int(x), int(y)), min(int(x), int(y))
+            except ValueError: hi = lo = None
+            if hi is not None and hi != lo and g["winner_player_id"] is not None:
+                return f"{hi}-{lo}" if g["winner_player_id"] == pid else f"{lo}-{hi}"
+            return rs if g["p1_player_id"] == pid else f"{y}-{x}"
         a, b = 0, 0; prog = []
         for g in games:
             if g["winner_player_id"] == s["focus_player_id"]: a += 1
@@ -32,6 +51,8 @@ def build(con, cfg):
         f, o = ps.get((s["set_key"], s["focus_player_id"])), ps.get((s["set_key"], s["opp_player_id"]))
         pr = preds.get(s["set_key"]) or []
         note = s["note"] if s["note"] and "dashboard" not in s["note"].lower() else None
+        # hand-written round counts in notes can disagree with the computed rounds shown beside them (2026-12-09): drop them
+        if note: note = _drop_round_counts(note)
         con.execute("insert into set_summary values (?,?,?,?,?,?, ?,?,?,?,?,?,?, ?,?,?,?, ?,?,?,?,?,?, ?,?, ?,?,?)", (
             s["set_key"], s["played_date"], f["context"] if f else None, s["format"], s["review"], note,
             s["focus_player_id"], s["opp_player_id"], s["focus_char"], s["opp_char"], s["focus_games"], s["opp_games"], s["winner_player_id"],

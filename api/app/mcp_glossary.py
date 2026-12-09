@@ -27,6 +27,9 @@ GLOSSARY = {
 - **Okizeme (oki):** offense on a knocked-down opponent as they get up. **Pressure:** offense while the opponent is blocking. **Neutral:** neither player has the advantage.
 - **Whiff:** a move that hits nothing. **Feint:** a deliberately whiffed light at the edge of the opponent's range, to draw a button (Footsies Handbook Element 04); not a leak unless it gets the player hit.
 - **Anti-air:** a move meant to hit a jumping opponent: air-invincible specials (DPs), anti-air-invulnerable normals and some supers. A poke that catches a jump gets credit, but a non-anti-air button that loses to a jump isn't a failed anti-air.
+- **Economy of Buttons (coaching theory, credit James Chen and PortaJon):** every button pressed is a turn taken, and each has a cost (risk, recovery, information given away). Most players take 45-50% of a set's decision presses; who used their share better shows in damage per decision press.
+- **Plant and Harvest (coaching theory, credit PortaJon):** show something early in a set, even when it isn't the best option in that moment, so the opponent adjusts to it; later, use the option that beats their adjustment.
+- **Read or react:** okizeme and pressure are mostly reads (too fast to react to); waiting or stepping back (a shimmy) is where reactions happen, while the player isn't committed to a move.
 - **Neutral frames (movement):** live play with both players on the ground and free (standing, crouching, walking, dashing), and the opponent not in hitstun, blockstun, a knockdown or wake-up. The movement spectra only use these frames.
 - **Step:** one unbroken walk in one direction. Most steps are short (median about 9 frames), so rhythm is measured by **direction changes** (a step the other way within 10 frames of the last) and the share of walking done in **long stretches** (30+ frames).
 - **Raw Drive Rush (movement count):** a Drive Rush started while the opponent wasn't in blockstun or hitstun.""",

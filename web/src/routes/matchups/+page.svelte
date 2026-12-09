@@ -9,7 +9,8 @@
   let band = $state('all');
   let context = $state('ranked');
   let pick = $state('');
-  let data = $derived(api('/matchups', { band: band === 'all' ? undefined : band, context }));
+  let view = $state('all');
+  let data = $derived(api('/matchups', { band: band === 'all' ? undefined : band, context, view: view === 'others' ? 'others' : undefined }));
   const SMALL = 5;
 </script>
 
@@ -20,6 +21,10 @@
   {@const d = r.data}
   <ContextFilter bind:value={context} />
   <BandFilter bands={r.bands} bind:value={band} />
+  <div class="filters">
+    <button class="preset" class:on={view === 'all'} onclick={() => (view = 'all')}>Everyone</button>
+    <button class="preset" class:on={view === 'others'} onclick={() => (view = 'others')}>Without the site owner</button>
+  </div>
   {@const sel = d.find((c: any) => c.character === pick) ?? null}
   {#if !d.length}<p class="muted">No games in this band yet.</p>{:else}
   <div class="grid two">
@@ -45,7 +50,7 @@
       {:else}<p class="muted">Pick a character to see its win rate against each opponent character.</p>{/if}
     </div>
   </div>
-  <p class="muted small">Win rates leave mirror matches out. Dimmed: fewer than {SMALL} games. The line marks 50%. Most reviewed games include the site owner's Cammy, so Cammy's rows lean on one player.</p>
+  <p class="muted small">Win rates leave mirror matches out. Dimmed: fewer than {SMALL} games. The line marks 50%. Most reviewed games include the site owner (Cammy and Mai), so those rows lean on one player: "Without the site owner" leaves those sets out.</p>
   {/if}
 {:catch e}<Loading error={e} />{/await}
 
