@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-09 (special strengths)
+- docs/analysis-methods.md: "Special strengths" section. Light / medium / heavy labels now come from the capture's input log (the game's animation names reuse one animation for several strengths); every set was re-ingested, so move usage, combo routes, punish windows and the lethal check use the pressed strength.
+
 ## 2026-12-09 (MCP archetypes test)
 - test_mcp: the archetypes tool check compares against the site's archetype list (11 since Throw-heavy was added in v2) instead of a fixed 10.
 
