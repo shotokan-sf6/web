@@ -11,7 +11,7 @@ Capcom's Master ranking from Buckler's Boot Camp for the current phase (all plat
 ## Data flow
 The rankings aren't in the snapshot (they change through the day; the snapshot doesn't).
 1. On the publishing machine, the scheduled task "SHOTOKAN Buckler rankings" runs `tools/batch/rankings_hourly.ps1` every 12 hours (changed from hourly, 2026-12-09) (tools repo).
-2. It runs `buckler_ranking.py --slim rankings_latest.json --slim-only`: about 94 Buckler requests (58 worldwide, 36 North America), 1.5 s apart, with the logged-in Buckler cookie that stays on that machine. The file is only written when every list came back complete.
+2. It runs `buckler_ranking.py --slim rankings_latest.json --slim-only`: about 94 Buckler requests (58 worldwide, 36 North America), 2.5-3.5 s apart (about 5 minutes), with retries on transient errors and a 3-minute wait on a rate limit, with the logged-in Buckler cookie that stays on that machine. The file is only written when every list came back complete.
 3. It copies the file to `/srv/shotokan/data/incoming/rankings.json` as the `shotokan` user and moves it to `/srv/shotokan/data/rankings.json` (same filesystem: an atomic replace).
 4. The API (`api/app/routers/rankings.py`, `GET /api/v1/rankings`) reads `rankings.json` next to `current.db` (override: `SHOTOKAN_RANKINGS`), rereads it when it changes, and joins CFN IDs to `player_profile`. Without the file it returns 404 and the page says no pull has run yet.
 

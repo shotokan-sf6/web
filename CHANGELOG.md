@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-10 (rankings docs)
+- docs/pages/rankings.md: the pull's new pacing (2.5-3.5 s a page, retries on transient errors, a 3-minute wait on a rate limit).
+
 ## 2026-12-09 (Buckler rankings: North America)
 - Rankings page: Worldwide / North America switch. North America shows the top 100 North American players and the top 20 North American players of each character, with NA rank and world rank (API: `na_overall`, `na_characters`, `na_on_site`).
 
