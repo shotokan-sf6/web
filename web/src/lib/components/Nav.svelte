@@ -25,6 +25,7 @@
       ...(hasReports ? [{ href: '/reports', label: 'Reports' }] : []),
       { href: '/glossary', label: 'Glossary' },
       { href: '/characters', label: 'Combo routes' },
+      { href: '/rankings', label: 'Buckler rankings' },
       { href: '/about', label: 'About' }
     ] }
   ]);

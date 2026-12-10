@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from . import settings, db
 from .auth import SharedLogin
-from .routers import meta, players, sets, head_to_head, matchups, analysis, reports, characters
+from .routers import meta, players, sets, head_to_head, matchups, analysis, reports, characters, rankings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 
@@ -32,7 +32,7 @@ if settings.AUTH:
 if _mcp_http is not None:
     app.add_middleware(BearerAuth, store=TokenStore(settings.MCP_TOKENS))   # outermost: /mcp never reaches the shared login
 
-for r in (meta, players, sets, head_to_head, matchups, analysis, reports, characters):
+for r in (meta, players, sets, head_to_head, matchups, analysis, reports, characters, rankings):
     app.include_router(r.router, prefix="/api/v1")
 if _mcp_http is not None:
     app.router.routes.extend(_mcp_http.routes)   # POST /mcp, before the site's catch-all route

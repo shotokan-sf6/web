@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-09 (Buckler rankings page)
+- New Library page, Buckler rankings (`/rankings`): Capcom's Master ranking for the current phase, the top 500 players by MR (each player once, on their highest-rated character) and the top 20 of every character, with links and flags for players already on the site, a filter and an "only players on this site" switch. `?c=<character>` opens one character.
+- API `GET /api/v1/rankings` reads `rankings.json` next to `current.db` (not in the snapshot), refreshed hourly by a scheduled Buckler pull on the publishing machine (docs/pages/rankings.md).
+
 ## 2026-12-09 (second critique, 26/40: phones first, all findings)
 - Phones: hidden tooltips no longer widen the page (display:none, width capped to the screen); the Games table, missed lethals and two-player comparison rows become cards or stacked rows; the Players table keeps name, characters, sets and rank; the site header scrolls away so only the page filter sticks; set tabs wrap into two rows (review / stats); DamagePie percentages sit beside their bars.
 - Matchups: the picked character and filters live in the URL (?c=&mr=&ctx=&view=), the result scrolls into view on one-column layouts, and the MR band is a select (BandFilter, also on Archetypes).
