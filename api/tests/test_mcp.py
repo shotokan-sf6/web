@@ -44,7 +44,8 @@ def test_tool_calls(client):
     assert call(client, "get_set", set_key=k)["data"] == client.get(f"/api/v1/sets/{k}").json()["data"]   # same answer as the site
     assert call(client, "get_set", set_key="nope")["status"] == 404
     a = call(client, "archetypes", ranked_only=False)
-    assert len(a["data"]["player_archetypes"]) == 10
+    from app.queries.archetypes import PLAYER_ARCH   # one entry per player archetype (11 since v2 added Throw-heavy)
+    assert [x["archetype"] for x in a["data"]["player_archetypes"]] == PLAYER_ARCH
 
 
 def test_report_tools(client):

@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-09 (MCP archetypes test)
+- test_mcp: the archetypes tool check compares against the site's archetype list (11 since Throw-heavy was added in v2) instead of a fixed 10.
+
 ## 2026-12-09 (Buckler rankings every 12 hours)
 - The rankings pull runs every 12 hours instead of hourly: page text, the stale warning (now after 26 hours) and docs updated.
 
