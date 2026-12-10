@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-09 (Buckler rankings every 12 hours)
+- The rankings pull runs every 12 hours instead of hourly: page text, the stale warning (now after 26 hours) and docs updated.
+
 ## 2026-12-09 (Buckler rankings page)
 - New Library page, Buckler rankings (`/rankings`): Capcom's Master ranking for the current phase, the top 500 players by MR (each player once, on their highest-rated character) and the top 20 of every character, with links and flags for players already on the site, a filter and an "only players on this site" switch. `?c=<character>` opens one character.
 - API `GET /api/v1/rankings` reads `rankings.json` next to `current.db` (not in the snapshot), refreshed hourly by a scheduled Buckler pull on the publishing machine (docs/pages/rankings.md).

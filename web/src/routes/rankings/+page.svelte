@@ -1,7 +1,7 @@
 <script lang="ts">
   // Buckler rankings (2026-12-09): Capcom's Master ranking for the current phase, all platforms and regions. Two views: the top 500
   // players overall (one row per player, their highest-MR character) and the top 20 of each character. The API reads a file the
-  // hourly Buckler pull replaces (api/app/routers/rankings.py); players already on this site link to their page.
+  // Buckler pull every 12 hours replaces (api/app/routers/rankings.py); players already on this site link to their page.
   import { page } from '$app/stores';
   import { api } from '$lib/api';
   import FlagBadge from '$lib/components/FlagBadge.svelte';
@@ -32,18 +32,18 @@
     const d = new Date(iso);
     return isNaN(+d) ? iso : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
   };
-  // an hourly pull more than about 3 hours old means the job has stopped (PC off, cookie expired, Buckler maintenance)
-  const stale = (iso: string | null) => !!iso && Date.now() - +new Date(iso) > 3 * 3600 * 1000;
+  // the pull runs every 12 hours; data more than about 26 hours old means it has stopped (PC off, cookie expired, Buckler maintenance)
+  const stale = (iso: string | null) => !!iso && Date.now() - +new Date(iso) > 26 * 3600 * 1000;
 </script>
 
 <h1>Buckler rankings</h1>
 <p class="muted">Capcom's Master ranking from Buckler's Boot Camp for the current phase, all platforms and regions: the top 500 players by MR
-  (each player once, on their highest-rated character) and the top 20 of every character. Pulled from Buckler every hour.
+  (each player once, on their highest-rated character) and the top 20 of every character. Pulled from Buckler every 12 hours.
   Players with sets on this site link to their page.</p>
 {#await data}<Loading />{:then r}
   {@const d = r.data}
   {@const cur = d.characters.find((c: any) => c.id === char) ?? d.characters[0]}
-  <p class="small"><strong>Updated {when(d.pulled_at)}</strong>{#if stale(d.pulled_at)} <span class="muted">· not refreshed for a few hours, so these may be out of date</span>{/if}
+  <p class="small"><strong>Updated {when(d.pulled_at)}</strong>{#if stale(d.pulled_at)} <span class="muted">· not refreshed for over a day, so these may be out of date</span>{/if}
     · {d.on_site} of the top {d.overall.length} have sets on this site</p>
   <div class="filters">
     <button class="preset" class:on={view === 'top'} aria-pressed={view === 'top'} onclick={() => (view = 'top')}>Top {d.overall.length}</button>
@@ -69,7 +69,7 @@
   <p class="muted small legend">Rank and MR are Buckler's at the time of the pull. In the by-character view, Place is the player's place on that
     character's ranking and Overall rank their place among all Master players. Badges after a name are this site's flags (★ notable player, communities, countries).</p>
 {:catch e}
-  {#if e?.status === 404}<div class="notice">No rankings yet. They appear here after the first hourly pull from Buckler.</div>
+  {#if e?.status === 404}<div class="notice">No rankings yet. They appear here after the first pull from Buckler.</div>
   {:else}<Loading error={e} />{/if}
 {/await}
 

@@ -1,5 +1,5 @@
 """Buckler rankings (2026-12-09): the Master ranking's top players overall (one row per player, their highest-MR character) and
-the top players of each character. The data isn't in the snapshot: an hourly job on the publishing machine pulls it from Buckler
+the top players of each character. The data isn't in the snapshot: a job on the publishing machine (every 12 hours) pulls it from Buckler
 (tools/batch/buckler_ranking.py --slim) and drops rankings.json next to current.db (docs/pages/rankings.md). Players already on the
 site are linked by CFN ID through the current snapshot."""
 import json, os, threading
@@ -20,7 +20,7 @@ def path():
 
 
 def load():
-    """The rankings file, reread when it changes (the hourly job replaces it with an atomic mv). None when there isn't one."""
+    """The rankings file, reread when it changes (the pull job replaces it with an atomic mv). None when there isn't one."""
     p = path()
     try:
         st = os.stat(p)
@@ -55,7 +55,7 @@ def _row(r, known):
 def rankings():
     d = load()
     if not d:
-        raise HTTPException(404, "no rankings yet: the hourly Buckler pull hasn't run on this server")
+        raise HTTPException(404, "no rankings yet: the Buckler pull hasn't run on this server")
     known = _players()
     # per character, "rank" is Buckler's overall MR rank of that row; "place" is the place on the character's own list
     chars = [{"id": cid, "name": (L[0].get("character") if L else cid), "rows": [dict(_row(r, known), place=i + 1) for i, r in enumerate(L)]}
