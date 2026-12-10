@@ -4,7 +4,12 @@
 
 ## Tabs (2026-11-28)
 On every tab the filter bar (the character filter; on Win rate stats also All reviewed / Ranked only) **sticks just under the site navigation** while scrolling (2026-11-28, `.sticky-filter` in `app.css`; the nav publishes its height as `--nav-h`, and anchors on the page clear both).
-Three tabs under the header: **Summary** (`/players/{id}`), **Win rate stats** (`/players/{id}/winrates`) and **Player Behavioral Profile** (`/players/{id}/profile`). All sets stays at `/players/{id}/sets`.
+Four tabs under the header: **Summary** (`/players/{id}`), **Win rate stats** (`/players/{id}/winrates`), **Tendencies** (`/players/{id}/tendencies`, 2026-12-09) and **Player Behavioral Profile** (`/players/{id}/profile`). All sets stays at `/players/{id}/sets`.
+
+## Tendencies (2026-12-09)
+`GET /players/{id}/tendencies?character=&context=` (`Tendencies.svelte`); All reviewed sets / Ranked only and a character filter.
+- **Round openers:** the first decision press of each round in its first 4 seconds (round timer 95+; snapshot table `round_openers`, built by `publish/derive/extras.py` from the tools' `press_outcomes`), the player's and the opponents' against them: share, landed, blocked, got hit and net damage per round start, and how predictable the most common opener is. A first press can be a reaction to the opponent's first move, so the page calls these tendencies.
+- **Special strengths:** for each special used 5+ times, the share of L / M / H / OD by situation (anti-air = pressed against a jump, wake-up, after blocking, neutral, pressure / oki, air, in combos = any combo step after the starter), as stacked bars; with a character picked, everyone on that character for comparison. From `press_summary` and `combo_route_summary`; strengths come from the inputs since the 2026-12-09 re-ingest.
 
 ## Summary
 A table of contents on the left (sticky; a row above the content on narrow screens) jumps to Return to top, MR over time, Per game average, Damage taken by situation and Strengths and weaknesses (2026-11-28).

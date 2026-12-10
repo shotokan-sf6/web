@@ -45,7 +45,7 @@ def _players():
 
 
 def _row(r, known):
-    out = {k: r.get(k) for k in ("rank", "cfn_id", "name", "character", "character_id", "mr")}
+    out = {k: r.get(k) for k in ("rank", "na_rank", "cfn_id", "name", "character", "character_id", "mr")}
     pid, flags = known.get(str(r.get("cfn_id") or ""), (None, []))
     out.update(player_id=pid, flags=flags)
     return out
@@ -57,10 +57,16 @@ def rankings():
     if not d:
         raise HTTPException(404, "no rankings yet: the Buckler pull hasn't run on this server")
     known = _players()
-    # per character, "rank" is Buckler's overall MR rank of that row; "place" is the place on the character's own list
-    chars = [{"id": cid, "name": (L[0].get("character") if L else cid), "rows": [dict(_row(r, known), place=i + 1) for i, r in enumerate(L)]}
-             for cid, L in (d.get("per_character") or {}).items()]
-    chars.sort(key=lambda c: (c["name"] or "").lower())
+    # per character, "rank" is Buckler's worldwide MR rank of that row; "place" is the place on the character's own list
+    def chars_of(per):
+        out = [{"id": cid, "name": (L[0].get("character") if L else cid), "rows": [dict(_row(r, known), place=i + 1) for i, r in enumerate(L)]}
+               for cid, L in (per or {}).items()]
+        out.sort(key=lambda c: (c["name"] or "").lower())
+        return out
     overall = [_row(r, known) for r in d.get("overall") or []]
-    return wrap({"pulled_at": d.get("pulled_at"), "overall": overall, "characters": chars,
-                 "on_site": sum(1 for r in overall if r["player_id"])})
+    # North America (2026-12-09): the same two lists filtered to North American players; na_rank is the place in North America
+    na_overall = [_row(r, known) for r in d.get("na_overall") or []]
+    return wrap({"pulled_at": d.get("pulled_at"), "overall": overall, "characters": chars_of(d.get("per_character")),
+                 "on_site": sum(1 for r in overall if r["player_id"]),
+                 "na_overall": na_overall, "na_characters": chars_of(d.get("na_per_character")),
+                 "na_on_site": sum(1 for r in na_overall if r["player_id"])})

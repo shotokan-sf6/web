@@ -66,3 +66,15 @@ def sets(pid: int, opponent: int | None = None, character: str | None = None, re
               "games_lost": sum(x["games_lost"] or 0 for x in r)}
     data, pg = paginate(r, page, per_page)
     return wrap(data, totals=totals, page=pg)
+
+
+@router.get("/players/{pid}/tendencies")
+def tendencies(pid: int, character: str | None = None, context: str | None = None):
+    """Round openers (first button of each round, the player's and opponents') and the strength mix of each special by
+    situation (2026-12-09). `character` narrows both and adds the character-wide strength mix; `context=ranked` keeps ranked sets."""
+    if not Q.profile(pid):
+        not_found("player")
+    from ..queries import stats as ST
+    sets = ST.select_sets(pid, character, None, None, context)
+    return wrap({"sets": len(sets), "character": character, "openers": ST.round_openers(pid, sets),
+                 "special_strengths": ST.special_strengths(pid, sets, character)})

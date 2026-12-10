@@ -46,6 +46,8 @@ The numbers behind the coaching reports, for any player and window (`api/app/que
 | `lethals` | Lethal chances converted and missed, with the route taken and the route that would have killed | `lethal_chances` |
 | `drive_economy` | Drive and super spending, Drive lost blocking and to hits, Drive Rush classes, burnouts, and fireball Drive Rush value | `resources`, `set_stats`, `fireball_rushes` |
 | `move_usage` | Moves per round against the character's average | `usage` |
+| `special_strengths` | Strength mix (L / M / H / OD) of each special by situation (anti-air, wake-up, after blocking, neutral, pressure / oki, air, in combos), with the character-wide mix (2026-12-09) | `press_summary`, `combo_route_summary` |
+| `round_openers` | First button of each round (first 4 s): the player's and opponents' against them, with outcomes and how predictable the opener is (2026-12-09) | `round_openers` |
 | `anti_airs` | Free jump-ins: anti-air rate (ground, air-to-air and trades, as on the site), rate by starting distance, what was pressed on the misses, anti-aired with what, what got through, the player's own jump-ins; `by_direction` adds a forward / neutral split | `jump_ins` |
 | `defense_choices` | Free wake-ups and after-block moments: hold, Drive Parry, invincible reversal, buttons by timing (first frames / delayed / late), throw tech, jumps; reversal results by move with net damage per use; button-timing results. A player or a group (`notables`, `character`, `all`) | `timings`, `defense_presses`, `hits` |
 | `whiff_punishes` | Whiff-punish chances punished or missed, what was done instead; own punishable whiffs | `whiff_windows` |
@@ -69,7 +71,7 @@ The numbers behind the coaching reports, for any player and window (`api/app/que
 | `get_frame_data(character, move)` | Wiki block advantage, startup / active / recovery (ground normals and throws), measured reach; `move` takes an input or an analyzer label (`Spiral Arrow (H)` → `236HK`) | `frame_data` (the tools' `frame_data/<char>.json`) |
 | `get_combo_library(character, starter, position, max_drive, max_super, killed_only)` | The lethal check's route library: routes landed 2+ times with the resources they need, damage by starter type, kills, max distance, oki | `combo_library` (the tools' `combos/<char>.json`) |
 
-The slow group computations are **cached per snapshot** in each worker (`stats.cached`): `notables_comparison` (about 11.6 s, then instant), `group_stats`, the style features behind `similar_players` (about 1.3 s, then about 0.3 s) and `move_usage`'s character averages. A new publish changes the snapshot id, which starts a fresh cache.
+The slow group computations are **cached per snapshot** in each worker (`stats.cached`): `notables_comparison` (about 11.6 s, then instant), `group_stats`, the style features behind `similar_players` (about 1.3 s, then about 0.3 s) `move_usage`'s character averages and `special_strengths`' character mixes. A new publish changes the snapshot id, which starts a fresh cache.
 
 Tables from the 2026-12-03 snapshots (schema 1.7 / 1.8) answer with a `note` on older snapshots instead of failing.
 

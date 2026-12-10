@@ -4,13 +4,13 @@
   import FlagBadge from '$lib/components/FlagBadge.svelte';
   import { api } from '$lib/api';
   import { rememberPlayer } from '$lib/recent';
-  let { p, active }: { p: any; active: 'summary' | 'winrates' | 'profile' } = $props();
+  let { p, active }: { p: any; active: 'summary' | 'winrates' | 'tendencies' | 'profile' } = $props();
   // reports that cover this player (snapshot schema 1.4+; none otherwise)
   let reports: any[] = $state([]);
   $effect(() => { const id = p.player_id; api('/reports', { player: id }).then((r) => { if (p.player_id === id) reports = r.data; }).catch(() => (reports = [])); });
   // Home offers a way back to the last player opened
   $effect(() => { rememberPlayer(p.player_id, p.name); });
-  const TABS: [typeof active, string, string][] = [['summary', 'Summary', ''], ['winrates', 'Win rate stats', '/winrates'], ['profile', 'Behaviour profile', '/profile']];
+  const TABS: [typeof active, string, string][] = [['summary', 'Summary', ''], ['winrates', 'Win rate stats', '/winrates'], ['tendencies', 'Tendencies', '/tendencies'], ['profile', 'Behaviour profile', '/profile']];
 </script>
 
 <div class="muted small">{#if (p.by_character ?? []).some((c: any) => c.latest_mr != null)}{p.by_character.filter((c: any) => c.latest_mr != null || c.latest_league).map((c: any) => `${c.character} ${rank(c.latest_mr, c.latest_league)}`).join(' · ')}{:else}{p.characters.map((c: any) => c[0]).join(' / ')} · {rank(p.latest_mr, p.latest_league)} · {p.latest_band_label}{/if}{p.cfn_id ? ` · CFN ${p.cfn_id}` : ''}</div>

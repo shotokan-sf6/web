@@ -885,3 +885,111 @@ def combo_library(character, starter=None, position=None, max_drive=None, max_su
             "super_bars": x["super"], "stocks": x["stocks"], "seen": x["seen"], "killed": x["killed"], "best_damage": x["best"],
             "damage_by_starter_type": _j.loads(x["damage_json"] or "{}"), "max_distance_squares": _squares(x["max_dist"]), "oki": _j.loads(x["oki_json"] or "{}")} for x in r[:top]],
             "note": "The route library the lethal check uses: routes landed 2+ times in the reviewed sets. Drive: DRC 3 bars, DR 1, each OD move 2."}
+
+
+# --- special strengths and round openers (Sean, 2026-12-09; work/proposals/concept-ideas.md) ---------------------------------
+import re as _re
+
+STRENGTH_RE = _re.compile(r"^(?P<base>.+?) \((?P<st>L|M|H|OD)(?:[,)].*)?$")   # 'Cannon Spike (L)', 'Sun Flare (H, 1 stock)'
+STRENGTH_CTX = {"vs a jump": "anti-air", "wake-up": "wake-up", "after blocking": "after blocking", "neutral close": "neutral",
+                "neutral mid": "neutral", "neutral far": "neutral", "own pressure": "pressure / oki", "oki": "pressure / oki",
+                "after a hit": "pressure / oki", "air button": "air"}
+STRENGTHS = ("L", "M", "H", "OD")
+
+
+def _split_strength(label):
+    m = STRENGTH_RE.match((label or "").strip())
+    return (m["base"], m["st"]) if m else (None, None)
+
+
+def _strength_counts(pairs_or_pid, keys):
+    """{special: {context: Counter(strength)}} from decision presses (press_summary) and combo steps after the starter
+    (combo_route_summary). pairs_or_pid: a player id, or a set of (set_key, player_id) pairs."""
+    q, p = _in("k", keys)
+    one_pid = pairs_or_pid if isinstance(pairs_or_pid, int) else None
+    pairs = None if one_pid is not None else pairs_or_pid
+    who = "and player_id=:pid" if one_pid is not None else ""
+    out = defaultdict(lambda: defaultdict(Counter))
+    for x in rows(f"select set_key, player_id, ctx, move, n from press_summary where set_key in {q} {who}", **p, **({"pid": one_pid} if one_pid is not None else {})):
+        if pairs is not None and (x["set_key"], x["player_id"]) not in pairs: continue
+        b, st = _split_strength(x["move"])
+        if b: out[b][STRENGTH_CTX.get(x["ctx"], x["ctx"])][st] += x["n"]
+    for x in rows(f"select set_key, player_id, route, n from combo_route_summary where set_key in {q} {who}", **p, **({"pid": one_pid} if one_pid is not None else {})):
+        if pairs is not None and (x["set_key"], x["player_id"]) not in pairs: continue
+        for step in (x["route"] or "").split(" > ")[1:]:
+            b, st = _split_strength(step)
+            if b: out[b]["in combos"][st] += x["n"]
+    return out
+
+
+def _mix(c):
+    n = sum(c.values())
+    return {"n": n, **{f"{s}_pct": round(100 * c[s] / n) for s in STRENGTHS if c[s]}} if n else {"n": 0}
+
+
+@cached
+def _char_strengths(character):
+    allp = _group_sets(character=character)
+    keys = list({x["set_key"] for x in allp})
+    return _strength_counts({(x["set_key"], x["player_id"]) for x in allp}, keys) if keys else {}
+
+
+def special_strengths(pid, sets, character=None, min_uses=5):
+    """Which strength (L / M / H / OD) of each special the player uses, by situation: anti-air (pressed against a jump),
+    wake-up, after blocking, neutral, pressure / oki, air, and in combos (any step after the starter). Strength comes from the
+    inputs (analyzer, 2026-12-09). With a character, each special also gets the character-wide mix for comparison."""
+    keys = [x["set_key"] for x in sets]
+    if not keys: return {"sets": 0}
+    try:
+        mine = _strength_counts(pid, keys)
+    except Exception:
+        return {"note": "this snapshot has no press or combo summaries (published before 2026-12-03)"}
+    pool = _char_strengths(character) if character else {}
+    specials = []
+    for b, by in mine.items():
+        tot = sum((c for c in by.values()), Counter())
+        if sum(tot.values()) < min_uses: continue
+        row = {"special": b, "overall": _mix(tot), "by_situation": {ctx: _mix(c) for ctx, c in sorted(by.items(), key=lambda t: -sum(t[1].values()))}}
+        if b in pool:
+            row["character_avg"] = {ctx: _mix(c) for ctx, c in pool[b].items() if ctx in by}
+        specials.append(row)
+    specials.sort(key=lambda r: -r["overall"]["n"])
+    return {"sets": len(keys), "character": character, "specials": specials,
+            "note": "anti-air = pressed against a jump (some are juggles or trades); in combos = combo steps after the starter"}
+
+
+OPENER_GOOD = ("clean hit", "counter hit", "punish counter", "throw", "reversal")
+
+
+def _opener_block(xs):
+    n = len(xs)
+    if not n: return {"rounds": 0}
+    by = defaultdict(list)
+    for x in xs: by[x["move"]].append(x)
+    def st(ys):
+        k = len(ys); oc = Counter(y["outcome"] for y in ys)
+        bad = sum(v for o, v in oc.items() if o.startswith("got") or o == "whiff punished")
+        return {"n": k, "share_pct": round(100 * k / n), "landed_pct": round(100 * sum(oc[g] for g in OPENER_GOOD) / k),
+                "blocked_pct": round(100 * oc["blocked"] / k), "got_hit_pct": round(100 * bad / k),
+                "net_damage": round(sum((y["damage"] or 0) for y in ys) / k)}
+    top = sorted(by.items(), key=lambda t: -len(t[1]))
+    return {"rounds": n, "most_common_share_pct": round(100 * len(top[0][1]) / n), **{k: v for k, v in st(xs).items() if k not in ("n", "share_pct")},
+            "openers": [{"move": m, **st(ys)} for m, ys in top[:8]]}
+
+
+def round_openers(pid, sets):
+    """The first decision press of each round (in its first ~4 seconds), for the player and for opponents against the player:
+    which move, how often, and how it went (landed, blocked, got hit, net damage per round start). A first press can be a
+    reaction to the opponent's first move, so these aren't all pure choices."""
+    keys = [x["set_key"] for x in sets]
+    if not keys: return {"sets": 0}
+    q, p = _in("k", keys)
+    try:
+        xs = rows(f"select * from round_openers where set_key in {q} and (player_id=:pid or opp_id=:pid)", pid=pid, **p)
+    except Exception:
+        return {"note": "this snapshot has no round_openers (published before 2026-12-09)"}
+    me = [x for x in xs if x["player_id"] == pid]; them = [x for x in xs if x["opp_id"] == pid]
+    vs = defaultdict(Counter)
+    for x in me: vs[x["move"]][x["opp_move"] or "nothing yet"] += 1
+    return {"sets": len(keys), "mine": _opener_block(me), "opponents_vs_me": _opener_block(them),
+            "what_opponents_opened_with_against_my_openers": {m: dict(c.most_common(4)) for m, c in sorted(vs.items(), key=lambda t: -sum(t[1].values()))[:5]}}

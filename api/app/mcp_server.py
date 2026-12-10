@@ -337,6 +337,30 @@ def move_usage(player_id: int, character: str, date_from: str | None = None, dat
 
 
 @mcp.tool(annotations=RO)
+def special_strengths(player_id: int, character: str | None = None, date_from: str | None = None, date_to: str | None = None,
+                      context: str | None = None, opponent_character: str | None = None, last_n_sets: int | None = None) -> dict:
+    """Which strength (L / M / H / OD) of each special a player uses, by situation: anti-air (pressed against a jump), wake-up,
+    after blocking, neutral, pressure / oki, air, and in combos. Many specials are a different tool in each strength (a light DP
+    is usually the anti-air version), so this shows the player's habit per special; with a character, the character-wide mix is
+    added for comparison. Strengths are read from the inputs (since 2026-12-09). Window filters as in player_stats."""
+    who, sets, win = _sets("special_strengths", player_id, character, date_from, date_to, context, opponent_character, last_n_sets)
+    if who is None: return win
+    return {"window": win, **ST.special_strengths(player_id, sets, character)}
+
+
+@mcp.tool(annotations=RO)
+def round_openers(player_id: int, character: str | None = None, date_from: str | None = None, date_to: str | None = None,
+                  context: str | None = None, opponent_character: str | None = None, last_n_sets: int | None = None) -> dict:
+    """Round starts: the player's first button of each round (within its first ~4 seconds) and the opponents' first buttons
+    against them, with how each went (landed, blocked, got hit, net damage). most_common_share_pct says how predictable the
+    opener is. A first press can be a reaction to the opponent's first move, so treat it as a tendency, not a fixed choice.
+    Window filters as in player_stats."""
+    who, sets, win = _sets("round_openers", player_id, character, date_from, date_to, context, opponent_character, last_n_sets)
+    if who is None: return win
+    return {"window": win, **ST.round_openers(player_id, sets)}
+
+
+@mcp.tool(annotations=RO)
 def anti_airs(player_id: int, character: str | None = None, date_from: str | None = None, date_to: str | None = None,
               context: str | None = None, opponent_character: str | None = None, last_n_sets: int | None = None,
               by_direction: bool = False) -> dict:

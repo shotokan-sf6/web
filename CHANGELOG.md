@@ -2,6 +2,14 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-09 (Buckler rankings: North America)
+- Rankings page: Worldwide / North America switch. North America shows the top 100 North American players and the top 20 North American players of each character, with NA rank and world rank (API: `na_overall`, `na_characters`, `na_on_site`).
+
+## 2026-12-09 (Tendencies tab: round openers and special strengths)
+- New player tab **Tendencies** (`/players/{id}/tendencies`, `GET /players/{id}/tendencies`): round openers (first button of each round, the player's and opponents', with outcomes) and each special's strength mix by situation, with the character-wide mix.
+- New MCP tools `special_strengths` and `round_openers` (stats.py); the snapshot gains `round_openers` (derive/extras.py). Tests cover both tools.
+- docs: mcp.md, pages/player-profile.md.
+
 ## 2026-12-09 (special strengths)
 - docs/analysis-methods.md: "Special strengths" section. Light / medium / heavy labels now come from the capture's input log (the game's animation names reuse one animation for several strengths); every set was re-ingested, so move usage, combo routes, punish windows and the lethal check use the pressed strength.
 

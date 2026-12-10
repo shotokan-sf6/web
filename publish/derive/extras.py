@@ -2,6 +2,7 @@
 
 - combo_route_summary: per set, player, character and route: combos, kills, damage, Drive and super spent before, carry,
   side switches (from the tools' combo_routes; damage = the victim's life before minus after).
+- round_openers (2026-12-09): each player's first decision press of a round (round timer 95+) and the opponent's.
 - defense_presses (2026-12-08): the wake-up and after-block presses one by one (for the MCP defense_choices tool).
 - press_summary: per set, player, character, situation (ctx), move and outcome: decision presses and their net damage (from
   the tools' press_outcomes, capture_extras.py). Throw presses on wake-up or after blocking are throw techs, as in
@@ -42,6 +43,21 @@ def build(con, cfg):
         con.execute("""create table defense_presses as select set_key, replay_id, round, round_timer, player_id, character, ctx, move, outcome, damage
                        from press_outcomes where ctx in ('wake-up', 'after blocking')""")
         con.execute("create index if not exists ix_defense_presses on defense_presses (player_id, set_key)")
+        # 2026-12-09: round openers, each player's first decision press of a round in its first ~4 seconds (round timer 95+),
+        # with the opponent's opener in the same round (for the MCP's round_openers and the player page)
+        con.execute("drop table if exists round_openers")
+        con.execute("""create table round_openers as
+            with ranked as (
+                select p.set_key, p.replay_id, p.round, p.round_timer, p.player_id, p.character, p.move, p.outcome, p.damage,
+                       row_number() over (partition by p.replay_id, p.round, p.player_id order by p.round_timer desc, p.rowid) rn
+                from press_outcomes p where p.round_timer >= 95),
+            firsts as (select * from ranked where rn = 1)
+            select f.set_key, f.replay_id, f.round, f.round_timer, f.player_id, f.character, f.move, f.outcome, f.damage,
+                   case when f.player_id = s.focus_player_id then s.opp_player_id else s.focus_player_id end opp_id, o.move opp_move
+            from firsts f join sets s on s.set_key = f.set_key
+            left join firsts o on o.replay_id = f.replay_id and o.round = f.round and o.player_id != f.player_id""")
+        con.execute("create index if not exists ix_round_openers on round_openers (player_id, set_key)")
+        con.execute("create index if not exists ix_round_openers_opp on round_openers (opp_id, set_key)")
         con.execute("drop table press_outcomes")
     for t, cols in (("jump_ins", "defender_id, set_key"), ("whiff_windows", "punisher_id, set_key"), ("punish_windows", "defender_id, set_key"),
                     ("corner_time", "player_id, set_key"), ("fireball_rushes", "player_id, set_key")):

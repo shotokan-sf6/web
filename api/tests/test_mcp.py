@@ -67,6 +67,8 @@ def test_report_tools(client):
         r = call(client, t, player_id=1)   # the demo has none of the newer tables: a note, not an error
         assert isinstance(r, dict)
     m = call(client, "move_usage", player_id=1, character="Cammy")
+    for t in ("special_strengths", "round_openers"):   # 2026-12-09; the demo has no press summaries: a note or empty lists
+        assert isinstance(call(client, t, player_id=1, character="Cammy"), dict)
     assert "moves" in m or "note" in m
     n = call(client, "notables_comparison", min_sets=1)
     assert "players" in n
