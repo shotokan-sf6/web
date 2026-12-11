@@ -10,7 +10,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from .mcp_auth import current_label
-from .routers import players as RP, sets as RS, head_to_head as RH, matchups as RM, analysis as RA, reports as RR, characters as RC, meta as RMETA
+from .routers import players as RP, sets as RS, head_to_head as RH, matchups as RM, analysis as RA, reports as RR, characters as RC, meta as RMETA, rankings as RK
 from .queries import reports as QR
 
 log = logging.getLogger("shotokan.mcp")
@@ -488,6 +488,34 @@ for _topic, _text in GLOSSARY.items():
         return lambda: text
     mcp.resource(f"shotokan://glossary/{_topic}", name=f"glossary-{_topic}", description=f"SHOTOKAN vocabulary: {_topic}",
                  mime_type="text/markdown")(_make(_text))
+
+
+@mcp.tool(annotations=RO)
+def buckler_rankings(region: str = "world", character: str | None = None, player: str | None = None, limit: int = 50) -> dict:
+    """Capcom's Buckler Master ranking by MR (the site's Library > Buckler rankings), pulled every 12 hours: the top 500 players
+    worldwide (one row per player, their highest-MR character) and the top 20 of each character; region 'na' gives North America
+    (top 100 + top 20 per character, with na_rank). character: a name or id (e.g. 'Cammy', 'mbison') for that character's list
+    (place = place on it, rank = worldwide MR rank). player: a name or CFN ID, searched across every list. Rows carry player_id and
+    flags when the player has reviewed sets here. pulled_at says how fresh it is."""
+    r = _call("buckler_rankings", RK.rankings)
+    if "error" in r: return r
+    d = r["data"]; na = region.lower() in ("na", "north america", "north_america")
+    overall, chars = (d["na_overall"], d["na_characters"]) if na else (d["overall"], d["characters"])
+    out = {"pulled_at": d["pulled_at"], "region": "North America" if na else "Worldwide"}
+    lim = min(max(limit, 1), 500)
+    if player:
+        q = player.strip().lower()
+        hit = lambda x: q == str(x.get("cfn_id") or "") or q in (x.get("name") or "").lower()
+        out["overall"] = [x for x in overall if hit(x)]
+        out["characters"] = [{"character": c["name"], **x} for c in chars for x in c["rows"] if hit(x)]
+        return out
+    if character:
+        key = re.sub(r"[^a-z0-9]", "", character.lower())
+        c = next((c for c in chars if key in (re.sub(r"[^a-z0-9]", "", (c["name"] or "").lower()), re.sub(r"[^a-z0-9]", "", c["id"].lower()))), None)
+        if not c: return {"error": f"no list for {character}", "characters": [c["name"] for c in chars]}
+        return {**out, "character": c["name"], "rows": c["rows"][:lim]}
+    return {**out, "on_site": d["na_on_site"] if na else d["on_site"], "total": len(overall), "rows": overall[:lim],
+            "characters": [c["name"] for c in chars]}
 
 
 @mcp.tool(annotations=RO)

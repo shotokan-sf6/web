@@ -61,6 +61,7 @@ The numbers behind the coaching reports, for any player and window (`api/app/que
 | Tool | What it returns | Source |
 |---|---|---|
 | `glossary(topic)` | SHOTOKAN's vocabulary: `terms`, `spectra`, `archetypes`, `situations` (damage lenses, decision-press situations and outcomes), or `all`. Also served as MCP resources `shotokan://glossary/<topic>` | `api/app/mcp_glossary.py` |
+| `buckler_rankings(region, character, player, limit)` | Buckler's Master ranking (2026-12-10): top 500 worldwide or top 100 North America (`region='na'`), a character's top 20 (`character`), or where a player appears (`player`, name or CFN ID), with `player_id` / flags for players on the site and `pulled_at`. Same data as the Rankings page; 404 until the pull has run | `rankings.json` (not the snapshot) |
 | `search_observations(text, topic)` | Keyword search over the written findings, newest first, with a snippet | `observations` |
 | `similar_players(player_id, character, same_character)` | Nearest players by style: each player + character with 5+ sets, behaviour against the character's average (z-scores over 20 style measures), with the traits they share | `set_stats`, `resources` |
 | `habit_search(text, kind, area)` | Which players show a habit (generated and hand-written habits), most sets first | `habits` |

@@ -83,6 +83,7 @@ You don't need to know the tool names; ask the way you would ask a coach. Some e
 - "Walk me through G2 R3 of this set." → `round_timeline`
 - "How does A.K.I. do against Arjun?" → `character_matchup`
 - "What have you written about counter hits?" → `search_observations`
+- "Who are the top 10 Cammys on Buckler right now, and which have sets here?" or "Is Hand Me Downs ranked?" → `buckler_rankings`
 - "What does 'Challenging okizeme' mean?" → `glossary` (your assistant may also read the glossary as resources)
 
 **Narrowing a question.** Most report tools take a window: a character, dates, ranked or other sets, an opponent character, or the last N sets. For example: "only ranked, since 1 December, against Ken".

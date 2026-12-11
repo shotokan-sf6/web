@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-10 (MCP: Buckler rankings)
+- New MCP tool `buckler_rankings` (region, character, player, limit) over the Rankings page's data, through the same route; test added (35 pass). Docs: mcp.md, mcp-guide.md, pages/rankings.md.
+
 ## 2026-12-10 (docs: shared definitions)
 - docs/architecture.md: new section on what the site shares with the tools (metrics registry in `metric_defs`, per-round scaling, schema reference) and the 2026-12-10 SQLite recheck; data-model.md lists `metric_defs` and `schema_tables`; data-sync.md covers snapshot indexes and `cli.py publish`; pages/mr-bands.md and pages/traits.md say per round.
 

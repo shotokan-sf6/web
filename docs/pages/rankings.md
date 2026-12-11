@@ -16,3 +16,6 @@ The rankings aren't in the snapshot (they change through the day; the snapshot d
 4. The API (`api/app/routers/rankings.py`, `GET /api/v1/rankings`) reads `rankings.json` next to `current.db` (override: `SHOTOKAN_RANKINGS`), rereads it when it changes, and joins CFN IDs to `player_profile`. Without the file it returns 404 and the page says no pull has run yet.
 
 File format: `{pulled_at (UTC ISO), season_type, source, overall: [row], per_character: {slug: [row]}, na_overall: [row], na_per_character: {slug: [row]}}`, row = `{rank, cfn_id, name, character, character_id, mr}`; North America rows add `na_rank`, and their `rank` stays the worldwide rank. Files without the na_* lists still load (the switch is hidden).
+
+## MCP (2026-12-10)
+The MCP tool `buckler_rankings` returns the same data (both regions, per character, or one player). For the local MCP (`shotokan-local`), `rankings_hourly.ps1` also copies the file into the `shotokan-local` Docker volume as `/data/rankings.json`.
