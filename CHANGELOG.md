@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-10 (set order)
+- Set lists sort by when each set was played, to the minute (`queries.sets.played_at`: the last game's time; bare `HH:MM` game times take the set's date, missing times fall back to the date). Home page: review day, then played time, then review time; before, sets reviewed and played on the same day fell back to set-key order. Same key for the all-sets list, a player's set list, archetype timeline and head-to-head.
+
 ## 2026-12-10 (rankings docs)
 - docs/pages/rankings.md: the pull's new pacing (2.5-3.5 s a page, retries on transient errors, a 3-minute wait on a rate limit).
 

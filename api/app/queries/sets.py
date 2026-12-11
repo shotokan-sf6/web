@@ -7,6 +7,15 @@ DOCS = ("story", "story_games", "set_gameplan", "tournament", "findings", "fixes
 is_doc = lambda name: name in DOCS or name.startswith("tournament_")
 
 
+def played_at(a):
+    """SQL for when a set was played, as 'YYYY-MM-DD HH:MM' from its last game (2026-12-10). games.played_time is a full
+    'YYYY-MM-DD HH:MM', a bare 'HH:MM' (older sets: the set's played_date is the day) or null (falls back to the date alone,
+    which sorts after the timed sets of that day when newest is first). Comparing the raw column mixed the formats."""
+    return (f"coalesce((select max(case when length(g.played_time) >= 16 then substr(g.played_time, 1, 16) "
+            f"when g.played_time like '__:__' then {a}.played_date || ' ' || g.played_time end) "
+            f"from games g where g.set_key = {a}.set_key), {a}.played_date)")
+
+
 def detail(set_key):
     s = one("""select ss.*, a.name as p1_name, b.name as p2_name from set_summary ss
                join players a on a.player_id=ss.p1_id join players b on b.player_id=ss.p2_id where ss.set_key=:k""", k=set_key)
@@ -57,23 +66,24 @@ def _baseline(k, pid):
 
 def all_sets():
     """Every set, newest first (for browsing without a player)."""
-    return rows("""select ss.set_key, ss.played_date, ss.context, ss.format, ss.review, ss.p1_id, ss.p2_id, a.name as p1_name, b.name as p2_name,
+    return rows(f"""select ss.set_key, ss.played_date, ss.context, ss.format, ss.review, ss.p1_id, ss.p2_id, a.name as p1_name, b.name as p2_name,
                           ss.p1_char, ss.p2_char, ss.p1_games, ss.p2_games, ss.winner_id, ss.game_scores,
                           ss.p1_mr, ss.p2_mr, ss.p1_league, ss.p2_league, ss.has_prediction, ss.prediction_correct
                    from set_summary ss join players a on a.player_id=ss.p1_id join players b on b.player_id=ss.p2_id
-                   order by ss.played_date desc, (select min(g.played_time) from games g where g.set_key = ss.set_key) desc, ss.set_key desc""")
+                   order by {played_at('ss')} desc, ss.set_key desc""")
 
 
 def recent(limit=12):
     """Latest reviewed sets: by the day (not the time, 2026-12-09) each set was first reviewed (sets.reviewed_at, from tools 2026-11-26), then by
-    played date. Older snapshots without reviewed_at fall back to the played date."""
+    when it was played, to the minute (played_at, 2026-12-10: same-day sets used to fall back to set-key order), then review time.
+    Older snapshots without reviewed_at fall back to the played date."""
     has = any(r["name"] == "reviewed_at" for r in rows("select name from pragma_table_info('sets')"))
     rev = "s.reviewed_at" if has else "null"
     return rows(f"""select ss.set_key, ss.played_date, {rev} as reviewed_at, ss.context, ss.review, ss.p1_id, ss.p2_id, a.name as p1_name, b.name as p2_name,
                           ss.p1_char, ss.p2_char, ss.p1_games, ss.p2_games, ss.winner_id
                    from set_summary ss join players a on a.player_id=ss.p1_id join players b on b.player_id=ss.p2_id
                    left join sets s on s.set_key = ss.set_key
-                   order by substr(coalesce({rev}, ss.played_date), 1, 10) desc, ss.played_date desc, ss.set_key desc limit :n""", n=limit)
+                   order by substr(coalesce({rev}, ss.played_date), 1, 10) desc, {played_at('ss')} desc, {rev} desc, ss.set_key desc limit :n""", n=limit)
 
 
 def by_replay(replay_id):
