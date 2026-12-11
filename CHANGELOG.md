@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-10 (metrics registry, per-round stats, faster publish)
+- Snapshot carries `metric_defs` (the tools' metrics registry: label, group, numerator / denominator, scaling) and `schema_tables`; new `api/app/metrics.py` reads them (older snapshots fall back to page labels).
+- MR bands and winning traits: counts are now per round (were per game), from the stored `rounds` counter (else counted from `games.round_winners`); labels come from the registry, API keys unchanged.
+- publish.py recreates the source's primary-key and other indexes in the snapshot (`copy_indexes`): a full publish takes about 45 s instead of about 10 minutes.
+
 ## 2026-12-10 (set order)
 - Set lists sort by when each set was played, to the minute (`queries.sets.played_at`: the last game's time; bare `HH:MM` game times take the set's date, missing times fall back to the date). Home page: review day, then played time, then review time; before, sets reviewed and played on the same day fell back to set-key order. Same key for the all-sets list, a player's set list, archetype timeline and head-to-head.
 

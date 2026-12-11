@@ -1,42 +1,44 @@
 """MR bands: how players differ by skill band (docs/pages/mr-bands.md).
 
 The unit is a player-set: one player in one reviewed set, banded by their MR at that set (player_set.band, set at
-publish from docs/analysis-methods.md). Per-game and per-round numbers are that player's rates in that set; a band's
+publish from docs/analysis-methods.md). Counts are per round (2026-12-10; were per game) and rates are that player's rates in that set; a band's
 value is the mean over its player-sets, with the median and n alongside. MR unknown player-sets are left out and
 counted. `view=others` leaves out the configured player (settings 'me'), whose sets are most of the data."""
 import json
 from collections import defaultdict
 from statistics import mean, median, pstdev
 from ..db import rows, meta_value
+from .. import metrics as M
 from .traits import me_id, HIGH_END
 
-# (key, label, group, kind, source): kind per_game / per_round / rate / value; source = metric or (num, den)
+# (key, label, group, kind, source): kind per_round / rate / value; source = metric or (num, den). Labels and scaling follow the
+# metrics registry (snapshot metric_defs, app/metrics.py) when the snapshot has it; counts are per round since 2026-12-10 (were per game).
 METRICS = [
     ("decision_presses_pr", "Decision presses per round", "Button economy", "value", None),
     ("dmg_per_press", "Damage per decision press", "Button economy", "value", None),
     ("press_share", "Share of the set's decision presses (%)", "Button economy", "value", None),
     ("damage_dealt_pr", "Damage dealt per round", "Button economy", "value", None),
-    ("raw_drive_rush", "Raw Drive Rushes", "Drive economy", "per_game", "raw_drive_rush"),
-    ("pressure_drive_rush_cancel", "Pressure Drive Rush cancels (on block)", "Drive economy", "per_game", "pressure_drive_rush_cancel"),
-    ("combo_drive_rush_cancel", "Combo Drive Rush cancels (on hit)", "Drive economy", "per_game", "combo_drive_rush_cancel"),
-    ("drive_reversals", "Drive Reversals", "Drive economy", "per_game", "drive_reversals"),
-    ("burnouts", "Burnouts", "Drive economy", "per_game", "burnouts"),
+    ("raw_drive_rush", "Raw Drive Rushes", "Drive economy", "per_round", "raw_drive_rush"),
+    ("pressure_drive_rush_cancel", "Pressure Drive Rush cancels (on block)", "Drive economy", "per_round", "pressure_drive_rush_cancel"),
+    ("combo_drive_rush_cancel", "Combo Drive Rush cancels (on hit)", "Drive economy", "per_round", "combo_drive_rush_cancel"),
+    ("drive_reversals", "Drive Reversals", "Drive economy", "per_round", "drive_reversals"),
+    ("burnouts", "Burnouts", "Drive economy", "per_round", "burnouts"),
     ("drive_spent_pr", "Drive bars spent per round", "Drive economy", "value", None),
     ("od_pr", "Drive bars on OD specials per round", "Drive economy", "value", None),
     ("drive_lost_block_pr", "Drive bars lost blocking per round", "Drive economy", "value", None),
     ("drive_gain_block_pr", "Drive bars gained on the opponent's block per round", "Drive economy", "value", None),
     ("super_pr", "Super bars spent per round", "Drive economy", "value", None),
     ("lost_round_full_super", "Lost rounds ended with 3 super bars (%)", "Drive economy", "value", None),
-    ("throws", "Throws landed", "Offense, pressure and oki", "per_game", "throws"),
-    ("counter_hits", "Counter hits", "Offense, pressure and oki", "per_game", "counter_hits"),
-    ("punish_counters", "Punish counters", "Offense, pressure and oki", "per_game", "punish_counters"),
+    ("throws", "Throws landed", "Offense, pressure and oki", "per_round", "throws"),
+    ("counter_hits", "Counter hits", "Offense, pressure and oki", "per_round", "counter_hits"),
+    ("punish_counters", "Punish counters", "Offense, pressure and oki", "per_round", "punish_counters"),
     ("dealt_neutral", "Damage dealt in neutral (%)", "Offense, pressure and oki", "value", None),
     ("dealt_pressure", "Damage dealt in pressure (%)", "Offense, pressure and oki", "value", None),
     ("dealt_oki", "Damage dealt on oki (%)", "Offense, pressure and oki", "value", None),
     ("dealt_punish", "Damage dealt from punishes (%)", "Offense, pressure and oki", "value", None),
-    ("anti_airs", "Anti-airs", "Defense", "per_game", "anti_airs"),
-    ("throw_techs", "Throw techs", "Defense", "per_game", "throw_techs"),
-    ("perfect_parries", "Perfect parries", "Defense", "per_game", "perfect_parries"),
+    ("anti_airs", "Anti-airs", "Defense", "per_round", "anti_airs"),
+    ("throw_techs", "Throw techs", "Defense", "per_round", "throw_techs"),
+    ("perfect_parries", "Perfect parries", "Defense", "per_round", "perfect_parries"),
     ("after_block_hold", "Held block after blocking a string (%)", "Defense", "rate", ("after_block_hold", "after_block_n")),
     ("after_block_attack_f0", "Pressed on the first free frame after blocking (%)", "Defense", "rate", ("after_block_attack_f0", "after_block_n")),
     ("wake_up_hold", "Held block on wake-up (%)", "Defense", "rate", ("wake_up_hold", "wake_up_n")),
@@ -44,10 +46,10 @@ METRICS = [
     ("punish_close", "Close punish windows punished (%)", "Defense", "rate", ("punishes_landed_close", "punish_windows_close")),
     ("anti_air_rate", "Jump-ins anti-aired, when free to (%)", "Defense", "rate", ("jump_ins_anti_aired", "jump_ins_free")),
     ("jump_in_stopped", "Jump-ins stopped (anti-air, parry or landing punish), when free to (%)", "Defense", "rate", ("jump_ins_stopped", "jump_ins_free")),
-    ("jump_ins_hit", "Jump-ins that hit while free to anti-air", "Defense", "per_game", "jump_ins_hit"),
-    ("jump_ins_blocked", "Jump-ins blocked while free to anti-air", "Defense", "per_game", "jump_ins_blocked"),
+    ("jump_ins_hit", "Jump-ins that hit while free to anti-air", "Defense", "per_round", "jump_ins_hit"),
+    ("jump_ins_blocked", "Jump-ins blocked while free to anti-air", "Defense", "per_round", "jump_ins_blocked"),
     ("whiff_punish_rate", "Whiff-punish chances converted (%)", "Neutral", "rate", ("whiff_punishes", "whiff_chances")),
-    ("whiffs_punished", "Own whiffs punished", "Neutral", "per_game", "whiffs_punished"),
+    ("whiffs_punished", "Own whiffs punished", "Neutral", "per_round", "whiffs_punished"),
     ("lethal_rate", "Lethal chances converted (%)", "Offense", "rate", ("lethals_converted", "lethal_chances")),
     ("damage_taken_pr", "Damage taken per round", "Defense", "value", None),
 ]
@@ -126,13 +128,12 @@ def mr_bands(view="all", context="all"):
         k = (p["set_key"], p["player_id"])
         s = st.get(k, {})
         o = st.get((p["set_key"], p["opp_id"]), {})
-        g = s.get("games") or 1
         v = {}
         dp, pr = s.get("decision_presses"), s.get("press_rounds")
         v["decision_presses_pr"] = dp / pr if dp and pr else None
         v["dmg_per_press"] = s.get("damage_dealt", 0) / dp if dp else None
         v["press_share"] = 100 * dp / (dp + o.get("decision_presses", 0)) if dp and (dp + o.get("decision_presses", 0)) else None
-        n = rounds.get(k)
+        n = s.get("rounds") or rounds.get(k)   # stored 'rounds' counter (2026-12-10), else resources rows
         v["damage_dealt_pr"] = s.get("damage_dealt") / n if n and "damage_dealt" in s else None
         v["damage_taken_pr"] = s.get("damage_taken") / n if n and "damage_taken" in s else None
         a = res.get(k)
@@ -146,8 +147,8 @@ def mr_bands(view="all", context="all"):
         for x in ("neutral", "pressure", "oki", "punish"):
             v[f"dealt_{x}"] = 100 * sd.get(x, 0) / tot if tot else None
         for key, _l, _g, kind, src in METRICS:
-            if kind == "per_game" and s:
-                v[key] = s.get(src, 0) / g
+            if kind == "per_round" and s:
+                v[key] = s.get(src, 0) / n if n else None
             elif kind == "rate" and s:
                 num, den = src
                 v[key] = 100 * s.get(num, 0) / s[den] if s.get(den) else None
@@ -169,7 +170,7 @@ def mr_bands(view="all", context="all"):
             out.append(row)
         return out
 
-    metrics = table([(k, l, g) for k, l, g, _kind, _s in METRICS])
+    metrics = table([(k, M.label(k, l), g) for k, l, g, _kind, _s in METRICS])
     lenses = table([(f"lens:{x}", x, "Damage taken (% of damage taken)") for x in LENSES])
 
     spec = defaultdict(lambda: defaultdict(list))

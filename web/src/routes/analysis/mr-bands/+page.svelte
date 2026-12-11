@@ -74,7 +74,7 @@
   {/snippet}
 
   {#each groups as g}{@render bandTable(slug(g), g, d.metrics.filter((m: any) => m.group === g))}{/each}
-  <p class="muted small">Per-game rates are per game played in the set; % rows are shares.</p>
+  <p class="muted small">Counts are per round played in the set; % rows are shares. Definitions match the tools' metrics registry.</p>
   {@render bandTable('damage-taken', 'Damage taken, by how it was taken (% of damage taken)', d.lenses, true)}
   {@render bandTable('spectra', 'Spectra (1-5)', d.spectra)}
 

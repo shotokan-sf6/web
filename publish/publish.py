@@ -28,6 +28,9 @@ SOURCE = {
     # derive/extras.py and the raw rows dropped (they are the two big ones); the rest ship as they are.
     "jump_ins": None, "whiff_windows": None, "punish_windows": None, "corner_time": None,
     "combo_routes": None, "press_outcomes": None, "fireball_rushes": None,
+    # 2026-12-10: the tools' registries (shotokan/store/layers.py, shotokan/metrics.py): every table's layer, and one
+    # definition per metric (label, group, how it is computed and scaled) for the site and MCP. Optional.
+    "schema_tables": None, "metric_defs": None,
 }
 KEEP_SETTINGS = ("me",)
 
@@ -48,6 +51,7 @@ def copy_source(src, dst, cfg):
         if t == "settings":
             rows = [r for r in rows if r[0] in KEEP_SETTINGS]
         dst.executemany(f"insert into {t} values ({','.join('?' * len(cols_out))})", rows)
+        copy_indexes(s, dst, t, cols_out)
     s.close()
     drop_excluded(dst)
     backfill_spectra(dst)
@@ -55,6 +59,19 @@ def copy_source(src, dst, cfg):
     rename_players(dst, cfg.get("rename") or {})
     if cfg.get("anonymize"):
         anonymize(dst)
+
+
+def copy_indexes(src, dst, t, cols):
+    """Index the copied table like the source (2026-12-10): its primary key and its own indexes, where every column was
+    kept. Without them every per-set lookup in derive/ and the API scanned the whole table (publish took ~10 minutes)."""
+    pk = [r[1] for r in sorted(src.execute(f"pragma table_info({t})"), key=lambda r: r[5]) if r[5]]
+    made = []
+    if pk and all(c in cols for c in pk):
+        dst.execute(f"create index if not exists ix_{t}__pk on {t} ({', '.join(pk)})"); made.append(pk)
+    for (name,) in src.execute("select name from sqlite_master where type='index' and tbl_name=? and sql is not null", (t,)):
+        ic = [r[2] for r in src.execute(f"pragma index_info({name})")]
+        if ic and all(c in cols for c in ic) and ic not in made:
+            dst.execute(f"create index if not exists ix_{t}__{'_'.join(ic)} on {t} ({', '.join(ic)})"); made.append(ic)
 
 
 def drop_excluded(con):

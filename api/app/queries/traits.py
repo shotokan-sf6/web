@@ -5,8 +5,9 @@ all winners with all losers. Each pair is weighted by the mean MR weight of its 
 see docs/analysis-methods.md), so higher-MR sets count for more."""
 from collections import defaultdict
 from ..db import rows
+from .. import metrics as M
 
-PER_GAME = [  # (metric, label, group, lower_is_better)
+PER_ROUND = [  # (metric, label, group, lower_is_better); per round since 2026-12-10 (was per game), labels from the metrics registry
     ("counter_hits", "Counter hits", "Offense", False),
     ("punish_counters", "Punish counters", "Offense", False),
     ("throws", "Throws landed", "Offense", False),
@@ -65,13 +66,15 @@ def _pairs():
     sp = defaultdict(dict)
     for r in rows("select set_key, player_id, axis, score from spectra where score is not null"):
         sp[(r["set_key"], r["player_id"])][r["axis"]] = r["score"]
+    RC = M.round_counts()
     out = []
     for s in sets:
         loser = s["o"] if s["w"] == s["f"] else s["f"]
         W, L = st.get((s["set_key"], s["w"])), st.get((s["set_key"], loser))
         if not W or not L or not W.get("games"):
             continue
-        out.append(dict(set_key=s["set_key"], weight=(s["wf"] + s["wo"]) / 2, W=W, L=L, games=W["games"], w=s["w"], l=loser,
+        rd = W.get("rounds") or RC.get(s["set_key"]) or 1   # stored 'rounds' counter, else counted from games
+        out.append(dict(set_key=s["set_key"], weight=(s["wf"] + s["wo"]) / 2, W=W, L=L, games=W["games"], rounds=rd, w=s["w"], l=loser,
                         sW=sp.get((s["set_key"], s["w"]), {}), sL=sp.get((s["set_key"], loser), {})))
     return out
 
@@ -101,8 +104,8 @@ def traits(view="all"):
     if view == "others" and me is not None:
         P = [p for p in P if me not in (p["w"], p["l"])]
     out = []
-    for m, label, group, better in PER_GAME:
-        out.append(_row(m, label, group, [(p["W"].get(m, 0) / p["games"], p["L"].get(m, 0) / p["games"], p["weight"]) for p in P], "per game", better))
+    for m, label, group, better in PER_ROUND:
+        out.append(_row(m, M.label(m, label), group, [(p["W"].get(m, 0) / p["rounds"], p["L"].get(m, 0) / p["rounds"], p["weight"]) for p in P], "per round", better))
     for a, b, label, group in RATES:
         out.append(_row(a, label, group, [(p["W"].get(a, 0) / p["W"][b] if p["W"].get(b) else None,
                                            p["L"].get(a, 0) / p["L"][b] if p["L"].get(b) else None, p["weight"]) for p in P],
@@ -155,8 +158,9 @@ def _my_traits(me):
                     winner=round(a, 3), loser=round(b, 3), diff=round(a - b, 3), winner_higher=None, lower_is_better=better)
 
     out = []
-    for m, label, group, better in PER_GAME:
-        out.append(row(m, label, group, lambda s, m=m: s["W"].get(m, 0) / s["W"]["games"], "per game", better))
+    RC = M.round_counts()
+    for m, label, group, better in PER_ROUND:
+        out.append(row(m, M.label(m, label), group, lambda s, m=m: s["W"].get(m, 0) / (s["W"].get("rounds") or RC.get(s["set_key"]) or 1), "per round", better))
     for a_, b_, label, group in RATES:
         out.append(row(a_, label, group, lambda s, a_=a_, b_=b_: (s["W"].get(a_, 0) / s["W"][b_]) if s["W"].get(b_) else None,
                        "per round" if b_ == "press_rounds" else "share"))
