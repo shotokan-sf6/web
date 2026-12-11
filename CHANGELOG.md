@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-10 (docs: shared definitions)
+- docs/architecture.md: new section on what the site shares with the tools (metrics registry in `metric_defs`, per-round scaling, schema reference) and the 2026-12-10 SQLite recheck; data-model.md lists `metric_defs` and `schema_tables`; data-sync.md covers snapshot indexes and `cli.py publish`; pages/mr-bands.md and pages/traits.md say per round.
+
 ## 2026-12-10 (metrics registry, per-round stats, faster publish)
 - Snapshot carries `metric_defs` (the tools' metrics registry: label, group, numerator / denominator, scaling) and `schema_tables`; new `api/app/metrics.py` reads them (older snapshots fall back to page labels).
 - MR bands and winning traits: counts are now per round (were per game), from the stored `rounds` counter (else counted from `games.round_winners`); labels come from the registry, API keys unchanged.

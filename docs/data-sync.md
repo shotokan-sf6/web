@@ -43,6 +43,11 @@ Steps:
 5. Upload over SSH (key auth; no passwords in the script or config).
 6. Run `swap_snapshot.sh` remotely and print the new snapshot ID.
 
+## Indexes and shared definitions (2026-12-10)
+- Each copied source table gets its primary-key index and every source index whose columns were all kept (`copy_indexes`). Before this the snapshot had none and a full publish took about 10 minutes; now about 45 s.
+- `metric_defs` and `schema_tables` are copied as they are (see [architecture.md](architecture.md), "Shared definitions with the tools").
+- From the tools folder, `py tools/cli.py publish` runs this script as a dry run with the right `--config` and `--source`.
+
 ## Credentials
 - SSH key only, stored in the normal SSH agent or config. The publish config holds the host and path, never a password.
 - Upload goes to a dedicated `shotokan` user that can write only to `/srv/shotokan/data/incoming`.

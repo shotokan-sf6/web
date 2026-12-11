@@ -104,6 +104,9 @@ Excluded from the snapshot: local file paths (`games.capture_file`), dashboard l
 - **`observations`**: `obs_id`, `written_at`, `topic` (winning / struggling / model change / other), `title`, `body` (markdown), `evidence` (links to sets or players), `supersedes` (an earlier observation it revises).
 - **`reports`** (schema 1.4): `report_id` (the URL id), `written_at`, `title`, `summary`, `players_json` (`[{name, player_id or null}]`), `html` (the whole self-contained page). Loaded by `publish/derive/reports.py`; see `docs/pages/reports.md`.
 
+- **`metric_defs`** (2026-12-10): the tools' metrics registry, copied from sf6.db: `key`, `label`, `grp`, `kind` (count / rate / ratio / share / base / value), `num`, `den`, `per`, `better`, `meaning`, `since`, `aliases`. Read through `api/app/metrics.py`.
+- **`schema_tables`** (2026-12-10): every sf6.db table with its layer (meta, identity, record, review, facts, aggregates), writer, rebuild source and description.
+
 ## Keys and identity
 - Players are keyed by `player_id` (local) and, when known, `cfn_id`. Local matches (no CFN) use the name given at review time. A later merge tool can link a local name to a CFN ID.
 - Set keys are the joined replay IDs, as today (`JSHO2G1_JSHO2G2_JSHO2G3` for local captures).

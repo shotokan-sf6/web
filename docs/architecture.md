@@ -25,7 +25,14 @@
 
 **When to move to MariaDB:** if the site gains user accounts, comments, uploads from other people, or several writers. The plan keeps that door open (SQLAlchemy Core, no SQLite-only features in shared queries). MariaDB is already installed on the instance, so the switch would be: create the schema, change the publish step to load SQL (or use the same Python loader against a MariaDB URL), and change the engine URL.
 
-Not chosen: **PostgreSQL** (great, but not installed, and nothing here needs it yet) and **DuckDB** (strong for analytics, but SQLite is simpler to serve and the heavy aggregation happens at publish time anyway).
+Rechecked 2026-12-10 (about 1,900 sets): the heaviest queries take 1.1-1.6 s and a full publish 45 s, so SQLite stays (details in the tools repo's ARCHITECTURE.md). Not chosen: **PostgreSQL** (great, but not installed, and nothing here needs it yet) and **DuckDB** (strong for analytics, but SQLite is simpler to serve and the heavy aggregation happens at publish time anyway).
+
+## Shared definitions with the tools (2026-12-10)
+The site and the tools read one set of definitions, so a stat means the same thing everywhere:
+- **Metrics registry:** every stat (label, group, numerator / denominator, how it is scaled) is defined once in the tools repo (`tools/shotokan/metrics.py`, reference `tools/docs/metrics.md`). The tools copy it into sf6.db's `metric_defs`; publish copies that into the snapshot; `api/app/metrics.py` reads it (`label()`, `group()`, `get()`, cached per snapshot). Older snapshots without the table fall back to the labels in the page code.
+- **Scaling:** counts are per round (the stored `rounds` counter, else counted from `games.round_winners`); rates are pooled (100 x sum(numerator) / sum(denominator) over the sets in view). API keys stay as they were: the registry's `aliases` map old keys to the same metric.
+- **Schema:** sf6.db's tables are defined in the tools repo (`tools/shotokan/store/schema.sql`, each with a layer in `layers.py`; reference `tools/docs/data-model.md`); `schema_tables` in the snapshot lists them.
+- How the whole pipeline fits (capture, intake, review, ingest, sf6.db, publish, reports) and the rules for changing it: the tools repo's `tools/docs/ARCHITECTURE.md` and `tools/docs/architecture-diagram.md`.
 
 ## Where the computation happens
 Heavy work happens **locally at publish time**, not per request:

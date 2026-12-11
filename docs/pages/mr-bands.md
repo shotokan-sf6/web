@@ -8,12 +8,13 @@ How players differ by MR band. Named "MR bands" until 2026-11-26. Bands are defi
 - **What changes with MR:** hand-written notes on button economy, Drive economy, offense / pressure / oki, defense, spectra and archetypes. They're dated and come with the sample size; text in `web/src/lib/mrBandsNotes.ts`. Rewrite a note when the live tables stop matching it.
 - **Biggest differences between neighbouring bands:** every measure and spectrum, change between adjacent bands (both with 15+ player-sets) in units of the measure's spread across all player-sets, top 12.
 - **By band:** removed 2026-11-28; each table's column headers now show the band's player-sets (hover for players), and the note under Biggest differences gives the dimming threshold and the player-sets left out.
+- **Per round since 2026-12-10:** counts were per game before; labels and scaling now come from the metrics registry (`metric_defs`, see architecture.md).
 - **Tables (bands as columns):**
   - Button economy: decision presses per round, damage per decision press, share of the set's decision presses, damage dealt per round.
-  - Drive economy: raw / pressure / combo Drive Rushes, Drive Reversals and burnouts per game; Drive spent, OD, lost blocking and gained on block per round; super spent per round; lost rounds ending with 3 super bars. The round's loser is taken as the player who took its last hit, so time-outs can miss.
-  - Offense, pressure and oki: throws, counter hits and punish counters per game; share of damage dealt in neutral, pressure, oki and punishes.
-  - Defense: anti-airs, throw techs and perfect parries per game; hold-block and press rates after blocking and on wake-up; close punish windows punished; jump-ins anti-aired and stopped when the player was free to anti-air (%), and jump-ins that hit or were blocked while free, per game (since 2026-11-27); damage taken per round.
-  - Neutral (since 2026-11-27): whiff-punish chances converted (%) and own whiffs punished per game.
+  - Drive economy: raw / pressure / combo Drive Rushes, Drive Reversals and burnouts per round; Drive spent, OD, lost blocking and gained on block per round; super spent per round; lost rounds ending with 3 super bars. The round's loser is taken as the player who took its last hit, so time-outs can miss.
+  - Offense, pressure and oki: throws, counter hits and punish counters per round; share of damage dealt in neutral, pressure, oki and punishes.
+  - Defense: anti-airs, throw techs and perfect parries per round; hold-block and press rates after blocking and on wake-up; close punish windows punished; jump-ins anti-aired and stopped when the player was free to anti-air (%), and jump-ins that hit or were blocked while free, per round (since 2026-11-27); damage taken per round.
+  - Neutral (since 2026-11-27): whiff-punish chances converted (%) and own whiffs punished per round.
   - Offense (since 2026-11-30): lethal chances converted (%); 79-80% below 1800, 87% from 1800 up (obs-0048).
 - **Charts** (2026-11-28): every band table has a **Low → high MR** column: a trend line of the row's band means from low MR to high (hollow markers: bands under the threshold; hover a marker for its value). Biggest differences has a bar per row from the middle (right is up, left is down, scaled to the biggest change shown).
 - **Table of contents** (2026-11-28) on the left: Return to top, What changes with MR, Biggest differences, each table group, Damage taken, Spectra, Archetype mix.
