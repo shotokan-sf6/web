@@ -151,11 +151,13 @@ def build(con, cfg):
             key = (s["player_id"], ch)
             sets_n[key] += 1; sets_w[key] += int(s["won"] or 0)
     spw = collections.defaultdict(lambda: collections.defaultdict(list)); spl = collections.defaultdict(lambda: collections.defaultdict(list))
-    for r in con.execute("""select sp.player_id, ps.character, ps.won, sp.axis, sp.score from spectra sp
-                            join player_set ps on ps.set_key = sp.set_key and ps.player_id = sp.player_id where sp.score is not null"""):
+    ev = collections.defaultdict(dict)   # latest set's evidence per (player, character) and axis, like player_profile
+    for r in con.execute("""select sp.player_id, ps.character, ps.won, sp.axis, sp.score, sp.evidence from spectra sp
+                            join player_set ps on ps.set_key = sp.set_key and ps.player_id = sp.player_id where sp.score is not null
+                            order by ps.played_date, (select min(g.played_time) from games g where g.set_key = ps.set_key), ps.set_key"""):
         for ch in split_chars(r["character"]):
             key = (r["player_id"], ch)
-            sp[key][r["axis"]].append(r["score"])
+            sp[key][r["axis"]].append(r["score"]); ev[key][r["axis"]] = r["evidence"]
             if r["won"] is not None:   # unfinished sets count in the overall spectra only
                 (spw if r["won"] else spl)[key][r["axis"]].append(r["score"])
     # damage taken by situation under the set's character (the page's pie): mean of each set's shares
@@ -189,8 +191,11 @@ def build(con, cfg):
             v = sp[key].get(a) or []
             if v:
                 mean = statistics.mean(v); sc = int(round(mean)); w, l_ = spw[key].get(a) or [], spl[key].get(a) or []
+                # lo / hi / per_set / evidence as in player_profile: the Behaviour profile's SpectrumBar shows "range lo-hi over n sets.
+                # Latest set: ..." (2026-12-10: missing here, so one character read "range undefined-undefined")
                 spectra.append(dict(axis=a, left=ENDS[a][0], right=ENDS[a][1], score=sc, label=spectrum_label(a, sc), mean=round(mean, 2), n=len(v),
-                                    evidence=f"mean of {len(v)} set{'s' if len(v) != 1 else ''} on {ch}",
+                                    lo=min(v), hi=max(v), per_set=v,
+                                    evidence=ev[key].get(a) or f"mean of {len(v)} set{'s' if len(v) != 1 else ''} on {ch}",
                                     # won vs lost, for the behavioral profile's "Spectra in won vs lost sets" on one character
                                     mean_win=round(statistics.mean(w), 2) if w else None, n_win=len(w),
                                     mean_loss=round(statistics.mean(l_), 2) if l_ else None, n_loss=len(l_), sd_all=round(statistics.pstdev(v), 2)))

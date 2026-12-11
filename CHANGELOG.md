@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-10 (Behaviour profile: per-character spectrum range)
+- Behaviour profile, one character: the spectrum bars read "range undefined-undefined" because `player_character.spectra_json` had no `lo` / `hi`. The publisher now adds `lo`, `hi`, `per_set` and the latest set's evidence (as for all characters); SpectrumBar falls back to "mean of N sets" if a range is missing. docs/data-model.md updated.
+
 ## 2026-12-10 (MCP: Buckler rankings)
 - New MCP tool `buckler_rankings` (region, character, player, limit) over the Rankings page's data, through the same route; test added (35 pass). Docs: mcp.md, mcp-guide.md, pages/rankings.md.
 
