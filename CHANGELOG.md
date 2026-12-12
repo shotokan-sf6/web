@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-12 (whiff punishes without throws)
+- Wording: whiff-punish chances are whiffed ground normals only (player page tooltip, MCP glossary). Whiffed throw techs punished (shimmy punishes) and whiffed throws punished are new metrics in the snapshot's `metric_defs`, grouped with the throw stats; the MR-band notes say their whiff numbers predate the split.
+
 ## 2026-12-12 (player page: Vs filter)
 - Player Summary: a **Vs** filter beside Character narrows the record tiles, Per game average and the damage pie to games against one opponent character (e.g. Mai against Ryu); MR over time and Strengths and weaknesses stay all-opponent.
 - New `GET /api/v1/players/{id}/per-game` (character, opp_character, window all / recent10 / last7; `stats=0` for the opponents list), computed live in `api/app/queries/per_game.py` with the publisher's per-game fields; checked equal to the stored per-game numbers when no opponent is picked. Docs: architecture.md, pages/player-profile.md.

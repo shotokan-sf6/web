@@ -29,7 +29,7 @@ export const NOTES: Note[] = [
   {
     topic: 'Neutral',
     title: 'Whiff punishing and block punishing climb; jump-ins get through less',
-    body: 'The share of whiff-punish chances converted (a whiffed normal or throw with 15+ frames of recovery, in reach, while free) goes from 20-26% below 1400 and 31% at 1400-1599 to 45-49% from 1600 to 1999 and 53% at 2000+. Close block punish windows punished go from 28% below 1400 and 44% at 1400-1599 to 47-52% at 1600-1999 and 57% at 2000+. The anti-air rate on jump-ins a player was free to answer only moves from about 36-38% below 1800 to 41-42% from 1800 up, but jump-ins that hit a free player fall from 0.70-0.78 a game below 1400 to 0.35 at 1400-1599 and 0.20 at 2000+: higher bands get jumped at less and stop more of what comes. See obs-0040 and obs-0064.'
+    body: 'The share of whiff-punish chances converted (a whiffed normal or throw with 15+ frames of recovery, in reach, while free; these numbers predate 2026-12-12, when whiffed throws were split out) goes from 20-26% below 1400 and 31% at 1400-1599 to 45-49% from 1600 to 1999 and 53% at 2000+. Close block punish windows punished go from 28% below 1400 and 44% at 1400-1599 to 47-52% at 1600-1999 and 57% at 2000+. The anti-air rate on jump-ins a player was free to answer only moves from about 36-38% below 1800 to 41-42% from 1800 up, but jump-ins that hit a free player fall from 0.70-0.78 a game below 1400 to 0.35 at 1400-1599 and 0.20 at 2000+: higher bands get jumped at less and stop more of what comes. See obs-0040 and obs-0064.'
   },
   {
     topic: 'Defense',

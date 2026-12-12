@@ -21,7 +21,7 @@
   type Tile = [string, string, string | null, boolean, string?];
   const GROUPS: [string, Tile[]][] = [
     ['Offense', [['throws', 'Throws', 'throws', false], ['counter_hits', 'Counter hits', 'counter_hits', false], ['punish_counters', 'Punish counters', 'punish_counters', false],
-      ['whiff_punish_pct', 'Whiff-punish chances converted', 'whiff_punish_rate', true, 'Whiffed opponent normals or throws with 15+ frames of recovery, while they were free and in reach, that they punished.'],
+      ['whiff_punish_pct', 'Whiff-punish chances converted', 'whiff_punish_rate', true, 'Whiffed opponent ground normals (throws and throw techs count apart since 2026-12-12) with 15+ frames of recovery, while they were free and in reach, that they punished.'],
       ['lethal_pct', 'Lethals converted', 'lethal_rate', true]]],
     ['Defense', [['anti_air_pct', 'Jump-ins anti-aired (when free)', 'anti_air_rate', true, 'Jump-ins anti-aired (anti-air, air-to-air or trade) out of the jump-ins they were free to anti-air. Jump-ins taken while busy (in their own move, blockstun, hitstun or a knockdown) are not counted.'],
       ['anti_airs', 'Anti-airs', 'anti_airs', false], ['throw_techs', 'Throw techs', 'throw_techs', false], ['perfect_parries', 'Perfect parries', 'perfect_parries', false],
