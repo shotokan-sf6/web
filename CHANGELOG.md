@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-12 (Stats by MR: throw tech rows)
+- Stats by MR: new rows for throw techs punished (shimmy punishes, per round and % when free), whiffed throws punished and own throw techs punished. The Neutral note is rewritten from the 2026-12-12 snapshot (whiff punishes on ground normals only, per-round numbers), and a new note covers shimmy punishes. Docs: pages/mr-bands.md.
+
 ## 2026-12-12 (whiff punishes without throws)
 - Wording: whiff-punish chances are whiffed ground normals only (player page tooltip, MCP glossary). Whiffed throw techs punished (shimmy punishes) and whiffed throws punished are new metrics in the snapshot's `metric_defs`, grouped with the throw stats; the MR-band notes say their whiff numbers predate the split.
 

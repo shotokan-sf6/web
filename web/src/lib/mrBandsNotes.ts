@@ -29,7 +29,12 @@ export const NOTES: Note[] = [
   {
     topic: 'Neutral',
     title: 'Whiff punishing and block punishing climb; jump-ins get through less',
-    body: 'The share of whiff-punish chances converted (a whiffed normal or throw with 15+ frames of recovery, in reach, while free; these numbers predate 2026-12-12, when whiffed throws were split out) goes from 20-26% below 1400 and 31% at 1400-1599 to 45-49% from 1600 to 1999 and 53% at 2000+. Close block punish windows punished go from 28% below 1400 and 44% at 1400-1599 to 47-52% at 1600-1999 and 57% at 2000+. The anti-air rate on jump-ins a player was free to answer only moves from about 36-38% below 1800 to 41-42% from 1800 up, but jump-ins that hit a free player fall from 0.70-0.78 a game below 1400 to 0.35 at 1400-1599 and 0.20 at 2000+: higher bands get jumped at less and stop more of what comes. See obs-0040 and obs-0064.'
+    body: 'Updated 2026-12-12, after whiffed throws were split out of whiff punishes. The share of whiff-punish chances converted (a whiffed ground normal with 15+ frames of recovery, in reach, while free) goes from about 12% below 1400 to 24% at 1400-1599, 25-27% from 1600 to 1799, 30% at 1800-1999 and 33% at 2000+. Getting your own whiffs punished barely changes (0.34-0.42 a round in every band). Close block punish windows punished go from 46% under Master and 69-70% below 1600 to 66-74% at 1600-1799, 76% at 1800-1999 and 79% at 2000+. The anti-air rate on jump-ins a player was free to answer climbs from 28-30% below 1400 to 34% at 1400-1599, 36-39% at 1600-1799, 41% at 1800-1999 and 44% at 2000+, and jump-ins that hit a free player fall from 0.33 a round under Master to 0.14 at 1400-1599 and 0.09 from 1800 up.'
+  },
+  {
+    topic: 'Offense, pressure and oki',
+    title: 'Shimmy punishes (whiffed throw techs punished) jump at 1700',
+    body: 'Added 2026-12-12. A whiffed throw tech (pressed out of blockstun or on wake-up) that gets punished is a shimmy punish, now its own row next to throws. It goes from 0.05-0.08 a round below 1600 to 0.11 at 1600-1699 and 0.22 at 1700-1799, then 0.16 from 1800 up. When the punisher was free with 15+ frames to act, about half get punished below 1400, 73% at 1400-1599 and 83-90% from 1600 up. Whiffed offensive throws punished stay at 0.05-0.09 a round in every band. Your own throw techs getting punished rises with the band too (0.07-0.08 below 1400 to 0.12-0.21 from 1400 up), since higher bands shimmy more.'
   },
   {
     topic: 'Defense',
