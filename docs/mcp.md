@@ -3,7 +3,7 @@
 Added 2026-12-03. Invited people can connect their AI client (Claude Code, Claude Desktop, Cursor and others) to SHOTOKAN's data. Their assistant can then answer questions like "how does ll Moke ll play Mai?" or "what beat me in my last set?" straight from the reviewed sets.
 
 - **Read-only.** Every tool calls the same route function as the website's API (`api/app/mcp_server.py`), so an MCP answer always matches the site. It reads the same published snapshot (`/data/current.db`, mounted read-only); a new publish updates it with no restart.
-- **Invite only, not anonymized.** Access is by per-person bearer token. The data is about real players (names, CFN IDs, habits, leaks, written reviews), so tokens go only to people Sean invites, and they're asked not to republish it. If access widens, turn on the publish config's `anonymize` for a separate snapshot first.
+- **Invite only, not anonymized.** Access is by per-person bearer token. The data is about real players (names, CFN IDs, habits, leaks, written reviews), so tokens go only to people shog invites, and they're asked not to republish it. If access widens, turn on the publish config's `anonymize` for a separate snapshot first.
 - **Transport:** Streamable HTTP, stateless, JSON responses (`POST /mcp`), MCP Python SDK 2.x (`MCPServer`). It's stateless, so either uvicorn worker can answer any request.
 - **Off by default.** It's mounted only when `SHOTOKAN_MCP_TOKENS` points to a token file.
 
@@ -101,7 +101,7 @@ The URL is `https://shotokan.hogberg.dev/mcp`, and every request needs `Authoriz
   ```
 - **claude.ai custom connectors** expect OAuth, so they can't use a bearer token. See the OAuth TODO below.
 
-Keep the token private: anyone holding it can read the data. If it leaks, ask Sean to revoke it.
+Keep the token private: anyone holding it can read the data. If it leaks, ask shog to revoke it.
 
 ## Tokens
 
@@ -166,7 +166,7 @@ Built on 2026-12-03 from the first ideas list: glossary resources, `search_obser
 - **Per-token scopes:** some tokens see an anonymized snapshot or no written reviews (publish already has `anonymize`; it needs a second snapshot and a scope field in the token file). Skipped for now.
 - **OAuth** (see above), for claude.ai connectors and non-technical users.
 - **Video clip links:** a timestamp link per round or hit, if the videos are ever hosted somewhere.
-- **Write tools** (with user accounts): personal notes on a set. Requesting a review by replay ID is planned as `request_review` (checklist in [project-plan.md](project-plan.md#todo-request_review-invited-users-submit-replay-ids-added-2026-12-03)); capture uploads only if needed, through the local stdio server. Needs accounts, somewhere to store writes, and Sean's review in the loop; keep the default read-only.
+- **Write tools** (with user accounts): personal notes on a set. Requesting a review by replay ID is planned as `request_review` (checklist in [project-plan.md](project-plan.md#todo-request_review-invited-users-submit-replay-ids-added-2026-12-03)); capture uploads only if needed, through the local stdio server. Needs accounts, somewhere to store writes, and shog's review in the loop; keep the default read-only.
 - **Usage report:** calls per token and most-used tools, from the logs, to see what invited users actually ask for.
 - **Matchup knowledge:** the hand-written matchup notes (sf6.db `matchup_notes`) and character notes as a tool, next to `character_matchup`'s numbers.
 - **Combo optimisation per player:** for each starter a player lands, their usual route next to the library's best route for the same resources (what `combo_routes` and `get_combo_library` give separately today).

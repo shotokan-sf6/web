@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-12 (name scrub)
+- Replaced the player's real name with "shog" everywhere in the repo (comments, docs, changelog).
+
 ## 2026-12-12 (Stats by MR: throw tech rows)
 - Stats by MR: new rows for throw techs punished (shimmy punishes, per round and % when free), whiffed throws punished and own throw techs punished. The Neutral note is rewritten from the 2026-12-12 snapshot (whiff punishes on ground normals only, per-round numbers), and a new note covers shimmy punishes. Docs: pages/mr-bands.md.
 

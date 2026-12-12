@@ -887,7 +887,7 @@ def combo_library(character, starter=None, position=None, max_drive=None, max_su
             "note": "The route library the lethal check uses: routes landed 2+ times in the reviewed sets. Drive: DRC 3 bars, DR 1, each OD move 2."}
 
 
-# --- special strengths and round openers (Sean, 2026-12-09; work/proposals/concept-ideas.md) ---------------------------------
+# --- special strengths and round openers (shog, 2026-12-09; work/proposals/concept-ideas.md) ---------------------------------
 import re as _re
 
 STRENGTH_RE = _re.compile(r"^(?P<base>.+?) \((?P<st>L|M|H|OD)(?:[,)].*)?$")   # 'Cannon Spike (L)', 'Sun Flare (H, 1 stock)'

@@ -2,7 +2,7 @@
 
 SHOTOKAN reviews Street Fighter 6 sets from frame-by-frame replay captures. Its MCP server lets your AI assistant (Claude Code, Claude Desktop, Cursor and others) read that data directly. You ask in plain language ("how does ll Moke ll play Mai?", "what's been beating me lately?", "compare my button economy with Broski's") and your assistant looks up the numbers.
 
-Access is **by invitation**. You get a personal token from Sean. The technical details are in [mcp.md](mcp.md).
+Access is **by invitation**. You get a personal token from shog. The technical details are in [mcp.md](mcp.md).
 
 ## 1. Connect
 
@@ -17,7 +17,7 @@ You need the URL `https://shotokan.hogberg.dev/mcp` and your token, which starts
 
 Check it works by asking "What's in SHOTOKAN right now?". Your assistant should call `site_info` and report the snapshot date and the counts.
 
-**Keep your token private.** Anyone holding it can read the data. If you think it leaked, tell Sean: revoking it takes seconds, and you get a new one.
+**Keep your token private.** Anyone holding it can read the data. If you think it leaked, tell shog: revoking it takes seconds, and you get a new one.
 
 ## 2. What's in it
 
@@ -43,7 +43,7 @@ Check it works by asking "What's in SHOTOKAN right now?". Your assistant should 
 - **Analysis:** what winners do that losers don't, stats by MR band, character vs character win rates, archetypes, combo sheets per character, and dated written findings (observations).
 - **Reports:** the written progress reports, as text.
 
-The data updates whenever Sean publishes (usually after each review batch). Ask "when was SHOTOKAN last updated?" to check.
+The data updates whenever shog publishes (usually after each review batch). Ask "when was SHOTOKAN last updated?" to check.
 
 ## 3. What to ask
 
@@ -151,5 +151,5 @@ docker run --rm -v "C:\path\to\your\history:/src:ro" -v shotokan-local:/data ghc
 ## 6. Etiquette
 
 - The data is about **real players**: names, habits and leaks. It's shared with you to improve your own play and to prepare for opponents. Don't post raw stats or reviews about other players publicly, and keep anything you share respectful.
-- Don't share your token or the data with people who weren't invited; ask Sean to invite them instead.
+- Don't share your token or the data with people who weren't invited; ask shog to invite them instead.
 - Everything is **read-only**: nothing you ask changes the data. Requests are logged with your name so problems can be traced.

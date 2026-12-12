@@ -1,5 +1,5 @@
 """Archetypes: player archetypes (pooled per player + character, 10+ sets, v2 2026-12-08) and how the four set styles
-(Aggressive, Balanced, Defensive, Fundamentalist; set styles keep the name Fundamentalist, Sean 2026-12-03, while the
+(Aggressive, Balanced, Defensive, Fundamentalist; set styles keep the name Fundamentalist, shog 2026-12-03, while the
 player archetype is Footsies Enjoyer; hand-written reads labelled Footsies Enjoyer count as Fundamentalist) are spread, how they do,
 and how they do against each other (docs/pages/archetype-predictions.md). The unit is a player-set with a read.
 A band filter keeps player-sets whose player was in that MR band at the set; in the head-to-head table the filter
