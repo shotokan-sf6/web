@@ -119,6 +119,7 @@ GET /api/v1/players/{id}/archetypes         set-style history, by result, deviat
 GET /api/v1/players/{id}/mr                 MR over time (one point per game)
 GET /api/v1/players/{id}/winrates           game win rates by opponent MR / character, head to head per opponent
 GET /api/v1/players/{id}/sets               set list (filters)
+GET /api/v1/players/{id}/per-game           per game average, damage pie and record, live (character, opp_character, window; stats=0 = opponents only)
 GET /api/v1/sets/{set_key}                  set detail (+ prediction)
 GET /api/v1/replays/{replay_id}             the set a replay (game) belongs to
 GET /api/v1/h2h/{a}/{b}                     head to head

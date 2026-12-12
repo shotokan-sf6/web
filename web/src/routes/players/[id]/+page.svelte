@@ -1,6 +1,8 @@
 <script lang="ts">
   // Player page, Summary tab: record, MR over time, per-game numbers, damage taken, strengths and weaknesses.
   // One character filter at the top drives the record tiles, MR over time and Per game (strengths / how to beat stay all-character).
+  // A "Vs" filter (2026-12-12) narrows the record tiles, Per game and the damage pie to games against one opponent character,
+  // computed live by /players/{id}/per-game; MR over time and Strengths and leaks stay across all opponents.
   import { page } from '$app/stores';
   import { api } from '$lib/api';
   import { num, pct } from '$lib/format';
@@ -43,6 +45,24 @@
   };
   let char = $state('');   // '' = all characters
   $effect(() => { id; char = ''; });
+  // vs: '' = all opponent characters; otherwise live numbers from /players/{id}/per-game (character, opponent character, window)
+  let vs = $state('');
+  $effect(() => { id; vs = ''; });
+  let opps = $state<any[]>([]);
+  // a counter per request, so a slow answer to an older filter never overwrites a newer one
+  let oppsReq = 0, liveReq = 0;
+  $effect(() => { const n = ++oppsReq; api(`/players/${id}/per-game`, { character: char, stats: 0 }).then((r) => { if (n === oppsReq) opps = (r.opponents as any[]) ?? []; }).catch(() => { if (n === oppsReq) opps = []; }); });
+  let live = $state<any>(null);
+  let liveBusy = $state(false);
+  $effect(() => {
+    const n = ++liveReq, v = vs;
+    if (!v) { live = null; liveBusy = false; return; }
+    liveBusy = true;
+    api(`/players/${id}/per-game`, { character: char, opp_character: v, window: win })
+      .then((r) => { if (n === liveReq) { live = r.data; liveBusy = false; } })
+      .catch(() => { if (n === liveReq) { live = null; liveBusy = false; } });
+  });
+  const vsLabel = $derived(vs ? ` vs ${vs}` : '');
   const byChar = (p: any) => (char ? (p.by_character ?? []).find((c: any) => c.character === char) : null);
   // the 5 most recent sets on the filter's character (or all), newest first, from the archetype timeline (played order)
   const recentSets = (tl: any[], ch: string) => tl.filter((t) => !ch || t.character === ch).slice(-5).reverse();
@@ -76,8 +96,9 @@
   {@const a = ar.data}
   {@const pc = byChar(p)}
   {@const pgAll = pc ? pc.per_game : p.per_game}
-  {@const pg = pgOf(pgAll)}
-  {@const rec = pc ? { sets: pc.sets, sets_won: pc.sets_won, games_won: pc.games_won, games_lost: pc.games_lost } : p}
+  {@const pg = vs ? live : pgOf(pgAll)}
+  {@const rec = vs ? (live ? { sets: live.record.sets, sets_won: live.record.won, games_won: live.record.games_won, games_lost: live.record.games_lost } : { sets: 0, sets_won: 0, games_won: 0, games_lost: 0 })
+              : pc ? { sets: pc.sets, sets_won: pc.sets_won, games_won: pc.games_won, games_lost: pc.games_lost } : p}
   {@const ca = pc ? archetypeOf(a.timeline, pc.character) : null}
   {@const arch = ca ? { archetype: ca.archetype, n: ca.n, confidence: ca.confidence, rate: ca.deviation_rate, dev_n: ca.deviation_n }
                     : { archetype: p.archetype, n: p.archetype_n, confidence: p.confidence, rate: p.deviation_rate, dev_n: p.deviation_n }}
@@ -91,17 +112,20 @@
   <div class="filters sticky-filter">
     {#if (p.by_character ?? []).length > 1}<span class="field"><label class="small" for="char-pick">Character</label>
       <select id="char-pick" bind:value={char}><option value="">All characters</option>{#each p.by_character as c}<option value={c.character}>{c.character} ({c.games} games)</option>{/each}</select></span>{/if}
+    {#if opps.length}<span class="field"><label class="small" for="vs-pick">Vs</label>
+      <select id="vs-pick" bind:value={vs}><option value="">All characters</option>{#each opps as o}<option value={o.character}>{o.character} ({o.sets} set{o.sets === 1 ? '' : 's'})</option>{/each}</select></span>{/if}
     <span class="field"><label class="small" for="win-pick">Habits from</label>
       <select id="win-pick" bind:value={win}>{#each WINDOWS as [k, l]}<option value={k}>{l}</option>{/each}</select></span>
   </div>
   <nav class="navlinks" aria-label="Sets">
-    <a class="navlink primary" href={`/players/${p.player_id}/sets${pc ? `?character=${encodeURIComponent(pc.character)}` : ''}`}>All {rec.sets}{pc ? ` ${pc.character}` : ''} sets <span aria-hidden="true">→</span></a>
+    <a class="navlink primary" href={`/players/${p.player_id}/sets${pc ? `?character=${encodeURIComponent(pc.character)}` : ''}`}>All {pc ? pc.sets : p.sets}{pc ? ` ${pc.character}` : ''} sets <span aria-hidden="true">→</span></a>
     {#each recentSets(a.timeline, pc ? pc.character : '') as t (t.set_key)}
       <a class="navlink" class:won={t.won === 1} class:lost={t.won === 0} href={`/sets/${t.set_key}`}
          aria-label={`${t.won === 1 ? 'Won' : t.won === 0 ? 'Lost' : 'Unfinished'} ${t.games_won ?? '?'}-${t.games_lost ?? '?'} vs ${t.opponent}, ${t.played_date}`}
          title={`${t.played_date}: ${t.won === 1 ? 'won' : t.won === 0 ? 'lost' : 'unfinished'} ${t.games_won ?? '?'}-${t.games_lost ?? '?'} vs ${t.opponent}${pc ? '' : ` (${t.character})`}. Open the set`}><span class="wl">{t.won === 1 ? 'W' : t.won === 0 ? 'L' : '–'}</span> vs {t.opponent} <span class="score">{t.games_won ?? '?'}-{t.games_lost ?? '?'}</span> <span aria-hidden="true">→</span></a>
     {/each}
   </nav>
+  {#if vs}<p class="muted small">Record, Per game average and Damage taken{pc ? ` on ${pc.character}` : ''} in games against {vs}{liveBusy ? ' (loading…)' : ''}. MR over time and Strengths and leaks are against all characters.</p>{/if}
   <div class="tiles">
     <div class="card tile"><div class="muted small">Sets</div><div class="v">{rec.sets_won}-{rec.sets - rec.sets_won}</div></div>
     <div class="card tile"><div class="muted small">Games</div><div class="v">{rec.games_won}-{rec.games_lost}</div></div>
@@ -117,9 +141,9 @@
   <h2 id="mr" class="anchor">MR over time{pc ? ` on ${pc.character}` : ''}</h2>
   <MrChart pid={p.player_id} character={char} />
 
-  <h2 id="per-game" class="anchor">Per game average{pc ? ` on ${pc.character}` : ''}</h2>
-  <p class="muted small">{WINDOWS.find((w) => w[0] === win)?.[1]}{pc ? `, ${pc.character} only` : ''}. Change it at the top of the page.</p>
-  {#if !pgAll.windows && pgWin !== 'all'}<p class="muted small">This snapshot only has all-time numbers.</p>{/if}
+  <h2 id="per-game" class="anchor">Per game average{pc ? ` on ${pc.character}` : ''}{vsLabel}</h2>
+  <p class="muted small">{WINDOWS.find((w) => w[0] === win)?.[1]}{pc ? `, ${pc.character} only` : ''}{vs ? `, games against ${vs} only` : ''}. Change it at the top of the page.</p>
+  {#if vs && liveBusy && !live}<Loading />{:else if !vs && !pgAll.windows && pgWin !== 'all'}<p class="muted small">This snapshot only has all-time numbers.</p>{/if}
   {#if pg}
   {#if pg.sets}<p class="muted small">{pg.sets} set{pg.sets === 1 ? '' : 's'}, {pg.first === pg.last ? pg.first : `${pg.first} to ${pg.last}`}</p>{/if}
   {#await bandData then bd}
@@ -140,13 +164,13 @@
   {/await}
   <p class="muted small">Over {pg.games} games{pc && pc.stats_source === 'sets' ? ' (from whole-set stats: these sets were reviewed before per-game stats were kept)' : ''}. Opponents (all time{pc ? ', all characters' : ''}) counter-hit them {num(p.opp_did.counter_hits_taken)}×, anti-aired them {num(p.opp_did.anti_aired)}× and threw them {num(p.opp_did.thrown)}× a game.</p>
   {#if pg.taken_share?.length}
-    <h3 id="damage" class="anchor" style="margin-top:16px">Damage taken by situation{pc ? ` on ${pc.character}` : ''}</h3>
+    <h3 id="damage" class="anchor" style="margin-top:16px">Damage taken by situation{pc ? ` on ${pc.character}` : ''}{vsLabel}</h3>
     <DamagePie slices={pg.taken_share} games={pg.games} />
     <p class="muted small">Each situation's part of the damage they took that the analyzer could place, over the sets in this window: share, damage per game and total. Super damage and unclear hits are left out. Hover a row to find its slice.</p>
   {/if}
 
   {:else}
-    <p class="muted">No sets in this window.</p>
+    {#if !(vs && liveBusy)}<p class="muted">No sets in this window{vs ? ` against ${vs}` : ""}.</p>{/if}
   {/if}
 
   <h2 id="strengths" class="anchor">Strengths and leaks{pc && charWin(p) ? ` on ${pc.character}` : ''}</h2>

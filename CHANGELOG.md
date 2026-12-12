@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-12 (player page: Vs filter)
+- Player Summary: a **Vs** filter beside Character narrows the record tiles, Per game average and the damage pie to games against one opponent character (e.g. Mai against Ryu); MR over time and Strengths and weaknesses stay all-opponent.
+- New `GET /api/v1/players/{id}/per-game` (character, opp_character, window all / recent10 / last7; `stats=0` for the opponents list), computed live in `api/app/queries/per_game.py` with the publisher's per-game fields; checked equal to the stored per-game numbers when no opponent is picked. Docs: architecture.md, pages/player-profile.md.
+
 ## 2026-12-10 (Behaviour profile: per-character spectrum range)
 - Behaviour profile, one character: the spectrum bars read "range undefined-undefined" because `player_character.spectra_json` had no `lo` / `hi`. The publisher now adds `lo`, `hi`, `per_set` and the latest set's evidence (as for all characters); SpectrumBar falls back to "mean of N sets" if a range is missing. docs/data-model.md updated.
 

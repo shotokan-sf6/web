@@ -68,6 +68,21 @@ def sets(pid: int, opponent: int | None = None, character: str | None = None, re
     return wrap(data, totals=totals, page=pg)
 
 
+@router.get("/players/{pid}/per-game")
+def per_game(pid: int, character: str | None = None, opp_character: str | None = None, window: str = "all", stats: int = 1):
+    """Per game average, damage taken by situation and record over the player's sets on `character` (optional) against
+    `opp_character` (optional), computed live (2026-12-12). window: all, recent10 or last7. `opponents` lists the
+    characters faced on `character`, for the page's "vs" picker; `stats=0` returns only that list."""
+    from ..db import one
+    if not one("select 1 from players where player_id=:p", p=pid):   # cheap check: profile() builds the whole page
+        not_found("player")
+    from ..queries import per_game as PGQ
+    if window not in PGQ.WINDOWS:
+        window = "all"
+    return wrap(PGQ.per_game(pid, character, opp_character, window) if stats else None, opponents=PGQ.opponent_characters(pid, character),
+                character=character, opp_character=opp_character, window=window)
+
+
 @router.get("/players/{pid}/tendencies")
 def tendencies(pid: int, character: str | None = None, context: str | None = None):
     """Round openers (first button of each round, the player's and opponents') and the strength mix of each special by

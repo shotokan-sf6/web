@@ -214,3 +214,21 @@ def test_glossary(client):
     assert r.status_code == 200
     topics = {t["topic"] for t in r.json()["data"]}
     assert {"terms", "spectra", "labels", "scoring"} <= topics
+
+
+def test_player_per_game_vs(client):
+    """Vs filter (2026-12-12): with no opponent the live numbers equal the publisher's stored per_game; with one, only
+    sets against that character count, and stats=0 returns just the opponents list."""
+    pid = client.get("/api/v1/players").json()["data"][0]["player_id"]
+    p = client.get(f"/api/v1/players/{pid}").json()["data"]
+    r = client.get(f"/api/v1/players/{pid}/per-game").json()
+    keys = ("throws", "counter_hits", "anti_air_pct", "whiff_punish_pct", "burnouts", "games", "lethal_pct")
+    assert {k: r["data"][k] for k in keys} == {k: p["per_game"][k] for k in keys}
+    opps = r["opponents"]
+    assert opps and opps == sorted(opps, key=lambda o: (-o["sets"], o["character"]))
+    oc = opps[0]["character"]
+    v = client.get(f"/api/v1/players/{pid}/per-game", params={"opp_character": oc}).json()["data"]
+    assert v["record"]["sets"] == opps[0]["sets"] and v["games"] <= r["data"]["games"]
+    only = client.get(f"/api/v1/players/{pid}/per-game", params={"stats": 0}).json()
+    assert only["data"] is None and only["opponents"] == opps
+    assert client.get("/api/v1/players/999999/per-game").status_code == 404
