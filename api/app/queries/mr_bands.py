@@ -65,6 +65,8 @@ METRICS = [
     ("whiff_punish_rate", "Whiff-punish chances converted (%)", "Neutral", "rate", ("whiff_punishes", "whiff_chances")),
     ("poke_hit_pct", "Pokes that hit (%)", "Neutral", "rate", ("poke_hits", "pokes")),
     ("poke_got_hit_pct", "Pokes that got hit (%)", "Neutral", "rate", ("poke_got_hit", "pokes")),
+    ("neutral_light_hit_pct", "Lights in neutral that hit (%)", "Neutral", "rate", ("neutral_light_hits", "neutral_lights")),
+    ("neutral_cancellable_hit_pct", "Cancellable normals in neutral that hit (%)", "Neutral", "rate", ("neutral_cancellable_hits", "neutral_cancellables")),
     ("whiffs_punished", "Own whiffs punished", "Neutral", "per_round", "whiffs_punished"),
     ("lethal_rate", "Lethal chances converted (%)", "Offense", "rate", ("lethals_converted", "lethal_chances")),
     ("lethal_super_unspent", "Missed lethals with the super unspent", "Offense", "per_round", "lethal_super_unspent"),

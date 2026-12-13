@@ -32,11 +32,13 @@ RATES.update({
     "pressure_frame_trap_pct": ("pressure_frame_traps", "pressure_followups"), "pressure_gapped_pct": ("pressure_gapped", "pressure_followups"),
     "pressure_frame_trap_hit_pct": ("pressure_frame_trap_hits", "pressure_frame_traps"),
     "poke_hit_pct": ("poke_hits", "pokes"), "poke_got_hit_pct": ("poke_got_hit", "pokes"), "poke_whiff_pct": ("poke_whiffs", "pokes"),
+    "neutral_light_hit_pct": ("neutral_light_hits", "neutral_lights"), "neutral_light_got_hit_pct": ("neutral_light_got_hit", "neutral_lights"),
+    "neutral_cancellable_hit_pct": ("neutral_cancellable_hits", "neutral_cancellables"), "neutral_cancellable_got_hit_pct": ("neutral_cancellable_got_hit", "neutral_cancellables"),
     "press_into_plus_pct": ("presses_into_plus", "blocks_vs_plus"), "press_into_plus_hit_pct": ("presses_into_plus_hit", "presses_into_plus"),
     "press_after_minus_pct": ("presses_after_minus", "blocks_vs_minus"), "press_after_minus_won_pct": ("presses_after_minus_won", "presses_after_minus"),
 })
 COUNTS = ["jump_ins_free", "punish_windows_close", "whiff_chances", "lethal_chances", "after_block_n", "wake_up_n",
-          "oki_strings", "oki_followups", "pressure_strings", "pressure_followups", "pokes", "blocks_vs_plus", "blocks_vs_minus", "lethal_super_unspent", "lethal_missed_burnout"]
+          "oki_strings", "oki_followups", "pressure_strings", "pressure_followups", "pokes", "neutral_lights", "neutral_cancellables", "blocks_vs_plus", "blocks_vs_minus", "lethal_super_unspent", "lethal_missed_burnout"]
 
 
 def _in(prefix, vals):
@@ -106,6 +108,8 @@ def _metrics(s, res, R, games):
     m["damage_per_press"] = round(s["damage_dealt"] / s["decision_presses"]) if s["decision_presses"] else None
     m["oki_string_damage_per"] = round(s["oki_string_damage"] / s["oki_strings"]) if s["oki_strings"] else None
     m["poke_reward_per"] = round(s["poke_reward"] / s["pokes"]) if s["pokes"] else None
+    for pre, den in (("neutral_light", "neutral_lights"), ("neutral_cancellable", "neutral_cancellables")):
+        m[f"{pre}_reward_per"] = round(s[f"{pre}_reward"] / s[den]) if s.get(den) else None
     m["pressure_string_damage_per"] = round(s["pressure_string_damage"] / s["pressure_strings"]) if s["pressure_strings"] else None
     m["drive_bars_spent"] = d(res["drive_total"], R); m["drive_rush_bars"] = d(res["drive_rush"], R); m["od_bars"] = d(res["od_specials"], R)
     m["drive_impact_bars"] = d(res["drive_impact"], R); m["drive_parry_bars"] = d(res["drive_parry"], R); m["super_bars_spent"] = d(res["super_bars"], R)

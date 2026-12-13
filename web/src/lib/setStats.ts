@@ -90,8 +90,8 @@ const top1 = (xs: (string | null)[]) => {
   return e ? `${e[0]} (${e[1]})` : '-';
 };
 // one row per poke button: count, mean range in squares, hit / got hit / whiff shares, net damage per poke, the usual follow-up
-export function pokeTable(d: any, pid: number) {
-  const mine = (d.pokes ?? []).filter((x: any) => x.attacker_id === pid);
+export function pokeTable(d: any, pid: number, cls = 'poke') {
+  const mine = (d.pokes ?? []).filter((x: any) => x.attacker_id === pid && (x.class ?? 'poke') === cls);
   const by: Record<string, any[]> = {};
   for (const x of mine) (by[x.move] ??= []).push(x);
   const rows = Object.entries(by).map(([move, xs]) => ({

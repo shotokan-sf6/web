@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-13 (lights and cancellable normals)
+- Set page, Neutral / Footsies: Pokes now holds mediums and heavies that can't be cancelled; new sections Lights in neutral and Cancellable normals (same table: presses, range, hit / got hit / whiff, net damage each, usual follow-up).
+- Stats by MR: rows for lights and cancellable normals in neutral that hit; MCP `player_stats` gets their rates and net damage each.
+- docs/situations.md and set-detail.md updated.
+
 ## 2026-12-13 (pokes, pressure and oki strings on set pages)
 - Set page, Neutral / Footsies: a Pokes section (per-button pokes, range, hit / got hit / whiff shares, net damage per poke, usual follow-up).
 - Set page, Offense / Defense: a Pressure and oki strings section (frame-trap and gap shares, follow-up throws, net damage per string, most common strings).
