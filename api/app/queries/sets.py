@@ -53,6 +53,10 @@ def detail(set_key):
         # 2026-12-04: throw attempts (normal throws) and what came of each, for the Offense / Defense tab's throw section
         "throw_attempts": rows("select replay_id, round, round_timer, player_id, outcome, damage from throw_attempts where set_key=:k", k=k)
         if one("select 1 as x from sqlite_master where type='table' and name='throw_attempts'") else [],
+        # 2026-12-13 (tools docs/situations.md): pokes for the Neutral tab, oki and pressure strings for the Offense tab
+        **{name: (rows(f"select * from {name} where set_key=:k order by replay_id, round, " + order, k=k)
+                  if one("select 1 as x from sqlite_master where type='table' and name=:n", n=name) else [])
+           for name, order in (("pokes", "round_timer desc"), ("oki_strings", "string_no, idx"), ("pressure_strings", "string_no, idx"))},
     }
 
 

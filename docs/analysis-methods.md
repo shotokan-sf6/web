@@ -2,6 +2,9 @@
 
 How the derived numbers are defined. Everything here is computed at publish time.
 
+## Situations (neutral, pokes, pressure, oki)
+Definitions, the string rules and diagrams: [situations.md](situations.md) (2026-12-13).
+
 ## MR bands
 | Band | Rule |
 |---|---|

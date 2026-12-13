@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-13 (pokes, pressure and oki strings on set pages)
+- Set page, Neutral / Footsies: a Pokes section (per-button pokes, range, hit / got hit / whiff shares, net damage per poke, usual follow-up).
+- Set page, Offense / Defense: a Pressure and oki strings section (frame-trap and gap shares, follow-up throws, net damage per string, most common strings).
+- `GET /sets/{key}` returns `pokes`, `oki_strings` and `pressure_strings`; the snapshot carries the three tables. Stats by MR: rows for pokes that hit and that got hit; MCP `player_stats` gets the poke rates and net damage per poke.
+- docs/situations.md: definitions and diagrams of neutral, pokes, pressure and oki (copy of the tools repo's).
+
 ## 2026-12-13 (oki strings, frame-aware defense, super unspent)
 - Stats by MR: rows for oki and pressure follow-ups that frame trap / have a gap / frame traps that hit, pressing after blocking a plus or minus move (and how it went), and missed lethals with the super unspent.
 - MCP: `player_stats` gets the same rates plus net damage per oki and pressure string; `lethals` gets `super_unspent` per miss and `missed_super_unspent`.

@@ -74,9 +74,55 @@ export function scope(d: any, game: string) {
   const g = game && d.games.some((x: any) => x.replay_id === game) ? game : '';
   if (!g) return { ...d, game: '', k: 1 / Math.max(1, d.games.length), perGameStats: true };
   const only = (xs: any[]) => xs.filter((x: any) => x.replay_id === g);
-  return { ...d, game: g, k: 1, games: only(d.games), hits: only(d.hits), events: only(d.events), resources: only(d.resources), lethal_chances: only(d.lethal_chances ?? []), throw_attempts: only(d.throw_attempts ?? []),
+  return { ...d, game: g, k: 1, games: only(d.games), hits: only(d.hits), events: only(d.events), resources: only(d.resources), lethal_chances: only(d.lethal_chances ?? []), throw_attempts: only(d.throw_attempts ?? []), pokes: only(d.pokes ?? []), oki_strings: only(d.oki_strings ?? []), pressure_strings: only(d.pressure_strings ?? []),
     perGameStats: d.players.every((p: any) => p.game_stats?.[g]),
     players: d.players.map((p: any) => ({ ...p, stats: p.game_stats?.[g] ?? {} })) };
 }
 // a count shown in scope: per-game average on All games, as is on one game
 export const per = (d: any) => (v: number | null) => (v == null ? null : v * d.k);
+
+// ---- pokes, oki and pressure strings (2026-12-13; definitions in docs/situations.md)
+const HIT = new Set(['hit', 'counter hit', 'punish counter']);
+const top1 = (xs: (string | null)[]) => {
+  const m: Record<string, number> = {};
+  for (const x of xs) if (x) m[x] = (m[x] ?? 0) + 1;
+  const e = Object.entries(m).sort((a, b) => b[1] - a[1])[0];
+  return e ? `${e[0]} (${e[1]})` : '-';
+};
+// one row per poke button: count, mean range in squares, hit / got hit / whiff shares, net damage per poke, the usual follow-up
+export function pokeTable(d: any, pid: number) {
+  const mine = (d.pokes ?? []).filter((x: any) => x.attacker_id === pid);
+  const by: Record<string, any[]> = {};
+  for (const x of mine) (by[x.move] ??= []).push(x);
+  const rows = Object.entries(by).map(([move, xs]) => ({
+    move, n: xs.length, sq: xs.reduce((s, x) => s + (x.distance ?? 0), 0) / xs.length / 2,
+    hit: (100 * xs.filter((x) => HIT.has(x.result)).length) / xs.length,
+    gotHit: (100 * xs.filter((x) => String(x.result).startsWith('got')).length) / xs.length,
+    whiff: (100 * xs.filter((x) => x.result === 'whiff').length) / xs.length,
+    reward: xs.reduce((s, x) => s + (x.reward ?? 0), 0) / xs.length,
+    follow: top1(xs.map((x) => x.follow)),
+  })).sort((a, b) => b.n - a.n);
+  const total = mine.reduce((s: number, x: any) => s + (x.reward ?? 0), 0);
+  return { rows, n: mine.length, total, per: mine.length ? total / mine.length : null };
+}
+// a player's oki or pressure strings: counts, frame-trap / gapped shares of the follow-ups, net damage per string, and the
+// most common strings written press by press
+export function stringSummary(rows: any[], pid: number) {
+  const mine = (rows ?? []).filter((x: any) => x.attacker_id === pid);
+  const by: Record<string, any[]> = {};
+  for (const x of mine) (by[`${x.replay_id}|${x.string_no}`] ??= []).push(x);
+  const strings = Object.values(by).map((xs) => xs.sort((a, b) => a.idx - b.idx));
+  const fol = mine.filter((x: any) => x.idx > 1 && !['approach', 'meaty', 'opener'].includes(x.kind));
+  const ft = fol.filter((x: any) => x.kind === 'frame trap' || x.kind === 'blockstring').length;
+  const gap = fol.filter((x: any) => x.kind === 'gapped').length;
+  const dmg = mine.reduce((s: number, x: any) => s + (x.damage ?? 0), 0);
+  const label = (xs: any[]) => xs.map((x) => (x.kind === 'approach' ? x.move : `${x.move}${x.result === 'blocked' ? '' : ` (${x.result})`}`)).join(' > ');
+  const common: Record<string, { n: number; dmg: number }> = {};
+  for (const xs of strings) { const k = label(xs); common[k] ??= { n: 0, dmg: 0 }; common[k].n++; common[k].dmg += xs.reduce((s, x) => s + (x.damage ?? 0), 0); }
+  return {
+    n: strings.length, presses: mine.filter((x: any) => x.kind !== 'approach').length, followups: fol.length,
+    ftPct: fol.length ? (100 * ft) / fol.length : null, gapPct: fol.length ? (100 * gap) / fol.length : null,
+    throws: fol.filter((x: any) => x.kind === 'throw').length, dmgPer: strings.length ? dmg / strings.length : null,
+    common: Object.entries(common).sort((a, b) => b[1].n - a[1].n).slice(0, 6),
+  };
+}

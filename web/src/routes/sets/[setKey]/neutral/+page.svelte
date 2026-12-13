@@ -10,13 +10,13 @@
   import StackBar from '$lib/components/StackBar.svelte';
   import DamagePie from '$lib/components/DamagePie.svelte';
   import Bar from '$lib/components/Bar.svelte';
-  import { st, rate, pct0, int, f1, damageBy, starters, scope, per, isThrow } from '$lib/setStats';
+  import { st, rate, pct0, int, f1, damageBy, starters, scope, per, isThrow, pokeTable } from '$lib/setStats';
   import GameFilter from '$lib/components/GameFilter.svelte';
 
   let key = $derived($page.params.setKey);
   let data = $derived(api(`/sets/${key}`));
   let game = $derived($page.url.searchParams.get('game') ?? '');
-  const TOC: [string, string][] = [['top', 'Return to top'], ['pokes', 'Buttons that won neutral'], ['lenses', 'Damage taken by lens'],
+  const TOC: [string, string][] = [['top', 'Return to top'], ['poke-use', 'Pokes'], ['pokes', 'Buttons that won neutral'], ['lenses', 'Damage taken by lens'],
     ['air', 'Jump-ins and anti-airs'], ['space', 'Space'], ['whiffs', 'Whiff punishing']];
   // seconds cornering the opponent (frames / 60); per game on All games
   const secs = (p: any) => { const f = st(p, 'cornering_frames'); return f == null ? null : f / 60; };
@@ -49,6 +49,27 @@
   <TocLayout items={TOC} sticky>
   <GameFilter d={d0} />
   {#if d.game && !d.perGameStats}<p class="notice small">This set was reviewed before per-game stats were kept, so stat rows for one game are empty; hits, Drive and events still cover the game.</p>{/if}
+  <h2 id="poke-use">Pokes</h2>
+  {#if !(d.pokes ?? []).length}<p class="muted">No pokes measured for this set yet.</p>
+  {:else}
+  <div class="grid">{#each d.players as p}
+    {@const pt = pokeTable(d, p.player_id)}
+    <div class="card"><h3>{p.name} <span class="muted small">({p.character})</span></h3>
+      <p class="small" style="margin-top:0">{d.k === 1 ? pt.n : f1(pt.n * d.k)} pokes{d.game ? '' : ' a game'}, net {pt.per == null ? '-' : int(pt.per)} damage per poke</p>
+      {#if pt.rows.length}
+        <table class="small"><thead><tr><th>Button</th><th class="n">Pokes</th><th class="n">Range</th><th class="n">Hit</th><th class="n">Got hit</th><th class="n">Whiff</th><th class="n">Net / poke</th><th>Usual follow-up</th></tr></thead>
+          <tbody>{#each pt.rows.slice(0, 10) as r}<tr><td>{r.move}</td><td class="n">{d.k === 1 ? r.n : f1(r.n * d.k)}</td><td class="n">{r.sq.toFixed(2)} sq</td><td class="n">{pct0(r.hit)}</td><td class="n">{pct0(r.gotHit)}</td><td class="n">{pct0(r.whiff)}</td><td class="n">{int(r.reward)}</td><td>{r.follow}</td></tr>{/each}</tbody></table>
+      {/if}
+    </div>
+  {/each}</div>
+  <PairColumns {names} items={[
+    { label: 'Pokes that hit', a: rate(a, 'poke_hits', 'pokes'), b: rate(b, 'poke_hits', 'pokes'), fmt: pct0 },
+    { label: 'Pokes that got hit', a: rate(a, 'poke_got_hit', 'pokes'), b: rate(b, 'poke_got_hit', 'pokes'), fmt: pct0 },
+    { label: 'Pokes that whiffed', a: rate(a, 'poke_whiffs', 'pokes'), b: rate(b, 'poke_whiffs', 'pokes'), fmt: pct0, note: 'a whiffed light at range is often a feint' },
+  ]} />
+  <p class="muted small">A poke is a ground normal pressed in neutral while the opponent was free, outside an oki or pressure string (a blocked button the attacker could follow with a medium in reach opens pressure instead; see Offense / Defense). Net per poke is the damage dealt minus taken in the 2 seconds after it, so the combo off a hit and the opponent's whiff punish both count. Range in training-room squares. Definitions: <a href="https://github.com/shotokan-sf6/web/blob/main/docs/situations.md">situations</a>.</p>
+  {/if}
+
   <h2 id="pokes">Buttons that won neutral</h2>
   <div class="grid">{#each d.players as p}
     {@const xs = starters(d, p.player_id, (h) => h.situation === 'neutral' && !isThrow(h))}

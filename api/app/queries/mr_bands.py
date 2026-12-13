@@ -63,6 +63,8 @@ METRICS = [
     ("jump_ins_hit", "Jump-ins that hit while free to anti-air", "Defense", "per_round", "jump_ins_hit"),
     ("jump_ins_blocked", "Jump-ins blocked while free to anti-air", "Defense", "per_round", "jump_ins_blocked"),
     ("whiff_punish_rate", "Whiff-punish chances converted (%)", "Neutral", "rate", ("whiff_punishes", "whiff_chances")),
+    ("poke_hit_pct", "Pokes that hit (%)", "Neutral", "rate", ("poke_hits", "pokes")),
+    ("poke_got_hit_pct", "Pokes that got hit (%)", "Neutral", "rate", ("poke_got_hit", "pokes")),
     ("whiffs_punished", "Own whiffs punished", "Neutral", "per_round", "whiffs_punished"),
     ("lethal_rate", "Lethal chances converted (%)", "Offense", "rate", ("lethals_converted", "lethal_chances")),
     ("lethal_super_unspent", "Missed lethals with the super unspent", "Offense", "per_round", "lethal_super_unspent"),

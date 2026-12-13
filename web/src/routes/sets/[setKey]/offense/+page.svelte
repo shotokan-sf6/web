@@ -10,13 +10,13 @@
   import TocLayout from '$lib/components/TocLayout.svelte';
   import PairColumns from '$lib/components/PairColumns.svelte';
   import StackBar from '$lib/components/StackBar.svelte';
-  import { st, rate, pct0, int, f1, damageBy, eventCount, scope, per, isThrow } from '$lib/setStats';
+  import { st, rate, pct0, int, f1, damageBy, eventCount, scope, per, isThrow, stringSummary } from '$lib/setStats';
   import GameFilter from '$lib/components/GameFilter.svelte';
 
   let key = $derived($page.params.setKey);
   let data = $derived(api(`/sets/${key}`));
   let game = $derived($page.url.searchParams.get('game') ?? '');
-  const TOC: [string, string][] = [['top', 'Return to top'], ['dealt', 'Damage dealt'], ['offense', 'Offense'], ['throws', 'Throws'], ['lethals', 'Lethals'], ['punish', 'Punishes'],
+  const TOC: [string, string][] = [['top', 'Return to top'], ['dealt', 'Damage dealt'], ['offense', 'Offense'], ['strings', 'Pressure and oki strings'], ['throws', 'Throws'], ['lethals', 'Lethals'], ['punish', 'Punishes'],
     ['after-block', 'After blocking'], ['wake-up', 'On wake-up'], ['defense', 'Defense']];
   const SIT = ['neutral', 'pressure', 'oki', 'punish', 'defense'];
   const SIT_L = ['Neutral', 'Pressure', 'Oki', 'Punish', 'Defense', 'Other'];
@@ -106,6 +106,33 @@
       </div>
     </div>
   </div>
+
+  <h2 id="strings">Pressure and oki strings</h2>
+  {#if !(d.pressure_strings ?? []).length && !(d.oki_strings ?? []).length}<p class="muted">No strings measured for this set yet.</p>
+  {:else}
+  {#each [['pressure_strings', 'Pressure', 'a blocked button with a medium in reach, while the opponent was free'], ['oki_strings', 'Oki', 'the opponent waking up from a knockdown']] as [tbl, lab, start]}
+    {@const sa = stringSummary(d[tbl], a.player_id)}
+    {@const sb = stringSummary(d[tbl], b.player_id)}
+    <h3 style="margin-top:16px">{lab}</h3>
+    <PairColumns {names} items={[
+      { label: `${lab} strings`, a: c(sa.n), b: c(sb.n), fmt: f1 },
+      { label: 'Follow-ups that frame trap or stay in blockstun', a: sa.ftPct, b: sb.ftPct, fmt: pct0, note: 'beat a 4f button' },
+      { label: 'Follow-ups with a gap', a: sa.gapPct, b: sb.gapPct, fmt: pct0, note: 'a 4f button wins' },
+      { label: 'Follow-up throws', a: c(sa.throws), b: c(sb.throws), fmt: f1 },
+      { label: 'Net damage per string', a: sa.dmgPer, b: sb.dmgPer, fmt: int },
+    ]} />
+    <div class="grid">{#each [[a, sa], [b, sb]] as [p, s]}
+      <div class="card"><h3>{p.name} <span class="muted small">({p.character})</span></h3>
+        {#if s.common.length}
+          <table class="small"><thead><tr><th>Most common strings</th><th class="n">Times</th><th class="n">Damage</th></tr></thead>
+            <tbody>{#each s.common as [k, v]}<tr><td>{k}</td><td class="n">{v.n}</td><td class="n">{int(v.dmg)}</td></tr>{/each}</tbody></table>
+        {:else}<p class="muted small">No {lab.toLowerCase()} strings.</p>{/if}
+      </div>
+    {/each}</div>
+    <p class="muted small">{lab} strings start at {start}, and run press by press until a blocked button isn't plus, the third light, or a press that isn't blocked. Moves in brackets weren't blocked (hit, got hit, whiff).</p>
+  {/each}
+  <p class="muted small">Definitions and diagrams: <a href="https://github.com/shotokan-sf6/web/blob/main/docs/situations.md">situations</a>.</p>
+  {/if}
 
   {@const ta = throwStats(d, a.player_id)}
   {@const tb = throwStats(d, b.player_id)}
