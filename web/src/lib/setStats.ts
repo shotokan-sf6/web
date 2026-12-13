@@ -7,9 +7,10 @@ export const games = (p: P) => p.stats?.games || 1;
 export const perGame = (p: P, k: string) => { const v = st(p, k); return v == null ? null : v / games(p); };
 export const rate = (p: P, a: string, b: string) => { const n = st(p, b); return n ? (100 * (st(p, a) ?? 0)) / n : null; };
 export const pct0 = (v: number) => `${Math.round(v)}%`;
-export const f1 = (v: number) => (Math.abs(v) >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1));
+const minus = (s: string) => s.replace(/^-/, '−');   // a true minus sign lines up with the figures (audit 2026-12-13)
+export const f1 = (v: number) => minus(Math.abs(v) >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1));
 export const f2 = (v: number) => v.toFixed(2);
-export const int = (v: number) => Math.round(v).toLocaleString();
+export const int = (v: number) => minus(Math.round(v).toLocaleString());
 
 // per-round resources summed for a player
 export function res(d: any, pid: number, k: string) {

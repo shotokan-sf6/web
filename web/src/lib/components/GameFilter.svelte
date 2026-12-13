@@ -4,7 +4,15 @@
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import { winnerFirst } from '$lib/format';
+  import { onMount } from 'svelte';
   let { d }: { d: any } = $props();
+  // anchors clear the filter's real height (it grows when its note wraps): --filter-h on the page root (audit 2026-12-13)
+  let bar: HTMLDivElement;
+  onMount(() => {
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--filter-h', `${bar.offsetHeight}px`));
+    ro.observe(bar);
+    return () => { ro.disconnect(); document.documentElement.style.removeProperty('--filter-h'); };
+  });
   const names = $derived(Object.fromEntries(d.players.map((p: any) => [p.player_id, p.name])));
   const value = $derived($page.url.searchParams.get('game') ?? '');
   function pick(v: string) {
@@ -14,7 +22,7 @@
   }
 </script>
 
-<div class="filters sticky-filter">
+<div class="filters sticky-filter" bind:this={bar}>
   <label class="small" for="game-pick">Game</label>
   <select id="game-pick" value={value} onchange={(e) => pick(e.currentTarget.value)}>
     <option value="">All games ({d.games.length}): per-game averages</option>

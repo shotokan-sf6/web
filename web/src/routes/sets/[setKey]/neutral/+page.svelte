@@ -53,13 +53,13 @@
   <h2 {id}>{title}</h2>
   {#if !(d.pokes ?? []).some((x: any) => (x.class ?? 'poke') === cls)}<p class="muted">No {noun} measured for this set.</p>
   {:else}
-  <div class="grid">{#each d.players as p}
+  <div class="stack">{#each d.players as p}
     {@const pt = pokeTable(d, p.player_id, cls)}
     <div class="card"><h3>{p.name} <span class="muted small">({p.character})</span></h3>
       <p class="small" style="margin-top:0">{d.k === 1 ? pt.n : f1(pt.n * d.k)} {noun}{d.game ? '' : ' a game'}, net {pt.per == null ? '-' : int(pt.per)} damage each</p>
       {#if pt.rows.length}
-        <table class="small"><thead><tr><th>Button</th><th class="n">Presses</th><th class="n">Range</th><th class="n">Hit</th><th class="n">Got hit</th><th class="n">Whiff</th><th class="n">Net each</th><th>Usual follow-up</th></tr></thead>
-          <tbody>{#each pt.rows.slice(0, 10) as r}<tr><td>{r.move}</td><td class="n">{d.k === 1 ? r.n : f1(r.n * d.k)}</td><td class="n">{r.sq.toFixed(2)} sq</td><td class="n">{pct0(r.hit)}</td><td class="n">{pct0(r.gotHit)}</td><td class="n">{pct0(r.whiff)}</td><td class="n">{int(r.reward)}</td><td>{r.follow}</td></tr>{/each}</tbody></table>
+        <div class="wrap tw"><table class="small"><thead><tr><th>Button</th><th class="n sm-hide">Presses</th><th class="n">Range</th><th class="n">Hit</th><th class="n">Got hit</th><th class="n sm-hide">Whiff</th><th class="n">Net each</th><th class="sm-hide">Usual follow-up</th></tr></thead>
+          <tbody>{#each pt.rows.slice(0, 10) as r}<tr><td>{r.move}</td><td class="n sm-hide">{d.k === 1 ? r.n : f1(r.n * d.k)}</td><td class="n">{r.sq.toFixed(2)} sq</td><td class="n">{pct0(r.hit)}</td><td class="n">{pct0(r.gotHit)}</td><td class="n sm-hide">{pct0(r.whiff)}</td><td class="n">{int(r.reward)}</td><td class="sm-hide">{r.follow}</td></tr>{/each}</tbody></table></div>
       {/if}
     </div>
   {/each}</div>
@@ -141,5 +141,7 @@
   </TocLayout>
 {:catch e}<Loading error={e} />{/await}
 
-<style>.stack { display: grid; gap: var(--gap); } .stack h3 { margin-top: 8px; } .card + :global(.pc) { margin-top: 12px; } .sbwrap { margin-bottom: 12px; }
+<style>.stack { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); }   /* minmax(0) lets wide tables scroll inside their card instead of stretching it (audit 2026-12-13) */ .stack h3 { margin-top: 8px; } .card + :global(.pc) { margin-top: 12px; } .sbwrap { margin-bottom: 12px; }
+.tw { --wrap-bg: var(--panel); } .stack .card h3 { margin-top: 0; }
+@media (max-width: 700px) { .tw :global(th), .tw :global(td) { padding-left: 7px; padding-right: 7px; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }</style>

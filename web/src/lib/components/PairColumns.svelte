@@ -8,6 +8,7 @@
   // A true share of a whole (decision presses, live time) belongs in ShareSplit, not here.
   // `kind` is detected: a value formatted as a percentage is a rate; pass kind to override.
   import { pct0 } from '$lib/setStats';
+  import { getContext, onDestroy } from 'svelte';
   type Item = { label: string; a: number | null; b: number | null; fmt?: (v: number) => string; note?: string; kind?: 'rate' | 'count' };
   let { names, items }: { names: [string, string]; items: Item[]; legend?: boolean } = $props();
   const show = (it: Item, v: number | null) => (v == null ? '—' : it.fmt ? it.fmt(v) : Number.isInteger(v) ? String(v) : v.toFixed(1));
@@ -21,6 +22,12 @@
   };
   const lead = (it: Item, k: 0 | 1) => it.a != null && it.b != null && it.a !== it.b && (k === 0 ? it.a > it.b : it.b > it.a);
   const hasRate = $derived(items.some((it) => kindOf(it) === 'rate'));
+  // one explainer per page (TocLayout's claim); outside a TocLayout every table with a rate row shows it
+  const claim = getContext<{ owner: number } | undefined>('pcKey');
+  const me = Math.random() || 1;
+  if (claim && !claim.owner && items.some((it) => kindOf(it) === 'rate')) claim.owner = me;
+  onDestroy(() => { if (claim && claim.owner === me) claim.owner = 0; });
+  const showKey = $derived(hasRate && (!claim || claim.owner === me));
 </script>
 
 <div class="wrap pc">
@@ -44,7 +51,7 @@
     </tbody>
   </table>
 </div>
-{#if hasRate}<p class="muted small key">Percentages: each player's bar is out of their own 100% (the grey track). Other rows: both bars share a scale from zero.</p>{/if}
+{#if showKey}<p class="muted small key">Percentages: each player's bar is out of their own 100% (the grey track). Other rows: both bars share a scale from zero.</p>{/if}
 
 <style>
   .pc { margin-top: 14px; }

@@ -39,11 +39,11 @@
 /* a filter bar that sticks under the site nav (player pages' character filter); its page's anchors clear it too */
 .sticky-filter { position: sticky; top: var(--nav-h, 56px); z-index: 5; background: var(--bg); margin: 0 0 12px; padding: 8px 0;
   border-bottom: 1px solid var(--line); }
-.with-sticky [id] { scroll-margin-top: calc(var(--nav-h, 56px) + 72px); }
+.with-sticky [id] { scroll-margin-top: calc(var(--nav-h, 56px) + var(--filter-h, 56px) + 16px); }
 @media (max-width: 700px) {   /* the header doesn't stick on phones (Nav.svelte), so the filter bar sits at the top */
   .sticky-filter { top: 0; padding: 6px 0; }
   [id] { scroll-margin-top: 16px; }
-  .with-sticky [id] { scroll-margin-top: 64px; }
+  .with-sticky [id] { scroll-margin-top: calc(var(--filter-h, 48px) + 16px); }
 }
 body { margin: 0; }
 a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 3px; }
@@ -145,6 +145,8 @@ input::placeholder { color: var(--muted); opacity: 1; }
   .wrap td { min-width: 7ch; }
   /* wide tables keep their first column (the row's label) in view while the rest scrolls sideways */
   .wrap th:first-child, .wrap td:first-child { position: sticky; left: 0; z-index: 1; background: var(--wrap-bg); box-shadow: 1px 0 0 var(--line); }
+  /* columns a wide table can drop on a phone (it still scrolls inside .wrap if needed) */
+  .sm-hide { display: none; }
   :root { --fs-figure: 1.5rem; --fs-small: .9375rem; --fs-caption: .875rem; }
 }
 /* touch screens: controls at least 40px tall */

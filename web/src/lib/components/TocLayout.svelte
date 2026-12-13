@@ -2,9 +2,11 @@
   // Page layout with a table of contents on the left (sticky; a row of links above the content on narrow screens).
   // items: [anchor id, label]; the page gives its sections those ids (the global [id] scroll margin clears the sticky nav).
   import type { Snippet } from 'svelte';
-  import { onMount } from 'svelte';
+  import { onMount, setContext } from 'svelte';
   let { items, children, sticky = false }: { items: [string, string][]; children: Snippet; sticky?: boolean } = $props();
   // scroll-spy (2026-12-09): the section being read is marked in the list; "Return to top" goes last, after the sections
+  // the bar-chart explainer under PairColumns shows once per page: the first table with a rate row claims it (audit 2026-12-13)
+  setContext('pcKey', { owner: 0 });
   let current = $state('');
   const sections = $derived(items.filter(([k]) => k !== 'top'));
   const hasTop = $derived(items.some(([k]) => k === 'top'));
@@ -13,7 +15,9 @@
     const spy = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        const line = 120;   // a section is current once its heading has passed just under the sticky bars
+        // a section is current once its heading has passed just under the sticky bars (the nav and, on stat tabs, the game filter)
+        const cs = getComputedStyle(document.documentElement), px = (v: string) => parseFloat(cs.getPropertyValue(v)) || 0;
+        const line = (innerWidth > 700 ? px('--nav-h') || 56 : 0) + (sticky ? px('--filter-h') : 0) + 40;
         let cur = '';
         for (const [k] of sections) { const el = document.getElementById(k); if (el && el.getBoundingClientRect().top <= line) cur = k; }
         current = cur;

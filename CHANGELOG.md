@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-13 (set page audit fixes)
+- Neutral / Footsies: pokes, lights and cancellable tables get a full-width card per player, scroll inside it, and drop the Presses, Whiff and Usual follow-up columns on phones (no more sideways page scroll at 390px).
+- Section links clear the sticky game filter's real height (`--filter-h`); the contents' scroll-spy uses it too.
+- The PairColumns bar explainer shows once per page; negative figures use a true minus sign.
+
 ## 2026-12-13 (pokes safe on block)
 - Neutral / Footsies: Pokes leave out sweeps and buttons at -10 or worse on block (and hand-set non-pokes like Cammy's 2HP); the section note says so. docs/situations.md updated.
 
