@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-13 (oki strings, frame-aware defense, super unspent)
+- Stats by MR: rows for oki and pressure follow-ups that frame trap / have a gap / frame traps that hit, pressing after blocking a plus or minus move (and how it went), and missed lethals with the super unspent.
+- MCP: `player_stats` gets the same rates plus net damage per oki and pressure string; `lethals` gets `super_unspent` per miss and `missed_super_unspent`.
+
 ## 2026-12-12 (name scrub)
 - Replaced the player's real name with "shog" everywhere in the repo (comments, docs, changelog).
 

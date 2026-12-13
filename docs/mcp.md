@@ -38,12 +38,12 @@ The numbers behind the coaching reports, for any player and window (`api/app/que
 
 | Tool | What it returns | Source tables |
 |---|---|---|
-| `player_stats` | Pooled per-round stats and the opponents' over the same sets: button economy (decision presses, damage per press, press share), counter hits, throws and techs, anti-air rate, perfect parries, Drive Rush classes, burnouts, after-block and wake-up choices, punish / whiff-punish / lethal rates, corner time, Drive and super spent, damage taken by situation | `set_stats`, `resources`, `games` |
+| `player_stats` | Pooled per-round stats and the opponents' over the same sets: button economy (decision presses, damage per press, press share), counter hits, throws and techs, anti-air rate, perfect parries, Drive Rush classes, burnouts, after-block and wake-up choices, punish / whiff-punish / lethal rates, oki and pressure strings (frame-trap / gapped share, net damage per string) and pressing into plus vs after minus (2026-12-13), corner time, Drive and super spent, damage taken by situation | `set_stats`, `resources`, `games` |
 | `compare_players(a, b)` | The same for two players side by side, with A minus B | same |
 | `compare_to_baseline` | Recent sets (newest N, or a date range) against the player's own earlier sets, everyone else on the character, the MR band, or notable players on the character; flags changes bigger than a window that size usually shows (\|diff\| > 2 × per-set sd / √n) | same |
 | `wins_vs_losses` | Numbers in won vs lost sets, the opponents' differences, and damage taken by situation in each | same |
 | `damage_breakdown` | Damage dealt by starter / hit kind / situation; taken by situation and by the opponents' starters; counter hits left as single hits | `hits` |
-| `lethals` | Lethal chances converted and missed, with the route taken and the route that would have killed | `lethal_chances` |
+| `lethals` | Lethal chances converted and missed, with the route taken and the route that would have killed; `super_unspent` marks a miss whose killing route spent a super the route taken didn't (2026-12-13) | `lethal_chances` |
 | `drive_economy` | Drive and super spending, Drive lost blocking and to hits, Drive Rush classes, burnouts, and fireball Drive Rush value | `resources`, `set_stats`, `fireball_rushes` |
 | `move_usage` | Moves per round against the character's average | `usage` |
 | `special_strengths` | Strength mix (L / M / H / OD) of each special by situation (anti-air, wake-up, after blocking, neutral, pressure / oki, air, in combos), with the character-wide mix (2026-12-09) | `press_summary`, `combo_route_summary` |

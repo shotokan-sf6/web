@@ -25,7 +25,17 @@ RATES = {   # name: (numerator, denominator)
     "own_whiffs_punished_pct": ("whiffs_punished", "whiffs"), "lethal_pct": ("lethals_converted", "lethal_chances"),
     "cornering_pct": ("cornering_frames", "active_frames"), "cornered_pct": ("cornered_frames", "active_frames"),
 }
-COUNTS = ["jump_ins_free", "punish_windows_close", "whiff_chances", "lethal_chances", "after_block_n", "wake_up_n"]
+# oki strings and after-block decisions (tools shared_core_turns.py, 2026-12-13); missed lethals with the super unspent
+RATES.update({
+    "oki_frame_trap_pct": ("oki_frame_traps", "oki_followups"), "oki_gapped_pct": ("oki_gapped", "oki_followups"),
+    "oki_frame_trap_hit_pct": ("oki_frame_trap_hits", "oki_frame_traps"),
+    "pressure_frame_trap_pct": ("pressure_frame_traps", "pressure_followups"), "pressure_gapped_pct": ("pressure_gapped", "pressure_followups"),
+    "pressure_frame_trap_hit_pct": ("pressure_frame_trap_hits", "pressure_frame_traps"),
+    "press_into_plus_pct": ("presses_into_plus", "blocks_vs_plus"), "press_into_plus_hit_pct": ("presses_into_plus_hit", "presses_into_plus"),
+    "press_after_minus_pct": ("presses_after_minus", "blocks_vs_minus"), "press_after_minus_won_pct": ("presses_after_minus_won", "presses_after_minus"),
+})
+COUNTS = ["jump_ins_free", "punish_windows_close", "whiff_chances", "lethal_chances", "after_block_n", "wake_up_n",
+          "oki_strings", "oki_followups", "pressure_strings", "pressure_followups", "blocks_vs_plus", "blocks_vs_minus", "lethal_super_unspent", "lethal_missed_burnout"]
 
 
 def _in(prefix, vals):
@@ -93,6 +103,8 @@ def _metrics(s, res, R, games):
     m.update({k: (round(100 * s[a] / s[b], 1) if s[b] else None) for k, (a, b) in RATES.items()})
     m.update({f"{k}_n": int(s[k]) for k in COUNTS})
     m["damage_per_press"] = round(s["damage_dealt"] / s["decision_presses"]) if s["decision_presses"] else None
+    m["oki_string_damage_per"] = round(s["oki_string_damage"] / s["oki_strings"]) if s["oki_strings"] else None
+    m["pressure_string_damage_per"] = round(s["pressure_string_damage"] / s["pressure_strings"]) if s["pressure_strings"] else None
     m["drive_bars_spent"] = d(res["drive_total"], R); m["drive_rush_bars"] = d(res["drive_rush"], R); m["od_bars"] = d(res["od_specials"], R)
     m["drive_impact_bars"] = d(res["drive_impact"], R); m["drive_parry_bars"] = d(res["drive_parry"], R); m["super_bars_spent"] = d(res["super_bars"], R)
     m["drive_lost_blocking"] = d(res["loss_block"], R); m["drive_lost_to_hits"] = d(res["loss_hit"], R)
@@ -219,17 +231,22 @@ def lethals(pid, sets, limit=30):
     q, p = _in("k", keys)
     try:
         ls = rows(f"""select set_key, replay_id, round, round_timer, attacker_id, victim_id, starter, hit_kind, victim_hp, drive_before, super_before,
-                             position, converted, damage, route_taken, lethal_route, lethal_route_damage, confidence, miss_kind
+                             position, converted, damage, route_taken, lethal_route, lethal_route_damage, confidence, miss_kind, super_unspent
                       from lethal_chances where set_key in {q} and (attacker_id=:pid or victim_id=:pid)""", pid=pid, **p)
     except Exception:
-        return {"note": "this snapshot has no lethal_chances"}
+        try:   # snapshot before super_unspent (2026-12-13)
+            ls = rows(f"""select set_key, replay_id, round, round_timer, attacker_id, victim_id, starter, hit_kind, victim_hp, drive_before, super_before,
+                                 position, converted, damage, route_taken, lethal_route, lethal_route_damage, confidence, miss_kind, null as super_unspent
+                          from lethal_chances where set_key in {q} and (attacker_id=:pid or victim_id=:pid)""", pid=pid, **p)
+        except Exception:
+            return {"note": "this snapshot has no lethal_chances"}
     mine = [x for x in ls if x["attacker_id"] == pid]; theirs = [x for x in ls if x["victim_id"] == pid]
     missed = sorted([x for x in mine if not x["converted"]], key=lambda x: (x["set_key"], x["replay_id"], x["round"], -(x["round_timer"] or 0)), reverse=True)
     cat = Counter(x.get("miss_kind") or "other" for x in mine if not x["converted"])   # missed confirm / wrong route (2026-12-08)
     return {"sets": len(keys), "converted": sum(1 for x in mine if x["converted"]), "chances": len(mine),
             "opponents_converted": sum(1 for x in theirs if x["converted"]), "opponents_chances": len(theirs),
-            "missed_by_kind": dict(cat), "missed": [{k: x[k] for k in ("set_key", "replay_id", "round", "round_timer", "starter", "hit_kind", "victim_hp", "drive_before",
-                                                                       "super_before", "position", "damage", "route_taken", "lethal_route", "lethal_route_damage", "confidence", "miss_kind")}
+            "missed_by_kind": dict(cat), "missed_super_unspent": sum(1 for x in mine if not x["converted"] and x["super_unspent"]), "missed": [{k: x[k] for k in ("set_key", "replay_id", "round", "round_timer", "starter", "hit_kind", "victim_hp", "drive_before",
+                                                                       "super_before", "position", "damage", "route_taken", "lethal_route", "lethal_route_damage", "confidence", "miss_kind", "super_unspent")}
                                                     for x in missed[:limit]]}
 
 
