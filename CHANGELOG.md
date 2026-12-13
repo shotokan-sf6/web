@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-13 (pokes safe on block)
+- Neutral / Footsies: Pokes leave out sweeps and buttons at -10 or worse on block (and hand-set non-pokes like Cammy's 2HP); the section note says so. docs/situations.md updated.
+
 ## 2026-12-13 (lights and cancellable normals)
 - Set page, Neutral / Footsies: Pokes now holds mediums and heavies that can't be cancelled; new sections Lights in neutral and Cancellable normals (same table: presses, range, hit / got hit / whiff, net damage each, usual follow-up).
 - Stats by MR: rows for lights and cancellable normals in neutral that hit; MCP `player_stats` gets their rates and net damage each.
