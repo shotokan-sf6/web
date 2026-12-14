@@ -41,3 +41,5 @@ Quick reviews show what they have (numbers, computed reads) and hide the written
 - Section links clear the sticky game filter's real height (`GameFilter` sets `--filter-h`; `.with-sticky [id]` scroll margin and the contents' scroll-spy use it).
 - The bar-chart explainer under `PairColumns` shows once per page: `TocLayout` hands out one claim, taken by the first table with a rate row.
 - Negative figures use a true minus sign (`int` / `f1` in `setStats.ts`).
+- Links straight to a section (`/sets/{key}/neutral#lenses`) land on it once the data has loaded (`TocLayout`).
+- Damage-by-lens pie: on phones the legend sits under the pie at full width, and the bar rows let the bar give way (`DamagePie`), so long labels no longer push the page sideways.

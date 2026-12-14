@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-13 (cache headers, pie legend, section links)
+- Cache headers from the API container: the app shell and `/_app/version.json` `no-cache` (deploys show at once), hashed `/_app/immutable/*` cached for a year; nginx example matches; tests in `api/tests/test_cache.py`.
+- Damage-by-lens pie: on phones the legend goes under the pie at full width and bar rows can shrink, so no page scrolls sideways at 390px.
+- Links straight to a set-page section land on it once the data has loaded.
+
 ## 2026-12-13 (set page audit fixes)
 - Neutral / Footsies: pokes, lights and cancellable tables get a full-width card per player, scroll inside it, and drop the Presses, Whiff and Usual follow-up columns on phones (no more sideways page scroll at 390px).
 - Section links clear the sticky game filter's real height (`--filter-h`); the contents' scroll-spy uses it too.

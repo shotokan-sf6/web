@@ -23,6 +23,10 @@
         current = cur;
       });
     };
+    // a link straight to a section (…/neutral#lenses): the browser jumped before the data loaded, so jump once the sections exist (2026-12-13)
+    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    // after the game filter has reported its height (--filter-h), so the heading clears it
+    if (target && sections.some(([k]) => k === target.id)) setTimeout(() => target.scrollIntoView(), 80);
     spy();
     addEventListener('scroll', spy, { passive: true });
     return () => { removeEventListener('scroll', spy); cancelAnimationFrame(raf); };

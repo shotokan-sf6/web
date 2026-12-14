@@ -20,7 +20,8 @@ server {
 
     # Option A (systemd + venv): static files from disk, API on 8100
     root /srv/shotokan/web;
-    location /_app/ { expires 30d; add_header Cache-Control "public, immutable"; }
+    location /_app/immutable/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
+    location /_app/ { add_header Cache-Control "no-cache"; }   # version.json and anything unhashed
     location /api/ { proxy_pass http://127.0.0.1:8100; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto $scheme; }
     location /healthz { proxy_pass http://127.0.0.1:8100; auth_basic off; }
     # MCP server (docs/mcp.md): its own bearer tokens instead of the shared login; no buffering, longer reads
@@ -31,7 +32,7 @@ server {
         proxy_http_version 1.1; proxy_buffering off; proxy_read_timeout 300s;
         client_max_body_size 4m;
     }
-    location / { try_files $uri /index.html; }
+    location / { try_files $uri /index.html; add_header Cache-Control "no-cache"; }   # the app shell revalidates so deploys show at once
 
     # Reports (docs/pages/reports.md) are as visible as the rest of the site. For a public site with group-only reports, run a
     # second container on another port with a snapshot published from a config that has reports_dir, and give it its own

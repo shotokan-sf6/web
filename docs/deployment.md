@@ -55,3 +55,6 @@ The source of truth is the local `sf6.db` (back that up locally). The server kee
 
 ## Sizing
 A t3.small (or t4g.small) is plenty: the API serves precomputed rows from a file of a few MB.
+
+## Cache headers (2026-12-13)
+The API container sets them (`api/app/main.py`, `cache_headers`): `/_app/immutable/*` (hashed names) `public, max-age=31536000, immutable`; the app shell (HTML) and `/_app/version.json` `no-cache`, revalidated by ETag, so a deploy shows at once; `/api/v1/*` `private, max-age=60`. `deploy/nginx.conf.example` sets the same when nginx serves the files.

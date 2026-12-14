@@ -123,10 +123,11 @@
   .more { margin-top: 10px; font: inherit; font-size: var(--fs-small); color: var(--fg); background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
   .more:hover { border-color: var(--accent); color: var(--accent); }
   @media (max-width: 700px) {
-    .legend { columns: 1; min-width: 0; }
+    .legend { columns: 1; min-width: 0; flex: 1 1 100%; }   /* under the pie, full width: beside it the legend got ~117px and long labels pushed the % off-screen (audit 2026-12-13) */
     /* bars stack under their label so the bar keeps a usable width */
     .bars thead { display: none; }
-    .bars tr { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .bars tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 12px;   /* minmax(0): the bar column gives way instead of pushing the row past the screen (audit 2026-12-13) */
+              padding: 8px 0; border-bottom: 1px solid var(--line); }
     .bars td { border: 0; padding: 0; }
     .bars .lbl { grid-column: 1 / -1; white-space: normal; }
     .bars .barcol { width: auto; }

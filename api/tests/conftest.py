@@ -18,6 +18,11 @@ def client(tmp_path_factory):
         {"id": "t1", "label": "tester", "sha256": h(MCP_TOKEN), "created": "2026-12-03", "expires": None, "revoked": None},
         {"id": "t2", "label": "gone", "sha256": h(MCP_REVOKED), "created": "2026-12-01", "expires": None, "revoked": "2026-12-02"}]}))
     os.environ["SHOTOKAN_MCP_TOKENS"] = str(d / "tokens.json")
+    # a tiny built frontend, so the static routes and their cache headers are tested too
+    st = d / "static"; (st / "_app" / "immutable").mkdir(parents=True)
+    (st / "index.html").write_text("<!doctype html><title>t</title>"); (st / "_app" / "version.json").write_text('{"version":"1"}')
+    (st / "_app" / "immutable" / "a.js").write_text("export{}")
+    os.environ["SHOTOKAN_STATIC"] = str(st)
     sys.path.insert(0, os.path.join(ROOT, "api"))
     from fastapi.testclient import TestClient
     from app.main import app

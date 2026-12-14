@@ -46,8 +46,15 @@ def snapshot_error(request: Request, exc: db.SnapshotError):
 @app.middleware("http")
 async def cache_headers(request: Request, call_next):
     resp = await call_next(request)
-    if request.url.path.startswith("/api/v1/") and resp.status_code == 200:
+    path = request.url.path
+    if path.startswith("/api/v1/") and resp.status_code == 200:
         resp.headers["Cache-Control"] = "private, max-age=60"
+    elif path.startswith("/_app/immutable/") and resp.status_code == 200:
+        # hashed file names: a new build gets new names, so these never change (audit 2026-12-13)
+        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif not path.startswith(("/api/", "/mcp", "/healthz")) and "Cache-Control" not in resp.headers:
+        # the app shell (HTML) and /_app/version.json: revalidate every time (ETag keeps it cheap), so a deploy shows at once
+        resp.headers["Cache-Control"] = "no-cache"
     return resp
 
 
