@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-13 (structure and conditioning)
+- "Plant and Harvest" is now called **Structure and Conditioning** everywhere (glossary term, About page, MCP glossary).
+- Set page, Offense tab: a Structure and conditioning block under the strings: each player's pressure and oki mix in the first third of the set against the last third, and second-half oki after 2+ early oki throws landed. From the tools' new `sc_*` set_stats counters (`shared_core_structure.py`).
+- Strings recomputed for every set (tools): a follow-up that frame traps keeps the turn even after an even or minus button (about 520 strings had been cut there, mostly H dive kicks 0 on block at that height); a landed throw is always result `throw`. docs/situations.md updated.
+- MCP `player_stats` and the other pooled tools: `sc_*` rates and damage per string (first third vs last third, conditioned vs unconditioned).
+
 ## 2026-12-13 (named follow-ups, string fixes)
 - Pokes, lights and cancellable normals: the usual follow-up names the next move (5HK, Drive Rush) instead of "button".
 - Oki and pressure strings recomputed for every set (tools `shared_core_turns.py`): a chain, special cancel or Drive Rush cancel before the defender is free keeps the turn; frame kills (a whiff before wake-up, then another press) no longer end oki strings and show as "(frame kill)"; meaties use the measured block advantage. One-press pressure strings went from 62% to 29%. `docs/situations.md` updated.

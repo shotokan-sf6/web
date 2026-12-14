@@ -37,8 +37,15 @@ RATES.update({
     "press_into_plus_pct": ("presses_into_plus", "blocks_vs_plus"), "press_into_plus_hit_pct": ("presses_into_plus_hit", "presses_into_plus"),
     "press_after_minus_pct": ("presses_after_minus", "blocks_vs_minus"), "press_after_minus_won_pct": ("presses_after_minus_won", "presses_after_minus"),
 })
+# structure and conditioning (tools shared_core_structure.py, 2026-12-13): first third of a set's strings vs the last third, and the
+# second half after 2+ oki throws landed in the first half (conditioned) vs none
+RATES.update({
+    f"sc_{t}_{s}_{ph}_pct": (f"sc_{t[0]}_{ph}_{c}", f"sc_{t[0]}_{ph}_n")
+    for t in ("pressure", "oki") for s, c in (("shimmy", "shimmy"), ("throw", "throw"), ("landed", "landed")) for ph in ("early", "late")})
+RATES.update({"sc_conditioned_oki_landed_pct": ("sc_cond_landed", "sc_cond_n"), "sc_unconditioned_oki_landed_pct": ("sc_nocond_landed", "sc_nocond_n")})
 COUNTS = ["jump_ins_free", "punish_windows_close", "whiff_chances", "lethal_chances", "after_block_n", "wake_up_n",
-          "oki_strings", "oki_followups", "pressure_strings", "pressure_followups", "pokes", "neutral_lights", "neutral_cancellables", "blocks_vs_plus", "blocks_vs_minus", "lethal_super_unspent", "lethal_missed_burnout"]
+          "oki_strings", "oki_followups", "pressure_strings", "pressure_followups", "pokes", "neutral_lights", "neutral_cancellables", "blocks_vs_plus", "blocks_vs_minus", "lethal_super_unspent", "lethal_missed_burnout",
+          "sc_p_early_n", "sc_p_late_n", "sc_o_early_n", "sc_o_late_n", "sc_cond_n", "sc_nocond_n"]
 
 
 def _in(prefix, vals):
@@ -110,6 +117,8 @@ def _metrics(s, res, R, games):
     m["poke_reward_per"] = round(s["poke_reward"] / s["pokes"]) if s["pokes"] else None
     for pre, den in (("neutral_light", "neutral_lights"), ("neutral_cancellable", "neutral_cancellables")):
         m[f"{pre}_reward_per"] = round(s[f"{pre}_reward"] / s[den]) if s.get(den) else None
+    for c, n in (("conditioned", "cond"), ("unconditioned", "nocond")):
+        m[f"sc_{c}_oki_damage_per"] = round(s[f"sc_{n}_damage"] / s[f"sc_{n}_n"]) if s.get(f"sc_{n}_n") else None
     m["pressure_string_damage_per"] = round(s["pressure_string_damage"] / s["pressure_strings"]) if s["pressure_strings"] else None
     m["drive_bars_spent"] = d(res["drive_total"], R); m["drive_rush_bars"] = d(res["drive_rush"], R); m["od_bars"] = d(res["od_specials"], R)
     m["drive_impact_bars"] = d(res["drive_impact"], R); m["drive_parry_bars"] = d(res["drive_parry"], R); m["super_bars_spent"] = d(res["super_bars"], R)

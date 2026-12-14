@@ -16,7 +16,7 @@
   let key = $derived($page.params.setKey);
   let data = $derived(api(`/sets/${key}`));
   let game = $derived($page.url.searchParams.get('game') ?? '');
-  const TOC: [string, string][] = [['top', 'Return to top'], ['dealt', 'Damage dealt'], ['offense', 'Offense'], ['strings', 'Pressure and oki strings'], ['throws', 'Throws'], ['lethals', 'Lethals'], ['punish', 'Punishes'],
+  const TOC: [string, string][] = [['top', 'Return to top'], ['dealt', 'Damage dealt'], ['offense', 'Offense'], ['strings', 'Pressure and oki strings'], ['structure', 'Structure and conditioning'], ['throws', 'Throws'], ['lethals', 'Lethals'], ['punish', 'Punishes'],
     ['after-block', 'After blocking'], ['wake-up', 'On wake-up'], ['defense', 'Defense']];
   const SIT = ['neutral', 'pressure', 'oki', 'punish', 'defense'];
   const SIT_L = ['Neutral', 'Pressure', 'Oki', 'Punish', 'Defense', 'Other'];
@@ -31,6 +31,13 @@
   // lethal check (tools: lethal_check.py): combos where a library route would have killed
   const lethals = (d: any): any[] => d.lethal_chances ?? [];
   const missedLethals = (d: any) => lethals(d).filter((x: any) => !x.converted);
+  // structure and conditioning (tools shared_core_structure.py, 2026-12-13): the first third of a set's strings vs the last third
+  // (6+ strings of that kind), and the second half after 2+ oki throws landed in the first half. Set-level counters only.
+  const SC: [string, string, string][] = [['Pressure: shimmies', 'p', 'shimmy'], ['Pressure: throws inside strings', 'p', 'throw'], ['Pressure: strings that landed', 'p', 'landed'],
+    ['Oki: opened with a throw', 'o', 'throw'], ['Oki: shimmies', 'o', 'shimmy'], ['Oki: strings that landed', 'o', 'landed']];
+  const scPct = (p: any, t: string, ph: string, s: string) => { const n = st(p, `sc_${t}_${ph}_n`); return n ? (100 * (st(p, `sc_${t}_${ph}_${s}`) ?? 0)) / n : null; };
+  const scCell = (p: any, t: string, s: string) => { const e = scPct(p, t, 'early', s), l = scPct(p, t, 'late', s); return e == null || l == null ? '–' : `${pct0(e)} → ${pct0(l)}`; };
+  const scCond = (p: any) => { for (const [c, l] of [['cond', '2+ oki throws landed in the first half'], ['nocond', 'no oki throw landed in the first half']]) { const n = st(p, `sc_${c}_n`); if (n) return `${l}: second-half oki landed ${pct0((100 * (st(p, `sc_${c}_landed`) ?? 0)) / n)}, ${int((st(p, `sc_${c}_damage`) ?? 0) / n)} damage a string (${n} strings)`; } return '1 oki throw landed in the first half, or too few oki strings'; };
   const adv = (v: number) => (v > 0 ? `+${v}` : `${v}`);
   const playerName = (d: any, id: number) => d.players.find((p: any) => p.player_id === id)?.name ?? '?';
   const gameNo = (d0: any, rid: string) => d0.games.find((g: any) => g.replay_id === rid)?.game_no;
@@ -131,6 +138,16 @@
     {/each}</div>
     <p class="muted small">{lab} strings start at {start}, and run press by press until a blocked button isn't plus, the third light, or a press that isn't blocked. Moves in brackets weren't blocked (hit, got hit, whiff).</p>
   {/each}
+  <h3 id="structure" style="margin-top:16px">Structure and <Term t="structure and conditioning">conditioning</Term></h3>
+  {#if d.game}<p class="muted small">Structure and conditioning is measured over the whole set: pick All games.</p>
+  {:else if ![a, b].some((p: any) => st(p, 'sc_p_early_n') || st(p, 'sc_o_early_n'))}<p class="muted small">Too few strings in this set (needs 6+ pressure or oki strings from a player).</p>
+  {:else}
+    <div class="wrap card" style="padding:0"><table class="small">
+      <thead><tr><th>First third of the set → last third</th><th>{a.name}</th><th>{b.name}</th></tr></thead>
+      <tbody>{#each SC as [l, tk, s]}<tr><td>{l}</td><td>{scCell(a, tk, s)}</td><td>{scCell(b, tk, s)}</td></tr>{/each}</tbody></table></div>
+    <ul class="small" style="margin-top:8px">{#each [a, b] as p}<li><b>{p.name}</b>: {scCond(p)}.</li>{/each}</ul>
+    <p class="muted small">Structure: what a player shows early (shimmies, throws) so the opponent adjusts; conditioning: cashing in on that adjustment later. A shift is a hint, not proof of intent: corner position and life lead change the mix too.</p>
+  {/if}
   <p class="muted small">Definitions and diagrams: <a href="https://github.com/shotokan-sf6/web/blob/main/docs/situations.md">situations</a>.</p>
   {/if}
 

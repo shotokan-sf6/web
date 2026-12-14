@@ -14,7 +14,7 @@ export const ABOUT: AboutItem[] = [
  {
   "section": "SHOTOKAN as a model",
   "title": "The lenses",
-  "body": "Coach Juzzy for practical habits, Maj's Footsies Handbook for neutral, the FGC glossary for shared terms, character notes for what is normal for each character, and .shog's own coaching rules and theories on top (Plant and Harvest, the Economy of Buttons, read or react)."
+  "body": "Coach Juzzy for practical habits, Maj's Footsies Handbook for neutral, the FGC glossary for shared terms, character notes for what is normal for each character, and .shog's own coaching rules and theories on top (Structure and Conditioning, the Economy of Buttons, read or react)."
  },
  {
   "section": "How I view the game",
