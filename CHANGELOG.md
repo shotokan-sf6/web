@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-13 (named follow-ups, string fixes)
+- Pokes, lights and cancellable normals: the usual follow-up names the next move (5HK, Drive Rush) instead of "button".
+- Oki and pressure strings recomputed for every set (tools `shared_core_turns.py`): a chain, special cancel or Drive Rush cancel before the defender is free keeps the turn; frame kills (a whiff before wake-up, then another press) no longer end oki strings and show as "(frame kill)"; meaties use the measured block advantage. One-press pressure strings went from 62% to 29%. `docs/situations.md` updated.
+
 ## 2026-12-13 (fireball metrics, docs)
 - docs/analysis-methods.md: Fireballs section. The tools' new Neutral metrics (`fireball_*`, `fireball_faced_*`) reach the site through `metric_defs` and set / game stats at the next publish; the raw `projectiles` table isn't in the snapshot.
 

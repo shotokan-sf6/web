@@ -90,6 +90,9 @@ const top1 = (xs: (string | null)[]) => {
   const e = Object.entries(m).sort((a, b) => b[1] - a[1])[0];
   return e ? `${e[0]} (${e[1]})` : '-';
 };
+// the follow-up named by the move itself (5HK, Spiral Arrow, Drive Rush) when it was a press; throws stay 'throw' (Sean, 2026-12-13)
+const followName = (x: any) =>
+  (x.follow === 'button' || x.follow === 'special') && x.next_move ? x.next_move : x.follow === 'throw' ? 'throw' : x.follow;
 // one row per poke button: count, mean range in squares, hit / got hit / whiff shares, net damage per poke, the usual follow-up
 export function pokeTable(d: any, pid: number, cls = 'poke') {
   const mine = (d.pokes ?? []).filter((x: any) => x.attacker_id === pid && (x.class ?? 'poke') === cls);
@@ -101,7 +104,7 @@ export function pokeTable(d: any, pid: number, cls = 'poke') {
     gotHit: (100 * xs.filter((x) => String(x.result).startsWith('got')).length) / xs.length,
     whiff: (100 * xs.filter((x) => x.result === 'whiff').length) / xs.length,
     reward: xs.reduce((s, x) => s + (x.reward ?? 0), 0) / xs.length,
-    follow: top1(xs.map((x) => x.follow)),
+    follow: top1(xs.map(followName)),
   })).sort((a, b) => b.n - a.n);
   const total = mine.reduce((s: number, x: any) => s + (x.reward ?? 0), 0);
   return { rows, n: mine.length, total, per: mine.length ? total / mine.length : null };
@@ -113,15 +116,15 @@ export function stringSummary(rows: any[], pid: number) {
   const by: Record<string, any[]> = {};
   for (const x of mine) (by[`${x.replay_id}|${x.string_no}`] ??= []).push(x);
   const strings = Object.values(by).map((xs) => xs.sort((a, b) => a.idx - b.idx));
-  const fol = mine.filter((x: any) => x.idx > 1 && !['approach', 'meaty', 'opener'].includes(x.kind));
+  const fol = mine.filter((x: any) => x.idx > 1 && !['approach', 'frame kill', 'meaty', 'opener'].includes(x.kind));
   const ft = fol.filter((x: any) => x.kind === 'frame trap' || x.kind === 'blockstring').length;
   const gap = fol.filter((x: any) => x.kind === 'gapped').length;
   const dmg = mine.reduce((s: number, x: any) => s + (x.damage ?? 0), 0);
-  const label = (xs: any[]) => xs.map((x) => (x.kind === 'approach' ? x.move : `${x.move}${x.result === 'blocked' ? '' : ` (${x.result})`}`)).join(' > ');
+  const label = (xs: any[]) => xs.map((x) => (x.kind === 'approach' ? x.move : x.kind === 'frame kill' ? `${x.move} (frame kill)` : `${x.move}${x.result === 'blocked' ? '' : ` (${x.result})`}`)).join(' > ');
   const common: Record<string, { n: number; dmg: number }> = {};
   for (const xs of strings) { const k = label(xs); common[k] ??= { n: 0, dmg: 0 }; common[k].n++; common[k].dmg += xs.reduce((s, x) => s + (x.damage ?? 0), 0); }
   return {
-    n: strings.length, presses: mine.filter((x: any) => x.kind !== 'approach').length, followups: fol.length,
+    n: strings.length, presses: mine.filter((x: any) => !['approach', 'frame kill'].includes(x.kind)).length, followups: fol.length,
     ftPct: fol.length ? (100 * ft) / fol.length : null, gapPct: fol.length ? (100 * gap) / fol.length : null,
     throws: fol.filter((x: any) => x.kind === 'throw').length, dmgPer: strings.length ? dmg / strings.length : null,
     common: Object.entries(common).sort((a, b) => b[1].n - a[1].n).slice(0, 6),
