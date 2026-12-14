@@ -5,6 +5,9 @@ How the derived numbers are defined. Everything here is computed at publish time
 ## Situations (neutral, pokes, pressure, oki)
 Definitions, the string rules and diagrams: [situations.md](situations.md) (2026-12-13).
 
+## Fireballs (2026-12-13)
+The tools read every projectile and object from the capture's projectile log (`shared_core_projectiles.py`): the move that threw it, how it ended (hit, blocked, parried, absorbed by Drive Impact or armor, clashed, jumped, whiffed, from the object's own contact frame), the defender's first response from the throwing move's start and how early, the thrower's next action, who was hit first in the next 2 s and the net damage. Fireballs are objects that travel, told apart from placed or attached objects (Blanka-chan dolls, Luke's Flash Knuckle) and supers by a flight fit per character and move (`projectile_speeds.py`: distance at contact = offset + speed x frames). The Neutral group's fireball metrics (`fireball_*`, `fireball_faced_*` in `metric_defs`) count fireballs thrown while the defender was free, only from games whose capture had a projectile log. The raw `projectiles` table isn't in the snapshot (yet).
+
 ## MR bands
 | Band | Rule |
 |---|---|

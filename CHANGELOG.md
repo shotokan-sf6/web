@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-13 (fireball metrics, docs)
+- docs/analysis-methods.md: Fireballs section. The tools' new Neutral metrics (`fireball_*`, `fireball_faced_*`) reach the site through `metric_defs` and set / game stats at the next publish; the raw `projectiles` table isn't in the snapshot.
+
 ## 2026-12-13 (cache headers, pie legend, section links)
 - Cache headers from the API container: the app shell and `/_app/version.json` `no-cache` (deploys show at once), hashed `/_app/immutable/*` cached for a year; nginx example matches; tests in `api/tests/test_cache.py`.
 - Damage-by-lens pie: on phones the legend goes under the pie at full width and bar rows can shrink, so no page scrolls sideways at 390px.
