@@ -34,7 +34,7 @@ All are read-only (`readOnlyHint`). Use `search_players` first to get a `player_
 | `site_info()` | Snapshot date, counts, MR bands, recent sets |
 
 ### Report tools (2026-12-03)
-The numbers behind the coaching reports, for any player and window (`api/app/queries/stats.py`). Most take the same **window filters**: `character`, `date_from` / `date_to`, `context` (`ranked` / `other`), `opponent_character`, `last_n_sets`. Rates are per round unless the name ends in `_pct`. Every result carries its sample size.
+The numbers behind the coaching reports, for any player and window (`api/app/queries/stats.py`). Most take the same **window filters**: `character`, `date_from` / `date_to`, `context` (`ranked` / `other`), `opponent_character`, `last_n_sets`. Rates are per round unless the name ends in `_pct`. Every result carries its sample size. Since 2026-12-13 the pooled numbers come from the snapshot's `metric_defs` (the tools' metrics registry): every count per round, every rate and ratio pooled, under the registry key and its aliases, with `<counter>_n` sample sizes; a snapshot without `metric_defs` gives plain per-round counters.
 
 | Tool | What it returns | Source tables |
 |---|---|---|

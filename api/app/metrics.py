@@ -38,6 +38,17 @@ def get(key):
     return defs().get(key)
 
 
+def by_parts(num, den):
+    """The registry metric computed as num / den (a rate or ratio), or None."""
+    return next((d for d in defs().values() if d.get("num") == num and d.get("den") == den), None)
+
+
+def rate_label(num, den, default=None):
+    """The registry label of the num / den metric, without its '(%)' suffix (pages add the unit)."""
+    d = by_parts(num, den)
+    return d["label"].replace(" (%)", "") if d else default
+
+
 def label(key, default=None):
     d = get(key)
     return d["label"] if d else default

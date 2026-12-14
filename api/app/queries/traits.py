@@ -22,7 +22,7 @@ PER_ROUND = [  # (metric, label, group, lower_is_better); per round since 2026-1
     ("jump_ins_hit", "Jump-ins that hit while free to anti-air", "Defense", True),
     ("whiffs_punished", "Own whiffs punished", "Neutral", True),
 ]
-RATES = [  # (numerator, denominator, label, group)
+RATES = [  # (numerator, denominator, fallback label, group): the label comes from the registry (M.rate_label) when the snapshot has it
     ("after_block_hold", "after_block_n", "Held block after blocking a string", "Defense"),
     ("after_block_attack_f0", "after_block_n", "Pressed on the first free frame after blocking", "Defense"),
     ("wake_up_hold", "wake_up_n", "Held block on wake-up", "Defense"),
@@ -107,7 +107,7 @@ def traits(view="all"):
     for m, label, group, better in PER_ROUND:
         out.append(_row(m, M.label(m, label), group, [(p["W"].get(m, 0) / p["rounds"], p["L"].get(m, 0) / p["rounds"], p["weight"]) for p in P], "per round", better))
     for a, b, label, group in RATES:
-        out.append(_row(a, label, group, [(p["W"].get(a, 0) / p["W"][b] if p["W"].get(b) else None,
+        out.append(_row(a, M.rate_label(a, b, label), group, [(p["W"].get(a, 0) / p["W"][b] if p["W"].get(b) else None,
                                            p["L"].get(a, 0) / p["L"][b] if p["L"].get(b) else None, p["weight"]) for p in P],
                         "per round" if b == "press_rounds" else "share"))
     for s in SITUATIONS:
@@ -162,7 +162,7 @@ def _my_traits(me):
     for m, label, group, better in PER_ROUND:
         out.append(row(m, M.label(m, label), group, lambda s, m=m: s["W"].get(m, 0) / (s["W"].get("rounds") or RC.get(s["set_key"]) or 1), "per round", better))
     for a_, b_, label, group in RATES:
-        out.append(row(a_, label, group, lambda s, a_=a_, b_=b_: (s["W"].get(a_, 0) / s["W"][b_]) if s["W"].get(b_) else None,
+        out.append(row(a_, M.rate_label(a_, b_, label), group, lambda s, a_=a_, b_=b_: (s["W"].get(a_, 0) / s["W"][b_]) if s["W"].get(b_) else None,
                        "per round" if b_ == "press_rounds" else "share"))
     for sit in SITUATIONS:
         k = f"taken_situation_share: {sit}"

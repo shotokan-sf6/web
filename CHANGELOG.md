@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-14 (metrics from the registry)
+- MCP pooled stats (`api/app/queries/stats.py`) compute every metric from the snapshot's `metric_defs` (counts per round, rates and ratios pooled, registry keys and aliases, `<counter>_n` samples) instead of a local list; checked key by key, no earlier value changed. A snapshot without `metric_defs` gives plain per-round counters.
+- MR bands take each metric's kind and num / den from `metric_defs`; winning-traits rate labels come from it too (`metrics.by_parts` / `rate_label`).
+- The demo snapshot used by the tests carries the registry (`publish/demo/metric_defs.json`).
+- docs/mcp.md updated.
+
 ## 2026-12-13 (structure and conditioning)
 - "Plant and Harvest" is now called **Structure and Conditioning** everywhere (glossary term, About page, MCP glossary).
 - Set page, Offense tab: a Structure and conditioning block under the strings: each player's pressure and oki mix in the first third of the set against the last third, and second-half oki after 2+ early oki throws landed. From the tools' new `sc_*` set_stats counters (`shared_core_structure.py`).

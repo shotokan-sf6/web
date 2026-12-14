@@ -166,6 +166,9 @@ def mr_bands(view="all", context="all"):
         for x in ("neutral", "pressure", "oki", "punish"):
             v[f"dealt_{x}"] = 100 * sd.get(x, 0) / tot if tot else None
         for key, _l, _g, kind, src in METRICS:
+            d = M.get(key)   # the registry's kind and num / den win over the local fallback (Rule 3, 2026-12-13)
+            if d and d.get("num") and d["kind"] in ("count", "rate"):
+                kind, src = ("per_round", d["num"]) if d["kind"] == "count" else ("rate", (d["num"], d["den"]))
             if kind == "per_round" and s:
                 v[key] = s.get(src, 0) / n if n else None
             elif kind == "rate" and s:

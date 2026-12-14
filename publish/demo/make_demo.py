@@ -129,6 +129,11 @@ def main(out, seed=7):
         con.execute("insert into player_archetypes values (?,?,?,?,?,?,?,?,?,?,?)",
                     (i, base[i]["char"], PA[i - 1], None, 0.6, 6, 3, 6, "{}", "synthetic demo evidence", "2026-11-30T12:00:00"))
     con.execute("insert into player_archetype_override values (2, ?, 'Zoner', 'demo reviewer call', '2026-11-30')", (base[2]["char"],))
+    # the metrics registry as the tools write it (tools repo shotokan/metrics.py; refresh: copy sf6.db metric_defs to metric_defs.json)
+    md = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "metric_defs.json"), encoding="utf-8"))
+    con.execute("drop table if exists metric_defs")
+    con.execute("create table metric_defs (key TEXT PRIMARY KEY, label TEXT, grp TEXT, kind TEXT, num TEXT, den TEXT, per TEXT, better TEXT, meaning TEXT, since TEXT, aliases TEXT)")
+    con.executemany("insert into metric_defs values (:key,:label,:grp,:kind,:num,:den,:per,:better,:meaning,:since,:aliases)", md)
     con.commit(); con.close()
     print("demo source written:", out)
 
