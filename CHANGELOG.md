@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-14 (perfect parries of fireballs)
+- docs/analysis-methods.md: fireball outcomes flag perfect parries (from the contact code, checked against the game's own perfect-parry counter); the new rates (fireballs perfect parried, fireballs faced perfect parried, share of fireball parries that were perfect) arrive through the snapshot's `metric_defs`, no code change.
+
 ## 2026-12-14 (metrics from the registry)
 - MCP pooled stats (`api/app/queries/stats.py`) compute every metric from the snapshot's `metric_defs` (counts per round, rates and ratios pooled, registry keys and aliases, `<counter>_n` samples) instead of a local list; checked key by key, no earlier value changed. A snapshot without `metric_defs` gives plain per-round counters.
 - MR bands take each metric's kind and num / den from `metric_defs`; winning-traits rate labels come from it too (`metrics.by_parts` / `rate_label`).
