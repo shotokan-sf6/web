@@ -120,13 +120,29 @@ export function stringSummary(rows: any[], pid: number) {
   const ft = fol.filter((x: any) => x.kind === 'frame trap' || x.kind === 'blockstring').length;
   const gap = fol.filter((x: any) => x.kind === 'gapped').length;
   const dmg = mine.reduce((s: number, x: any) => s + (x.damage ?? 0), 0);
-  const label = (xs: any[]) => xs.map((x) => (x.kind === 'approach' ? x.move : x.kind === 'frame kill' ? `${x.move} (frame kill)` : `${x.move}${x.result === 'blocked' ? '' : ` (${x.result})`}`)).join(' > ');
+  // 2026-12-14 (tools shared_core_turns._string_counts): which press landed, reversals apart from other got-hits, dealt and taken beside the net
+  const dealt = mine.reduce((s: number, x: any) => s + Math.max(0, x.damage ?? 0), 0);
+  const taken = -mine.reduce((s: number, x: any) => s + Math.min(0, x.damage ?? 0), 0);
+  const land = { first: 0, followup: 0, throw: 0, shimmy: 0 }; let reversal = 0, gotHit = 0;
+  for (const xs of strings) {
+    const real = xs.filter((x) => !['approach', 'frame kill'].includes(x.kind)), first = real.length ? real[0].idx : null;
+    for (const x of xs) {
+      if (x.result === 'throw') land.throw++;
+      else if (x.result === 'hit') x.idx === first ? land.first++ : land.followup++;
+      else if (x.result === 'got hit') x.hit_kind === 'reversal' ? reversal++ : gotHit++;
+      else if (x.end_reason === 'shimmy hit') land.shimmy++;
+    }
+  }
+  const landed = land.first + land.followup + land.throw + land.shimmy, ns = strings.length;
+  const label = (xs: any[]) => xs.map((x) => (x.kind === 'approach' ? x.move : x.kind === 'frame kill' ? `${x.move} (frame kill)` : `${x.move}${x.result === 'blocked' ? (x.end_reason === 'shimmy hit' ? ' (shimmy, then hit)' : '') : ` (${x.result === 'got hit' && x.hit_kind === 'reversal' ? 'beaten by a reversal' : x.result})`}`)).join(' > ');
   const common: Record<string, { n: number; dmg: number }> = {};
   for (const xs of strings) { const k = label(xs); common[k] ??= { n: 0, dmg: 0 }; common[k].n++; common[k].dmg += xs.reduce((s, x) => s + (x.damage ?? 0), 0); }
   return {
     n: strings.length, presses: mine.filter((x: any) => !['approach', 'frame kill'].includes(x.kind)).length, followups: fol.length,
     ftPct: fol.length ? (100 * ft) / fol.length : null, gapPct: fol.length ? (100 * gap) / fol.length : null,
     throws: fol.filter((x: any) => x.kind === 'throw').length, dmgPer: strings.length ? dmg / strings.length : null,
+    landed, land, reversal, gotHit, landedPct: ns ? (100 * landed) / ns : null, reversalPct: ns ? (100 * reversal) / ns : null,
+    gotHitPct: ns ? (100 * gotHit) / ns : null, dealtPer: ns ? dealt / ns : null, takenPer: ns ? taken / ns : null, perLanded: landed ? dealt / landed : null,
     common: Object.entries(common).sort((a, b) => b[1].n - a[1].n).slice(0, 6),
   };
 }

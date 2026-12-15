@@ -126,7 +126,17 @@
       { label: 'Follow-ups that frame trap or stay in blockstun', a: sa.ftPct, b: sb.ftPct, fmt: pct0, note: 'beat a 4f button' },
       { label: 'Follow-ups with a gap', a: sa.gapPct, b: sb.gapPct, fmt: pct0, note: 'a 4f button wins' },
       { label: 'Follow-up throws', a: c(sa.throws), b: c(sb.throws), fmt: f1 },
+      { label: 'Strings that landed', a: sa.landedPct, b: sb.landedPct, fmt: pct0, note: 'strike or throw, or a hit right after the shimmy' },
+      { label: 'Landed by the first press', a: c(sa.land.first), b: c(sb.land.first), fmt: f1, note: lab === 'Oki' ? 'the meaty' : 'the opener' },
+      { label: 'Landed by a later strike', a: c(sa.land.followup), b: c(sb.land.followup), fmt: f1, note: 'frame trap, blockstring or gap' },
+      { label: 'Landed by a throw', a: c(sa.land.throw), b: c(sb.land.throw), fmt: f1 },
+      { label: 'Landed after a shimmy', a: c(sa.land.shimmy), b: c(sb.land.shimmy), fmt: f1, note: 'walked back, then hit' },
+      { label: 'Beaten by a reversal', a: sa.reversalPct, b: sb.reversalPct, fmt: pct0, note: 'DP, super, Drive Reversal' },
+      { label: 'Got hit (not by a reversal)', a: sa.gotHitPct, b: sb.gotHitPct, fmt: pct0 },
+      { label: 'Damage dealt per string', a: sa.dealtPer, b: sb.dealtPer, fmt: int },
+      { label: 'Damage taken per string', a: sa.takenPer, b: sb.takenPer, fmt: int },
       { label: 'Net damage per string', a: sa.dmgPer, b: sb.dmgPer, fmt: int },
+      { label: 'Damage per landed string', a: sa.perLanded, b: sb.perLanded, fmt: int },
     ]} />
     <div class="grid">{#each [[a, sa], [b, sb]] as [p, s]}
       <div class="card"><h3>{p.name} <span class="muted small">({p.character})</span></h3>
@@ -136,7 +146,7 @@
         {:else}<p class="muted small">No {lab.toLowerCase()} strings.</p>{/if}
       </div>
     {/each}</div>
-    <p class="muted small">{lab} strings start at {start}, and run press by press until a blocked button isn't plus, the third light, or a press that isn't blocked. Moves in brackets weren't blocked (hit, got hit, whiff).</p>
+    <p class="muted small">{lab} strings start at {start}, and run press by press until a blocked button isn't plus, the third light, or a press that isn't blocked. Moves in brackets weren't blocked (hit, got hit, beaten by a reversal, whiff). A press beaten by an invincible reversal is counted apart from other presses that got hit: it isn't a frame trap that lost.</p>
   {/each}
   <h3 id="structure" style="margin-top:16px">Structure and <Term t="structure and conditioning">conditioning</Term></h3>
   {#if d.game}<p class="muted small">Structure and conditioning is measured over the whole set: pick All games.</p>

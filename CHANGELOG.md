@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-14
+- Set page, Offense tab, pressure and oki strings: strings that landed and which press landed them (first press, later strike, throw, after a shimmy), presses beaten by a reversal apart from other got-hits, and damage dealt, taken and net per string plus damage per landed string. String labels mark "beaten by a reversal" and "shimmy, then hit".
+
 ## 2026-12-14 (perfect parries of fireballs)
 - docs/analysis-methods.md: fireball outcomes flag perfect parries (from the contact code, checked against the game's own perfect-parry counter); the new rates (fireballs perfect parried, fireballs faced perfect parried, share of fireball parries that were perfect) arrive through the snapshot's `metric_defs`, no code change.
 
