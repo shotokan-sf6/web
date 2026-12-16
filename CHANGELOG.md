@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-16 (wake-up options, safe jumps, sweeps, super jumps)
+- MCP / stats: wake-up option expected values (`wakeup_ev`); `anti_airs` leaves C. Viper's super jump cancels out.
+- docs/analysis-methods.md: wake-up options, burnout events, install tracking, safe jumps on oki, sweeps, super jumps; data-model.md (new columns and set_stats counters), mcp.md, situations.md.
+
 ## 2026-12-16 (punish starters, coaching spots, throw share)
 - MCP `block_punishes`: `punish_starters` (optimal %, damage left per punish, by window band, starters used, biggest misses as G R @timer with set key); every move named with its character ("Ryu 3HP (-18)"); `player_stats` carries the new metrics.
 - docs/analysis-methods.md: Punish starters, Coaching spots (gapped light pairs, keypoint reversal cover, minus-light throws taken), Throw share of turns and the `win_vs_expected` report section; mcp.md, data-model.md.

@@ -354,9 +354,16 @@ def anti_airs(pid, sets, by_direction=False, by_context=False):
     if not keys: return {"sets": 0}
     q, p = _in("k", keys)
     base = "jumper_id, defender_id, direction, jump_attack, result, defender_free, anti_air_with, opened, pressed, distance"
-    try:
-        js = rows(f"""select {base}, context, context_gap, context_side
+    try:   # cancel_from (2026-12-16): C. Viper's super jump cancels are combo / blockstring extensions, not jump-ins
+        js = rows(f"""select {base}, context, context_gap, context_side, cancel_from
                       from jump_ins where set_key in {q} and (jumper_id=:pid or defender_id=:pid)""", pid=pid, **p)
+        js = [j for j in js if not j.pop("cancel_from")]
+    except Exception:
+        js = None
+    try:
+        if js is None:   # a snapshot from before the super-jump columns (2026-12-16)
+            js = rows(f"""select {base}, context, context_gap, context_side
+                          from jump_ins where set_key in {q} and (jumper_id=:pid or defender_id=:pid)""", pid=pid, **p)
     except Exception:
         try:   # a snapshot from before the jump-in context (2026-12-15)
             js = rows(f"select {base} from jump_ins where set_key in {q} and (jumper_id=:pid or defender_id=:pid)", pid=pid, **p)
@@ -409,7 +416,8 @@ def _choice(action, fu):
     if m == "Throw attempt": return "throw_tech"
     if m == "Drive Reversal": return "drive_reversal"
     if kind == "jump": return "back_jump" if "JUMP_B" in m else ("neutral_jump" if "JUMP_N" in m else "forward_jump")
-    if kind == "dash": return "backdash" if "DASH_B" in m else "dash_forward"
+    if kind == "dash": return "backdash" if "DASH_B" in m else "dash_forward"   # 'dash: BAS_DASH_B' logged since 2026-12-16
+    if kind == "air": return "air_option"   # 'air: <Character> <move>': a wake-up jump into an approved air option (2026-12-16)
     if (kind in ("special", "super")) and _is_reversal(m): return "invincible_reversal"
     if kind in ("special", "super"): return "other_special"
     if kind == "atck":   # the four defensive timings of sf6-stagger-pressure-exdojo (reversal ~1, quick ~3, safe ~6, reactive ~12), plus late
@@ -425,6 +433,34 @@ def _outcome_group(o):
     if o in ("blocked", "parried"): return o
     if o.startswith("got") or o == "whiff punished": return "got_hit"
     return "whiffed_or_nothing"
+
+
+# ---- wake-up option EV (2026-12-16; tools shotokan/wakeup.py): set_stats wev_<option>[_<choice>]_n / _net per defender and set,
+# the defender's first action within 12 frames of waking up x the attacker's oki choice, net damage over 3 s minus the option's
+# Drive / super spend. Invincibility from frame data, not names (unlike REVERSAL_SPECIALS above).
+WEV_CHOICES = ("meaty", "throw", "cov", "bait", "block", "walkback", "held", "jump")
+
+
+def wakeup_ev(pairs):
+    """{option: {n, share_pct, net_per, label, vs: {choice: {n, net_per}}}} pooled over (set_key, player_id) pairs."""
+    from .. import metrics as MD
+    pairs = set(pairs); keys = sorted({k for k, _ in pairs})
+    if not keys: return {}
+    q, p = _in("k", keys)
+    tot = Counter()
+    for r in rows(f"select set_key, player_id, metric, value from set_stats where set_key in {q} and metric like 'wev%'", **p):
+        if (r["set_key"], r["player_id"]) in pairs: tot[r["metric"]] += r["value"] or 0
+    n_all = tot["wev_n"]
+    if not n_all: return {"note": "no wake-up option counters in these sets (wakeup backfill not run, or a snapshot from before 2026-12-16)"}
+    opts = sorted({m[4:-2] for m in tot if m.startswith("wev_") and m.endswith("_n") and m.count("_") == 2 and m != "wev_n"})
+    out = {"wakeups": int(n_all), "net_per": round(tot["wev_net"] / n_all), "options": {}}
+    for o in sorted(opts, key=lambda o: -tot[f"wev_{o}_n"]):
+        n = tot[f"wev_{o}_n"]
+        lab = (MD.label(f"wakeup_ev_{o}") or o).replace("Wake-up EV: ", "")
+        vs = {c: {"n": int(tot[f"wev_{o}_{c}_n"]), "net_per": round(tot[f"wev_{o}_{c}_net"] / tot[f"wev_{o}_{c}_n"])}
+              for c in WEV_CHOICES if tot[f"wev_{o}_{c}_n"]}
+        out["options"][o] = {"label": lab, "n": int(n), "share_pct": round(100 * n / n_all, 1), "net_per": round(tot[f"wev_{o}_net"] / n), "vs": vs}
+    return out
 
 
 def defense_choices(pairs, character=None):
@@ -487,11 +523,19 @@ def defense_choices(pairs, character=None):
             "choices_pct": {k_: round(100 * v / nf, 1) for k_, v in ch.most_common()},
             "reversals": revs, "buttons_by_timing": buttons,
             "reversal_timing_buttons_pct": {m_: round(100 * v / nf, 1) for m_, v in first_moves.most_common(8)}}
-    return {"sets": len(pairs), "players": len(pids), **out,
+    return {"sets": len(pairs), "players": len(pids), **out, "wakeup_ev": wakeup_ev(pairs),
             "definitions": "Shares are of free moments (the player wasn't already being hit or blocking a meaty). invincible_reversal = an OD "
-                           "DP-type special or a super (characters whose reversal isn't a DP-type special show near 0). Button timing, in frames "
-                           "after becoming free: reversal 0-1, quick delay 2-4, safe delay 5-9 (delayed tech), reactive delay 10-15, late 16-29. "
-                           "Reversal net_per_use = damage dealt minus punishes taken within 4 s; Drive and super spent aren't counted."}
+                           "DP-type special or a super, by name (characters whose reversal isn't a DP-type special show near 0); air_option = a "
+                           "wake-up jump into Juri Shiku-sen, Chun-Li air Hundred Lightning Kicks, Cammy Cannon Strike or C. Viper air Burn Kick. "
+                           "Button timing, in frames after becoming free: reversal 0-1, quick delay 2-4, safe delay 5-9 (delayed tech), reactive "
+                           "delay 10-15, late 16-29. Reversal net_per_use = damage dealt minus punishes taken within 4 s; Drive and super spent "
+                           "aren't counted. wakeup_ev (2026-12-16): every wake-up where the opponent made an oki choice (not far), by the "
+                           "player's first action within 12 frames (block = none; invrev = a special or super frame data marks fully or strike "
+                           "invincible from frame 1, armrev = armor or a counter from frame 1, nonrev = not invincible, unkrev = not in frame "
+                           "data; iair / dair = instant (within 10 frames of leaving the ground) / delayed air option), net_per = damage dealt - "
+                           "damage taken in the 3 s from waking up - the Drive and super the option spent (damage-equivalents); vs = the "
+                           "opponent's oki choice (meaty, throw, cov = covered: bait + block + walk back + held). Character filter doesn't apply "
+                           "to wakeup_ev (set-level counters)."}
 
 
 def _squares(d):

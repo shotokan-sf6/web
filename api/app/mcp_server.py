@@ -383,7 +383,10 @@ def defense_choices(player_id: int | None = None, group: str | None = None, char
                     date_to: str | None = None, context: str | None = None, opponent_character: str | None = None,
                     last_n_sets: int | None = None) -> dict:
     """What a player (or a group) does with each free wake-up and each free moment after blocking: invincible reversal, hold,
-    Drive Parry, normal button by timing (reversal 0-1 frames, quick delay 2-4, safe delay 5-9, reactive delay 10-15, late 16-29), throw tech, jumps, backdash.
+    Drive Parry, normal button by timing (reversal 0-1 frames, quick delay 2-4, safe delay 5-9, reactive delay 10-15, late 16-29), throw tech, jumps, backdash, air option.
+    wakeup_ev: each wake-up option (block, throw tech, invincible reversal by frame data, armor / counter, not-invincible special or super,
+    Drive Reversal, Drive Parry, backdash, jumps, instant / delayed air option, wake-up normal) against the opponent's oki choice
+    (meaty, throw, covered), with the net damage per wake-up over 3 s after the option's Drive / super cost.
     Plus each reversal move's results (landed, blocked, parried, punished, net damage per use) and each button timing's
     results (landed, blocked, got hit, net damage per press) and the most used reversal-timing buttons. Give player_id, or group
     'notables' / 'character' / 'all' (with character to narrow it) for a baseline. Window filters (all optional): character, date_from / date_to (YYYY-MM-DD), context ('ranked' or 'other'), opponent_character, last_n_sets (the newest N after the other filters). Rates are per round unless the name ends in _pct."""
