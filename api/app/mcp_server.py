@@ -11,7 +11,8 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from .mcp_auth import current_label
 from .routers import players as RP, sets as RS, head_to_head as RH, matchups as RM, analysis as RA, reports as RR, characters as RC, meta as RMETA, rankings as RK
-from .queries import reports as QR
+from .queries import reports as QR, capture_queue as CQ
+from .util import wrap
 
 log = logging.getLogger("shotokan.mcp")
 
@@ -607,6 +608,20 @@ def get_combo_library(character: str, starter: str | None = None, position: str 
     and the oki after. Filters: starter, position, max_drive, max_super (what the player has), killed_only."""
     log.info("mcp tool=get_combo_library user=%s %s %s", current_label(), character, starter)
     return ST.combo_library(character, starter, position, max_drive, max_super, killed_only)
+
+
+@mcp.tool(annotations=RO)
+def capture_queue(status: str = "wanted", player: str | None = None, list_name: str | None = None, page: int = 1) -> dict:
+    """The recording queue: replays queued to be recorded and reviewed, by list (one list = one pulled battle log). Per list: the
+    player whose log it is (player_id when they have sets here), priority (lower = sooner), total and counts by status (wanted,
+    recorded, failed, expired = the game no longer has it, dropped), the oldest Buckler upload time still wanted, when it was added
+    and last updated. status filters which lists show and which IDs come back: 'wanted' (default), 'recorded', 'failed', 'expired',
+    'dropped', 'open' (wanted + failed) or 'all'. player: a name (part of it) or CFN ID. list_name (part of a list name, from a
+    first call) adds that one list's replay IDs in record order, 100 a page, with set_key once a replay is reviewed. A snapshot as
+    of the last publish (see snapshot.built_at), not live: the queue may have moved on since."""
+    log.info("mcp tool=capture_queue user=%s status=%s player=%s list=%s page=%s", current_label(), status, player, list_name, page)
+    r = CQ.queue(status, player, list_name, page)
+    return r if "error" in r else wrap(r)
 
 
 # ---- Prompts: report templates an invited user's assistant can follow ---------------------------------------------------------

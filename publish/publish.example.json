@@ -10,11 +10,17 @@
   "frame_data_dir": "tools/frame_data",
   "combo_library_dir": "tools/combos",
   "manual_dir": "manual",
+  "capture_queue_private": [
+    "list-name substring to keep off the snapshot"
+  ],
   "anonymize": false,
   "phases": [
     {
       "name": "Phase N",
       "start": "YYYY-MM-DD"
     }
-  ]
+  ],
+  "compress_upload": true,
+  "upload_target": "user@your-host:/srv/shotokan/data",
+  "admin_host": "ssh alias with sudo on the server (health check of publish auto)"
 }

@@ -42,6 +42,7 @@ Check it works by asking "What's in SHOTOKAN right now?". Your assistant should 
   - corner time.
 - **Analysis:** what winners do that losers don't, stats by MR band, character vs character win rates, archetypes, combo sheets per character, and dated written findings (observations).
 - **Reports:** the written progress reports, as text.
+- **Recording queue:** which replays are queued to be recorded and reviewed next, per player's list, with what's still wanted (`capture_queue`). It's as of the last publish, not live.
 
 The data updates whenever shog publishes (usually after each review batch). Ask "when was SHOTOKAN last updated?" to check.
 

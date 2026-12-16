@@ -54,7 +54,7 @@ server {
 A second container, `shotokan-bot`, runs next to the site: env file `/srv/shotokan/bot/bot.env` (owner `shotokan`, mode 600), state in `/srv/shotokan/bot/state` (mounted at `/data`), outbound HTTPS only, no port. Build and run commands, settings and costs: [discord-bot.md](discord-bot.md).
 
 ## Backups
-The source of truth is the local `sf6.db` (back that up locally). The server keeps the last 5 snapshots; that's enough to roll back a bad publish.
+The source of truth is the local `sf6.db` (back that up locally). The server keeps the last 5 snapshots; that's enough to roll back a bad publish. With the hourly data-only publish (2026-12-15, [data-sync.md](data-sync.md)) those 5 can be a few hours apart; roll back further by re-uploading a local build (`publish/out` keeps the newest of each of the last 7 days) with `publish.py --upload`.
 
 ## Sizing
 A t3.small (or t4g.small) is plenty: the API serves precomputed rows from a file of a few MB.

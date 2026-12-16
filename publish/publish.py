@@ -36,14 +36,26 @@ SOURCE = {
 }
 KEEP_SETTINGS = ("me",)
 
+# source tables copied with an allowlist of columns instead of a drop list (2026-12-15), so a column added upstream later
+# stays out until it is reviewed here. capture_queue (tools shotokan/intake/wanted.py): the replays still to record, for the
+# MCP tool capture_queue. Left out: note (the IDs file comment: opponents' names, not needed) and last_error (the recorder's
+# log line: local screen names, could carry anything). validate() refuses any other column.
+SOURCE_ONLY = {
+    "capture_queue": ["replay_id", "list", "pos", "player", "uploaded_at", "battle_type", "priority", "status", "attempts",
+                      "added_at", "updated_at"],
+}
+# capture_queue lists that stay off the snapshot: IDs files for local-only coaching material (CLAUDE.md: E.X. Dojo, Coosco and
+# DoctaAfrikan sessions stay local). Case-insensitive substrings of the list (file) name; the config's capture_queue_private adds more.
+QUEUE_PRIVATE_LISTS = ("exdojo", "ex_dojo", "ex-dojo", "ex.dojo", "coosco", "docta")
+
 
 def copy_source(src, dst, cfg):
     s = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
-    for t, drop in SOURCE.items():
+    for t, drop in [*SOURCE.items(), *((t, None) for t in SOURCE_ONLY)]:
         cols = [r[1] for r in s.execute(f"pragma table_info({t})")]
         if not cols:
             continue
-        keep = [c for c in cols if c not in (drop or [])]
+        keep = [c for c in cols if c in SOURCE_ONLY[t]] if t in SOURCE_ONLY else [c for c in cols if c not in (drop or [])]
         if t == "players" and "region" not in keep:
             keep_sql = ", ".join(keep) + ", NULL AS region"; cols_out = keep + ["region"]
         else:
@@ -55,6 +67,8 @@ def copy_source(src, dst, cfg):
         dst.executemany(f"insert into {t} values ({','.join('?' * len(cols_out))})", rows)
         copy_indexes(s, dst, t, cols_out)
     s.close()
+    drop_private_queue(dst, cfg)
+    mark_queue_recorded(dst)
     drop_excluded(dst)
     backfill_spectra(dst)
     merge_players(dst, cfg.get("merge") or {})
@@ -74,6 +88,31 @@ def copy_indexes(src, dst, t, cols):
         ic = [r[2] for r in src.execute(f"pragma index_info({name})")]
         if ic and all(c in cols for c in ic) and ic not in made:
             dst.execute(f"create index if not exists ix_{t}__{'_'.join(ic)} on {t} ({', '.join(ic)})"); made.append(ic)
+
+
+def drop_private_queue(con, cfg):
+    """Leave capture_queue lists for local-only material out of the snapshot (QUEUE_PRIVATE_LISTS + config capture_queue_private)."""
+    if not con.execute("select 1 from sqlite_master where type='table' and name='capture_queue'").fetchone():
+        return
+    pats = [p.lower() for p in (*QUEUE_PRIVATE_LISTS, *(cfg.get("capture_queue_private") or []))]
+    lists = [l for (l,) in con.execute("select distinct list from capture_queue where list is not null") if any(p in l.lower() for p in pats)]
+    for l in lists:
+        con.execute("delete from capture_queue where list=?", (l,))
+    if lists:
+        print(f"  left out {len(lists)} private capture-queue list(s)")
+
+
+def mark_queue_recorded(con):
+    """A queued replay that is already a game in sf6.db is recorded, whatever the queue says (2026-12-15). The tools' publish
+    runs `wanted sync` first, but captures recorded on another PC come in through `inbox import` and nothing syncs the queue
+    on the way, so this is the safety net: a replay that is on the site never shows as wanted. Runs before drop_excluded, so
+    every game in sf6.db counts (an excluded set was still recorded)."""
+    if not con.execute("select 1 from sqlite_master where type='table' and name='capture_queue'").fetchone():
+        return
+    n = con.execute("update capture_queue set status='recorded' where status <> 'recorded' "
+                    "and replay_id in (select replay_id from games)").rowcount
+    if n:
+        print(f"  capture queue: {n} replay(s) already in sf6.db marked recorded (the queue was not synced)")
 
 
 def drop_excluded(con):
@@ -169,6 +208,12 @@ def anonymize(con):
             con.execute("update players set name=?, cfn_id=NULL where player_id=?", (f"Player {i:03d}", pid))
     con.execute("delete from player_names")
     con.execute("update review_docs set rows='[]'")   # written reviews name players in free text
+    if con.execute("select 1 from sqlite_master where type='table' and name='capture_queue'").fetchone():
+        # list (file) names and the list's player are names or CFN IDs: number the lists, drop the player
+        lists = [l for (l,) in con.execute("select distinct list from capture_queue order by list")]
+        for i, l in enumerate(lists, 1):
+            con.execute("update capture_queue set list=? where list is ?", (f"List {i:02d}", l))
+        con.execute("update capture_queue set player=NULL")
 
 
 def build(source, out_file, cfg):
@@ -208,6 +253,15 @@ def validate(path):
     cols = [r[1] for r in con.execute("pragma table_info(games)")]
     if "capture_file" in cols:
         errs.append("private column games.capture_file present")
+    for t, allowed in SOURCE_ONLY.items():
+        extra = [r[1] for r in con.execute(f"pragma table_info({t})") if r[1] not in allowed]
+        if extra:
+            errs.append(f"private column(s) {t}.{', '.join(extra)} present")
+    if con.execute("select 1 from sqlite_master where type='table' and name='capture_queue'").fetchone():
+        pats = QUEUE_PRIVATE_LISTS
+        bad = [l for (l,) in con.execute("select distinct list from capture_queue where list is not null") if any(p in l.lower() for p in pats)]
+        if bad:
+            errs.append(f"private capture-queue list present: {bad[0]}")
     # recompute one profile number directly
     r = con.execute("select player_id, sets, sets_won from player_profile order by sets desc limit 1").fetchone()
     if r:
@@ -272,14 +326,21 @@ def compress(snap):
     return gz
 
 
+# 2026-12-15: BatchMode so a locked ssh-agent (or a key that needs a passphrase) fails at once instead of waiting for a prompt
+# nobody answers (the hourly publish runs unattended); keepalives end a stalled transfer; each step also has a hard timeout.
+SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=30", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4"]
+SCP_TIMEOUT, SWAP_TIMEOUT = 1800, 600
+
+
 def upload(snap, target, compressed=False):
     host, path = target.split(":", 1)
     send = compress(snap) if compressed else snap
     if compressed:
         print(f"compressed {os.path.getsize(snap) / 1e6:.0f} MB -> {os.path.getsize(send) / 1e6:.0f} MB")
     try:
-        subprocess.run(["scp", send, f"{host}:{path.rstrip('/')}/incoming/"], check=True)
-        subprocess.run(["ssh", host, f"sudo -u shotokan /srv/shotokan/deploy/swap_snapshot.sh {path.rstrip('/')}/incoming/{os.path.basename(send)}"], check=True)
+        subprocess.run(["scp", "-q", *SSH_OPTS, send, f"{host}:{path.rstrip('/')}/incoming/"], check=True, timeout=SCP_TIMEOUT)
+        subprocess.run(["ssh", *SSH_OPTS, host, f"sudo -u shotokan /srv/shotokan/deploy/swap_snapshot.sh {path.rstrip('/')}/incoming/{os.path.basename(send)}"],
+                       check=True, timeout=SWAP_TIMEOUT)
     finally:
         if send != snap and os.path.exists(send):
             os.remove(send)
@@ -290,7 +351,7 @@ def main(argv=None):
     ap.add_argument("--source", help="sf6.db to build from (not needed with --upload)")
     ap.add_argument("--out", help="data folder to install into (creates snapshots/ and current.db)")
     ap.add_argument("--target", help="user@host:/srv/shotokan/data to upload to")
-    ap.add_argument("--config", help="JSON: {merge: {local: canonical}, rename: {cfn_id: name}, observations_dir, reports_dir, frame_data_dir, combo_library_dir, manual_dir, anonymize}")
+    ap.add_argument("--config", help="JSON: {merge: {local: canonical}, rename: {cfn_id: name}, observations_dir, reports_dir, frame_data_dir, combo_library_dir, manual_dir, capture_queue_private: [list-name substrings], anonymize, compress_upload; upload_target, admin_host: read by the tools' publish auto}")
     ap.add_argument("--anonymize", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--upload", metavar="SNAPSHOT", help="upload (and/or install) a snapshot already built by a dry run, instead of building again")
@@ -320,7 +381,11 @@ def main(argv=None):
     if a.dry_run:
         return 0
     if a.target:
-        upload(snap, a.target, compressed=bool(cfg.get("compress_upload")) and not a.no_compress); print("uploaded and swapped on", a.target)
+        try:
+            upload(snap, a.target, compressed=bool(cfg.get("compress_upload")) and not a.no_compress)
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
+            print(f"UPLOAD FAILED: {e} (ssh-agent locked or the server unreachable? scp / ssh run with BatchMode)"); return 1
+        print("uploaded and swapped on", a.target)
     if a.out:
         print("installed", install_local(snap, a.out))
     return 0

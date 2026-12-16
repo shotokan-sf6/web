@@ -134,6 +134,21 @@ def main(out, seed=7):
     con.execute("drop table if exists metric_defs")
     con.execute("create table metric_defs (key TEXT PRIMARY KEY, label TEXT, grp TEXT, kind TEXT, num TEXT, den TEXT, per TEXT, better TEXT, meaning TEXT, since TEXT, aliases TEXT)")
     con.executemany("insert into metric_defs values (:key,:label,:grp,:kind,:num,:den,:per,:better,:meaning,:since,:aliases)", md)
+    # the capture queue as the tools write it (tools shotokan/intake/wanted.py; 2026-12-15). note and last_error are private:
+    # publish.py copies only its allowlist. One recorded row points at a demo game; the coosco list must not reach the snapshot.
+    con.execute("create table capture_queue (replay_id TEXT PRIMARY KEY, list TEXT, pos INTEGER, player TEXT, uploaded_at TEXT, battle_type TEXT, "
+                "note TEXT, priority INTEGER DEFAULT 5, status TEXT DEFAULT 'wanted', attempts INTEGER DEFAULT 0, last_error TEXT, added_at TEXT, updated_at TEXT)")
+    con.execute("create index ix_capture_queue_status on capture_queue(status, priority, list, pos)")
+    # the second demo game is still 'wanted' here, as when it was recorded on another PC and nothing synced the queue:
+    # publish.py marks it recorded because it is a game in sf6.db (live on the site)
+    game1, game2 = [r[0] for r in con.execute("select replay_id from games order by replay_id limit 2")]
+    qrows = [(game1, "ids_ryuko_2026-12-10.txt", 1, "Ryuko", "2026-12-09 20:00", "ranked", "demo note", 1, "recorded", 0, None),
+             (game2, "ids_ryuko_2026-12-10.txt", 2, "Ryuko", "2026-12-09 19:55", "ranked", "demo note", 1, "wanted", 0, None)]
+    qrows += [(f"QDEMO{i:04d}", "ids_ryuko_2026-12-10.txt", i + 2, "Ryuko", f"2026-12-09 19:{50 - i:02d}", "ranked", "demo note", 1, "wanted", 0, None) for i in range(1, 4)]
+    qrows += [(f"QBLUE{i:04d}", "ids_bluefox_2026-12-12.txt", i, "Bluefox", f"2026-12-11 18:{i:02d}", "ranked", "demo note", 5, st, att, err)
+              for i, (st, att, err) in enumerate([("wanted", 0, None), ("failed", 2, "C:\\demo\\private path"), ("expired", 1, "No such replays"), ("dropped", 0, None)], 1)]
+    qrows += [("QCOOS0001", "ids_coosco_session_2026-12-12.txt", 1, "Okidoki", "2026-12-11 17:00", "custom_room", "demo note", 5, "wanted", 0, None)]
+    con.executemany("insert into capture_queue values (?,?,?,?,?,?,?,?,?,?,?,'2026-12-12T10:00:00','2026-12-12T11:00:00')", qrows)
     con.commit(); con.close()
     print("demo source written:", out)
 

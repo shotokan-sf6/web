@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-15 (capture queue, hourly publish)
+- MCP tool `capture_queue`: replays queued for recording, per list and per replay, as of the last publish. The snapshot copies capture_queue by column allowlist (no ID-file notes or recorder errors), drops local-only lists, and marks replays already on the site as recorded.
+- publish.py uploads with BatchMode=yes, ConnectTimeout, keepalives and hard timeouts (a locked ssh-agent fails at once with UPLOAD FAILED); publish.json keys upload_target / admin_host for the tools' hourly publish; docs/data-sync.md (Hourly publish) and docs/deployment.md (Backups).
+
 ## 2026-12-15 (Discord bot)
 - `bot/`: a Discord bot (container `shotokan-bot`, `docker/bot.Dockerfile`) that answers questions about SHOTOKAN data in one Discord server. Claude Opus 5.5 reads the MCP server through the Anthropic Messages API MCP connector with its own bearer token. `/shotokan ask`, @mentions, threads with follow-ups (append-only history, capped) and an admin `/shotokan usage`. Access by server, channel and role, a per-user daily limit, an optional monthly budget, and a usage/cost log in `bot.sqlite`. Settings template `bot/bot.env.example`. CI runs the bot tests and builds the image. Not deployed yet.
 - Docs: discord-bot.md (new), architecture, overview, mcp, deployment, docker, README.

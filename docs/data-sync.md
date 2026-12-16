@@ -36,7 +36,7 @@ python publish/publish.py \
 python publish/publish.py --source sf6.db --out ./data
 ```
 Steps:
-1. Copy the source tables listed in [data-model.md](data-model.md), dropping private columns.
+1. Copy the source tables listed in [data-model.md](data-model.md), dropping private columns (`capture_queue` keeps only an allowlist of columns, leaves out local-only lists and marks queued replays that are already games as recorded; 2026-12-15).
 2. Run each `publish/derive/*.py` module in dependency order (profiles → archetype history → summaries → band stats → trait success → archetype matchups).
 3. Write `snapshot_meta` and the `observations`: the markdown files in the publish config's `observations_dir` (a path relative to the config file, or absolute). Without a config, or with no `observations_dir`, the snapshot has no observations. A config at `publish/publish.json` is gitignored. The config's `reports_dir` adds the `reports` table the same way: self-contained HTML files, checked for scripts and external resources, left out when anonymizing (`docs/pages/reports.md`).
 4. Validate: schema version matches the API's, every derived table non-empty, foreign keys resolve, a sample of profile numbers matches a direct recomputation.
@@ -46,7 +46,12 @@ Steps:
 ## Indexes and shared definitions (2026-12-10)
 - Each copied source table gets its primary-key index and every source index whose columns were all kept (`copy_indexes`). Before this the snapshot had none and a full publish took about 10 minutes; now about 45 s.
 - `metric_defs` and `schema_tables` are copied as they are (see [architecture.md](architecture.md), "Shared definitions with the tools").
-- From the tools folder, `py tools/cli.py publish` runs this script as a dry run with the right `--config` and `--source`.
+- From the tools folder, `py tools/cli.py publish` runs this script as a dry run with the right `--config` and `--source`. Before it, it syncs the capture queue (`wanted sync`, after a backup when anything is still open) and builds the manual (2026-12-15).
+
+## Hourly publish (2026-12-15)
+The tools' `py tools/cli.py publish auto` (scheduled hourly on the publishing PC) runs this script only when what a snapshot is built from changed since the last upload (a fingerprint of the copied sf6.db tables, the config's folders, the manual, `publish.json` and this folder's code), and not while sf6.db was written in the last 10 minutes. It does a dry run (stops on `VALIDATION FAILED`), uploads that build with `--upload ... --target <publish.json upload_target>`, checks `/healthz` for the new snapshot id over the config's `admin_host` alias, and prunes `publish/out` (newest 3 builds plus the newest of each of the last 7 days). Data only: server code and the container are still updated by hand. Details: the tools' `docs/ARCHITECTURE.md`, "Hourly publish".
+- `upload()` runs scp and ssh with `BatchMode=yes`, `ConnectTimeout=30` and keepalives, and each step has a hard timeout, so a locked ssh-agent or a dead connection fails with `UPLOAD FAILED` instead of waiting for a prompt nobody answers.
+- Config keys read by the tools (ignored by this script): `upload_target` (`user@host:/srv/shotokan/data`), `admin_host` (an SSH alias that may run `curl` on the server).
 
 ## Credentials
 - SSH key only, stored in the normal SSH agent or config. The publish config holds the host and path, never a password.

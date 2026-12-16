@@ -31,8 +31,9 @@ The site reads a **snapshot** database built from the local `sf6.db`. It has two
 | `fireball_rushes` | raw Drive Rush (2026-12-03, optional) | whether it came behind a fireball (`kind` fdr / raw), fireball and its state, contact, follow-up, mixup, damage dealt / taken, Drive spent, round won; `capture_extras.py` (from `full_review_fireball_drive_rush.py`) |
 | `player_archetype_override` | player per character (optional) | the reviewer's call: `archetype`, `reason`, `added`; set with `player_archetype.py --override`, never touched by a run |
 | `review_docs` | set and dataset | JSON for Full and Tournament reviews: story, gameplan, prediction, fixes, training, tournament audit |
+| `capture_queue` | replay queued to be recorded (2026-12-15, optional) | `replay_id`, `list` (the IDs file it came from), `pos` (record order in the list), `player` (whose battle log), `uploaded_at` (Buckler), `battle_type`, `priority` (lower = sooner), `status` (wanted / recorded / failed / expired / dropped), `attempts`, `added_at`, `updated_at`; the tools' `cli.py wanted`. Copied by a **column allowlist** (`publish.py` `SOURCE_ONLY`; `validate()` refuses any other column), so `note` (the IDs-file comment: opponents' names) and `last_error` (the recorder's log line) never reach the snapshot. Lists for local-only coaching material are left out (`QUEUE_PRIVATE_LISTS` + config `capture_queue_private`); a queued replay that is already a game is marked `recorded`; an anonymized build numbers the lists ("List 01") and drops `player`. Read by the MCP tool `capture_queue` only |
 
-Excluded from the snapshot: local file paths (`games.capture_file`), dashboard links, and anything you mark private.
+Excluded from the snapshot: local file paths (`games.capture_file`), dashboard links, the capture queue's IDs-file comments and recorder errors, and anything you mark private.
 
 ## 2. New fields needed upstream (in the tools repo)
 
