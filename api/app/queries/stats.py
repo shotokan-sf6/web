@@ -151,6 +151,7 @@ def per_set_values(pid, sets, metric_keys):
 KEY_METRICS = ["decision_presses", "damage_per_press", "press_share_pct", "counter_hits", "punish_counters", "throws", "throw_techs", "anti_air_pct",
                "perfect_parries", "drive_reversals", "raw_drive_rush", "pressure_drive_rush_cancel", "combo_drive_rush_cancel", "burnouts",
                "after_block_attack_pct", "after_block_hold_pct", "wake_up_attack_pct", "wake_up_hold_pct", "close_punish_pct", "whiff_punish_pct",
+               "punish_starter_optimal_pct", "punish_damage_gap",
                "lethal_pct", "cornering_pct", "cornered_pct", "drive_bars_spent", "od_bars", "super_bars_spent", "damage_dealt_per_game", "damage_taken_per_game"]
 
 
@@ -518,26 +519,86 @@ def whiff_punishes(pid, sets, limit=20):
             "missed": [w for w in mine if not hit(w)][-limit:]}
 
 
+PUNISH_BANDS = (("4-6", "-4 to -6"), ("7-10", "-7 to -10"), ("11+", "-11 or worse"))
+_PW_CHAR = ("coalesce(w.{c}_char, case when g.p1_player_id = w.{c}_id then g.p1_char when g.p2_player_id = w.{c}_id then g.p2_char end) {c}_char")
+
+
+def _mv(char, move, adv=None):
+    """A move named with whose it is (Sean, 2026-12-16): 'Ryu 3HP (-18)', 'Cammy 2HP'."""
+    if not move: return move
+    s = f"{char} {move}" if char else move
+    return f"{s} ({adv:+d})" if adv is not None else s
+
+
 def block_punishes(pid, sets, limit=20):
+    """Block punish windows (punish_windows): by range, what happened instead, and since 2026-12-16 the punish starter chosen vs
+    the best available (verdict columns from the tools' punish step). Every move carries its character."""
     keys = [x["set_key"] for x in sets]
     if not keys: return {"sets": 0}
     q, p = _in("k", keys)
+    base = (f"select w.set_key, g.game_no, w.round, w.round_timer, w.defender_id, w.attacker_id, {_PW_CHAR.format(c='attacker')}, "
+            f"{_PW_CHAR.format(c='defender')}, w.move, w.adv, w.distance, w.range, w.result, w.action, w.check_note")
+    starter_cols = (", w.adv_used, w.adv_band, w.punish_starter, w.punish_damage, w.used_damage, w.best_starter, w.best_route, w.best_damage, "
+                    "w.best_meterless_starter, w.best_meterless_damage, w.damage_gap, w.starter_verdict, w.verdict_note")
+    where = f" from punish_windows w join games g using (replay_id) where w.set_key in {q} and (w.defender_id=:pid or w.attacker_id=:pid)"
     try:
-        ps = rows(f"""select set_key, round, round_timer, defender_id, attacker_id, move, adv, distance, range, result, action, check_note
-                      from punish_windows where set_key in {q} and (defender_id=:pid or attacker_id=:pid)""", pid=pid, **p)
+        ps = rows(base + starter_cols + where, pid=pid, **p); has_starter = True
     except Exception:
-        return {"note": "this snapshot has no punish_windows (published before 2026-12-03)"}
-    for x in ps: x["distance_squares"] = _squares(x.pop("distance"))
+        try:   # a snapshot from before 2026-12-16: no starter columns, no character columns
+            ps = rows(base.replace(_PW_CHAR.format(c="attacker"), "case when g.p1_player_id = w.attacker_id then g.p1_char else g.p2_char end attacker_char")
+                          .replace(_PW_CHAR.format(c="defender"), "case when g.p1_player_id = w.defender_id then g.p1_char else g.p2_char end defender_char") + where,
+                      pid=pid, **p); has_starter = False
+        except Exception:
+            return {"note": "this snapshot has no punish_windows (published before 2026-12-03)"}
+    punished = lambda x: (x["result"] or "").startswith("punished")
+    for x in ps:
+        x["distance_squares"] = _squares(x.pop("distance"))
+        x["move"] = _mv(x["attacker_char"], x["move"])
+        x["action"] = _mv(x["defender_char"], x["action"])
+        x["when"] = f"G{x['game_no']} R{x['round']} @{x['round_timer']}"
     mine = [x for x in ps if x["defender_id"] == pid]; given = [x for x in ps if x["attacker_id"] == pid]
     out = {"sets": len(keys)}
     for rg in ("close", "mid"):
         xs = [x for x in mine if x["range"] == rg]
-        out[rg] = {"windows": len(xs), "punished": sum((x["result"] or "").startswith("punished") for x in xs),
-                   "instead": dict(Counter(x["result"] for x in xs if not (x["result"] or "").startswith("punished")).most_common(6)),
-                   "buttons_pressed_instead": dict(Counter(x["action"] for x in xs if x["action"] and not (x["result"] or "").startswith("punished")).most_common(6))}
-    out["missed_close"] = [x for x in mine if x["range"] == "close" and not (x["result"] or "").startswith("punished")][-limit:]
+        out[rg] = {"windows": len(xs), "punished": sum(punished(x) for x in xs),
+                   "instead": dict(Counter(x["result"] for x in xs if not punished(x)).most_common(6)),
+                   "buttons_pressed_instead": dict(Counter(x["action"] for x in xs if x["action"] and not punished(x)).most_common(6))}
+    slim = ("when", "set_key", "move", "adv", "distance_squares", "range", "result", "action", "check_note")
+    out["missed_close"] = [{k: x[k] for k in slim} for x in mine if x["range"] == "close" and not punished(x)][-limit:]
     out["unsafe_moves_they_threw_out"] = dict(Counter(x["move"] for x in given).most_common(10))
-    out["of_those_punished"] = sum((x["result"] or "").startswith("punished") for x in given)
+    out["of_those_punished"] = sum(punished(x) for x in given)
+    if has_starter:
+        out["punish_starters"] = _punish_starters([x for x in mine if punished(x)], limit)
+    return out
+
+
+def _punish_starters(xs, limit=10):
+    """Punish starter chosen vs best available over the player's punished windows (pooled: optimal / judged, gap / judged;
+    the registry's punish_starter_optimal_pct and punish_damage_gap)."""
+    judged = [x for x in xs if x["starter_verdict"] in ("optimal", "suboptimal")]
+
+    def summary(js):
+        n = len(js)
+        return {"judged": n, "optimal_pct": round(100 * sum(x["starter_verdict"] == "optimal" for x in js) / n, 1) if n else None,
+                "damage_gap_per_punish": round(sum(x["damage_gap"] or 0 for x in js) / n) if n else None}
+    out = {**summary(judged), "unknown": sum(x["starter_verdict"] == "unknown" for x in xs),
+           "unknown_why": dict(Counter(("a starter with unknown reach or startup would beat it" if "would beat it" in (x["verdict_note"] or "") else x["verdict_note"])
+                                       for x in xs if x["starter_verdict"] == "unknown").most_common(5)),
+           "by_window": {lab: summary([x for x in judged if x["adv_band"] == b]) for b, lab in PUNISH_BANDS}}
+    adv = lambda x: x["adv_used"]
+    out["starters_used"] = {lab: dict(Counter(_mv(x["defender_char"], x["punish_starter"]) for x in judged if x["adv_band"] == b).most_common(6))
+                            for b, lab in PUNISH_BANDS}
+    worst = sorted((x for x in judged if x["starter_verdict"] == "suboptimal"), key=lambda x: -(x["damage_gap"] or 0))[:limit]
+    out["biggest_misses"] = [{"when": x["when"], "set_key": x["set_key"], "blocked": f"{x['move']} ({adv(x):+d})" if adv(x) is not None else x["move"],
+                              "punished_with": _mv(x["defender_char"], x["punish_starter"]), "damage": x["punish_damage"],
+                              "best_starter": _mv(x["defender_char"], x["best_starter"]), "best_route": x["best_route"], "best_damage": x["best_damage"],
+                              "meterless_best": _mv(x["defender_char"], x["best_meterless_starter"]), "meterless_best_damage": x["best_meterless_damage"],
+                              "damage_gap": x["damage_gap"]} for x in worst]
+    out["definitions"] = ("Judged = punished windows with the advantage known (measured, else the wiki's), the punish linked frame-exact to its combo and a "
+                          "library route that reaches. Best = the highest-value library route (median punish-counter damage, else counter hit, else clean hit, "
+                          "2+ uses) the punisher could start: startup within the window, in reach on a frame the attacker was grounded, the same Drive / super "
+                          "as the player spent. Suboptimal = a better starter beat the one used by 15% of its value and 300 damage; unknown = only a starter "
+                          "whose reach or startup isn't known would have. damage_gap = best minus the damage dealt (starter and execution together).")
     return out
 
 

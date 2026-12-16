@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-16 (punish starters, coaching spots, throw share)
+- MCP `block_punishes`: `punish_starters` (optimal %, damage left per punish, by window band, starters used, biggest misses as G R @timer with set key); every move named with its character ("Ryu 3HP (-18)"); `player_stats` carries the new metrics.
+- docs/analysis-methods.md: Punish starters, Coaching spots (gapped light pairs, keypoint reversal cover, minus-light throws taken), Throw share of turns and the `win_vs_expected` report section; mcp.md, data-model.md.
+
 ## 2026-12-15 (jump-in context, Tensenrin)
 - MCP `anti_airs` `by_context=true`: both sides split by what came right before the jump (out of pressure, own pressure with gap bands, knockdown, throw, neutral), share and anti-air rate when free.
 - MCP glossary names the DPs (Shoryuken, Cannon Spike, Ryuuenjin, Juri's Tensenrin, ...; every strength and OD).

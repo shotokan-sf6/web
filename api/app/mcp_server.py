@@ -223,7 +223,8 @@ def player_stats(player_id: int, character: str | None = None, date_from: str | 
                  context: str | None = None, opponent_character: str | None = None, last_n_sets: int | None = None) -> dict:
     """Pooled per-round stats over a window of a player's sets, with the opponents' numbers over the same sets: button economy
     (decision presses, damage per press, press share), counter hits, throws and techs, anti-air rate, perfect parries, Drive Rush
-    classes, burnouts, after-block and wake-up choices, punish and whiff-punish rates, lethals, corner time, Drive and super spent,
+    classes, burnouts, after-block and wake-up choices, punish and whiff-punish rates, the punish starter check (punish_starter_optimal_pct,
+    punish_damage_gap and their window bands _46 / _710 / _11), lethals, corner time, Drive and super spent,
     and damage taken by situation. Window filters (all optional): character, date_from / date_to (YYYY-MM-DD), context ('ranked' or 'other'), opponent_character, last_n_sets (the newest N after the other filters). Rates are per round unless the name ends in _pct."""
     who, sets, win = _sets("player_stats", player_id, character, date_from, date_to, context, opponent_character, last_n_sets)
     if who is None: return win
@@ -418,7 +419,11 @@ def whiff_punishes(player_id: int, character: str | None = None, date_from: str 
 def block_punishes(player_id: int, character: str | None = None, date_from: str | None = None, date_to: str | None = None,
                    context: str | None = None, last_n_sets: int | None = None) -> dict:
     """Moves the player blocked that were -5 or worse, by range (close, mid): how many were punished and what happened instead
-    (held, pressed but didn't connect, Drive Parry, jumped); and the unsafe moves the player threw out."""
+    (held, pressed but didn't connect, Drive Parry, jumped); and the unsafe moves the player threw out. Every move is named with
+    its character ("Ryu 3HP", "Cammy 2HP"). punish_starters (2026-12-16): for the windows the player punished, the starter used
+    vs the best available (highest-value library route that starts within the window and reaches, at the Drive / super the player
+    spent): optimal_pct, damage_gap_per_punish, the same by window (-4 to -6, -7 to -10, -11 or worse), the starters used per band
+    and the biggest misses as G R @timer with the set key. Quote a punished move as "<character> <move> (<advantage>)"."""
     who, sets, win = _sets("block_punishes", player_id, character, date_from, date_to, context, None, last_n_sets)
     if who is None: return win
     return {"window": win, **ST.block_punishes(player_id, sets)}
