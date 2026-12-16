@@ -15,6 +15,7 @@
 | Frontend | **Svelte (SvelteKit, static adapter) + Vite**, charts with d3 | Small output, one file per component, one folder per route. Built to static files, so the server needs no Node at runtime. The manual's diagrams use Mermaid (2026-12-15), loaded as its own chunk only on a page that has one. |
 | Web server | **nginx** (on EC2) | Serves the static build, proxies `/api` to uvicorn, handles TLS and caching. In the Docker image the API serves the static build itself, so a local run needs no nginx. |
 | Packaging | **Docker image** on GHCR | One artifact for local runs and, optionally, the server. See [docker.md](docker.md). |
+| Discord bot | **Python + discord.py + the `anthropic` SDK**, its own container `shotokan-bot` (2026-12-15) | Answers questions in shog's Discord server. It is a consumer of the MCP server, like any invited AI client: Claude reaches `/mcp` through the Messages API MCP connector with the bot's own bearer token, so the bot has no database access and no query code. See [discord-bot.md](discord-bot.md). |
 
 ### Why SQLite rather than MariaDB
 - **One writer, many readers.** All data is produced on the local PC. The site never writes, so a database server's concurrency features aren't needed.
@@ -91,8 +92,13 @@ web/
 │   ├── publish.py              build snapshot from sf6.db, validate, upload
 │   ├── derive/                 one module per derived table
 │   └── schema.sql              snapshot schema (versioned)
+├── bot/                        Discord bot (2026-12-15, docs/discord-bot.md): its own container, reads data only via /mcp
+│   ├── shotokan_bot/           config, access + limits, claude (MCP connector call), prompt, history, state, discord_app
+│   ├── tests/                  fake Anthropic client + mock transport: no API calls
+│   └── bot.env.example         settings template (the real env file lives only on the server)
 ├── docker/
 │   ├── Dockerfile              multi-stage: build web, then Python runtime serving API + static
+│   ├── bot.Dockerfile          the Discord bot image (shotokan-bot)
 │   └── compose.yml             local run + on-demand publish
 ├── .github/workflows/docker.yml  build, test and push the image on version tags
 └── deploy/
@@ -137,6 +143,9 @@ GET /api/v1/manual                          the manual (schema 1.9): newest vers
                                             /diff?path=&date= (docs/pages/manual.md)
 POST /mcp                                   MCP server (Streamable HTTP; bearer token; read-only tools over the same queries; docs/mcp.md)
 ```
+
+## Discord bot (2026-12-15)
+A second container on the EC2 box, `shotokan-bot`, answers questions in one Discord server ([discord-bot.md](discord-bot.md)). It sits outside the site: it calls the Anthropic Messages API with the MCP connector, and Anthropic's servers call the public `/mcp` endpoint with a bearer token labelled `discord-bot`, so the same read-only tools and snapshot answer it as any invited client. Its own state (per-user daily limits, a usage log with tokens and estimated cost) is a small SQLite file in a mounted folder, not the snapshot. Access is by server, channel and role; thread history is in memory, append-only and capped.
 
 ## Access
 The data is about real players (CFN names, habits, leaks), so the site is **private**: one shared login (nginx basic auth) for now. Per-user **accounts** are a later phase (e.g. to let each user track their own players or sets); that's also the point where the app gets its own auth and may move to MariaDB for the writes. The publish step can also export an "anonymized" snapshot that replaces opponent names with stable aliases, if you ever want a public version.

@@ -158,6 +158,9 @@ How it would plug in: the MCP SDK's `MCPServer` takes `token_verifier` and `auth
 ## Local mode (stdio) for your own data
 `docker run -i --rm -v <volume with a snapshot>:/data:ro ghcr.io/shotokan-sf6/web mcp-stdio` runs the same server over stdio (`api/app/mcp_stdio.py`), on a snapshot built from the user's own `sf6.db`. There's no token (stdio is only reachable by the client that started it), and logs go to stderr. Paired with the site's `group_stats`, a user compares their local numbers with the site's baselines without their data leaving their machine. The steps are in [mcp-guide.md](mcp-guide.md#4-using-it-with-your-own-data).
 
+## Discord bot (2026-12-15)
+The Discord bot ([discord-bot.md](discord-bot.md)) is a client of this server with its own token (label `discord-bot`, made with `mcp_token.py add "discord-bot" --days 365`). It doesn't connect itself: it calls the Anthropic Messages API with the MCP connector, and Anthropic's servers send `POST /mcp` with `Authorization: Bearer <token>`. So `/mcp` must stay reachable from the internet (no IP allowlist in nginx or the EC2 security group on 443), and the URL must be exactly `https://shotokan.hogberg.dev/mcp`. Its tool calls show in the logs as `user=discord-bot`; revoking the token cuts the bot off at once.
+
 ## For users
 Send invited users [mcp-guide.md](mcp-guide.md): connecting, what's in it, example questions by topic, the prompts, how to read the answers, and etiquette.
 

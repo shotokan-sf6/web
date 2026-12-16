@@ -52,6 +52,7 @@ For the demo instead: `$env:SHOTOKAN_ARGS = "--demo"` before `up -d`.
 - Clone with git as usual. `.gitattributes` keeps the container scripts in Linux line endings so they run inside the container.
 - Optional login when running without nginx: set `-e SHOTOKAN_AUTH=user:<sha256 of password>` on the `docker run` for the site.
 - MCP server for invited users' AI clients (read-only, bearer tokens): setup and roadmap in [docs/mcp.md](docs/mcp.md); the guide to send users is [docs/mcp-guide.md](docs/mcp-guide.md).
+- Discord bot (`bot/`, its own image `docker/bot.Dockerfile`): answers questions about the data in one Discord server, with Claude reading the MCP server through the Anthropic API. Setup, deploy and costs in [docs/discord-bot.md](docs/discord-bot.md).
 
 ### Without Docker (development)
 ```
@@ -109,6 +110,7 @@ Game win rates of every character against every other, filtered by set type (ran
 - **Frontend:** Svelte + Vite, built to static files that nginx serves. Node is only needed at build time.
 - **Docker:** the whole site ships as one container image (`ghcr.io/shotokan-sf6/web`), so anyone can run it locally against their own data, or a synthetic demo. The publish step runs from the same image. See [docs/docker.md](docs/docker.md).
 - **Modular:** each section is its own API router, query module and frontend route folder. Adding a section means adding files, not editing a monolith.
+- **Discord bot:** a second container (`shotokan-bot`) answers questions in Discord. It never opens the snapshot: Claude reads the MCP server (`/mcp`) through the Anthropic API's MCP connector with the bot's own token. See [docs/discord-bot.md](docs/discord-bot.md).
 
 ## Docs
 | Doc | Covers |
@@ -121,6 +123,7 @@ Game win rates of every character against every other, filtered by set type (ran
 | [Pages](docs/pages/) | One spec per view |
 | [Docker](docs/docker.md) | Container image, running locally, demo data, releases |
 | [Deployment](docs/deployment.md) | EC2, nginx, systemd or container, TLS, backups |
+| [Discord bot](docs/discord-bot.md) | The `shotokan-bot` container: Discord settings, env file, deploy, limits, cost, revoking access |
 | [Project plan](docs/project-plan.md) | Phases, milestones and open questions |
 
 ## Related repos

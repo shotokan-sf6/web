@@ -50,6 +50,9 @@ server {
 - No secrets in the repo: the htpasswd file and any env file live only on the server.
 - Uploads over SSH key; the `shotokan` user can write only to `data/incoming`.
 
+## Discord bot (2026-12-15)
+A second container, `shotokan-bot`, runs next to the site: env file `/srv/shotokan/bot/bot.env` (owner `shotokan`, mode 600), state in `/srv/shotokan/bot/state` (mounted at `/data`), outbound HTTPS only, no port. Build and run commands, settings and costs: [discord-bot.md](discord-bot.md).
+
 ## Backups
 The source of truth is the local `sf6.db` (back that up locally). The server keeps the last 5 snapshots; that's enough to roll back a bad publish.
 

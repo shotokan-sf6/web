@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-15 (Discord bot)
+- `bot/`: a Discord bot (container `shotokan-bot`, `docker/bot.Dockerfile`) that answers questions about SHOTOKAN data in one Discord server. Claude Opus 5.5 reads the MCP server through the Anthropic Messages API MCP connector with its own bearer token. `/shotokan ask`, @mentions, threads with follow-ups (append-only history, capped) and an admin `/shotokan usage`. Access by server, channel and role, a per-user daily limit, an optional monthly budget, and a usage/cost log in `bot.sqlite`. Settings template `bot/bot.env.example`. CI runs the bot tests and builds the image. Not deployed yet.
+- Docs: discord-bot.md (new), architecture, overview, mcp, deployment, docker, README.
+
 ## 2026-12-15 (manual)
 - `/manual` (Library menu): overview, a page per site page, metrics live from `metric_defs` (grouped, searchable), data model, architecture (Mermaid diagrams, lazy-loaded), agents, feedback loop. `/manual/history` (dated timeline of manual versions and the repos' CHANGELOG entries) and `/manual/history/{date}` (read the manual as of a date, line diff against today).
 - Snapshot schema 1.9: `manual_versions` / `manual_blobs` / `manual_timeline` from config `manual_dir` (`publish/derive/manual.py`); validation re-checks every hash and refuses CFN-like numbers and drive paths. API `/api/v1/manual/*`. New dependency: mermaid.

@@ -77,3 +77,6 @@ Both setups are supported. The plan is to start with whichever is quicker to sta
 
 ## Compatibility
 The image reads snapshots whose **major** schema version it knows (see [data-sync.md](data-sync.md)). If someone's snapshot is newer or older than the image supports, the site shows a clear message naming the versions instead of failing. `publish` in the same image always writes a version that image can read.
+
+## The Discord bot image (2026-12-15)
+A second, separate image: `docker build -f docker/bot.Dockerfile -t shotokan-bot .` (Python 3.12 slim, runs as a non-root user, healthcheck on a heartbeat file). It is built on the server from the checkout, not published to GHCR; CI builds it on every pull request to check it. It needs no snapshot: it reads the data through the MCP server. See [discord-bot.md](discord-bot.md).

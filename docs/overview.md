@@ -15,6 +15,7 @@ flowchart LR
   DB --> SNAP["Publish<br/>snapshot + metrics registry<br/>+ manual versions"]
   SNAP --> SITE["This site"]
   SNAP --> MCP["MCP server<br/>for invited AI clients"]
+  MCP --> BOT["Discord bot<br/>Claude answers questions<br/>in one Discord server"]
   DB --> RPT["Reports<br/>built from specs"]
   RPT --> SNAP
   DB --> FB["Feedback loop<br/>tracked fixes, corrections"]
@@ -37,6 +38,8 @@ flowchart LR
    from one metrics registry: counts are per round, rates are pooled over the sets in view.
 6. **Publish.** A snapshot of the database (minus private columns and excluded sets) with derived tables for the
    pages, the metrics registry and the manual's versions, swapped in atomically. The site and the MCP server only read it.
+   A Discord bot (2026-12-15) answers questions in one Discord server: Claude reads the MCP server for it, so it
+   sees exactly what the site and invited AI clients see.
 7. **Reports.** Coaching write-ups built from a spec (a format, the players and comparison groups, and the hand-written
    text), filled from the database and shown on the Reports page.
 8. **Agents.** A coordinator session hands work to role agents (recorder, reviewer, analyst, engineer, checker,
