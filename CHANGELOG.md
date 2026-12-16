@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-15 (round starts doc)
+- docs/analysis-methods.md: round starts (first hit, opening exchange, opener repeats, corner carry); round-costing reversals count only rounds the attacker lost.
+
 ## 2026-12-15 (capture queue, hourly publish)
 - MCP tool `capture_queue`: replays queued for recording, per list and per replay, as of the last publish. The snapshot copies capture_queue by column allowlist (no ID-file notes or recorder errors), drops local-only lists, and marks replays already on the site as recorded.
 - publish.py uploads with BatchMode=yes, ConnectTimeout, keepalives and hard timeouts (a locked ssh-agent fails at once with UPLOAD FAILED); publish.json keys upload_target / admin_host for the tools' hourly publish; docs/data-sync.md (Hourly publish) and docs/deployment.md (Backups).
