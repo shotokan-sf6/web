@@ -18,6 +18,7 @@ One spec per view. Each maps to one API router (`api/app/routers/`) and one fron
 | [Reports](reports.md) (in the nav only when the snapshot has reports) | `/reports`, `/reports/{id}` | `/api/v1/reports` |
 | [Buckler rankings](rankings.md) (Library; Buckler pull every 12 hours, not in the snapshot) | `/rankings` | `/api/v1/rankings` |
 | [Archetypes](archetype-predictions.md) | `/analysis/archetypes` (old path redirects) | `/api/v1/analysis/archetypes` |
+| [Manual](manual.md) (Library; 2026-12-15) | `/manual`, `/manual/{section}/{doc}`, `/manual/history/{date}` | `/api/v1/manual/*` |
 | [About SHOTOKAN](about.md) | `/about` | none (static text) |
 
 Shared components: player search box, spectrum bar (five dots between two labels), archetype badge with confidence, set card, MR band picker, sample-size badge, "data as of" snapshot footer.

@@ -66,7 +66,7 @@ python -m pytest -q api/tests                                                   
 
 Sets the tools mark `excluded` (e.g. 1v1me betting matches) are left out of the snapshot, and flagged players (`player_flags`) get a profile badge.
 
-**Publish config** (optional, keep it outside the repo, see `publish/publish.example.json`): `merge` folds a name used in local matches into the CFN player it belongs to (e.g. a local "shog" into ".shog"); `rename` shows a player (by CFN ID) under the name they're known by; `observations_dir` points at your observation notes (relative to the config file, or absolute; leave it out and the Observations page is empty); `reports_dir` points at a folder of standalone HTML reports (leave it out and there's no Reports page, see `docs/pages/reports.md`); `anonymize` replaces opponent names with aliases.
+**Publish config** (optional, keep it outside the repo, see `publish/publish.example.json`): `merge` folds a name used in local matches into the CFN player it belongs to (e.g. a local "shog" into ".shog"); `rename` shows a player (by CFN ID) under the name they're known by; `observations_dir` points at your observation notes (relative to the config file, or absolute; leave it out and the Observations page is empty); `reports_dir` points at a folder of standalone HTML reports (leave it out and there's no Reports page, see `docs/pages/reports.md`); `manual_dir` points at the manual's version store (written by the tools' `cli.py manual build`; leave it out and `/manual` says the snapshot has no manual, see `docs/pages/manual.md`); `anonymize` replaces opponent names with aliases.
 
 ## What the site does
 
@@ -91,6 +91,7 @@ Game win rates of every character against every other, filtered by set type (ran
 | **What winning players do** | The winner and loser of each set compared stat by stat (MR-weighted), with a bar of how often the winner was higher, what stands out, and win rate by archetype; a section menu on the left. |
 | **Observations** | Written notes on what makes a winning or struggling player, dated, so changes in the model over time stay visible. 10 a page. |
 | **Archetypes** | What each archetype looks like and why players lean that way; share, set win rate, common characters, head to head (shaded by win rate) and spectra by archetype (dot strips), filtered by set type (ranked by default) and MR band. The predicted-edge matrix is still planned. |
+| **Manual** | How SHOTOKAN works (2026-12-15): every page, every metric (live from the metrics registry), the data model, the pipeline and its diagrams, agents and the feedback loop, versioned by day: read the manual as of any date, compare a page with today's, and a timeline of what changed in the site, the tools and the plugin. |
 
 ## How it fits together
 
@@ -116,6 +117,7 @@ Game win rates of every character against every other, filtered by set type (ran
 | [Data model](docs/data-model.md) | Snapshot schema: source tables, derived tables, new fields needed |
 | [Data sync](docs/data-sync.md) | Getting data from the local PC to the server |
 | [Analysis methods](docs/analysis-methods.md) | MR bands, the Japan MR adjustment, weighting, archetype deviation, confidence and sample sizes |
+| [Overview](docs/overview.md) | How the pieces connect (also the manual's first page) |
 | [Pages](docs/pages/) | One spec per view |
 | [Docker](docs/docker.md) | Container image, running locally, demo data, releases |
 | [Deployment](docs/deployment.md) | EC2, nginx, systemd or container, TLS, backups |

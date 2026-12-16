@@ -9,6 +9,7 @@
   "reports_dir": "reports",
   "frame_data_dir": "tools/frame_data",
   "combo_library_dir": "tools/combos",
+  "manual_dir": "manual",
   "anonymize": false,
   "phases": [
     {

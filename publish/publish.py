@@ -3,11 +3,11 @@
   python publish.py --source sf6.db --out ./data            build + validate + swap into ./data/current.db
   python publish.py --source sf6.db --target user@host:/srv/shotokan/data   ... + upload over SSH and swap remotely
   python publish.py --source sf6.db --dry-run               build + validate only
-  options: --config publish.json  (merge local names into CFN players, observations dir, reports dir, anonymize)
+  options: --config publish.json  (merge local names into CFN players, observations dir, reports dir, manual dir, anonymize)
 
 Nothing here holds credentials: uploads use your SSH key/agent.
 """
-import argparse, gzip, datetime, json, os, shutil, sqlite3, subprocess, sys
+import argparse, gzip, datetime, hashlib, json, os, re, shutil, sqlite3, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -214,7 +214,37 @@ def validate(path):
         n, w = con.execute("select count(*), sum(winner_player_id=?) from sets where focus_player_id=? or opp_player_id=?", (r[0], r[0], r[0])).fetchone()
         if (n, w) != (r[1], r[2]):
             errs.append(f"profile check failed for player {r[0]}: {(r[1], r[2])} vs {(n, w)}")
+    errs += validate_manual(con)
     con.close()
+    return errs
+
+
+def validate_manual(con):
+    """The manual tables (schema 1.9; empty without manual_dir): every version's files present, every body matching its
+    hash, the newest version carrying index.json, and no CFN-like number or drive path in any text (the tools leak-check
+    the manual before it gets here; this is the publisher's own guard)."""
+    errs = []
+    if not con.execute("select 1 from sqlite_master where name='manual_versions'").fetchone():
+        return errs
+    blobs = {}
+    for h, body in con.execute("select sha, body from manual_blobs"):
+        text = gzip.decompress(body)
+        if hashlib.sha256(text).hexdigest() != h:
+            errs.append(f"manual blob {h[:12]} does not match its hash")
+        blobs[h] = text.decode("utf-8")
+    versions = con.execute("select date, files_json from manual_versions order by date").fetchall()
+    for date, files in versions:
+        missing = [p for p, h in json.loads(files).items() if h not in blobs]
+        if missing:
+            errs.append(f"manual version {date}: {len(missing)} file(s) missing, e.g. {missing[0]}")
+    if versions and "index.json" not in json.loads(versions[-1][1]):
+        errs.append(f"manual version {versions[-1][0]} has no index.json")
+    leak = re.compile(r"(?<!\d)\d{9,10}(?!\d)|\b[A-Za-z]:[\\/]")
+    texts = list(blobs.items()) + [(f"timeline {d}", f"{t or ''}\n{b or ''}") for d, t, b in con.execute("select date, title, body from manual_timeline")]
+    for name, text in texts:
+        m = leak.search(text)
+        if m:
+            errs.append(f"manual: private-looking text ({m.group(0)!r}) in {name[:24]}")
     return errs
 
 
@@ -260,7 +290,7 @@ def main(argv=None):
     ap.add_argument("--source", help="sf6.db to build from (not needed with --upload)")
     ap.add_argument("--out", help="data folder to install into (creates snapshots/ and current.db)")
     ap.add_argument("--target", help="user@host:/srv/shotokan/data to upload to")
-    ap.add_argument("--config", help="JSON: {merge: {local: canonical}, rename: {cfn_id: name}, observations_dir, reports_dir, frame_data_dir, combo_library_dir, anonymize}")
+    ap.add_argument("--config", help="JSON: {merge: {local: canonical}, rename: {cfn_id: name}, observations_dir, reports_dir, frame_data_dir, combo_library_dir, manual_dir, anonymize}")
     ap.add_argument("--anonymize", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--upload", metavar="SNAPSHOT", help="upload (and/or install) a snapshot already built by a dry run, instead of building again")
@@ -270,7 +300,7 @@ def main(argv=None):
         ap.error("--source is required unless --upload is given")
     cfg = json.load(open(a.config)) if a.config else {}
     if a.anonymize: cfg["anonymize"] = True
-    for k in ("observations_dir", "reports_dir", "frame_data_dir", "combo_library_dir"):   # relative to the config file (absolute paths pass through)
+    for k in ("observations_dir", "reports_dir", "frame_data_dir", "combo_library_dir", "manual_dir"):   # relative to the config file (absolute paths pass through)
         if cfg.get(k) and a.config:
             cfg[k] = os.path.join(os.path.dirname(os.path.abspath(a.config)), cfg[k])
     if a.upload:                                     # reuse a dry run's snapshot: validate it again (seconds), skip the build

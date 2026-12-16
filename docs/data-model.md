@@ -45,6 +45,7 @@ Excluded from the snapshot: local file paths (`games.capture_file`), dashboard l
 | `predictions` as a table | new | Today predictions live in `review_docs` (dataset `prediction`). A proper table (set, player, predicted winner/score/archetype, confidence, written_at, graded outcome) makes accuracy tracking easy. |
 | `observations` | new | Dated notes for the Observations page (see below). |
 | `reports` | new (1.4) | Standalone HTML reports from the publish config's `reports_dir` (see below). |
+| `manual_*` | new (1.9) | The manual's versions from the publish config's `manual_dir`, the tools' manual store (see below). |
 
 ## 3. Derived tables (built at publish)
 
@@ -103,6 +104,7 @@ Excluded from the snapshot: local file paths (`games.capture_file`), dashboard l
 - **`snapshot_meta`**: `snapshot_id`, `built_at`, tool versions (analyzer, spectra, profile builder), band definitions, weights.
 - **`observations`**: `obs_id`, `written_at`, `topic` (winning / struggling / model change / other), `title`, `body` (markdown), `evidence` (links to sets or players), `supersedes` (an earlier observation it revises).
 - **`reports`** (schema 1.4): `report_id` (the URL id), `written_at`, `title`, `summary`, `players_json` (`[{name, player_id or null}]`), `html` (the whole self-contained page). Loaded by `publish/derive/reports.py`; see `docs/pages/reports.md`.
+- **`manual_versions`**, **`manual_blobs`**, **`manual_timeline`** (schema 1.9, 2026-12-15): the manual (`/manual`), copied whole from the tools' manual store by `publish/derive/manual.py` (config `manual_dir`; empty without one). `manual_versions`: `date` (one version a day at most), `note`, `milestone`, `files_json` (`{path: sha256}`), `changed_json` (`{added, modified, removed}` against the version before), `updated_at`. `manual_blobs`: `sha` (sha256 of the text), `body` (the text, gzipped), stored once and shared by every version with that content. `manual_timeline`: `date`, `repo` (web / tools / claude-brain), `version` (the plugin's version, else empty), `title`, `body` (markdown): the repos' CHANGELOG entries. The texts arrive anonymized and leak-checked; `validate()` checks every hash and refuses CFN-like numbers or drive paths. See `docs/pages/manual.md`.
 
 - **`metric_defs`** (2026-12-10): the tools' metrics registry, copied from sf6.db: `key`, `label`, `grp`, `kind` (count / rate / ratio / share / base / value), `num`, `den`, `per`, `better`, `meaning`, `since`, `aliases`. Read through `api/app/metrics.py`.
 - **`schema_tables`** (2026-12-10): every sf6.db table with its layer (meta, identity, record, review, facts, aggregates), writer, rebuild source and description.

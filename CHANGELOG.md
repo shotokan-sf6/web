@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-15 (manual)
+- `/manual` (Library menu): overview, a page per site page, metrics live from `metric_defs` (grouped, searchable), data model, architecture (Mermaid diagrams, lazy-loaded), agents, feedback loop. `/manual/history` (dated timeline of manual versions and the repos' CHANGELOG entries) and `/manual/history/{date}` (read the manual as of a date, line diff against today).
+- Snapshot schema 1.9: `manual_versions` / `manual_blobs` / `manual_timeline` from config `manual_dir` (`publish/derive/manual.py`); validation re-checks every hash and refuses CFN-like numbers and drive paths. API `/api/v1/manual/*`. New dependency: mermaid.
+- Docs: overview.md, pages/manual.md, data-model, architecture, README; analysis-methods (reversal economy, tick throws, teched throws), mcp.md, situations.md.
+
 ## 2026-12-14
 - Set page, Offense tab, pressure and oki strings: strings that landed and which press landed them (first press, later strike, throw, after a shimmy), presses beaten by a reversal apart from other got-hits, and damage dealt, taken and net per string plus damage per landed string. String labels mark "beaten by a reversal" and "shimmy, then hit".
 

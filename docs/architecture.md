@@ -12,7 +12,7 @@
 | Datastore | **SQLite, read-only snapshot** | See below. |
 | API | **Python 3.12 + FastAPI**, served by uvicorn behind nginx | Same language as the SHOTOKAN tools repo, so spectra, profile and MR-band code can be shared rather than rewritten. Typed responses and auto-generated API docs. |
 | Data access | **SQLAlchemy Core** (no ORM) with plain SQL per module | Readable queries; swapping SQLite for MariaDB later only touches the engine URL and a few dialect-specific queries. |
-| Frontend | **Svelte (SvelteKit, static adapter) + Vite**, charts with d3 | Small output, one file per component, one folder per route. Built to static files, so the server needs no Node at runtime. |
+| Frontend | **Svelte (SvelteKit, static adapter) + Vite**, charts with d3 | Small output, one file per component, one folder per route. Built to static files, so the server needs no Node at runtime. The manual's diagrams use Mermaid (2026-12-15), loaded as its own chunk only on a page that has one. |
 | Web server | **nginx** (on EC2) | Serves the static build, proxies `/api` to uvicorn, handles TLS and caching. In the Docker image the API serves the static build itself, so a local run needs no nginx. |
 | Packaging | **Docker image** on GHCR | One artifact for local runs and, optionally, the server. See [docker.md](docker.md). |
 
@@ -33,6 +33,7 @@ The site and the tools read one set of definitions, so a stat means the same thi
 - **Scaling:** counts are per round (the stored `rounds` counter, else counted from `games.round_winners`); rates are pooled (100 x sum(numerator) / sum(denominator) over the sets in view). API keys stay as they were: the registry's `aliases` map old keys to the same metric.
 - **Schema:** sf6.db's tables are defined in the tools repo (`tools/shotokan/store/schema.sql`, each with a layer in `layers.py`; reference `tools/docs/data-model.md`); `schema_tables` in the snapshot lists them.
 - How the whole pipeline fits (capture, intake, review, ingest, sf6.db, publish, reports) and the rules for changing it: the tools repo's `tools/docs/ARCHITECTURE.md` and `tools/docs/architecture-diagram.md`.
+- **The manual (2026-12-15):** these docs, the page specs and the tools' architecture notes are also the site's `/manual`. The tools collect, anonymize and leak-check them and store a version (at most one a day, each file body once by its hash) in a store outside the repos; publish copies it into the snapshot (`manual_*` tables, config `manual_dir`). See [pages/manual.md](pages/manual.md).
 
 ## Where the computation happens
 Heavy work happens **locally at publish time**, not per request:
@@ -131,6 +132,9 @@ GET /api/v1/analysis/archetypes             player archetypes (who is which) + s
 GET /api/v1/analysis/archetype-predictions  old path, redirects to archetypes
 GET /api/v1/meta                            snapshot info, band definitions, glossary
 GET /api/v1/glossary                        glossary topics (the MCP glossary text), for the Glossary page
+GET /api/v1/manual                          the manual (schema 1.9): newest version's catalog + every version; /doc?path=&date=,
+                                            /metrics (metric_defs), /history (versions + CHANGELOG entries), /versions/{date},
+                                            /diff?path=&date= (docs/pages/manual.md)
 POST /mcp                                   MCP server (Streamable HTTP; bearer token; read-only tools over the same queries; docs/mcp.md)
 ```
 

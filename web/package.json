@@ -19,6 +19,7 @@
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
-    "@fontsource/jetbrains-mono": "^5.3.1"
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "mermaid": "^11.17.2"
   }
 }

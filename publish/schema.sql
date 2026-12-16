@@ -77,3 +77,11 @@ CREATE TABLE observations (
 -- 1.4: standalone HTML reports from the publish config's reports_dir (publish/derive/reports.py); empty without one
 CREATE TABLE reports (
   report_id TEXT PRIMARY KEY, written_at TEXT, title TEXT, summary TEXT, players_json TEXT, html TEXT);
+
+-- 1.9 (2026-12-15): the manual (/manual), from the publish config's manual_dir (publish/derive/manual.py); empty without one.
+-- Content-addressed: a version lists file -> sha256; each body is stored once, gzipped, and shared by the versions that have it.
+CREATE TABLE manual_versions (
+  date TEXT PRIMARY KEY, note TEXT, milestone TEXT, files_json TEXT, changed_json TEXT, updated_at TEXT);
+CREATE TABLE manual_blobs (sha TEXT PRIMARY KEY, body BLOB);           -- gzipped UTF-8 text
+CREATE TABLE manual_timeline (date TEXT, repo TEXT, version TEXT, title TEXT, body TEXT);   -- the repos' CHANGELOG entries
+CREATE INDEX manual_timeline_date ON manual_timeline (date);

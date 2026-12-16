@@ -26,6 +26,8 @@
     '/r/[id]': 'Opening set', '/players/[id]': 'Player', '/players/[id]/profile': 'Player profile', '/players/[id]/sets': 'Player sets', '/players/[id]/winrates': 'Player win rates',
     '/sets/[setKey]': 'Set summary', '/sets/[setKey]/buttons': 'Set buttons', '/sets/[setKey]/drive': 'Set Drive', '/sets/[setKey]/fixes': 'Set fixes',
     '/sets/[setKey]/gameplans': 'Set gameplans', '/sets/[setKey]/neutral': 'Set neutral', '/sets/[setKey]/offense': 'Set offense',
+    '/manual': 'Manual', '/manual/[section]': 'Manual', '/manual/[section]/[doc]': 'Manual', '/manual/history': 'Manual history',
+    '/manual/history/[date]': 'Manual version',
   };
   const pageTitle = $derived.by(() => { const t = TITLES[$page.route.id ?? '']; return t ? `${t} | SHOTOKAN` : 'SHOTOKAN'; });
 </script>

@@ -26,6 +26,7 @@
       { href: '/glossary', label: 'Glossary' },
       { href: '/characters', label: 'Combo routes' },
       { href: '/rankings', label: 'Buckler rankings' },
+      { href: '/manual', label: 'Manual' },   // 2026-12-15: features, pages, metrics, architecture, versioned by day
       { href: '/about', label: 'About' }
     ] }
   ]);
