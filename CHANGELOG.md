@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-15 (jump-in context, Tensenrin)
+- MCP `anti_airs` `by_context=true`: both sides split by what came right before the jump (out of pressure, own pressure with gap bands, knockdown, throw, neutral), share and anti-air rate when free.
+- MCP glossary names the DPs (Shoryuken, Cannon Spike, Ryuuenjin, Juri's Tensenrin, ...; every strength and OD).
+- docs: analysis-methods (jump-in context section, anti-air label fix), mcp.md, data-model.md, situations.md.
+
 ## 2026-12-15 (round starts doc)
 - docs/analysis-methods.md: round starts (first hit, opening exchange, opener repeats, corner carry); round-costing reversals count only rounds the attacker lost.
 

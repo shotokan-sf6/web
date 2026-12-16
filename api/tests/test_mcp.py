@@ -74,6 +74,7 @@ def test_report_tools(client):
     assert "players" in n
     assert call(client, "player_stats", player_id=99999)["status"] == 404
     assert isinstance(call(client, "anti_airs", player_id=1, by_direction=True), dict)
+    assert isinstance(call(client, "anti_airs", player_id=1, by_context=True), dict)
     for g in ("notables", "all"):   # group baselines need no player
         assert isinstance(call(client, "defense_choices", group=g), dict)
     assert "error" in call(client, "defense_choices", group="character")

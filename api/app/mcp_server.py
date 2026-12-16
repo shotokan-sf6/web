@@ -364,14 +364,17 @@ def round_openers(player_id: int, character: str | None = None, date_from: str |
 @mcp.tool(annotations=RO)
 def anti_airs(player_id: int, character: str | None = None, date_from: str | None = None, date_to: str | None = None,
               context: str | None = None, opponent_character: str | None = None, last_n_sets: int | None = None,
-              by_direction: bool = False) -> dict:
+              by_direction: bool = False, by_context: bool = False) -> dict:
     """Jump-ins at the player while they were free to act: the anti-air rate (ground anti-airs, air-to-airs and trades, as on the
     site), the rate by starting distance (squares), what the player pressed on the jumps that got through (often nothing),
     what they anti-aired with, the jump attacks that hit or were blocked, and how the player's own jump-ins fared. Forward and
-    neutral jumps are combined; by_direction=true adds a split (only when the user asks for it). Window filters (all optional): character, date_from / date_to (YYYY-MM-DD), context ('ranked' or 'other'), opponent_character, last_n_sets (the newest N after the other filters). Rates are per round unless the name ends in _pct."""
+    neutral jumps are combined; by_direction=true adds a split (only when the user asks for it). by_context=true splits both
+    sides by what came right before the jump (out_of_pressure: the jumper had just left blockstun; own_pressure: the defender
+    had, with the gap in frames; knockdown; throw or throw tech; neutral): use it when the question is when or why jumps get
+    through, e.g. jumps out of a blocked string. Window filters (all optional): character, date_from / date_to (YYYY-MM-DD), context ('ranked' or 'other'), opponent_character, last_n_sets (the newest N after the other filters). Rates are per round unless the name ends in _pct."""
     who, sets, win = _sets("anti_airs", player_id, character, date_from, date_to, context, opponent_character, last_n_sets)
     if who is None: return win
-    return {"window": win, **ST.anti_airs(player_id, sets, by_direction)}
+    return {"window": win, **ST.anti_airs(player_id, sets, by_direction, by_context)}
 
 
 @mcp.tool(annotations=RO)

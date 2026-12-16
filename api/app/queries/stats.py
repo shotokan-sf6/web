@@ -291,15 +291,76 @@ def _aa_block(free):
             "missed_pressed": dict(Counter(j["pressed"] for j in missed if j["pressed"]).most_common(6))}
 
 
-def anti_airs(pid, sets, by_direction=False):
+# jump-in context (2026-12-15; tools shared_core_antiair.jump_context): what came right before each jump, frame-exact.
+# The names are the jumper's view; the defender's view is in the labels below.
+JUMP_CONTEXTS = ("out_of_pressure", "own_pressure", "knockdown", "throw", "neutral")
+_CTX_DEFENDER = {"out_of_pressure": "right out of the player's own pressure (the jumper had just left blockstun from the player's button)",
+                 "own_pressure": "in the jumper's pressure (the player had just left blockstun from the jumper's button, or was still in it)",
+                 "knockdown": "around a knockdown (an oki jump on the player's wake-up, or the jumper's own wake-up jump)",
+                 "throw": "after a throw or a throw tech", "neutral": "none of the above"}
+_GAP_BANDS = (("jumper plus (still in blockstun)", None, -1), ("0-5 frames", 0, 5), ("6-12 frames", 6, 12))
+
+
+def _ctx_defender(de, free):
+    """Jumps at the player by context: share, anti-air numbers when free, and the context's own detail."""
+    known = [j for j in de if j.get("context")]
+    if not known: return None
+    out = {}
+    for c in JUMP_CONTEXTS:
+        xs = [j for j in known if j["context"] == c]
+        fr_ = [j for j in xs if j["defender_free"]]
+        b = {"jump_ins": len(xs), "share_pct": round(100 * len(xs) / len(known), 1), "meaning": _CTX_DEFENDER[c], **_aa_block(fr_)}
+        b.pop("by_start_distance", None)
+        b["results_when_free"] = dict(Counter(j["result"] for j in fr_).most_common())
+        if c == "own_pressure" and xs:
+            gaps = sorted(j["context_gap"] for j in xs if j["context_gap"] is not None)
+            b["median_gap_frames"] = gaps[len(gaps) // 2] if gaps else None
+            b["by_gap"] = {}
+            for lab, lo, hi in _GAP_BANDS:
+                g = [j for j in fr_ if j["context_gap"] is not None and (lo is None or j["context_gap"] >= lo) and j["context_gap"] <= hi]
+                b["by_gap"][lab] = {"free": len(g), "anti_air_pct": round(100 * sum(j["result"] in ANTI_AIRED for j in g) / len(g), 1) if g else None}
+        if c in ("knockdown", "throw") and xs:
+            side = {"defender": "on the player's wake-up", "jumper": "the jumper's own wake-up jump", "both": "after a throw tech"}
+            b["by_whose"] = {}
+            for k, lab in side.items():
+                g = [j for j in xs if j["context_side"] == k]
+                if not g: continue
+                gf = [j for j in g if j["defender_free"]]
+                b["by_whose"][lab] = {"jump_ins": len(g), "free": len(gf),
+                                      "anti_air_pct": round(100 * sum(j["result"] in ANTI_AIRED for j in gf) / len(gf), 1) if gf else None}
+        out[c] = b
+    out["jumps_with_context"] = len(known)
+    return out
+
+
+def _ctx_jumper(ju):
+    """The player's own jumps by context: share, and how often they got anti-aired when the opponent was free."""
+    known = [j for j in ju if j.get("context")]
+    if not known: return None
+    out = {}
+    for c in JUMP_CONTEXTS:
+        xs = [j for j in known if j["context"] == c]
+        fr_ = [j for j in xs if j["defender_free"]]
+        out[c] = {"jumps": len(xs), "share_pct": round(100 * len(xs) / len(known), 1), "opponent_free": len(fr_),
+                  "anti_aired_pct": round(100 * sum(j["result"] in ANTI_AIRED for j in fr_) / len(fr_), 1) if fr_ else None,
+                  "results": dict(Counter(j["result"] for j in xs).most_common())}
+    out["jumps_with_context"] = len(known)
+    return out
+
+
+def anti_airs(pid, sets, by_direction=False, by_context=False):
     keys = [x["set_key"] for x in sets]
     if not keys: return {"sets": 0}
     q, p = _in("k", keys)
+    base = "jumper_id, defender_id, direction, jump_attack, result, defender_free, anti_air_with, opened, pressed, distance"
     try:
-        js = rows(f"""select jumper_id, defender_id, direction, jump_attack, result, defender_free, anti_air_with, opened, pressed, distance
+        js = rows(f"""select {base}, context, context_gap, context_side
                       from jump_ins where set_key in {q} and (jumper_id=:pid or defender_id=:pid)""", pid=pid, **p)
     except Exception:
-        return {"note": "this snapshot has no jump_ins (published before 2026-12-03)"}
+        try:   # a snapshot from before the jump-in context (2026-12-15)
+            js = rows(f"select {base} from jump_ins where set_key in {q} and (jumper_id=:pid or defender_id=:pid)", pid=pid, **p)
+        except Exception:
+            return {"note": "this snapshot has no jump_ins (published before 2026-12-03)"}
     de = [j for j in js if j["defender_id"] == pid]; ju = [j for j in js if j["jumper_id"] == pid]
     free = [j for j in de if j["defender_free"]]
     beat = Counter(j["jump_attack"] or "empty jump" for j in free if j["result"] in ("hit", "blocked"))
@@ -310,11 +371,22 @@ def anti_airs(pid, sets, by_direction=False):
            "blocked_then_opened_up": sum(1 for j in free if j["result"] == "blocked" and j["opened"])}
     if by_direction:
         out["by_direction"] = {d: _aa_block([j for j in free if j["direction"] == d]) for d in ("forward", "neutral")}
-    return {"sets": len(keys), "as_defender": out,
-            "as_jumper": {"jump_ins": len(ju), "results": dict(Counter(j["result"] for j in ju if j["defender_free"]).most_common())},
-            "definitions": "Forward and neutral jumps that made contact or landed within 0.9 squares (back jumps left out). Free = the defender "
-                           "could have anti-aired. anti_air_pct counts ground anti-airs, air-to-airs and trades (as the site and player_stats do). "
-                           "Distances in training-room squares."}
+    jumper = {"jump_ins": len(ju), "results": dict(Counter(j["result"] for j in ju if j["defender_free"]).most_common())}
+    defs = ("Forward and neutral jumps that made contact or landed within 0.9 squares (back jumps left out). Free = the defender "
+            "could have anti-aired. anti_air_pct counts ground anti-airs, air-to-airs and trades (as the site and player_stats do). "
+            "Distances in training-room squares.")
+    if by_context:
+        cd, cj = _ctx_defender(de, free), _ctx_jumper(ju)
+        if cd is None and cj is None:
+            out["by_context"] = {"note": "no jump-in context in this window (sets published before 2026-12-15 or not backfilled)"}
+        else:
+            out["by_context"] = cd; jumper["by_context"] = cj
+        defs += (" Context (by_context) is what came right before the jump, from the frames: a release (out of blockstun, up from a "
+                 "knockdown, out of a throw tech) at most 12 frames, about the reaction time, before the jump started; a defender still in "
+                 "blockstun or knocked down at the jump start decides it. Context names are the jumper's view: out_of_pressure = the "
+                 "jumper had just left blockstun, own_pressure = the defender had (gap = frames from the defender leaving blockstun to the "
+                 "jump, negative = the jumper was plus). A landed throw's knockdown counts as throw, not knockdown.")
+    return {"sets": len(keys), "as_defender": out, "as_jumper": jumper, "definitions": defs}
 
 
 # ---- wake-up and after-block choices (2026-12-08): timings (every free wake-up / after-block moment and what the player did,
