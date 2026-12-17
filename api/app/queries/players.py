@@ -68,12 +68,17 @@ def profile(pid):
     p["flags"] = flags_by_player().get(pid, [])
     p["player_archetypes"] = player_archetypes().get(pid, [])
     try:   # snapshots before schema 1.2 have no player_character table
-        p["by_character"] = rows("""select character, sets, sets_won, games, games_won, games_lost, per_game_json, spectra_json, stats_source
-                                    from player_character where player_id=:pid order by games desc, character""", pid=pid)
-    except Exception:
-        p["by_character"] = []
+        p["by_character"] = rows("""select character, sets, sets_won, games, games_won, games_lost, per_game_json, spectra_json, stats_source,
+                                    profile_line_json from player_character where player_id=:pid order by games desc, character""", pid=pid)
+    except Exception:   # schema before 1.10: no profile_line_json (2026-12-17, T-75); before 1.2: no player_character
+        try:
+            p["by_character"] = rows("""select character, sets, sets_won, games, games_won, games_lost, per_game_json, spectra_json, stats_source
+                                        from player_character where player_id=:pid order by games desc, character""", pid=pid)
+        except Exception:
+            p["by_character"] = []
     for c in p["by_character"]:
         c["per_game"] = loads(c.pop("per_game_json"), {}); c["spectra"] = loads(c.pop("spectra_json"), [])
+        c["profile_line"] = loads(c.pop("profile_line_json", None), None)   # the trait line on this character: {traits, tell, labels, text, sets}
         # each character's latest MR (MR is per character; the header shows one per character, 2026-12-08)
         last = rows("""select ps.mr, ps.league from player_set ps where ps.player_id=:pid and ps.character=:ch and ps.mr is not null
                        order by coalesce((select max(g.played_time) from games g where g.set_key = ps.set_key), ps.played_date) desc limit 1""",

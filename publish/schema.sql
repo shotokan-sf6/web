@@ -24,6 +24,7 @@ CREATE TABLE player_profile (
 CREATE TABLE player_character (       -- per player per character: record, per-game stats and spectra on that character
   player_id INTEGER, character TEXT, sets INTEGER, sets_won INTEGER, games INTEGER, games_won INTEGER, games_lost INTEGER,
   per_game_json TEXT, spectra_json TEXT, stats_source TEXT,  -- stats_source: 'games' (per-game stats) or 'sets' (older sets: whole-set stats)
+  profile_line_json TEXT,               -- schema 1.10 (2026-12-17, T-75): common.profile_line() on this character: {traits, tell, labels, text, sets}; NULL under 10 sets
   PRIMARY KEY (player_id, character));
 
 CREATE TABLE player_archetype (         -- player archetype per player per character, 5+ sets (2026-12-03; tools/player_archetype.py)

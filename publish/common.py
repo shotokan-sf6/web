@@ -1,10 +1,11 @@
 """Shared definitions for the publish step: schema version, MR bands, weights, spectra."""
 import re
 
-SCHEMA_VERSION = "1.9"          # major.minor: the API refuses an unknown major, or a minor older than it needs
+SCHEMA_VERSION = "1.10"         # major.minor: the API refuses an unknown major, or a minor older than it needs
 # 1.1: set_summary.game_scores_p2 (game scores from the second player's side)
 # 1.4: reports (standalone HTML reports from the config's reports_dir)
 # 1.9: manual_versions / manual_blobs / manual_timeline (the /manual pages, from the config's manual_dir; 2026-12-15)
+# 1.10: style_labels (per set, from the tools) and player_character.profile_line_json (the player page's trait line; 2026-12-17, T-75)
 
 # ---- MR bands (docs/analysis-methods.md) -------------------------------------
 BANDS = [  # (id, label, lo, hi) on effective MR; Master only
@@ -62,34 +63,85 @@ def weight_for(mr, league=None, region=None):
 
 
 # ---- spectra -----------------------------------------------------------------
-ENDS = {"Temperament (defense)": ("Impulsive", "Mindful"), "Temperament (offense)": ("Impulsive", "Mindful"),
-        "Adaptability": ("Inelastic", "Elastic"), "Risk tolerance": ("Low", "High"), "Initiative": ("Reactive", "Proactive"),
-        "Composure": ("Steady", "Tilts"), "Variety": ("Scripted", "Mixed"), "Resource use": ("Conservative", "Spendthrift"),
-        "Space": ("Gives ground", "Takes ground"), "Cash-in": ("Speculative", "Cashes in"),
-        # 2026-12-03 (tools/spectra.py): four style spectra, scored against the player's character like every axis but the set-only ones
-        "Neutral": ("Grounded", "Airborne"), "Offense mix": ("Strikes", "Throws"), "Defense method": ("Blocks", "Parries"),
-        "Button economy": ("Patient", "Busy"),
-        # 2026-12-04 (tools/spectra.py): damage per decision press (feeds the Button economy combination label) and five
-        # movement spectra from neutral frames (tools/shared_core_movement.py); all scored against the player's character
-        "Press value": ("Low", "High"), "Footwork rhythm": ("Stutter-stepper", "Glider"), "Direction": ("Advancer", "Retreater"),
-        "Neutral posture": ("Crouched", "Upright"), "Gap-closing": ("Walks in", "Dashes / rushes in"), "Escape": ("Holds ground", "Back-dasher")}
+# tools/spectra.py AXES (2026-12-17, T-71 audit: approved T-73 / T-74 / T-76 / T-77, then settled the names; tools
+# docs/GLOSSARY.md). Keep in step with the tools.
+ENDS = {"Temperament (defense)": ("Reversal timing", "Delay timing"), "Temperament (offense)": ("Presses when minus", "Respects minus"),
+        "Risk tolerance": ("Low", "High"), "Initiative": ("Reactive", "Proactive"),
+        "Jumping": ("Grounded", "Airborne"), "Offense mix": ("Strikes", "Throws"), "Defense method": ("Blocks", "Parries"),
+        "Button economy": ("Patient", "Busy"), "Poke volume": ("Few pokes", "Poke-heavy"),
+        # 2026-12-04: five movement spectra from neutral frames (tools/shared_core_movement.py)
+        "Footwork rhythm": ("Stutter-stepper", "Glider"), "Direction": ("Advancer", "Retreater"),
+        "Neutral posture": ("Crouched", "Upright"), "Gap-closing": ("Walks in", "Dashes / rushes in"), "Escape": ("Holds ground", "Back-dasher"),
+        # internal: set pages only
+        "Space": ("Gives ground", "Takes ground"), "Drive spending": ("Saves", "Spends")}
 AXES = list(ENDS)
-# Composure, Adaptability and Variety describe one set (5-7% of their variance is between players): shown on set pages, left out of
-# profile and per-character averages (2026-12-03, work/proposals/archetypes-v2.md)
-SET_ONLY = {"Composure", "Adaptability", "Variety"}
-PROFILE_AXES = [a for a in AXES if a not in SET_ONLY]
+# Internal spectra (2026-12-17): computed every set and shown on set pages, left out of profiles, per-character spectra,
+# comparisons and the profile line: Space and Drive spending mostly track who won.
+INTERNAL = {"Space", "Drive spending"}
+SET_ONLY = INTERNAL   # old name (2026-12-03: Composure, Adaptability, Variety)
+PROFILE_AXES = [a for a in AXES if a not in INTERNAL]
+# axes that no longer exist (dropped or folded into a qualifier) and renamed ones, for review write-ups stored before 2026-12-17
+DROPPED = {"Composure", "Adaptability", "Variety", "Press value", "Cash-in"}   # Variety dropped 2026-12-17 (tools migration 0018)
+RENAMED = {"Neutral": "Jumping", "Resource use": "Drive spending"}
 
 
-LABELS = {"Space": ("Gives ground", "Leans to giving ground", "Even", "Leans to taking ground", "Takes ground"),
-          "Cash-in": ("Speculative", "Leans speculative", "Mixed", "Leans to cashing in", "Cashes in"),
+LABELS = {"Temperament (defense)": ("Reversal timing", "Leans to reversal timing", "Mixed", "Leans to delay timing", "Delay timing"),
+          "Temperament (offense)": ("Presses when minus", "Leans to pressing when minus", "Mixed", "Leans to respecting minus", "Respects minus"),
+          "Risk tolerance": ("Very low", "Low", "Medium", "High", "Very high"),
+          "Space": ("Gives ground", "Leans to giving ground", "Even", "Leans to taking ground", "Takes ground"),
+          "Drive spending": ("Saves", "Leans to saving", "Mixed", "Leans to spending", "Spends"),
           "Offense mix": ("Strikes", "Leans to strikes", "Mixed", "Leans to throws", "Throws"),
           "Defense method": ("Blocks", "Leans to blocking", "Mixed", "Leans to parrying", "Parries"),
-          "Press value": ("Very low", "Low", "Medium", "High", "Very high"),
+          "Poke volume": ("Few pokes", "Leans to few pokes", "Mixed", "Leans poke-heavy", "Poke-heavy"),
           "Footwork rhythm": ("Stutter-stepper", "Leans to stutter-stepping", "Mixed", "Leans to gliding", "Glider"),
           "Direction": ("Advancer", "Leans to advancing", "Even", "Leans to retreating", "Retreater"),
           "Neutral posture": ("Crouched", "Leans crouched", "Mixed", "Leans upright", "Upright"),
           "Gap-closing": ("Walks in", "Leans to walking in", "Mixed", "Leans to dashing in", "Dashes / rushes in"),
           "Escape": ("Holds ground", "Leans to holding ground", "Mixed", "Leans to back-dashing", "Back-dasher")}
+
+# ---- profile line (2026-12-17, T-75) -----------------------------------------
+# The same rules as tools/spectra.py profile_line(): keep the two in step. The 2-3 kept-visible spectra furthest from 3
+# (the mean over the player's sets on the character, at least 0.75 away), 10+ sets; "rarely crouches" when Neutral
+# posture averages 4.5+; style labels (tools table style_labels) only when they held in more than half of the sets.
+LINE_MIN_SETS, LINE_MIN_DIST, LINE_MAX = 10, 0.75, 3
+LINE_WORDS = {"Temperament (defense)": ("Reversal timing on defense", "Delay timing on defense"),
+              "Temperament (offense)": ("Presses when minus", "Respects minus"), "Risk tolerance": ("Low risk", "High risk"),
+              "Jumping": ("Grounded", "Jumps a lot"), "Offense mix": ("Strike-heavy offense", "Throw-heavy offense"),
+              "Escape": ("Holds ground", "Back-dashes"), "Neutral posture": ("Crouches a lot", "Upright")}
+
+
+def profile_line(set_scores, set_labels=None, min_sets=LINE_MIN_SETS):
+    """set_scores: [{axis: score}] one per set with spectra; set_labels: [[{label, pair, profile, tell}]] one per set with
+    labels. None under min_sets, else {traits: [{axis, mean, end, word}], tell, labels: [{label, pair, n, of}], text, sets}."""
+    n = len(set_scores)
+    if n < min_sets:
+        return None
+    means = {}
+    for a in PROFILE_AXES:
+        v = [d[a] for d in set_scores if d.get(a) is not None]
+        if len(v) >= min_sets:
+            means[a] = sum(v) / len(v)
+    cand = sorted(((abs(m - 3), a, m) for a, m in means.items() if abs(m - 3) >= LINE_MIN_DIST), reverse=True)[:LINE_MAX]
+    traits = []
+    for _, a, m in cand:
+        side = 0 if m < 3 else 1
+        traits.append(dict(axis=a, mean=round(m, 2), end=ENDS[a][side], word=(LINE_WORDS.get(a) or ENDS[a])[side]))
+    tell = (means.get("Neutral posture") or 0) >= 4.5
+    labels, of = [], len(set_labels or [])
+    if set_labels:
+        cnt, pair = {}, {}
+        for L in set_labels:
+            for l in {x["label"]: x for x in L if x.get("profile") and not x.get("tell")}.values():
+                cnt[l["label"]] = cnt.get(l["label"], 0) + 1; pair[l["label"]] = l.get("pair")
+        labels = [dict(label=l, pair=pair[l], n=c, of=of) for l, c in sorted(cnt.items(), key=lambda x: -x[1]) if c * 2 > of]
+    words = [t["word"] for t in traits] + (["rarely crouches"] if tell and "Neutral posture" not in [t["axis"] for t in traits] else [])
+    if words:
+        text = ", ".join([words[0]] + [w[:1].lower() + w[1:] for w in words[1:]])
+    else:
+        lean = max(((abs(m - 3), a, m) for a, m in means.items()), default=None)
+        r = round(lean[2]) if lean else 3
+        text = f"Balanced, {ENDS[lean[1]][0 if r <= 2 else 1].lower()} lean" if lean and r != 3 else "Balanced"
+    return dict(traits=traits, tell=tell, labels=labels, text=text, sets=n)
 
 
 def split_chars(label):

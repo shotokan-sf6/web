@@ -18,7 +18,7 @@
   let key = $derived($page.params.setKey);
   let data = $derived(api(`/sets/${key}`));
   const CATS = ['Neutral', 'Offense', 'Defense', 'Player reads / profile'];
-  // spectra ends, in the site's axis order (publish/common.py; $lib/styleLabels, 2026-12-04: all twenty spectra)
+  // spectra ends, in the site's axis order (publish/common.py; $lib/styleLabels; 2026-12-17: 14 kept visible + 2 internal, all shown on set pages)
   const AXES = Object.keys(ENDS);
 
   function kpis(d: any, pid: number) {
@@ -114,7 +114,7 @@
   {/if}
   {#if ps.some((p: any) => p.spectra?.length)}
     <h3 style="margin-top:20px"><Term t="spectra">Spectra</Term> in this set</h3>
-    <div class="grid">{#each ps as p}<div><span class="muted small">{p.name}</span><StyleLabels spectra={p.spectra} /></div>{/each}</div>
+    <div class="grid">{#each ps as p}<div><span class="muted small">{p.name}</span><StyleLabels stored={p.style_labels} spectra={p.spectra} /></div>{/each}</div>
     <div class="card"><SpectraCompare top={5} series={ps.map((p: any) => ({ name: p.name, values: Object.fromEntries(AXES.map((a) => [a, p.spectra.find((x: any) => x.axis === a)?.score ?? null])) }))} />
       <details style="margin-top:10px"><summary>What each score is based on</summary>
         <div class="grid" style="margin-top:8px">{#each ps as p}

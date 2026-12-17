@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-17 (spectra after the T-71 audit, player-page trait line)
+- Snapshot schema 1.10: `style_labels` and `player_character.profile_line_json`.
+- Player page (T-75): archetype plus a 2-3 trait line, style labels shown only when they held in most sets, full spectra in a fold.
+- Renamed Temperament ends and style labels (Observant / Passive / Button taker / Volume presser; Tick-thrower / Judoka / Turn-Stealer / Turn-Taker); Composure, Adaptability and Variety dropped; Poke volume and Drive spending added. Glossary, MCP and docs updated.
+
 ## 2026-12-16 (night: counter-hit confirms, anti-airs without arc specials, counter metrics on flagged captures)
 - KEY_METRICS / MCP: counter-hit confirm rates (`lcf_*`, T-66); anti-air counts leave out arc specials (T-56); counter-hit / punish-counter metrics use their flagged-capture denominator (T-61) in stats, per-game, MR bands, head-to-head and player profiles.
 - docs/analysis-methods: combo links learned only from games with counter flags (T-63); docs/mcp and architecture updated.

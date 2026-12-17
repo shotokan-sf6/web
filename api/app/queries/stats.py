@@ -907,7 +907,7 @@ def spectra_trend(pid, character=None, bucket="month", sets_per_bucket=10):
     keys = [x["set_key"] for x in sets]; q, p = _in("k", keys)
     sp = defaultdict(dict)
     for r in rows(f"select set_key, axis, score from spectra where player_id=:pid and set_key in {q}", pid=pid, **p):
-        if r["score"] is not None and r["axis"] not in ("Composure", "Adaptability", "Variety"): sp[r["set_key"]][r["axis"]] = r["score"]   # set-only axes
+        if r["score"] is not None and r["axis"] not in ("Variety", "Space", "Drive spending", "Composure", "Adaptability", "Press value", "Cash-in"): sp[r["set_key"]][r["axis"]] = r["score"]   # internal (2026-12-17) and dropped axes
     axes = sorted({a for d in sp.values() for a in d})
     per = per_pair_metrics(sets, pid)
     stat_keys = ["decision_presses", "damage_per_press", "counter_hits", "anti_air_pct", "whiff_punish_pct", "close_punish_pct", "lethal_pct", "after_block_attack_pct", "burnouts"]
@@ -922,7 +922,7 @@ def spectra_trend(pid, character=None, bucket="month", sets_per_bucket=10):
         row["stats"] = {k: P["me"].get(k) for k in stat_keys}
         out.append(row)
     return {"sets": len(sets), "bucket": bucket, "buckets": out,
-            "note": "Spectra are 1-5 per set (against the player's character), averaged per bucket. Composure, Adaptability and Variety describe single sets and are left out. Buckets under 5 sets are hints."}
+            "note": "Spectra are 1-5 per set (against the player's character), averaged per bucket. Space and Drive spending are internal (set pages only) and left out. Buckets under 5 sets are hints."}
 
 
 def _latest_mr(pid):

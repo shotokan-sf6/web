@@ -37,14 +37,16 @@ RATES = [  # (numerator, denominator, fallback label, group): the label comes fr
 ]
 PER_ROUND_DEN = ("press_rounds", "cf_rounds")   # RATES over these bases read per round, not as a share
 SITUATIONS = ["neutral", "pressure", "oki", "punish", "defense"]
-HIGH_END = {"Temperament (defense)": "mindful", "Temperament (offense)": "mindful", "Adaptability": "elastic", "Risk tolerance": "high risk",
-            "Initiative": "proactive", "Composure": "tilts", "Variety": "mixed", "Resource use": "spendthrift",
-            "Cash-in": "cashes in", "Space": "takes ground", "Neutral": "airborne", "Offense mix": "throws",
-            "Defense method": "parries", "Button economy": "busy",
-            # 2026-12-04: press value and the movement spectra
-            "Press value": "higher damage per press", "Footwork rhythm": "glider", "Direction": "retreater",
+# 2026-12-17 (T-71; tools/spectra.py, publish/common.py): Composure and Adaptability dropped, Press value and Cash-in folded into
+# Button economy / Drive spending as qualifiers, Neutral renamed Jumping, Poke volume added, new Temperament ends
+HIGH_END = {"Temperament (defense)": "delay timing", "Temperament (offense)": "respects minus", "Risk tolerance": "high risk",
+            "Initiative": "proactive", "Drive spending": "spends",
+            "Space": "takes ground", "Jumping": "airborne", "Offense mix": "throws",
+            "Defense method": "parries", "Button economy": "busy", "Poke volume": "poke-heavy",
+            "Footwork rhythm": "glider", "Direction": "retreater",
             "Neutral posture": "upright", "Gap-closing": "dashes / rushes in", "Escape": "back-dasher"}
-SET_ONLY = {"Composure", "Adaptability", "Variety"}   # one-set spectra: left out of player averages (profiles, trends)
+INTERNAL = {"Space", "Drive spending"}   # internal spectra: set pages only, left out of player averages (profiles, trends)
+SET_ONLY = INTERNAL
 
 
 def me_id():

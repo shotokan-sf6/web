@@ -105,6 +105,7 @@
   {@const hw = winOf(p)}
   {@const pa = p.player_archetypes ?? []}
   {@const paC = pc ? pa.find((x: any) => x.character === pc.character) : pa[0]}
+  {@const line = paC ? (p.by_character ?? []).find((c: any) => c.character === paC.character)?.profile_line : null}
   {@const hb = beatOf(p.how_to_beat)}
   <div id="top" class="anchor"></div>
   <PlayerHeader {p} active="summary" />
@@ -133,6 +134,7 @@
     <div class="card tile play" title={paC ? paC.evidence + (paC.override_reason ? ` Reviewer's call: ${paC.override_reason} (the numbers said ${paC.computed}).` : '') : 'A player archetype needs 10+ sets on one character.'}>
       <div class="muted small">Plays as</div>
       <div class="v word">{paC ? paC.archetype + (paC.secondary ? ` / ${paC.secondary}` : '') : (arch.archetype ?? '—')}</div>
+      {#if line?.text}<div class="trait" title="The spectra furthest from the middle over these sets (at least 0.75 away, 10+ sets). All scores: the Behavioral Profile tab.">{line.text}</div>{/if}
       <div class="muted small">{#if paC}<Term t="archetype">Archetype</Term>{paC && !pc && pa.length ? ` on ${paC.character}` : ''}, {paC.sets} sets{paC.override_reason ? " · reviewer's call" : ''}.
         {#if arch.archetype}Usual <Term t="set style">set style</Term> {arch.archetype}{arch.rate == null ? '' : `, varies in ${Math.round(arch.rate * 100)}% of sets`}.{/if}
         {:else}Usual <Term t="set style">set style</Term> in {arch.n} of {rec.sets} sets{arch.rate == null ? '' : `, varies in ${Math.round(arch.rate * 100)}%`}. An <Term t="archetype">archetype</Term> needs 10+ sets on one character.{/if}</div></div>
@@ -215,4 +217,5 @@
   .pts { margin: 6px 0 0; padding-left: 1.2em; } .pts li { margin: 3px 0; }  .vb { display: block; font-weight: 600; }
   .vb.good { color: var(--ok); }
   .vb.weak { color: var(--bad); }
+  .trait { font-weight: 600; margin: 2px 0 4px; }   /* 2026-12-17 (T-75): the trait line under the archetype */
 </style>

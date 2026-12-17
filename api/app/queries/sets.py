@@ -26,6 +26,10 @@ def detail(set_key):
     for p in players:
         pid = p["player_id"]
         p["spectra"] = rows("select axis, score, label, evidence from spectra where set_key=:k and player_id=:pid", k=k, pid=pid)
+        try:   # the set's style labels as the tools stored them (schema 1.10, 2026-12-17); older snapshots: the page computes them
+            p["style_labels"] = rows("select label, pair, strength, tell from style_labels where set_key=:k and player_id=:pid order by rank", k=k, pid=pid)
+        except Exception:
+            p["style_labels"] = None
         p["read"] = one("select archetype, lean, confidence, evidence, counter_note, risk_tolerance, temperament from reads where set_key=:k and player_id=:pid", k=k, pid=pid)
         p["habits"] = rows("select kind, area, habit, seen, times, fix, confidence, source from habits where set_key=:k and player_id=:pid order by habit_row", k=k, pid=pid)
         p["stats"] = {r["metric"]: r["value"] for r in rows("select metric, value from set_stats where set_key=:k and player_id=:pid", k=k, pid=pid)}

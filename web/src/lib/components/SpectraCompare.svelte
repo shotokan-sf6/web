@@ -6,10 +6,12 @@
   let { series, top = 0 }: { series: { name: string; values: Record<string, number | null | undefined> }[]; top?: number } = $props();
   let all = $state(false);
   const GROUPS: [string, string[]][] = [
-    ['Temperament', ['Temperament (offense)', 'Temperament (defense)', 'Composure', 'Adaptability', 'Initiative', 'Risk tolerance']],
-    ['Resources and pressing', ['Resource use', 'Cash-in', 'Button economy', 'Press value']],
-    ['Offense and defense', ['Offense mix', 'Defense method', 'Variety']],
-    ['Movement', ['Neutral', 'Space', 'Direction', 'Gap-closing', 'Footwork rhythm', 'Escape', 'Neutral posture']],
+    // 2026-12-17 (T-71): the internal spectra (Space, Drive spending) only have scores on set pages, so rows
+    // without a score drop out on profiles
+    ['Temperament', ['Temperament (offense)', 'Temperament (defense)', 'Initiative', 'Risk tolerance']],
+    ['Pressing and spending', ['Button economy', 'Poke volume', 'Drive spending']],
+    ['Offense and defense', ['Offense mix', 'Defense method']],
+    ['Movement', ['Jumping', 'Space', 'Direction', 'Gap-closing', 'Footwork rhythm', 'Escape', 'Neutral posture']],
   ];
   const has = (a: string) => series.some((s) => s.values[a] != null);
   const at = (a: string, i: number) => series.map((s, k) => [k, s.values[a]] as [number, number | null | undefined]).filter(([, v]) => v === i).map(([k]) => k);

@@ -5,7 +5,7 @@ is split correctly. Sets ingested before game_stats existed fall back to their w
 set's character (stats_source 'sets'). Spectra are per set, so they go to the set's character. A set with a character
 swap ("Cammy / Mai") counts as a set on each of its characters, so no combined row appears (2026-11-30)."""
 import collections, datetime, json, statistics
-from common import PROFILE_AXES as AXES, ENDS, spectrum_label, split_chars   # set-only spectra stay off profiles
+from common import PROFILE_AXES as AXES, ENDS, spectrum_label, split_chars, profile_line   # internal spectra stay off profiles
 
 PG = ("throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries")
 # counter hits / punish counters per game only over games whose capture has the counter flags (T-61, 2026-12-16): the
@@ -161,12 +161,13 @@ def build(con, cfg):
             sets_n[key] += 1; sets_w[key] += int(s["won"] or 0)
     spw = collections.defaultdict(lambda: collections.defaultdict(list)); spl = collections.defaultdict(lambda: collections.defaultdict(list))
     ev = collections.defaultdict(dict)   # latest set's evidence per (player, character) and axis, like player_profile
-    for r in con.execute("""select sp.player_id, ps.character, ps.won, sp.axis, sp.score, sp.evidence from spectra sp
+    per_set = collections.defaultdict(lambda: collections.defaultdict(dict))   # (player, character) -> set -> {axis: score}, for the profile line
+    for r in con.execute("""select sp.set_key, sp.player_id, ps.character, ps.won, sp.axis, sp.score, sp.evidence from spectra sp
                             join player_set ps on ps.set_key = sp.set_key and ps.player_id = sp.player_id where sp.score is not null
                             order by ps.played_date, (select min(g.played_time) from games g where g.set_key = ps.set_key), ps.set_key"""):
         for ch in split_chars(r["character"]):
             key = (r["player_id"], ch)
-            sp[key][r["axis"]].append(r["score"]); ev[key][r["axis"]] = r["evidence"]
+            sp[key][r["axis"]].append(r["score"]); ev[key][r["axis"]] = r["evidence"]; per_set[key][r["set_key"]][r["axis"]] = r["score"]
             if r["won"] is not None:   # unfinished sets count in the overall spectra only
                 (spw if r["won"] else spl)[key][r["axis"]].append(r["score"])
     # damage taken by situation under the set's character (the page's pie): mean of each set's shares
@@ -180,6 +181,13 @@ def build(con, cfg):
         for ch in split_chars(r["character"]):
             if r["metric"].startswith("taken_share:"): share[(r["player_id"], ch)][k].append(r["value"])
             else: dmg[(r["player_id"], ch)][k] += r["value"] or 0
+    # style labels per set (tools table style_labels, schema 1.10), for "Herder in 7 of 12 sets"
+    labels = collections.defaultdict(lambda: collections.defaultdict(list))
+    if con.execute("select 1 from sqlite_master where type='table' and name='style_labels'").fetchone():
+        for r in con.execute("""select sl.set_key, sl.player_id, ps.character, sl.label, sl.pair, sl.profile, sl.tell from style_labels sl
+                                join player_set ps on ps.set_key = sl.set_key and ps.player_id = sl.player_id"""):
+            for ch in split_chars(r["character"]):
+                labels[(r["player_id"], ch)][r["set_key"]].append(dict(label=r["label"], pair=r["pair"], profile=r["profile"], tell=r["tell"]))
     keys = set(g_n) | set(sets_n)
     lethal = lethal_counts(con)
     n = 0
@@ -210,7 +218,9 @@ def build(con, cfg):
                                     mean_loss=round(statistics.mean(l_), 2) if l_ else None, n_loss=len(l_), sd_all=round(statistics.pstdev(v), 2)))
             else:
                 spectra.append(dict(axis=a, left=ENDS[a][0], right=ENDS[a][1], score=None, label=None, n=0, evidence="not enough data"))
-        con.execute("insert into player_character values (?,?,?,?,?,?,?,?,?,?)",
-                    (pid, ch, sets_n[key], sets_w[key], g_n[key], g_w[key], g_n[key] - g_w[key], json.dumps(pg), json.dumps(spectra), src.get(key)))
+        line = profile_line(list(per_set[key].values()), list(labels[key].values()))   # 2026-12-17 (T-75): the player page's trait line
+        con.execute("insert into player_character values (?,?,?,?,?,?,?,?,?,?,?)",
+                    (pid, ch, sets_n[key], sets_w[key], g_n[key], g_w[key], g_n[key] - g_w[key], json.dumps(pg), json.dumps(spectra), src.get(key),
+                     json.dumps(line) if line else None))
         n += 1
     return n

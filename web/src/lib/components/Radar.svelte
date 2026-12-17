@@ -5,7 +5,7 @@
   let { axes, series }: { axes: string[]; series: { name: string; values: (number | null)[] }[] } = $props();
   const SLOT = ['var(--rd-1)', 'var(--rd-2)'];
   const S = 340, C = S / 2, R = 118;
-  const short: Record<string, string> = { 'Temperament (defense)': 'Temper. (def)', 'Temperament (offense)': 'Temper. (off)', 'Risk tolerance': 'Risk', 'Resource use': 'Resources' };
+  const short: Record<string, string> = { 'Temperament (defense)': 'Temper. (def)', 'Temperament (offense)': 'Temper. (off)', 'Risk tolerance': 'Risk', 'Drive spending': 'Drive' };
   const ang = (i: number) => -Math.PI / 2 + (2 * Math.PI * i) / axes.length;
   const pt = (i: number, v: number) => [C + ((v - 1) / 4) * R * Math.cos(ang(i)), C + ((v - 1) / 4) * R * Math.sin(ang(i))];
   const ring = (v: number) => axes.map((_, i) => pt(i, v).join(',')).join(' ');

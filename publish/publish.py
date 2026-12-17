@@ -11,14 +11,14 @@ import argparse, gzip, datetime, hashlib, json, os, re, shutil, sqlite3, subproc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from common import SCHEMA_VERSION, BANDS, NON_MASTER, UNKNOWN, WEIGHTS, JP_OFFSET  # noqa: E402
+from common import SCHEMA_VERSION, BANDS, NON_MASTER, UNKNOWN, WEIGHTS, JP_OFFSET, DROPPED, RENAMED  # noqa: E402
 import derive  # noqa: E402
 
 # source tables copied as-is, minus private columns
 SOURCE = {
     "players": None, "player_names": None, "sets": ["dashboard", "ingested_at"], "games": ["capture_file"],
     "hits": None, "events": None, "resources": None, "parries": None, "timings": None, "set_stats": None, "game_stats": None,
-    "reads": None, "spectra": None, "habits": None, "usage": None, "review_docs": None, "settings": None,
+    "reads": None, "spectra": None, "style_labels": None, "habits": None, "usage": None, "review_docs": None, "settings": None,
     "player_baseline": None,   # the configured player vs their own last 7 days (tools: player_baseline.py); optional
     "player_flags": None,      # notable / pro players (tools: shared_core_db.py flag); optional
     "lethal_chances": None,    # combos where a library route would have killed (tools: lethal_check.py); optional
@@ -152,8 +152,9 @@ def backfill_spectra(con):
                 except ValueError: sp = None
             if pid is None or not sp or (key, pid) in have:
                 continue
-            for x in sp:
-                if x.get("axis"):
+            for x in sp:   # 2026-12-17: write-ups from before the T-71 changes carry dropped axes and old names
+                if x.get("axis") in RENAMED: x = dict(x, axis=RENAMED[x["axis"]])
+                if x.get("axis") and x["axis"] not in DROPPED:
                     con.execute("insert into spectra (set_key, player_id, axis, score, label, evidence) values (?,?,?,?,?,?)",
                                 (key, pid, x["axis"], x.get("score"), x.get("label"), x.get("evidence")))
             have.add((key, pid)); added += 1
@@ -170,7 +171,7 @@ def merge_players(con, merge):
             ("whiff_windows", "whiffer_id"), ("whiff_windows", "punisher_id"), ("punish_windows", "defender_id"), ("punish_windows", "attacker_id"),
             ("combo_routes", "attacker_id"), ("pokes", "attacker_id"), ("pokes", "defender_id"), ("oki_strings", "attacker_id"),
             ("oki_strings", "defender_id"), ("pressure_strings", "attacker_id"), ("pressure_strings", "defender_id")]
-    refs += [(t, "player_id") for t in ("events", "resources", "parries", "timings", "set_stats", "game_stats", "reads", "spectra", "habits", "usage", "player_names", "player_baseline", "player_flags",
+    refs += [(t, "player_id") for t in ("events", "resources", "parries", "timings", "set_stats", "game_stats", "reads", "spectra", "style_labels", "habits", "usage", "player_names", "player_baseline", "player_flags",
                                     "corner_time", "press_outcomes", "fireball_rushes", "player_archetypes", "player_archetype_override")]
     have = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
     refs = [(t, c) for t, c in refs if t in have]   # game_stats only exists in newer source databases

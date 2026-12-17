@@ -10,7 +10,7 @@ A shared header (`SetHeader`: date and context line, players, score, winner, sco
 ### Summary
 1. **Prediction** (if one was written before review): the grade chip, predicted and actual, path, **what happened as bullet points** (one per sentence) and lessons.
 2. **Story of the set** (Full / Tournament): top highs and lows, and all findings by category.
-3. **Players:** a **spectra radar** of both players for this set (10 axes, 1-5, one outline per player; hover for scores), with "Show the spectra breakdown" opening the spectrum bars; then a card per player: archetype read and counter note, KPIs, Drive spent / lost / gained, damage taken by situation, this set against their recent sets, and a link to their gameplan and habits.
+3. **Players:** each player's **style labels** for the set (since 2026-12-17 as the tools stored them, table `style_labels`; older snapshots compute them from the scores) and the set's **spectra** side by side (all 16 since 2026-12-17: the 14 kept-visible ones plus the internal Space and Drive spending, whose Cash-in qualifier, like Button economy's Press value, shows in the label, e.g. "Spends, mostly into combos that land"), with "What each score is based on" opening the spectrum bars; then a card per player: archetype read and counter note, KPIs, Drive spent / lost / gained, damage taken by situation, this set against their recent sets, and a link to their gameplan and habits.
 4. **Tournament review** (Tournament): decision audit and each player's side.
 5. **Games:** each game's replay ID, round score and round winners, summary and turning point.
 6. **Every hit** (at the bottom): filterable table.

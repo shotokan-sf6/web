@@ -100,7 +100,7 @@
     {/each}</tbody></table></div>
 
   {/if}
-  <p class="muted small" style="margin-top:16px">{view === 'all' ? "Many reviewed sets include .shog, the site's creator, so these numbers lean on .shog's matches (the Everyone else view leaves them out); treat small differences as hints." : 'Treat small differences as hints.'} Spectra are 1-5 (for Composure, higher means tilts more). Composure and Adaptability describe the set more than the player: almost none of their spread is between players (5-6%, against 20-35% for the other spectra), so read them per set, not as a trait. Damage-taken rows are shares of each player's own damage taken, so lower is better.{view === 'me' ? ' The bar shows the difference relative to the larger side: right means higher in wins.' : ' The bar shows how often the winner was higher, from the 50% line; bold stat names are the clear differences listed under What stands out.'}</p>
+  <p class="muted small" style="margin-top:16px">{view === 'all' ? "Many reviewed sets include .shog, the site's creator, so these numbers lean on .shog's matches (the Everyone else view leaves them out); treat small differences as hints." : 'Treat small differences as hints.'} Spectra are 1-5. Since 17 December 2026 Composure and Adaptability are gone (noise as player traits), and Variety, Space and Drive spending are read per set, not as traits. Damage-taken rows are shares of each player's own damage taken, so lower is better.{view === 'me' ? ' The bar shows the difference relative to the larger side: right means higher in wins.' : ' The bar shows how often the winner was higher, from the 50% line; bold stat names are the clear differences listed under What stands out.'}</p>
 {:catch e}<Loading error={e} />{/await}
 </TocLayout>
 

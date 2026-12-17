@@ -35,21 +35,16 @@ GLOSSARY = {
 - **Raw Drive Rush (movement count):** a Drive Rush started while the opponent wasn't in blockstun or hitstun.""",
 
     "spectra": """# Spectra (1-5 between two opposite ends, against every other player in the database, adjusted to the player's character)
-- **Temperament (defense):** Impulsive ↔ Mindful. Share of after-block / wake-up choices made on reversal timing.
-- **Temperament (offense):** Impulsive ↔ Mindful. After their attack is blocked, how often they press again within 3 frames of being free.
-- **Adaptability:** Inelastic ↔ Elastic. Did the opponent's best weapon in the first half of the set still work in the second half? Needs 4+ rounds.
-- **Risk tolerance:** Low ↔ High. Risky options per round: wake-up reversals, Drive Impacts, Drive Reversals, raw Drive Rushes (half weight), supers, forward jumps.
+Since 17 Dec 2026 (an audit of which spectra describe a player, not a result): 14 kept visible, 2 internal (set pages only).
+- **Temperament (defense):** Reversal timing ↔ Delay timing. Share of after-block / wake-up choices made on reversal timing. (Ends were Impulsive ↔ Mindful until 17 Dec 2026.)
+- **Temperament (offense):** Presses when minus ↔ Respects minus. After their attack is blocked and leaves them minus, how often they press again within 5 frames of being free. (Until 17 Dec 2026 every blocked attack counted, plus or minus.)
+- **Risk tolerance:** Low ↔ High. Risky options per round: wake-up reversals, Drive Impacts, Drive Reversals, raw Drive Rushes (half weight), supers. (Forward jumps were taken out on 17 Dec 2026; Jumping counts them.)
 - **Initiative:** Reactive ↔ Proactive. Share of neutral exchanges (after 20+ quiet frames) they start. (Until 4 Dec 2026 it also counted forward movement; that is Direction now.)
-- **Composure:** Steady ↔ Tilts. Action rate after taking a 2,000+ combo or losing a round, against the rest of the time.
-- **Variety:** Scripted ↔ Mixed. Spread within a kind of choice: which button after blocking, which non-risky wake-up option (reversals left out, so it doesn't re-measure risk).
-- **Cash-in:** Speculative ↔ Cashes in. Share of the Drive and super they spent that went into combos that landed.
-- **Space:** Gives ground ↔ Takes ground. Time cornering the opponent minus time cornered.
-- **Resource use:** Conservative ↔ Spendthrift. Drive bars + half a point per super bar + 1 per burnout, per round.
-- **Neutral:** Grounded ↔ Airborne. Forward and neutral jumps per round.
+- **Jumping:** Grounded ↔ Airborne. Forward and neutral jumps per round. (Called Neutral until 17 Dec 2026.)
 - **Offense mix:** Strikes ↔ Throws. Throws as a share of the hits that opened the opponent up in pressure and okizeme.
 - **Defense method:** Blocks ↔ Parries. Drive Parry and Drive Reversal as a share of after-block and wake-up situations.
-- **Button economy:** Patient ↔ Busy. Decision presses per round; read it with damage per press (observant vs passive).
-- **Press value:** Low ↔ High. Damage dealt per decision press (since 4 Dec 2026). Pairs with Button economy.
+- **Button economy:** Patient ↔ Busy. Decision presses per round. Its qualifier is **Press value**, damage dealt per decision press: observant (high damage per press) or passive (low), in the words of the Economy of Buttons theory (the label reads e.g. "Leans patient, observant").
+- **Poke volume:** Few pokes ↔ Poke-heavy. Neutral pokes per round: medium and heavy normals that can't be cancelled, pressed in neutral outside oki and pressure (since 17 Dec 2026).
 
 Movement spectra (since 4 Dec 2026, from neutral frames in the captures; need 15+ seconds of neutral in the set):
 - **Footwork rhythm:** Stutter-stepper ↔ Glider. Direction changes per neutral minute, against the share of walking done in 30+ frame stretches.
@@ -58,26 +53,32 @@ Movement spectra (since 4 Dec 2026, from neutral frames in the captures; need 15
 - **Gap-closing:** Walks in ↔ Dashes / rushes in. Forward dashes plus raw Drive Rushes per round.
 - **Escape:** Holds ground ↔ Back-dasher. Back dashes per round.
 
-Every axis except Composure, Adaptability and Variety is scored against the player's character (since 3 Dec 2026): a Cammy's jumps are compared with other Cammys'. Composure, Adaptability and Variety describe the set more than the player (5-7% of their spread is between players): they show on set pages only, not in profile averages or trends. Set winners score higher on Resource use (84% of sets), Cash-in (77%) and Space (76%).""",
+Internal spectra (set pages only, not in profiles, trends or comparisons):
+- **Space:** Gives ground ↔ Takes ground. Time cornering the opponent minus time cornered. Mostly follows who won.
+- **Drive spending:** Saves ↔ Spends. Drive bars + half a point per super bar + 1 per burnout, per round. Its qualifier is **Cash-in**, the share of Drive and super spent inside combos that landed. Mostly follows who won. (Resource use and Cash-in until 17 Dec 2026.)
+
+Dropped on 17 Dec 2026: Composure (Steady ↔ Tilts) and Adaptability (Inelastic ↔ Elastic), which were noise as player traits, and Variety (Scripted ↔ Mixed), which added little. Every spectrum is scored against the player's character: a Cammy's jumps are compared with other Cammys'.""",
 
     "labels": """# Style labels (combinations of spectra, since 4 Dec 2026)
-A style label names a pair of spectra when both lean clearly one way: a score of 1-2 is one end, 4-5 the other, and a 3 on either gives no label. A set page shows the set's labels; a profile shows the strongest few from the player's average scores. A player with no label is **Balanced**, shown with their strongest single lean ("Balanced, back-dasher lean"). A player whose Neutral posture is 5 (upright) also gets the tell **Rarely crouches**: open to lows. Labels sit beside the spectra; they don't replace the player archetype or set style.
+A style label names a pair of spectra when both lean clearly one way: a score of 1-2 is one end, 4-5 the other, and a 3 on either gives no label. A set page shows the set's labels. A profile shows a label only when it held in most of the player's sets ("Herder in 7 of 12 sets"; since 17 Dec 2026), not from averaged scores. A player with no label in a set is **Balanced**, shown with their strongest single lean ("Balanced, back-dasher lean"). A player whose Neutral posture is 5 (upright) also gets the tell **Rarely crouches**: open to lows. Labels sit beside the spectra; they don't replace the player archetype or set style.
 
 | Pair | Labels |
 |---|---|
-| Resource use × Cash-in | **Converter** (spends a lot, and it lands in combos), **Loose spender** (spends a lot on things that don't become damage), **Banker** (spends little, all of it in combos), **Hoarder** (spends little, and wastes it) |
-| Button economy × Press value | **Bully** (presses a lot and it pays), **Volume presser** (presses a lot for little), **Observer-sniper** (few presses, each one counts), **Quiet** (few presses, little damage) |
+| Drive spending × Cash-in (set pages only) | **Converter** (spends a lot, and it lands in combos), **Loose spender** (spends a lot on things that don't become damage), **Banker** (spends little, all of it in combos), **Hoarder** (spends little, and wastes it) |
+| Button economy × Press value | **Button taker** (presses a lot and it pays), **Volume presser** (presses a lot for little), **Observant** (few presses, each one counts), **Passive** (few presses, little damage) |
 | Initiative × Risk tolerance | **Gambler** (starts exchanges with risky options), **Grinder** (starts them with safe options), **Reversal gambler** (waits, then takes big risks on defense), **Cautious** (likely overly cautious: waits and takes no risks) |
-| Temperament (defense) × Defense method | **Early parrier** (parries on reversal timing), **Early presser** (presses buttons on reversal timing), **Reader** (parries on purpose, late), **Holder** (blocks patiently) |
-| Offense mix × Temperament (offense) | **Throw-looper** (throws often, right away), **Shimmy player** (throws, but delays or holds to bait techs), **Plus-frame presser** (strikes again right away), **Stagger player** (delayed strikes and frame traps) |
+| Temperament (defense) × Defense method | **Early parrier** (parries on reversal timing), **Early presser** (presses buttons on reversal timing), **Reader** (delays, then parries on purpose), **Holder** (delays and blocks) |
+| Offense mix × Temperament (offense) | **Tick-thrower** (throws a lot, and throws while minus; a style, not the measured tick-throw count), **Judoka** (throws a lot, but from plus frames and oki), **Turn-Stealer** (mostly strikes, and strikes while minus), **Turn-Taker** (mostly strikes, waits for the turn) |
 | Direction × Space | **Herder** (walks forward and uses the threat of moving in to corner the opponent), **Cornered advancer** (walks forward but still ends up cornered), **Controller** (walks back but takes ground with pokes and fireballs), **Pushed back** (retreats and gets cornered) |
-| Neutral × Gap-closing | **Neutral skipper** (jumps, and dashes or rushes in), **Air-skipper** (jumps in, otherwise walks), **Rusher** (grounded, but dashes or rushes in), **Footsie player** (grounded and walks in) |
-| Footwork rhythm × Escape | **Slippery** (stutter-steps and back dashes out), **Fencer** (stutter-steps but holds ground), **Bailer** (walks steadily, then back dashes out), **Planted** (walks steadily and holds ground) |""",
+| Jumping × Gap-closing | **Neutral skipper** (jumps, and dashes or rushes in), **Air-skipper** (jumps in, otherwise walks), **Rusher** (grounded, but dashes or rushes in), **Footsie player** (grounded and walks in) |
+| Footwork rhythm × Escape | **Slippery** (stutter-steps and back dashes out), **Fencer** (stutter-steps but holds ground), **Bailer** (walks steadily, then back dashes out), **Planted** (walks steadily and holds ground) |
+
+**Profile line** (player pages, since 17 Dec 2026): the player archetype, then the 2-3 kept-visible spectra furthest from the middle (the average over the player's sets on that character at least 0.75 from 3, 10+ sets), e.g. "Grounded, advancer, reactive".""",
 
     "scoring": """# How the scores are calculated
 - **Spectra scores (1-5):** each spectrum's raw value for a player in a set is compared with every other player-set in the database. The cut points are the 20th, 40th, 60th and 80th percentiles of that pool, leaving out the configured player (whose sets are most of the data); each other player counts equally, and players with under 10 games count for less. Below the 20th percentile scores 1, above the 80th scores 5.
-- **Character adjustment:** before the cut points, a raw value is shifted by the gap between its character's average and the all-character average, so a Cammy who jumps like an average Cammy reads as middle. A character's average is pulled toward the pool average when there's little data on it (20 player-sets of weight). Composure, Adaptability and Variety aren't adjusted.
-- **Profile scores:** a player's profile shows the average of their set scores, rounded; set-only spectra (Composure, Adaptability, Variety) are left out.
+- **Character adjustment:** before the cut points, a raw value is shifted by the gap between its character's average and the all-character average, so a Cammy who jumps like an average Cammy reads as middle. A character's average is pulled toward the pool average when there's little data on it (20 player-sets of weight). Every spectrum and both qualifiers are adjusted.
+- **Profile scores:** a player's profile shows the average of their set scores, rounded; the internal spectra (Space, Drive spending) are left out. The profile line uses the unrounded averages.
 - **Reviewer's call:** a Full review can overrule a computed score when the video shows the number is wrong; the site shows the computed score in the tooltip.
 - **Recalibration:** the cut points and character averages are recalculated as the database grows (tools spectra_calibrate.py), so a score can move a little without the player changing.
 - **Player archetype:** from 10+ sets on one character: each behaviour standardised against the character's average and the MR band's, matched to each archetype's signature (the best match wins at 0.45+, otherwise Balanced); the label is the winner across 100 resamples of the player's sets, with a close second shown as "A / B".

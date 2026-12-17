@@ -1,9 +1,11 @@
 <script lang="ts">
   // Combination labels (2026-12-04) for one player's spectra: chips, strongest first (at most 3 plus tells, 2026-12-08),
   // with what each means on hover or keyboard focus; each links to the Glossary section that explains them (2026-12-09).
-  import { styleLabels } from '$lib/styleLabels';
-  let { spectra, max = 3 }: { spectra: { axis: string; score: number | null }[] | null | undefined; max?: number } = $props();
-  let labels = $derived(styleLabels(spectra));
+  // 2026-12-17: `stored` = the set's labels as the tools stored them (API sets: style_labels); else computed from `spectra`
+  // (older snapshots). `counts` adds "in 7 of 12 sets" for a profile's labels.
+  import { styleLabels, storedLabels, type StyleLabel } from '$lib/styleLabels';
+  let { spectra = null, stored = null, max = 3 }: { spectra?: { axis: string; score: number | null }[] | null; stored?: any[] | null; max?: number } = $props();
+  let labels: StyleLabel[] = $derived(stored ? storedLabels(stored) : styleLabels(spectra));
   const uid = `sl-${Math.random().toString(36).slice(2, 8)}`;
   let shown = $derived([...labels.filter((l) => !l.tell).slice(0, max), ...labels.filter((l) => l.tell)]);
   let openI = $state(-1);   // touch: first tap shows the note, second opens the Glossary (2026-12-09)

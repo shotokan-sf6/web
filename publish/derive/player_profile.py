@@ -3,7 +3,7 @@
 Aggregates every set a player is in. Sentences are built from the numbers only (same approach as
 the tools repo's profiles_from_db.py)."""
 import collections, datetime, json, re, statistics
-from common import PROFILE_AXES as AXES, ENDS, spectrum_label, confidence_for, split_chars   # set-only spectra stay off profiles
+from common import PROFILE_AXES as AXES, ENDS, spectrum_label, confidence_for, split_chars   # internal spectra stay off profiles
 from .player_character import taken_pie, taken_dmg_add, per_game_for, recent_windows, lethal_counts, lethal_fields, per_game_value
 
 # What a spectrum extreme leaves open, and how opponents use it (2026-12-08: names the player, never "they"; the page
@@ -13,25 +13,18 @@ RULES = {
     ("Temperament (defense)", 2): "{n}'s first action after blocking is often on reversal timing: short-gap frame traps catch it",
     ("Temperament (defense)", 4): "{n} waits and blocks: throws, and plus strings that take Drive",
     ("Temperament (defense)", 5): "{n} almost never presses on defense: walk-up throws, with shimmies only after a tech",
-    ("Temperament (offense)", 1): "{n} presses again straight after a blocked attack: block, then the fastest button or a perfect parry in the gap",
-    ("Temperament (offense)", 5): "{n}'s offense waits after a blocked attack: a fast button or walk-up throw takes the turn back",
-    ("Adaptability", 1): "{n} keeps doing what has already been punished: the same punish works again",
-    ("Adaptability", 2): "{n} is slow to drop what gets punished: repeating what worked keeps working",
-    ("Adaptability", 5): "{n} adjusts between games: a new option each game works better than repeating the one that worked",
-    ("Risk tolerance", 4): "{n} takes more risks than most: blocking first, then punishing the reversal, Drive Impact or jump",
-    ("Risk tolerance", 5): "{n} gambles (reversals, Drive Impact, raw Drive Rush, jumps): blocking, baiting and punishing the gambles",
+    ("Temperament (offense)", 1): "{n} presses while minus after a blocked attack: block, then the fastest button or a perfect parry beats it",
+    ("Temperament (offense)", 5): "{n} respects being minus after a blocked attack: a fast button or walk-up throw takes the turn back",
+    ("Risk tolerance", 4): "{n} takes more risks than most: blocking first, then punishing the reversal or Drive Impact",
+    ("Risk tolerance", 5): "{n} gambles (reversals, Drive Impact, raw Drive Rush, supers): blocking, baiting and punishing the gambles",
     ("Risk tolerance", 1): "{n} takes few risks: throws and Drive pressure open {n} up more than big reads",
     ("Initiative", 1): "{n} waits for the opponent: small steps toward the corner work better than pressing into {n}'s pokes",
     ("Initiative", 4): "{n} walks forward a lot: standing at poke range to whiff-punish or counter-poke the walk-in",
     ("Initiative", 5): "{n} comes forward: holding space with pokes and anti-airs, and whiff-punishing the approach",
-    ("Composure", 4): "{n} gets busier after taking damage: blocking first right after a big combo lands",
-    ("Composure", 5): "{n} presses more after a big hit or a lost round: patience and blocking right after landing damage",
-    ("Variety", 1): "{n}'s after-block and wake-up choices are scripted: reading the default and punishing it hard",
-    ("Variety", 2): "{n} leans on one or two defensive defaults: finding them early and calling them out",
-    ("Resource use", 1): "{n} sits on Drive and super: respecting the reversal and parry, and not gambling into full meter",
-    ("Resource use", 5): "{n} spends Drive freely: blocking the pressure, making {n} spend, and cornering {n} at burnout",
-    ("Cash-in", 1): "{n} spends Drive and super before landing anything (rushes, parries, OD into block): letting {n} spend, blocking, and punishing the empty gauge",
-    ("Cash-in", 5): "{n}'s Drive and super go into combos that land: denying the first hit, and respecting a full gauge once {n} confirms",
+    # 2026-12-17 (T-76): Poke volume. Composure, Adaptability, Resource use and Cash-in rules went with those spectra (T-73 / T-74);
+    # Space is internal (set pages only), so its rules only apply to old snapshots; Variety was dropped 2026-12-17
+    ("Poke volume", 1): "{n} rarely pokes in neutral: walking into poke range and taking space, since {n} seldom checks it with a button",
+    ("Poke volume", 5): "{n} pokes a lot in neutral: walking back to make the pokes whiff, then whiff-punishing them",
     ("Space", 1): "{n} gives ground and spends rounds cornered: plus strings and throws keep {n} there; cover the jump out",
     ("Space", 5): "{n} takes ground and keeps opponents cornered: not walking back into the wall, and spending Drive or a reversal to get out",
 }

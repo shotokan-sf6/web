@@ -25,7 +25,7 @@ Check it works by asking "What's in SHOTOKAN right now?". Your assistant should 
 - **Players:** records, characters, rank, flags (notable players, countries, communities such as E.X. Dojo, FightRise, Newbie Fight Club and AZFGC), and **player archetypes**. An archetype describes a player on one character from 5+ sets: Rushdown, Footsies Enjoyer, Space controller, Counter-puncher, Observer, Wall, Maniac, Zoner, Grappler or Balanced.
 - **Sets:**
   - games and rounds, and each player's **set style** (Aggressive, Balanced, Defensive or Fundamentalist);
-  - ten 1-5 **spectra** (e.g. Impulsive ↔ Mindful);
+  - 1-5 **spectra** (e.g. Grounded ↔ Airborne; 14 on profiles, 3 more per set);
   - the hand-written review where there is one;
   - the blind pre-set prediction and its grade.
 - **Measurements from the captures:**
@@ -147,7 +147,7 @@ docker run --rm -v "C:\path\to\your\history:/src:ro" -v shotokan-local:/data ghc
 - **Rates are per round** unless the name ends in `_pct`.
 - **Opponent strength shifts numbers.** A climb in MR can lower your rates because your opponents got better. Compare with your MR band to check.
 - **Some things are measured and some are reads.** Whiff-punish reach is approximate, and a press "on reversal timing" is a measured frame count, not proof of intent. Good answers say "likely" where the data can't prove a point.
-- **Spectra:** Composure and Adaptability describe a set, not a player. Don't read their averages as traits.
+- **Spectra:** Space and Drive spending describe a set, not a player (internal since 2026-12-17). Don't read their averages as traits. Composure, Adaptability and Variety were dropped 2026-12-17; older answers may still name them, and older style labels (Bully, Observer-sniper, Quiet, Throw-looper, Shimmy player, Plus-frame presser, Stagger player) were renamed.
 
 ## 6. Etiquette
 
