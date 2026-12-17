@@ -93,7 +93,7 @@ def _metrics(s, res, R, games):
         reg = [(k, [], "count", k, None) for k in s if ":" not in k]
     for key, aliases, kind, num, den in reg:
         if kind == "base": m[f"{num}_n"] = int(s[num]); continue   # base counters: the sample only
-        if kind == "count": v = d(s[num], R); m[f"{num}_n"] = int(s[num])
+        if kind == "count": v = d(s[num], s[den] if den else R); m[f"{num}_n"] = int(s[num])   # a count with den: per round of that base (T-61, 2026-12-16)
         elif kind == "rate": v = round(100 * s[num] / s[den], 1) if s[den] else None
         else: v = round(s[num] / s[den]) if s[den] else None
         for k in [key] + aliases: m.setdefault(k, v)
@@ -152,6 +152,7 @@ KEY_METRICS = ["decision_presses", "damage_per_press", "press_share_pct", "count
                "perfect_parries", "drive_reversals", "raw_drive_rush", "pressure_drive_rush_cancel", "combo_drive_rush_cancel", "burnouts",
                "after_block_attack_pct", "after_block_hold_pct", "wake_up_attack_pct", "wake_up_hold_pct", "close_punish_pct", "whiff_punish_pct",
                "punish_starter_optimal_pct", "punish_damage_gap",
+               "ch_light_confirm_pct", "pc_light_confirm_pct", "clean_light_confirm_pct", "ch_route_pct",   # light confirms (T-66, 2026-12-16)
                "lethal_pct", "cornering_pct", "cornered_pct", "drive_bars_spent", "od_bars", "super_bars_spent", "damage_dealt_per_game", "damage_taken_per_game"]
 
 
@@ -355,11 +356,15 @@ def anti_airs(pid, sets, by_direction=False, by_context=False):
     q, p = _in("k", keys)
     base = "jumper_id, defender_id, direction, jump_attack, result, defender_free, anti_air_with, opened, pressed, distance"
     try:   # cancel_from (2026-12-16): C. Viper's super jump cancels are combo / blockstring extensions, not jump-ins
-        js = rows(f"""select {base}, context, context_gap, context_side, cancel_from
+        # jump_type 'arc special' (T-56, 2026-12-16): E. Honda Sumo Smash, M. Bison Devil Reverse, C. Viper Burn Kick ... are counted
+        # apart (arc_specials below), as the set_stats jump-in counters do
+        js = rows(f"""select {base}, context, context_gap, context_side, cancel_from, jump_type
                       from jump_ins where set_key in {q} and (jumper_id=:pid or defender_id=:pid)""", pid=pid, **p)
         js = [j for j in js if not j.pop("cancel_from")]
+        arcs = [j for j in js if j.get("jump_type") == "arc special"]
+        js = [j for j in js if j.pop("jump_type") != "arc special"]   # pops the field from the arc rows too (same dicts)
     except Exception:
-        js = None
+        js = None; arcs = []
     try:
         if js is None:   # a snapshot from before the super-jump columns (2026-12-16)
             js = rows(f"""select {base}, context, context_gap, context_side
@@ -377,6 +382,14 @@ def anti_airs(pid, sets, by_direction=False, by_context=False):
            "anti_air_with": dict(Counter(j["anti_air_with"] for j in free if j["result"] in ANTI_AIRED and j["anti_air_with"]).most_common(8)),
            "jump_attacks_that_got_through": [{"jump_attack": k, "n": v} for k, v in beat.most_common(8)],
            "blocked_then_opened_up": sum(1 for j in free if j["result"] == "blocked" and j["opened"])}
+    ad = [j for j in arcs if j["defender_id"] == pid]
+    if ad or any(j["jumper_id"] == pid for j in arcs):   # arc specials (T-56): not in the numbers above
+        out["arc_specials"] = {"faced": len(ad), **_aa_block([j for j in ad if j["defender_free"]]),
+                               "moves": dict(Counter(j["jump_attack"] for j in ad).most_common(6)),
+                               "own": sum(1 for j in arcs if j["jumper_id"] == pid),
+                               "meaning": "Jumps whose first air attack is a special that changes or replaces the jump arc (E. Honda Sumo Smash, "
+                                          "M. Bison Shadow Rise / Devil Reverse, C. Viper Burn Kick, charge up specials such as Guile Flash Kick, air "
+                                          "tatsus); left out of the jump-ins and anti-air rate above since 2026-12-16."}
     if by_direction:
         out["by_direction"] = {d: _aa_block([j for j in free if j["direction"] == d]) for d in ("forward", "neutral")}
     jumper = {"jump_ins": len(ju), "results": dict(Counter(j["result"] for j in ju if j["defender_free"]).most_common())}

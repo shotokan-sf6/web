@@ -8,8 +8,6 @@ from ..db import rows
 from .. import metrics as M
 
 PER_ROUND = [  # (metric, label, group, lower_is_better); per round since 2026-12-10 (was per game), labels from the metrics registry
-    ("counter_hits", "Counter hits", "Offense", False),
-    ("punish_counters", "Punish counters", "Offense", False),
     ("throws", "Throws landed", "Offense", False),
     ("combo_drive_rush_cancel", "Combo Drive Rush cancels (cashing in a hit)", "Offense", False),
     ("pressure_drive_rush_cancel", "Pressure Drive Rush cancels (on block)", "Drive", None),
@@ -23,6 +21,9 @@ PER_ROUND = [  # (metric, label, group, lower_is_better); per round since 2026-1
     ("whiffs_punished", "Own whiffs punished", "Neutral", True),
 ]
 RATES = [  # (numerator, denominator, fallback label, group): the label comes from the registry (M.rate_label) when the snapshot has it
+    # counter hits / punish counters: per round of the games whose capture has the counter flags (T-61, 2026-12-16)
+    ("cf_counter_hits", "cf_rounds", "Counter hits", "Offense"),
+    ("cf_punish_counters", "cf_rounds", "Punish counters", "Offense"),
     ("after_block_hold", "after_block_n", "Held block after blocking a string", "Defense"),
     ("after_block_attack_f0", "after_block_n", "Pressed on the first free frame after blocking", "Defense"),
     ("wake_up_hold", "wake_up_n", "Held block on wake-up", "Defense"),
@@ -34,6 +35,7 @@ RATES = [  # (numerator, denominator, fallback label, group): the label comes fr
     ("whiff_punishes", "whiff_chances", "Whiff-punish chances converted", "Neutral"),
     ("lethals_converted", "lethal_chances", "Lethal chances converted", "Offense"),
 ]
+PER_ROUND_DEN = ("press_rounds", "cf_rounds")   # RATES over these bases read per round, not as a share
 SITUATIONS = ["neutral", "pressure", "oki", "punish", "defense"]
 HIGH_END = {"Temperament (defense)": "mindful", "Temperament (offense)": "mindful", "Adaptability": "elastic", "Risk tolerance": "high risk",
             "Initiative": "proactive", "Composure": "tilts", "Variety": "mixed", "Resource use": "spendthrift",
@@ -109,7 +111,7 @@ def traits(view="all"):
     for a, b, label, group in RATES:
         out.append(_row(a, M.rate_label(a, b, label), group, [(p["W"].get(a, 0) / p["W"][b] if p["W"].get(b) else None,
                                            p["L"].get(a, 0) / p["L"][b] if p["L"].get(b) else None, p["weight"]) for p in P],
-                        "per round" if b == "press_rounds" else "share"))
+                        "per round" if b in PER_ROUND_DEN else "share"))
     for s in SITUATIONS:
         k = f"taken_situation_share: {s}"
         out.append(_row(k, f"Damage taken in {s}", "Damage taken", [(p["W"].get(k, 0), p["L"].get(k, 0), p["weight"]) for p in P], "share", True))
@@ -163,7 +165,7 @@ def _my_traits(me):
         out.append(row(m, M.label(m, label), group, lambda s, m=m: s["W"].get(m, 0) / (s["W"].get("rounds") or RC.get(s["set_key"]) or 1), "per round", better))
     for a_, b_, label, group in RATES:
         out.append(row(a_, M.rate_label(a_, b_, label), group, lambda s, a_=a_, b_=b_: (s["W"].get(a_, 0) / s["W"][b_]) if s["W"].get(b_) else None,
-                       "per round" if b_ == "press_rounds" else "share"))
+                       "per round" if b_ in PER_ROUND_DEN else "share"))
     for sit in SITUATIONS:
         k = f"taken_situation_share: {sit}"
         out.append(row(k, f"Damage taken in {sit}", "Damage taken", lambda s, k=k: s["W"].get(k, 0), "share", True))

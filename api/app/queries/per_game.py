@@ -16,6 +16,15 @@ from ..db import rows
 from .stats import select_sets, _in
 
 PG = ("throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries")
+# counter hits / punish counters per game only over games whose capture has the counter flags (T-61, 2026-12-16): the
+# stored cf_* counters over cf_games; a snapshot from before them (no cf_games) falls back to the old counters per game
+CF = {"counter_hits": "cf_counter_hits", "punish_counters": "cf_punish_counters"}
+
+
+def per_game_value(m, k, games, nd=1):
+    if k in CF and "cf_games" in m:
+        return round(m.get(CF[k], 0) / m["cf_games"], nd) if m.get("cf_games") else None
+    return round(m.get(k, 0) / games, nd)
 WINDOWS = ("all", "recent10", "last7")
 
 
@@ -103,7 +112,7 @@ def per_game(pid, character=None, opp_character=None, window="all", today=None):
             m[mt] += r["value"] or 0
     g = games or sum((s["games_won"] or 0) + (s["games_lost"] or 0) for s in sets) or 1
     pct = lambda a, b: round(100 * m.get(a, 0) / m[b]) if m.get(b) else None
-    pg = {k: round(m.get(k, 0) / g, 1) for k in PG}
+    pg = {k: per_game_value(m, k, g) for k in PG}
     pg.update(after_block_attack_pct=pct("after_block_attack", "after_block_n"), wake_up_attack_pct=pct("wake_up_attack", "wake_up_n"),
               anti_air_pct=pct("jump_ins_anti_aired", "jump_ins_free"), jump_ins_free=int(m.get("jump_ins_free", 0)),
               whiff_punish_pct=pct("whiff_punishes", "whiff_chances"), whiff_chances=int(m.get("whiff_chances", 0)), games=int(g),

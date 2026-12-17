@@ -169,8 +169,13 @@ def mr_bands(view="all", context="all"):
             d = M.get(key)   # the registry's kind and num / den win over the local fallback (Rule 3, 2026-12-13)
             if d and d.get("num") and d["kind"] in ("count", "rate"):
                 kind, src = ("per_round", d["num"]) if d["kind"] == "count" else ("rate", (d["num"], d["den"]))
+                if d["kind"] == "count" and d.get("den"):   # per round of a smaller base (T-61: rounds with counter flags)
+                    kind, src = "per_base", (d["num"], d["den"])
             if kind == "per_round" and s:
                 v[key] = s.get(src, 0) / n if n else None
+            elif kind == "per_base" and s:
+                num, den = src
+                v[key] = s.get(num, 0) / s[den] if s.get(den) else None
             elif kind == "rate" and s:
                 num, den = src
                 v[key] = 100 * s.get(num, 0) / s[den] if s.get(den) else None

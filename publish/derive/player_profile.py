@@ -4,7 +4,7 @@ Aggregates every set a player is in. Sentences are built from the numbers only (
 the tools repo's profiles_from_db.py)."""
 import collections, datetime, json, re, statistics
 from common import PROFILE_AXES as AXES, ENDS, spectrum_label, confidence_for, split_chars   # set-only spectra stay off profiles
-from .player_character import taken_pie, taken_dmg_add, per_game_for, recent_windows, lethal_counts, lethal_fields
+from .player_character import taken_pie, taken_dmg_add, per_game_for, recent_windows, lethal_counts, lethal_fields, per_game_value
 
 # What a spectrum extreme leaves open, and how opponents use it (2026-12-08: names the player, never "they"; the page
 # shows these as "What opponents can exploit", so the player reads them as what to tighten). {n} = the player's name.
@@ -73,8 +73,8 @@ def build(con, cfg):
         pg = lambda m: round(st.get(m, 0) / games, 1)
         pct = lambda a, b: round(100 * st.get(a, 0) / st[b]) if st.get(b) else None
         ab, wu = pct("after_block_attack", "after_block_n"), pct("wake_up_attack", "wake_up_n")
-        per_game = dict(throws=pg("throws"), throw_techs=pg("throw_techs"), anti_airs=pg("anti_airs"), counter_hits=pg("counter_hits"),
-                        punish_counters=pg("punish_counters"), raw_drive_rush=pg("raw_drive_rush"), burnouts=pg("burnouts"),
+        per_game = dict(throws=pg("throws"), throw_techs=pg("throw_techs"), anti_airs=pg("anti_airs"), counter_hits=per_game_value(st, "counter_hits", games),
+                        punish_counters=per_game_value(st, "punish_counters", games), raw_drive_rush=pg("raw_drive_rush"), burnouts=pg("burnouts"),
                         perfect_parries=pg("perfect_parries"), after_block_attack_pct=ab, wake_up_attack_pct=wu,
                         anti_air_pct=pct("jump_ins_anti_aired", "jump_ins_free"), jump_ins_free=int(st.get("jump_ins_free", 0)),
                         whiff_punish_pct=pct("whiff_punishes", "whiff_chances"), whiff_chances=int(st.get("whiff_chances", 0)), games=int(games))
@@ -86,7 +86,8 @@ def build(con, cfg):
             for r in con.execute("select metric, value from set_stats where player_id=? and set_key=?", (s["opp_id"], s["set_key"])):
                 if r["metric"] != "games": os_[r["metric"]] += r["value"]
         opg = lambda m: round(os_.get(m, 0) / games, 1)
-        opp_did = dict(counter_hits_taken=round(opg("counter_hits") + opg("punish_counters"), 1), anti_aired=opg("anti_airs"), thrown=opg("throws"))
+        _ch = [per_game_value(os_, k, games) for k in ("counter_hits", "punish_counters")]   # T-61: games with counter flags only
+        opp_did = dict(counter_hits_taken=None if None in _ch else round(sum(_ch), 1), anti_aired=opg("anti_airs"), thrown=opg("throws"))
 
         # spectra: overall and by result
         won_by_set = {s["set_key"]: s["won"] for s in sets}
@@ -139,7 +140,7 @@ def build(con, cfg):
             xs = sorted(((v[0], v[1], h) for (k, h), v in hab.items() if k == kind), reverse=True)[:n]
             return "; ".join(h + ((f" ({t}×" + (f" in {s} sets" if s > 1 else "") + ")") if t and "×" not in h else (f" (in {s} sets)" if s > 1 else "")) for s, t, h in xs)
         derived = []
-        if opp_did["counter_hits_taken"] >= 5: derived.append(f"got counter-hit {opp_did['counter_hits_taken']}× a game")
+        if (opp_did["counter_hits_taken"] or 0) >= 5: derived.append(f"got counter-hit {opp_did['counter_hits_taken']}× a game")
         if opp_did["anti_aired"] >= 1.5: derived.append(f"anti-aired {opp_did['anti_aired']}× a game")
         if opp_did["thrown"] >= 1.5 and per_game["throw_techs"] < opp_did["thrown"] / 2: derived.append(f"thrown {opp_did['thrown']}× a game, teching {per_game['throw_techs']}")
         if per_game["burnouts"] >= 0.5 and not any(h.startswith("Burn") for (k, h) in hab if k == "Leak"): derived.append(f"burned out {per_game['burnouts']}× a game")
@@ -165,7 +166,8 @@ def build(con, cfg):
                 for r in con.execute("select metric, value from set_stats where player_id=? and set_key=?", (s["opp_id"], s["set_key"])):
                     if r["metric"] != "games": o[r["metric"]] += r["value"]
             g = g or sum((s["games_won"] or 0) + (s["games_lost"] or 0) for s in sub) or 1
-            ch = round((o["counter_hits"] + o["punish_counters"]) / g, 1); aa = round(o["anti_airs"] / g, 1); th = round(o["throws"] / g, 1)
+            _ch = [per_game_value(o, k, g) for k in ("counter_hits", "punish_counters")]   # T-61: games with counter flags only
+            ch = 0 if None in _ch else round(sum(_ch), 1); aa = round(o["anti_airs"] / g, 1); th = round(o["throws"] / g, 1)
             tt = round(m["throw_techs"] / g, 1); bo = round(m["burnouts"] / g, 1)
             abw = round(100 * m["after_block_attack"] / m["after_block_n"]) if m["after_block_n"] else None
             d = []

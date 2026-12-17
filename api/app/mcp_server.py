@@ -224,7 +224,9 @@ def player_stats(player_id: int, character: str | None = None, date_from: str | 
     """Pooled per-round stats over a window of a player's sets, with the opponents' numbers over the same sets: button economy
     (decision presses, damage per press, press share), counter hits, throws and techs, anti-air rate, perfect parries, Drive Rush
     classes, burnouts, after-block and wake-up choices, punish and whiff-punish rates, the punish starter check (punish_starter_optimal_pct,
-    punish_damage_gap and their window bands _46 / _710 / _11), lethals, corner time, Drive and super spent,
+    punish_damage_gap and their window bands _46 / _710 / _11), light confirms (ch_light_confirm_pct, pc_light_confirm_pct,
+    clean_light_confirm_pct: ground lights turned into a combo when the route library had one, by counter hit / punish counter /
+    clean hit, flagged captures only; ch_route_pct: counter-hit-only routes taken), lethals, corner time, Drive and super spent,
     and damage taken by situation. Window filters (all optional): character, date_from / date_to (YYYY-MM-DD), context ('ranked' or 'other'), opponent_character, last_n_sets (the newest N after the other filters). Rates are per round unless the name ends in _pct."""
     who, sets, win = _sets("player_stats", player_id, character, date_from, date_to, context, opponent_character, last_n_sets)
     if who is None: return win

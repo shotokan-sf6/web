@@ -1,5 +1,6 @@
 from ..db import rows, one
 from .sets import played_at
+from .per_game import per_game_value   # counter metrics over games with counter flags (T-61)
 
 METRICS = ["throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries",
            "after_block_attack", "wake_up_attack", "drive_reversals"]
@@ -14,7 +15,7 @@ def per_game(pid, set_keys=None):
     r = rows(f"select metric, sum(value) as v from set_stats where player_id=:pid {flt} group by metric", **params)
     d = {x["metric"]: x["v"] for x in r}
     g = d.get("games") or 1
-    return {m: round((d.get(m) or 0) / g, 2) for m in METRICS} | {"games": int(d.get("games") or 0)}
+    return {m: per_game_value(d, m, g, 2) for m in METRICS} | {"games": int(d.get("games") or 0)}
 
 
 def h2h(a, b):

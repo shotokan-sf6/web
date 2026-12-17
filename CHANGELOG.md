@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-16 (night: counter-hit confirms, anti-airs without arc specials, counter metrics on flagged captures)
+- KEY_METRICS / MCP: counter-hit confirm rates (`lcf_*`, T-66); anti-air counts leave out arc specials (T-56); counter-hit / punish-counter metrics use their flagged-capture denominator (T-61) in stats, per-game, MR bands, head-to-head and player profiles.
+- docs/analysis-methods: combo links learned only from games with counter flags (T-63); docs/mcp and architecture updated.
+
 ## 2026-12-16 (2MK counters, knockdown advantage, armor)
 - docs/analysis-methods: knockdown advantage after cancels; 2MK~Drive Rush per-set counters. docs/data-model: `drc_*` counters. MCP glossary: the 'Armor absorbed' lens.
 
