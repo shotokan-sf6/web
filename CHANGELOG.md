@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-16 (2MK counters, knockdown advantage, armor)
+- docs/analysis-methods: knockdown advantage after cancels; 2MK~Drive Rush per-set counters. docs/data-model: `drc_*` counters. MCP glossary: the 'Armor absorbed' lens.
+
 ## 2026-12-16 (wake-up options, safe jumps, sweeps, super jumps)
 - MCP / stats: wake-up option expected values (`wakeup_ev`); `anti_airs` leaves C. Viper's super jump cancels out.
 - docs/analysis-methods.md: wake-up options, burnout events, install tracking, safe jumps on oki, sweeps, super jumps; data-model.md (new columns and set_stats counters), mcp.md, situations.md.

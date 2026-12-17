@@ -121,6 +121,7 @@ A **set style** describes one set, against everyone in the database, from choice
 - **Neutral skip:** hit by a move that skips footsies (teleport, Dragonlash Kick, Spin Knuckle, Hooligan...).
 - **Own offense beaten by a reversal:** their offense was beaten by an invincible reversal or super.
 - **Unclear / super:** none of the above (often supers).
+- **Armor absorbed:** the hit landed on armor (Drive Impact, E. Honda's OD Sumo Headbutt, Alex's Heavy Lariat): hit kind 'armor', no damage, not a combo or a lethal chance (16 Dec 2026).
 
 # Decision-press situations and outcomes
 Situations: neutral close / mid / far, after blocking, wake-up, own pressure, oki, after a hit, vs a jump, air button. Outcomes (first within about 70 frames): clean hit, counter hit, punish counter, throw, reversal (all "landed"), blocked, parried, whiffed / nothing, got hit / got counter hit, whiff punished. Throw presses on wake-up or after blocking count as throw techs.""",
