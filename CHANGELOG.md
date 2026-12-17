@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-17 (docs: code gate, archetype confidence)
+- docs/data-sync.md: `publish auto` also defers while the tools' code is not approved (`code status`).
+- docs/analysis-methods.md: archetype confidence words (High / Medium / Low from the bootstrap share).
+
 ## 2026-12-17 (spectra after the T-71 audit, player-page trait line)
 - Snapshot schema 1.10: `style_labels` and `player_character.profile_line_json`.
 - Player page (T-75): archetype plus a 2-3 trait line, style labels shown only when they held in most sets, full spectra in a fold.
