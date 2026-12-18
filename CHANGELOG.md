@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-18 (rekka methods)
+- Docs: analysis-methods "Rekka chains" section updated: the defender's real choice and outcomes, the 30-frame press window, Yasmine as rekka-like, "Alon 2" (T-125).
+
 ## 2026-12-17 (snapshot 1.12: measured moves)
 - Snapshot 1.12: SHOTOKAN's move property reference measured from the captures (move_list / move_frames / move_frames_meta from the tools' move_frames.json; newest patch per character, carried values stored once and marked, withheld fields dropped). New page /characters/{slug}/moves, linked from the character page; API GET /characters/{slug}/moves; MCP get_frame_data returns `measured` with sample counts and the few / carried / changed marks (T-114).
 
