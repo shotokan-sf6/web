@@ -18,9 +18,11 @@ FRAME_STARTUP = {"note": "measured", "startup": {"Tester": {"5MP": [6, 40], "Tes
 _F = lambda v, n, **kw: dict(value=v, n=n, agree=1.0, few=n < 3, **kw)
 MOVE_FRAMES = {
     "version": 1, "built": "2026-12-17", "patches": ["20261013", "20261217"], "thresholds": {"min_n": 3, "min_agree": 0.8, "min_n_dist": 30, "carry_n": 3, "publish_agree": 0.85},
-    "fields": {"startup": "const"}, "not_measured": ["active", "recovery (strikes)", "invincibility", "armor", "hit / hurt boxes"],
-    "gate": {"startup": "publish", "block_adv": "publish", "pc_adv": "withheld"}, "source": "SHOTOKAN: measured from replay captures (T-114).",
+    "fields": {"startup": "const", "damage_ch": "const"}, "not_measured": ["active", "recovery (strikes)", "invincibility", "armor", "hit / hurt boxes"],
+    "gate": {"startup": "publish", "block_adv": "publish", "pc_adv": "withheld", "damage_pc": "no cross-check"},
+    "source": "SHOTOKAN: measured from replay captures (T-114).",
     "formula": "Other states come from the normal value by formula (test).",
+    "damage_formula": "Counter hit and punish counter damage come from the normal damage by formula (test).",
     "characters": {"Tester": {
         "20261013": [
             {"id": 600, "name": "ATK_5MP", "label": "5MP", "input": "5MP", "kind": "normal", "strength": None, "od": False, "starts": 40,
@@ -35,7 +37,10 @@ MOVE_FRAMES = {
                         # still carry (measured counter hit, best meaty, hit effect) must not reach the snapshot
                         "total": _F(22, 9), "total_whiff": _F(25, 6), "active": dict(_F(4, 20), agree=None, cover=3),
                         "recovery": _F(13, 9), "recovery_whiff": _F(16, 6), "ch_adv": _F(1, 9), "meaty_block_adv": _F(2, 9),
-                        "effect_pc": _F("crumple", 4)}, "withheld": []},
+                        "effect_pc": _F("crumple", 4),
+                        # T-130: per-state damage an older export could still carry must not reach the snapshot
+                        "damage": _F(700, 9), "damage_ch": _F(840, 6), "damage_pc": _F(840, 5), "drive_damage_pc": _F(5000, 5)},
+             "withheld": []},
             {"id": 650, "name": "ATK_8MK", "label": "j.MK", "input": "j.MK", "kind": "normal", "strength": None, "od": False, "starts": 30,
              "fields": {"block_adv": dict(_F(4, 25), agree=None, lo=2, hi=6, varies="height")}, "withheld": []},
             {"id": 903, "name": "SPA_ARROW", "label": "Test Arrow (L)", "input": "236LK", "kind": "special", "strength": "L", "od": False,

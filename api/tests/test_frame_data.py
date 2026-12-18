@@ -11,7 +11,10 @@ moves page route /characters/{slug}/moves.
 
 Schema 1.13 (T-128): one normal value per move (no 'later active frames' range), counter hit / punish counter / Drive Rush
 by formula (the measured values, the best meaty and the hit effects never reach the snapshot, even from an older export),
-`varies` ('height' / 'spacing'), X(Y) notation for total and recovery, active and recovery in the older table's answer."""
+`varies` ('height' / 'spacing'), X(Y) notation for total and recovery, active and recovery in the older table's answer.
+
+T-130: only the normal damage; counter hit / punish counter damage by `damage_formula` (1.2 times), the per-state damage
+fields never reach the snapshot or an API answer."""
 import os, sqlite3
 
 from conftest import FRAME_FULL, MOVE_FRAMES
@@ -83,7 +86,7 @@ def test_snapshot_moves_newest_patch_carried_once_withheld_dropped(client):
     assert (600, "pc_adv") not in fields and (901, "hit_adv") not in fields         # gate-withheld / move-withheld
     assert not fields & {(600, "ch_adv"), (600, "meaty_block_adv"), (600, "effect_pc")}   # T-128: internal, never published
     assert (901, "recovery") in fields
-    assert len(rows) == sum(len(m["fields"]) for m in MOVE_FRAMES["characters"]["Tester"]["20261217"]) - 5
+    assert len(rows) == sum(len(m["fields"]) for m in MOVE_FRAMES["characters"]["Tester"]["20261217"]) - 8   # T-130: 3 more
 
 
 def test_mcp_frame_data_measured(client):
@@ -121,3 +124,49 @@ def test_moves_page_route(client):
     assert "active" in d["not_measured"] and d["note"].startswith("Measured from SHOTOKAN")
     assert d["formula"] == "Other states come from the normal value by formula (test)."
     assert client.get("/api/v1/characters/nobody/moves").status_code == 404
+
+
+# ---- T-130: damage by formula, the per-state damage never published
+
+PER_STATE_DAMAGE = {"damage_ch", "damage_pc", "drive_damage_pc"}
+
+
+def test_t130_snapshot_drops_per_state_damage(client):
+    con = _snapshot()
+    fields = {r[0] for r in con.execute("select field from move_frames where character='Tester' and move_id=600")}
+    assert "damage" in fields and not fields & PER_STATE_DAMAGE
+    import json
+    meta = {k: json.loads(v) for k, v in con.execute("select k, v from move_frames_meta")}
+    assert meta["damage_formula"].startswith("Counter hit and punish counter damage")
+    assert "damage_ch" not in meta["fields"] and "damage_pc" not in meta["gate"]      # not even the names
+
+
+def test_t130_api_damage_normal_only_and_the_note(client):
+    d = call(client, "get_frame_data", character="Tester", move="5MP")
+    f = d["measured"][0]["fields"]
+    assert f["damage"]["value"] == 700 and not PER_STATE_DAMAGE & set(f)
+    assert "1.2" in d["damage_formula"] and "+2" in d["formula"]                       # next to the advantage formula
+    page = client.get("/api/v1/characters/tester/moves").json()["data"]
+    assert page["damage_formula"] == "Counter hit and punish counter damage come from the normal damage by formula (test)."
+    assert not PER_STATE_DAMAGE & set(page["moves"][0]["fields"])
+
+
+def test_t130_api_drops_per_state_values_from_an_older_snapshot(monkeypatch):
+    # a snapshot built before the drop (move_frames rows for damage_ch / ch_adv): the API leaves them out
+    from app.queries import stats as ST
+    base = dict(n=5, agree=1.0, lo=None, hi=None, few=0, carried_from=None, changed_in=None, was=None, new_value=None,
+                new_n=None, varies=None)
+    mf = [dict(base, move_id=600, field=k, value=v) for k, v in (("damage", 700), ("damage_ch", 840), ("damage_pc", 840),
+                                                               ("drive_damage_pc", 5000), ("ch_adv", 3))]
+
+    def fake(sql, **kw):
+        if "sqlite_master" in sql: return [{"name": "move_list"}]
+        if "distinct character" in sql: return [{"character": "Oldsnap"}]
+        if "from move_list" in sql:
+            return [dict(move_id=600, input="5MP", label="5MP", kind="normal", patch="20261013", starts=9, strength=None,
+                         variant_of=None, changed_in=None, modern_share=None)]
+        if "from move_frames" in sql: return mf
+        return []
+    monkeypatch.setattr(ST, "rows", fake)
+    ch, mv = ST.measured_moves("Oldsnap")
+    assert ch == "Oldsnap" and set(mv[0]["fields"]) == {"damage"}

@@ -18,7 +18,8 @@
   clean hit on the move's first active frame); counter hit, punish counter and Drive Rush come by formula (move_frames_meta
   'formula'), so the measured state values, the hit effects and the best meaty values (INTERNAL) never reach the snapshot,
   even from an older export; `varies` marks a range (an air normal: 'height') or a typical + best case (a special:
-  'spacing').
+  'spacing'). T-130 (2026-12-18): only the normal damage too: counter hit and punish counter damage come by formula
+  (move_frames_meta 'damage_formula', 1.2 times), so damage_ch / damage_pc / drive_damage_pc are INTERNAL as well.
 - combo_library: the route library the lethal check uses (the tools' combos/<char>.json, cfg['combo_library_dir']): route,
   starter, position, Drive / super / stocks it needs, how often it was seen and killed, best and median damage by starter
   type, the farthest distance it was landed from, and the oki it leaves.
@@ -32,7 +33,8 @@ NOT_CHARACTER = re.compile(r"(_boxes\.json|^projectile_speeds\.json|^startup_mea
 MOVE_FILE = "move_frames.json"
 KIND_ORDER = ("normal", "throw", "drive", "unique", "special", "super", "other")
 INTERNAL = {"ch_adv", "pc_adv", "block_adv_dr", "hit_adv_dr", "block_adv_burnout", "meaty_block_adv", "meaty_hit_adv",
-            "effect_hit", "effect_ch", "effect_pc"}   # T-128: the tools' internal fields, never published
+            "effect_hit", "effect_ch", "effect_pc",   # T-128: the tools' internal fields, never published
+            "damage_ch", "damage_pc", "drive_damage_pc"}   # T-130: per-state damage, by formula instead
 SOURCE = ("SHOTOKAN captures: startup measured from the first hit of combos (3+), reach from contact distances, cancel from "
           "combo routes; poke_class set by hand")
 
@@ -104,7 +106,11 @@ def move_rows(d):
                 mf.append((ch, m.get("id"), k, val if not isinstance(val, (list, dict)) else json.dumps(val), v.get("n"), v.get("agree"),
                            v.get("lo"), v.get("hi"), int(bool(v.get("few"))), v.get("carried"), v.get("changed"), v.get("was"),
                            new.get("value"), new.get("n"), v.get("varies")))
-    meta = {k: ex.get(k) for k in ("built", "patches", "thresholds", "fields", "not_measured", "gate", "source", "formula")}
+    meta = {k: ex.get(k) for k in ("built", "patches", "thresholds", "fields", "not_measured", "gate", "source", "formula",
+                                   "damage_formula")}
+    # T-130: an older export's field and gate lists still name the internal fields
+    meta["fields"] = {k: v for k, v in (meta.get("fields") or {}).items() if k not in INTERNAL} if isinstance(meta.get("fields"), dict) else meta.get("fields")
+    meta["gate"] = {k: v for k, v in gate.items() if k not in INTERNAL}
     return ml, mf, meta
 
 

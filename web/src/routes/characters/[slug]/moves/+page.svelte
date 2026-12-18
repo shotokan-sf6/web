@@ -4,6 +4,7 @@
   // T-128 (2026-12-18): one normal value per move (a clean hit on the first active frame); counter hit, punish counter and
   // Drive Rush by formula (no columns); recovery and total as X(Y) (on contact, whiff in brackets); "varies with height /
   // spacing" marks; under 3 clean samples "few samples", never a meaty value.
+  // T-130 (2026-12-18): damage is the normal damage; counter hit and punish counter damage by the damage formula (1.2x).
   // Marks: few samples, carried from an older patch (~), changed in the patch notes and not re-measured (!).
   import { page } from '$app/stores';
   import { api } from '$lib/api';
@@ -21,7 +22,7 @@
     ['total', 'Total', 'frames until the player can act again; X(Y) = on contact (on whiff)'],
     ['block_adv', 'On block', 'normal value: blocked on the first active frame'],
     ['hit_adv', 'On hit', 'normal value: a clean hit on the first active frame, opponent standing'],
-    ['damage', 'Damage', 'the whole move as a combo’s first move'],
+    ['damage', 'Damage', 'the whole move as a combo’s first move; counter hit and punish counter by formula'],
     ['drive_damage_block', 'Drive on block', 'Drive the blocker loses (10,000 = one bar)'],
     ['kd_adv_normal', 'Knockdown', 'knockdown advantage against a normal recovery'],
     ['reach', 'Reach', 'contact distance, training-room squares (90th percentile)'],
@@ -81,6 +82,7 @@
     <span class="chip warn">! changed</span> in the patch notes, not re-measured yet
   </p>
   <p class="small"><b>Counter hit, punish counter, Drive Rush:</b> {d.formula}</p>
+  {#if d.damage_formula}<p class="small"><b>Damage on counter hit and punish counter:</b> {d.damage_formula}</p>{/if}
   <p class="small"><button class="toggle" aria-pressed={showVariants} onclick={() => (showVariants = !showVariants)}>Show variants</button>
     <span class="muted">other ids with the same input (holds, later versions)</span></p>
 
@@ -108,7 +110,7 @@
     <li><b>Other states</b> by formula from the normal value: counter hit +2 and punish counter +4 on hit only, Drive Rush +4 on block and on hit, added up.</li>
     <li><b>Varies:</b> an air normal's advantage depends on how high it hit (the range seen); some specials depend on the distance they hit from (the typical value and the best case).</li>
     <li><b>Active, recovery, total:</b> a hit on active frame k adds k − 1 to the advantage, so the frames later hits connected on show the active frames; recovery = total − startup − active + 1. X(Y): on contact, and on a whiff in brackets when a whiff takes longer.</li>
-    <li><b>Damage and gauges:</b> the whole move as a combo's first move; Drive and super in gauge units (10,000 = one Drive bar).</li>
+    <li><b>Damage and gauges:</b> the whole move as a combo's first move, in the normal state; counter hit and punish counter do 1.2 times (on most multi-hit moves the first hit only). Drive and super in gauge units (10,000 = one Drive bar).</li>
     <li><b>Checked:</b> each kind of value is published only when 85%+ of the moves it could be compared on agree with other references; a value that disagrees is left out.</li>
     <li><b>Not measured yet:</b> {d.not_measured.join(', ')}.</li>
   </ul>

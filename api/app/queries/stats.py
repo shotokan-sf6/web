@@ -1070,7 +1070,7 @@ MOVE_NOTE = ("Measured from SHOTOKAN's replay captures (not a frame data wiki), 
              "move's first active frame (not meaty, counter hit, punish counter, Drive Rush or vs burnout); other states come "
              "from it by formula (see formula). varies 'height': an air normal, value = the typical advantage, range = what "
              "the height gave; varies 'spacing': a special, typical (median) and best case. damage: the whole move as a "
-             "combo's first move; drive / super: gauge units (10,000 = one Drive bar); kd_adv*: knockdown advantage. few: "
+             "combo's first move, the normal value (counter hit and punish counter by formula, see damage_formula); drive / super: gauge units (10,000 = one Drive bar); kd_adv*: knockdown advantage. few: "
              "few samples (under 3 clean first-frame samples, or under 80% agreeing; distances under 30): don't quote it as "
              "the move's value; value null = no clean first-frame sample yet (never filled in from a meaty). carried_from: "
              "the newest patch doesn't have 3 agreeing samples yet, so the value is from that older patch; changed_in: the "
@@ -1080,6 +1080,12 @@ FORMULA = ("Other states come from the normal value by formula: counter hit +2 a
            "move can't counter hit); out of a Drive Rush +4, on block and on hit; they add up (a punish counter out of a Drive "
            "Rush is +8). The formula holds while the hit leaves the opponent standing: a counter hit or punish counter that "
            "knocks down, crumples, launches, spins or wall splats is its own result.")
+DAMAGE_FORMULA = ("Counter hit and punish counter damage come from the normal damage by formula: 1.2 times, on a counter hit "
+                  "and on a punish counter alike (Cammy 2HP: 700, 840 on both). On most multi-hit moves only the first hit is "
+                  "raised. A counter hit or punish counter that launches into extra hits is its own result.")
+# T-130: the tools' internal fields; derive/reference.py keeps them out of the snapshot, and the API drops them from an older one
+INTERNAL_FIELDS = {"ch_adv", "pc_adv", "block_adv_dr", "hit_adv_dr", "block_adv_burnout", "meaty_block_adv", "meaty_hit_adv",
+                   "effect_hit", "effect_ch", "effect_pc", "damage_ch", "damage_pc", "drive_damage_pc"}
 ADV_FIELDS = ("block_adv", "hit_adv")
 DIST_FIELDS = ("reach", "reach_vs_move")
 
@@ -1139,6 +1145,8 @@ def measured_moves(character, move=None):
     ml = rows("select * from move_list where character=:c order by ord", c=ch)
     ff = defaultdict(dict)
     for x in rows("select * from move_frames where character=:c", c=ch):
+        if x["field"] in INTERNAL_FIELDS:
+            continue   # T-130: an older snapshot's per-state values (by formula now)
         ff[x["move_id"]][x["field"]] = _move_field(x["field"], x)
     out = []
     for m in ml:
@@ -1173,7 +1181,7 @@ def moves_page(slug):
     meta = {x["k"]: _j_loads(x["v"]) for x in rows("select k, v from move_frames_meta")}
     return {"character": ch, "patch": mv[0]["patch"] if mv else None, "patches": meta.get("patches"), "built": meta.get("built"),
             "thresholds": meta.get("thresholds"), "not_measured": meta.get("not_measured") or [], "moves": mv, "note": MOVE_NOTE,
-            "formula": meta.get("formula") or FORMULA}
+            "formula": meta.get("formula") or FORMULA, "damage_formula": meta.get("damage_formula") or DAMAGE_FORMULA}
 
 
 def _j_loads(v):
@@ -1198,7 +1206,8 @@ def frame_data(character, move=None):
     _mch, measured = measured_moves(character, move)
     if not r and not measured: return {"character": character, "moves": [], "note": f"{NOT_MEASURED}: no SHOTOKAN frame data for {character}"}
     if not r:
-        return {"character": character, "moves": [], "measured": measured, "note": MOVE_NOTE, "formula": FORMULA}
+        return {"character": character, "moves": [], "measured": measured, "note": MOVE_NOTE, "formula": FORMULA,
+                "damage_formula": DAMAGE_FORMULA}
     if move:
         m = move.strip().lower()
         inp = next((a["input"] for a in al if a["label"].lower() == m or m.startswith(a["label"].lower())), None)
@@ -1223,6 +1232,7 @@ def frame_data(character, move=None):
         out["measured"] = measured
         out["measured_note"] = MOVE_NOTE
         out["formula"] = FORMULA
+        out["damage_formula"] = DAMAGE_FORMULA
     return out
 
 

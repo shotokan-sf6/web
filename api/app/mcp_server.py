@@ -614,8 +614,9 @@ def get_frame_data(character: str, move: str | None = None) -> dict:
     marked few (few samples: don't quote it as the move's value), varies ('height': an air normal's range; 'spacing': a
     special's typical value and best case), carried_from (an older patch's value: the newest patch has under 3 agreeing
     samples) or changed_in (the patch notes changed it, not re-measured). Counter hit, punish counter and Drive Rush come from
-    the normal value by `formula` (counter hit +2 / punish counter +4 on hit, Drive Rush +4 on block and hit, added up): work
-    them out, don't look for them. Mention the marks when you quote a value. `moves`: the older table (startup from combos,
+    the normal value by `formula` (counter hit +2 / punish counter +4 on hit, Drive Rush +4 on block and hit, added up), and
+    damage is the normal damage, counter hit and punish counter damage by `damage_formula` (1.2 times; on most multi-hit
+    moves the first hit only): work them out, don't look for them. Mention the marks when you quote a value. `moves`: the older table (startup from combos,
     reach, cancel counts, poke classes). Invincibility and anything missing are "not measured yet": say so rather than
     filling it in. move: an input ('2MK'), a move name ('Spiral Arrow (H)', or 'Spiral Arrow' for every version); omit for
     the whole table."""
