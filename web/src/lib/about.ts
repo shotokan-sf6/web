@@ -15,7 +15,7 @@ export const ABOUT: AboutItem[] = [
  {
   "section": "SHOTOKAN as a model",
   "title": "The lenses",
-  "body": ".shog's own coaching rules and theories come first and win when sources disagree: read or react, risk matching the skill gap, Structure and Conditioning, the Economy of Buttons, and when taking a throw is correct. Many of them are measured directly. Around them: Coach Juzzy for practical habits, E.X. Dojo for fundamentals, Maj's Footsies Handbook for neutral, the FGC glossary for shared terms, and character notes for what is normal for each character."
+  "body": ".shog's own coaching rules and theories come first and win when sources disagree: read or react, risk matching the skill gap, Structure and Conditioning, the Economy of Buttons, and when taking a throw is correct. Many of them are measured directly. Around them: Coach Juzzy for practical habits, Maj's Footsies Handbook for neutral, the FGC glossary for shared terms, and character notes for what is normal for each character."
  },
  {
   "section": "How I view the game",
@@ -89,6 +89,6 @@ export const ABOUT: AboutItem[] = [
  {
   "section": "Thanks",
   "title": "Thank you",
-  "body": "First, the AZFGC (Arizona FGC), which shaped the way .shog sees the game at a foundational level. Its local sessions, playing people in person, talking through sets and getting feedback on the spot, are where much of how SHOTOKAN reads Street Fighter started. If you have a local scene, go and support it: grassroots communities are where players grow, and they run on people showing up and helping out. Then Satorha and LFH, for being training partners, and Juzzy, whose coaching shaped how the model reads the game. And Newbie Fight Club and E.X. Dojo, for their contributions of data and feedback about the project."
+  "body": "First, the AZFGC (Arizona FGC), which shaped the way .shog sees the game at a foundational level. Its local sessions, playing people in person, talking through sets and getting feedback on the spot, are where much of how SHOTOKAN reads Street Fighter started. If you have a local scene, go and support it: grassroots communities are where players grow, and they run on people showing up and helping out. Then Satorha and LFH, for being training partners, and Juzzy, whose coaching shaped how the model reads the game. And Newbie Fight Club and E.X. Dojo, for their contributions of data and feedback about the project, and the E.X. Dojo community, a source of fundamental training."
  }
 ];
