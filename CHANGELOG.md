@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-17 (rekka glossary, analysis-methods)
+- MCP glossary: "Rekka".
+- docs/analysis-methods.md: rekka chains, and the 17 Dec special-name label fix under "Special strengths".
+
 ## 2026-12-17 (docs: code gate, archetype confidence)
 - docs/data-sync.md: `publish auto` also defers while the tools' code is not approved (`code status`).
 - docs/analysis-methods.md: archetype confidence words (High / Medium / Low from the bootstrap share).
