@@ -1045,28 +1045,62 @@ def character_matchup(char_a, char_b, context=None, band=None, top=10):
             "note": "Mirror matches count both sides. Few sets or one player dominating the sample make it a read on those players, not the matchup."}
 
 
+NOT_MEASURED = "not measured yet"
+FRAME_NOTE = ("Measured from SHOTOKAN's replay captures, not taken from a frame data wiki. startup: the 10th percentile of the "
+              "frame a move's first hit landed on, over the combos it opened (startup_combos of them, 3+). reach_squares: how "
+              "far the button made contact, centre to centre in training-room squares (90th percentile, max, contacts); "
+              "reach_vs_move_squares: the same, only hits on an opponent who was attacking (as when whiff punishing). cancel: "
+              "times the button was followed in a combo route / times by a Drive Rush cancel, special or super. poke_class: a "
+              "hand mark (poke / other) where one is set. Block advantage, active and recovery frames are not measured yet: "
+              "say so rather than filling them in.")
+
+
+def _frame_move(x):
+    sq, NM = _squares, NOT_MEASURED
+    out = {"move": x["move"],
+           "startup": x["startup"] if x["startup"] is not None else NM,
+           "startup_combos": x["startup_n"],
+           "reach_squares": {"p90": sq(x["reach_p90"]), "max": sq(x["reach_max"]), "contacts": x["reach_n"]} if x["reach_p90"] is not None else NM,
+           "reach_vs_move_squares": ({"p90": sq(x["reach_vs_move_p90"]), "max": sq(x["reach_vs_move_max"]), "contacts": x["reach_vs_move_n"]}
+                                     if x["reach_vs_move_p90"] is not None else NM),
+           "cancel": {"followed": x["cancel_followed"], "cancelled": x["cancel_cancelled"]} if x["cancel_followed"] is not None else NM,
+           "block_adv": NM, "active": NM, "recovery": NM}
+    if x["poke_class"]: out["poke_class"] = x["poke_class"]
+    return out
+
+
 def frame_data(character, move=None):
+    """SHOTOKAN's own frame data (schema 1.11, T-118): measured startup, reach, reach vs a move, cancel, poke class; nothing
+    from the wiki or FAT. An older snapshot's table held the wiki's values and isn't served."""
     try:
+        cols = {x["name"] for x in rows("select name from pragma_table_info('frame_data')")}
+        if cols and "move" not in cols:
+            return {"note": "this snapshot's frame data is from before schema 1.11 and isn't served; the next publish has SHOTOKAN's measured values"}
         r = rows("select * from frame_data where lower(character)=lower(:c)", c=character)
         al = rows("select label, input from frame_data_alias where lower(character)=lower(:c)", c=character)
     except Exception:
         return {"note": "this snapshot has no frame data (published before 2026-12-03, or no frame_data_dir in the publish config)"}
-    if not r: return {"note": f"no frame data for {character}"}
+    if not r: return {"character": character, "moves": [], "note": f"{NOT_MEASURED}: no SHOTOKAN frame data for {character}"}
     if move:
         m = move.strip().lower()
         inp = next((a["input"] for a in al if a["label"].lower() == m or m.startswith(a["label"].lower())), None)
         # an alias like 236?K stands for the L / M / H versions and OD (the button doubled: 236KK)
         cands = {inp.lower()} if inp and "?" not in inp else ({inp.replace("?", x).lower() for x in "LMH"} | {(inp.replace("?", "") + inp[-1]).lower()} if inp else set())
-        r = [x for x in r if x["input"].lower() == m or x["input"].lower() in cands or m in x["input"].lower()]
-        if inp and "?" in inp:   # "Spiral Arrow (H)" / "(OD)": keep that version only
+        r = [x for x in r if x["move"].lower() == m or x["move"].lower() in cands or m in x["move"].lower()]
+        exact = [x for x in r if x["move"].lower() == m]   # a measured label ("Spiral Arrow (H)") or an input ("2MK")
+        if exact:
+            r = exact
+        elif inp and "?" in inp:   # "Spiral Arrow (H)" / "(OD)": keep that version only
             for tag, x in (("(l)", "L"), ("(m)", "M"), ("(h)", "H"), ("(od)", None)):
                 if tag in m:
                     want = (inp.replace("?", "") + inp[-1]) if x is None else inp.replace("?", x)
-                    r = [y for y in r if y["input"].lower() == want.lower()] or r
+                    r = [y for y in r if y["move"].lower() == want.lower()] or r
                     break
-    return {"character": character, "source": r[0]["source"] if r else None, "aliases": {a["label"]: a["input"] for a in al},
-            "moves": [{k: x[k] for k in ("input", "block_adv", "startup", "active", "recovery", "reach_min", "reach_max")} for x in r],
-            "note": "block_adv from the SuperCombo wiki (first value when the cell has several); startup / active / recovery for ground normals and throws; reach is measured from the captures (min / max distance it hit from)."}
+        if not r:
+            return {"character": character, "move": move, "moves": [], "aliases": {a["label"]: a["input"] for a in al},
+                    "note": f"{NOT_MEASURED}: SHOTOKAN has no measured frame data for {move}. " + FRAME_NOTE}
+    return {"character": character, "source": r[0]["source"], "aliases": {a["label"]: a["input"] for a in al},
+            "moves": [_frame_move(x) for x in r], "note": FRAME_NOTE}
 
 
 def combo_library(character, starter=None, position=None, max_drive=None, max_super=None, killed_only=False, top=25):

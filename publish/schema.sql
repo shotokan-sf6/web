@@ -41,9 +41,14 @@ CREATE TABLE press_summary (            -- decision presses per set, player, cha
   set_key TEXT, player_id INTEGER, character TEXT, ctx TEXT, move TEXT, outcome TEXT, n INTEGER, damage INTEGER);
 CREATE INDEX press_summary_pk ON press_summary (player_id, set_key);
 
-CREATE TABLE frame_data (               -- the tools' frame_data/<char>.json (2026-12-03, derive/reference.py): wiki values, measured reach
-  character TEXT, input TEXT, block_adv INTEGER, startup INTEGER, active INTEGER, recovery INTEGER,
-  reach_min REAL, reach_max REAL, reach_n INTEGER, source TEXT);
+CREATE TABLE frame_data (               -- SHOTOKAN's own frame data from the tools' frame_data/ (derive/reference.py; schema 1.11, T-118:
+                                        -- measured or hand-set values only, no wiki / FAT values)
+  character TEXT, move TEXT,            -- move: the input for normals ('2MK'), the analyzer label for specials and supers ('Spiral Arrow (H)')
+  startup INTEGER, startup_n INTEGER,   -- measured startup (startup_measured.json) and the combos it is from
+  reach_p90 REAL, reach_max REAL, reach_n INTEGER,                       -- contact distance, capture units: 90th percentile, max, contacts
+  reach_vs_move_p90 REAL, reach_vs_move_max REAL, reach_vs_move_n INTEGER,  -- the same, only hits on an opponent mid-move
+  cancel_followed INTEGER, cancel_cancelled INTEGER,  -- times followed in a combo route / times by a Drive Rush cancel, special or super
+  poke_class TEXT, source TEXT);        -- poke_class: hand mark (poke / other); source: where the row's values come from
 CREATE TABLE frame_data_alias (character TEXT, label TEXT, input TEXT);   -- analyzer label -> input
 CREATE TABLE combo_library (            -- the tools' combos/<char>.json: the lethal check's route library
   character TEXT, route TEXT, starter TEXT, position TEXT, drive REAL, super REAL, stocks INTEGER, seen INTEGER, killed INTEGER,

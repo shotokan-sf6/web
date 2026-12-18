@@ -606,9 +606,11 @@ def character_matchup(character_a: str, character_b: str, ranked_only: bool = Fa
 
 @mcp.tool(annotations=RO)
 def get_frame_data(character: str, move: str | None = None) -> dict:
-    """A character's frame data as SHOTOKAN uses it: block advantage from the SuperCombo wiki, startup / active / recovery for
-    ground normals and throws, and the reach measured from the captures. move: an input ('2MK', '236HP') or an analyzer label
-    ('Spiral Arrow'); omit for the whole table. Cite it as the wiki's value."""
+    """A character's frame data as SHOTOKAN measured it from replay captures: startup (from the first hit of the combos a move
+    opened), reach and reach against an attacking opponent (training-room squares), how often a button was cancelled, and
+    hand-set poke classes. Block advantage, active and recovery frames are not measured yet, and anything missing says
+    "not measured yet": say so rather than filling it in. move: an input ('2MK') or an analyzer label ('Spiral Arrow (H)');
+    omit for the whole table."""
     log.info("mcp tool=get_frame_data user=%s %s %s", current_label(), character, move)
     return ST.frame_data(character, move)
 

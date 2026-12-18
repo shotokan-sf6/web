@@ -74,7 +74,8 @@ You don't need to know the tool names; ask the way you would ask a coach. Some e
 **Combos and frame data**
 - "Which combo routes do I use off a 5HK counter hit, and what's better?" → `combo_routes` (starter filter), `get_combo_library` and `get_character`
 - "What kills from 5HK with 3 Drive bars and no super?" → `get_combo_library` (`starter`, `max_drive`, `max_super`, `killed_only`)
-- "Is Spiral Arrow punishable on block?" → `get_frame_data` (an input or a move name)
+- "How far does Cammy's 2MK reach, and how fast does Spiral Arrow start?" → `get_frame_data` (an input or a move name; measured values only, block advantage is "not measured yet")
+- "Do my blocked Spiral Arrows get punished?" → `block_punishes` (the unsafe moves the player threw out, and how often they were punished)
 
 **Trends, style and predictions**
 - "How have I changed month by month?" → `spectra_trend`

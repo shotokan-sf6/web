@@ -1,11 +1,12 @@
 """Shared definitions for the publish step: schema version, MR bands, weights, spectra."""
 import re
 
-SCHEMA_VERSION = "1.10"         # major.minor: the API refuses an unknown major, or a minor older than it needs
+SCHEMA_VERSION = "1.11"         # major.minor: the API refuses an unknown major, or a minor older than it needs
 # 1.1: set_summary.game_scores_p2 (game scores from the second player's side)
 # 1.4: reports (standalone HTML reports from the config's reports_dir)
 # 1.9: manual_versions / manual_blobs / manual_timeline (the /manual pages, from the config's manual_dir; 2026-12-15)
 # 1.10: style_labels (per set, from the tools) and player_character.profile_line_json (the player page's trait line; 2026-12-17, T-75)
+# 1.11: frame_data holds SHOTOKAN's own values only (measured startup, reach, reach_vs_move, cancel, poke_class; T-118, 2026-12-17)
 
 # ---- MR bands (docs/analysis-methods.md) -------------------------------------
 BANDS = [  # (id, label, lo, hi) on effective MR; Master only

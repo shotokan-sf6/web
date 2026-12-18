@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-17 (frame data: SHOTOKAN's own values only)
+- Snapshot schema 1.11 (T-118): `frame_data` holds SHOTOKAN's own values only (measured startup, reach, reach against an attacking opponent, cancel, poke class); no wiki block advantage or frame counts. MCP `get_frame_data` describes them as measured from captures, gives reach in training-room squares (p90 / max with sample counts; fixes T-116), and says "not measured yet" for block advantage, active and recovery. The API doesn't serve an older snapshot's frame data. Docs: data-model, mcp, mcp-guide. Test: `test_frame_data.py`.
+
 ## 2026-12-17 (rekka glossary, analysis-methods)
 - MCP glossary: "Rekka".
 - docs/analysis-methods.md: rekka chains, and the 17 Dec special-name label fix under "Special strengths".
