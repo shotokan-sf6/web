@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-18 (frame data tab order)
+- Frame data tab: specials grouped by motion and button (236, 214, 623 ...; L, M, H, OD), follow-ups under their starter, supers SA1 to CA; input-first rows with the move name in a tooltip; unknown inputs show the name marked 'input unknown' (T-132).
+
 ## 2026-12-18 (About: lenses, spectra, AZFGC)
 - About: "The lenses" leads with .shog's coaching rules (they win when sources disagree) and adds E.X. Dojo; "Spectra, not labels" shortened; the thanks credit the AZFGC's local sessions and suggest supporting grassroots scenes.
 

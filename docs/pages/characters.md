@@ -39,6 +39,16 @@ The character's moves as SHOTOKAN measured them from the replay captures: the to
 - **Rows:** one per move id on the newest patch, grouped normals, throws, Drive, unique moves, specials, supers; the input in
   notation (`5MP`, `236LK`, `623KK`, `LPLK`) and our label, one row per strength / OD. Variants (other ids with the same input:
   holds, later versions) are hidden behind "Show variants".
+- **Inputs and order (T-132, 2026-12-18):** one notation: a held button in brackets (`236[HP]`), a charge `[4]6P`, a
+  follow-up after its starter with `>` (`236P > 2K`), a target combo's parts joined with `~`, each with its direction
+  (`4MP~4HK`, `5HP~5HK`); every strength version shows its strength (`236LP`, `236MP`, `236HP`). The tools fill missing inputs from move names (`frames build`; the tools' ARCHITECTURE.md,
+  "Inputs and the frame data tab's order"); a move still without one shows its name in the Input column, marked "input
+  unknown". Rows come in the tools' order (`move_list.ord`: the export's order within each kind, `derive/reference.py`):
+  specials grouped by motion and button in numpad order (236, 214, 623, then the rest), punches before kicks, L, M, H, OD,
+  follow-ups right under their starter's group; supers SA1, SA2, SA3, CA; normals standing, crouching, jumping, command
+  normals, target combos. Hovering (or tapping / focusing) an input shows the move's name in the site's tooltip; the
+  normals table shows the input only (a normal's label is its common name: 6HK "Delayed Ripper"), the other tables keep
+  the Move column.
 - **Columns:** startup, total, recovery (projectile moves only), on block, on hit, counter hit, punish counter (advantage at
   the first active frame; a range for later active frames), damage, Drive on block, knockdown advantage, reach (squares), times
   used; "more" lists the Drive Rush and vs-burnout cases, counter / punish counter damage, starter scaling, gauges, hitstop,

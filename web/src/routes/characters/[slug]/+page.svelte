@@ -8,6 +8,10 @@
   // spacing" marks; under 3 clean samples "few samples", never a meaty value.
   // T-130 (2026-12-18): damage is the normal damage; counter hit and punish counter damage by the damage formula (1.2x).
   // Marks: few samples, carried from an older patch (~), changed in the patch notes and not re-measured (!).
+  // T-132 (2026-12-18): rows in the tools' order (specials by motion and button, L / M / H / OD, follow-ups under their
+  // starter; supers SA1, SA2, SA3, CA); inputs in one notation (236[HK] held, 236P > 2K follow-up, 4MP~4HK target combo);
+  // hovering (or focusing) an input shows the move's name in the site's tooltip; normals show the input only; a move
+  // with no known input shows its name, marked "input unknown".
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { tick } from 'svelte';
@@ -82,13 +86,25 @@
   <td class="n" class:few={f?.few || (f && f.value == null)} class:dim={!f} title={tip(k, f)}>{val(k, f)}{#if f?.varies}<span class="vary" title={tip(k, f)}>{f.varies === 'height' ? 'height' : 'spacing'}</span>{/if}{#if f?.carried_from}<sup>~</sup>{/if}{#if f?.changed_in}<sup class="chg">!</sup>{/if}</td>
 {/snippet}
 
+<!-- the input with the move's name in the site's tooltip (Term / StyleLabels style; a button so a tap or Tab shows it);
+     no input: the name, "input unknown" -->
+{#snippet inp(m: any)}
+  {#if m.input}
+    {@const tipId = `mv-${m.move_id}`}
+    {#if m.label && m.label !== m.input}<button type="button" class="inp" aria-describedby={tipId}><b>{m.input}</b><span class="tip" role="tooltip" id={tipId}>{m.label}</span></button>
+    {:else}<b>{m.input}</b>{/if}
+  {:else}<span class="unk">{m.label ?? '—'}</span><span class="chip" title="SHOTOKAN doesn't know this move's input yet">input unknown</span>{/if}
+{/snippet}
+
+{#snippet marks(m: any)}{#if m.variant_of}<span class="chip" title="another id with the same input">variant</span>{/if}{#if m.changed_in}<span class="chip warn" title="changed in the {day(m.changed_in)} patch notes">changed</span>{/if}{/snippet}
+
 {#await data}<Loading what="the frame data" />{:then r}
   {#if !r?.data?.moves?.length}
   <div class="notice"><b>Not enough data yet.</b> SHOTOKAN hasn't measured this character's moves from the replay captures yet: frame data shows here once enough reviewed sets have them.</div>
   {:else}
   {@const d = r.data}
   <p class="muted">Measured from SHOTOKAN's replay captures, not taken from a frame data site: {d.moves.length} moves on the
-    {day(d.patch)} patch. Hover a value for its samples.</p>
+    {day(d.patch)} patch. Hover an input for the move's name, a value for its samples.</p>
   <p class="small legend">
     <span class="chip few">few samples</span> under {d.thresholds?.min_n ?? 3} clean samples on the first active frame, or under {Math.round((d.thresholds?.min_agree ?? 0.8) * 100)}% agreeing
     <span class="chip">X(Y)</span> on contact (on whiff)
@@ -99,19 +115,22 @@
   </p>
   <p class="small"><b>Counter hit, punish counter, Drive Rush:</b> {d.formula}</p>
   {#if d.damage_formula}<p class="small"><b>Damage on counter hit and punish counter:</b> {d.damage_formula}</p>{/if}
+  <p class="small"><b>Inputs:</b> numpad notation; <code>[HK]</code> held, <code>236P &gt; 2K</code> a follow-up after its starter,
+    <code>4MP~4HK</code> a target combo, a doubled button the OD version.</p>
   <p class="small"><button class="toggle" aria-pressed={showVariants} onclick={() => (showVariants = !showVariants)}>Show variants</button>
     <span class="muted">other ids with the same input (holds, later versions)</span></p>
 
   {#each GROUPS as [gk, gl]}
     {@const ms = d.moves.filter((m: any) => m.kind === gk && (showVariants || !m.variant_of))}
+    {@const named = gk !== 'normal'}
     {#if ms.length}
       <h2>{gl}</h2>
       <div class="card flush"><div class="wrap"><table>
-        <thead><tr><th>Input</th><th>Move</th>{#each COLS as [, l, t]}<th class="n" title={t}>{l}</th>{/each}<th class="n" title="times started on this patch">Used</th></tr></thead>
+        <thead><tr><th>Input</th>{#if named}<th>Move</th>{/if}{#each COLS as [, l, t]}<th class="n" title={t}>{l}</th>{/each}<th class="n" title="times started on this patch">Used</th></tr></thead>
         <tbody>{#each ms as m}
           <tr class:variant={m.variant_of}>
-            <td class="st"><b>{m.input ?? '—'}</b></td>
-            <td class="lab">{m.label ?? '—'}{#if m.variant_of}<span class="chip" title="another id with the same input">variant</span>{/if}{#if m.changed_in}<span class="chip warn" title="changed in the {day(m.changed_in)} patch notes">changed</span>{/if}</td>
+            <td class="st">{@render inp(m)}{#if !named}{@render marks(m)}{/if}</td>
+            {#if named}<td class="lab">{m.label ?? '—'}{@render marks(m)}</td>{/if}
             {#each COLS as [k]}{@render cell(k, m)}{/each}
             <td class="n">{m.starts.toLocaleString()}</td>
           </tr>
@@ -138,7 +157,16 @@
   .flush { padding: 0; margin-bottom: 8px; }
   .st { white-space: nowrap; }
   .lab { min-width: 200px; }
-  .lab .chip { margin-left: 6px; }
+  .lab .chip, .st .chip { margin-left: 6px; }
+  .inp { position: relative; background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline dotted; text-decoration-color: var(--muted); text-underline-offset: 3px; cursor: help; }
+  /* the site's tooltip look (Term / StyleLabels), opened to the right on the row's own line: the table's .wrap scrolls
+     sideways, so a tip below the input would be cut off on the last rows */
+  .inp .tip { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); z-index: 20; width: max-content;
+              padding: 4px 9px; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px;
+              box-shadow: 0 6px 18px rgba(0,0,0,.22); font-size: var(--fs-caption); font-weight: 400; line-height: 1.4; white-space: nowrap;
+              display: none; pointer-events: none; }   /* display:none: a hidden tip must not widen the table */
+  .inp:hover .tip, .inp:focus .tip, .inp:focus-visible .tip { display: block; }
+  .unk { font-style: italic; }
   .legend .chip { margin-left: 10px; }
   .few { border: 1px dashed var(--line); color: var(--muted); }
   span.chip.few { background: transparent; }

@@ -54,12 +54,12 @@ CREATE TABLE move_list (                -- SHOTOKAN's move property reference (s
                                         -- frame_data/move_frames.json): one row per character and move id, the newest patch measured
   character TEXT, move_id INTEGER,      -- move_id: the game's action id of the move's root (the key; labels can be wrong)
   patch TEXT,                           -- the patch the row describes (the character's newest)
-  input TEXT, label TEXT, kind TEXT,    -- input notation (5MP, 236LK, 623KK, LPLK; NULL when unknown); our label; normal / throw / drive / unique / special / super / other
+  input TEXT, label TEXT, kind TEXT,    -- input notation (5MP, 236LK, 623KK, LPLK; T-132: 236[HK] held, 236P > 2K follow-up, 4MP~4HK target combo; NULL when unknown); our label (a normal's: its common name); normal / throw / drive / unique / special / super / other
   strength TEXT,                        -- L / M / H / OD from the move id map, NULL when not pinned
   starts INTEGER, modern_share REAL,    -- times started on that patch; share on Modern controls
   variant_of INTEGER,                   -- another id with the same input and more starts (a hold, a later version), else NULL
   changed_in TEXT,                      -- the patch whose notes changed the move (hand-checked), else NULL
-  ord INTEGER);                         -- display order (normals, throws, Drive, unique, specials, supers)
+  ord INTEGER);                         -- display order: kinds (normals, throws, Drive, unique, specials, supers), then the tools' export order (T-132)
 CREATE INDEX move_list_pk ON move_list (character, move_id);
 CREATE TABLE move_frames (              -- one row per move and measured field (schema 1.12, T-114): each value once; a value carried from an
                                         -- older patch (under 3 agreeing samples on the newest) is stored once with carried_from set

@@ -12,7 +12,9 @@
   button): SHOTOKAN's own name mapping.
 - move_list / move_frames / move_frames_meta (schema 1.12, T-114, 2026-12-17): SHOTOKAN's move property reference, from the
   tools' frame_data/move_frames.json (built by `cli.py frames build` from the captures; ours, keyed by the game's action
-  id). Per character only the newest patch: a value carried from an older patch is stored once with carried_from set, so
+  id). T-132 (2026-12-18): move_list.ord keeps the export's order within each kind (the tools set the frame data tab's order),
+  the input in one notation (236[HK] held, 236P > 2K follow-up, 4MP~4HK target combo; NULL when unknown) and a normal's
+  label is its common name (the tab shows it when the input is hovered). Per character only the newest patch: a value carried from an older patch is stored once with carried_from set, so
   no patch's values are duplicated. Fields the tools' publish gate withheld (the move's `withheld` list, a field the gate
   marks 'withheld') never reach the snapshot. Schema 1.13 (T-128, 2026-12-18): block_adv / hit_adv are the normal value (a
   clean hit on the move's first active frame); counter hit, punish counter and Drive Rush come by formula (move_frames_meta
@@ -90,8 +92,11 @@ def move_rows(d):
         if not by:
             continue
         patch = sorted(by)[-1]
-        mvs = sorted(by[patch], key=lambda m: (KIND_ORDER.index(m.get("kind")) if m.get("kind") in KIND_ORDER else 9,
-                                               m.get("input") or "~", m.get("id") or 0))
+        # T-132 (2026-12-18): the export's own order within each kind (the tools' moveframes.order_key: specials by motion
+        # and button in numpad order, L / M / H / OD, follow-ups under their starter; supers SA1, SA2, SA3, CA; normals
+        # standing, crouching, jumping, command, target combos), kinds in KIND_ORDER
+        mvs = [m for _, m in sorted(enumerate(by[patch]), key=lambda im: (
+            KIND_ORDER.index(im[1].get("kind")) if im[1].get("kind") in KIND_ORDER else 9, im[0]))]
         for i, m in enumerate(mvs):
             fields = {k: v for k, v in (m.get("fields") or {}).items()
                       if k not in set(m.get("withheld") or ()) and gate.get(k) != "withheld" and k not in INTERNAL}

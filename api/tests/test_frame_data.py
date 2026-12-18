@@ -170,3 +170,25 @@ def test_t130_api_drops_per_state_values_from_an_older_snapshot(monkeypatch):
     monkeypatch.setattr(ST, "rows", fake)
     ch, mv = ST.measured_moves("Oldsnap")
     assert ch == "Oldsnap" and set(mv[0]["fields"]) == {"damage"}
+
+
+# ---- T-132: the frame data tab's order comes from the tools' export
+
+def test_t132_move_list_keeps_the_export_order_within_each_kind(tmp_path):
+    # the tools write move_frames.json in the tab's order (specials by motion and button in numpad order, follow-ups under
+    # their starter; supers SA1, SA2, SA3, CA); the snapshot keeps it within each kind, the kinds in their own order
+    import json, sys
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "publish"))
+    from derive import reference
+    f = lambda: {"startup": {"value": 9, "n": 5, "agree": 1.0, "few": False}}
+    mvs = [dict(id=i, input=inp, label=lab, kind=k, fields=f()) for i, (inp, lab, k) in enumerate([
+        ("236P", "Test Combination", "special"), ("236P > 2K", "Test > Test Edge", "special"), ("236LK", "Test Arrow (L)", "special"),
+        ("214MP", "Test Knuckle (M)", "special"), ("236236K", "SA1 Test", "super"), ("236236P", "SA3 Test", "super"),
+        ("236236P", "Critical Art (Test)", "super"), ("5LP", "Stand LP", "normal"), ("5HP", "Stand HP", "normal"),
+        ("4MP~4HK", "Test Lift Combination", "normal"), (None, "Mystery", "special")])]
+    (tmp_path / "move_frames.json").write_text(json.dumps({"characters": {"Tester": {"20261217": mvs}}}), encoding="utf-8")
+    ml, _mf, _meta = reference.move_rows(str(tmp_path))
+    got = [(r[3], r[4]) for r in sorted(ml, key=lambda r: r[-1])]
+    assert got == [("5LP", "Stand LP"), ("5HP", "Stand HP"), ("4MP~4HK", "Test Lift Combination"), ("236P", "Test Combination"),
+                   ("236P > 2K", "Test > Test Edge"), ("236LK", "Test Arrow (L)"), ("214MP", "Test Knuckle (M)"),
+                   (None, "Mystery"), ("236236K", "SA1 Test"), ("236236P", "SA3 Test"), ("236236P", "Critical Art (Test)")]
