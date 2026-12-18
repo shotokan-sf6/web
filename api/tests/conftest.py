@@ -12,6 +12,30 @@ FRAME_FULL = {
     "cancel": {"5MP": [100, 90]}, "poke_class": {"2MK": "poke"},
     "sweep": {"2HK": {"slide": False, "knockdown": True}}}
 FRAME_STARTUP = {"note": "measured", "startup": {"Tester": {"5MP": [6, 40], "Test Fireball (L)": [12, 9]}}}
+# the tools' move property reference (frame_data/move_frames.json, T-114) for "Tester": two patches; on the newest 5MP's block
+# advantage is carried from the older one (stored once in the snapshot), a field the gate withheld and one the move lists as
+# withheld must not reach the snapshot (test_frame_data.py)
+_F = lambda v, n, **kw: dict(value=v, n=n, agree=1.0, few=n < 3, **kw)
+MOVE_FRAMES = {
+    "version": 1, "built": "2026-12-17", "patches": ["20261013", "20261217"], "thresholds": {"min_n": 3, "min_agree": 0.8, "min_n_dist": 30, "carry_n": 3, "publish_agree": 0.85},
+    "fields": {"startup": "const"}, "not_measured": ["active", "recovery (strikes)", "invincibility", "armor", "hit / hurt boxes"],
+    "gate": {"startup": "publish", "block_adv": "publish", "pc_adv": "withheld"}, "source": "SHOTOKAN: measured from replay captures (T-114).",
+    "characters": {"Tester": {
+        "20261013": [
+            {"id": 600, "name": "ATK_5MP", "label": "5MP", "input": "5MP", "kind": "normal", "strength": None, "od": False, "starts": 40,
+             "fields": {"startup": _F(6, 40), "block_adv": _F(-1, 12, lo=-1, hi=1), "reach": _F(1.5, 40, hi=2.0)}, "withheld": []},
+        ],
+        "20261217": [
+            {"id": 600, "name": "ATK_5MP", "label": "5MP", "input": "5MP", "kind": "normal", "strength": None, "od": False, "starts": 5,
+             "changed_in": "20261217",
+             "fields": {"startup": _F(6, 5), "block_adv": dict(_F(-1, 12, lo=-1, hi=1), carried="20261013", changed="20261217", new={"value": 0, "n": 1}),
+                        "pc_adv": _F(9, 5), "reach": _F(1.5, 40, hi=2.0)}, "withheld": []},
+            {"id": 901, "name": "SPA_FIREBALL", "label": "Test Fireball (L)", "input": "236LP", "kind": "special", "strength": "L", "od": False,
+             "starts": 9, "fields": {"startup": dict(_F(12, 9), source_kind="projectile spawn"), "total": _F(46, 9), "recovery": _F(34, 9),
+                                      "hit_adv": _F(3, 2)}, "withheld": ["hit_adv"]},
+            {"id": 902, "name": "SPA_FIREBALL", "label": "Test Fireball (L)", "input": "236LP", "kind": "special", "strength": "L", "od": False,
+             "starts": 2, "variant_of": 901, "fields": {"total": _F(50, 2)}, "withheld": []},
+        ]}}}
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
@@ -25,6 +49,7 @@ def client(tmp_path_factory):
     fdd = d / "frame_data"; fdd.mkdir()
     (fdd / "tester.json").write_text(_json.dumps(FRAME_FULL)); (fdd / "startup_measured.json").write_text(_json.dumps(FRAME_STARTUP))
     (fdd / "tester_boxes.json").write_text(_json.dumps({"character": "Tester", "moves": {}}))
+    (fdd / "move_frames.json").write_text(_json.dumps(MOVE_FRAMES))
     (d / "publish.json").write_text(_json.dumps({"frame_data_dir": str(fdd)}))
     subprocess.run([sys.executable, os.path.join(ROOT, "publish", "publish.py"), "--source", str(src), "--out", str(d / "data"),
                     "--config", str(d / "publish.json")], check=True)

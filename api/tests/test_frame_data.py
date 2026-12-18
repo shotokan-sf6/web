@@ -3,10 +3,14 @@
 conftest publishes the demo snapshot with a frame_data folder holding a made-up character ("Tester") in the tools' local
 layout: wiki / FAT fields (block_adv, frames, hit, stand, invuln, invuln_moves; every value 77 or -77) beside our own
 (reach, reach_vs_move, cancel, poke_class, aliases) and startup_measured.json. Nothing of the first kind may reach the
-snapshot or an MCP answer; missing values read "not measured yet"."""
+snapshot or an MCP answer; missing values read "not measured yet".
+
+Schema 1.12 (T-114): the move property reference (the tools' move_frames.json, conftest MOVE_FRAMES): the newest patch per
+character only, a carried value stored once and marked, withheld fields dropped; MCP get_frame_data's `measured` and the
+moves page route /characters/{slug}/moves."""
 import os, sqlite3
 
-from conftest import FRAME_FULL
+from conftest import FRAME_FULL, MOVE_FRAMES
 from test_mcp import call
 
 NM = "not measured yet"
@@ -37,7 +41,8 @@ def test_mcp_frame_data_measured_fields(client):
     assert m["reach_squares"] == {"p90": 0.75, "max": 1.0, "contacts": 30}          # capture units / 2
     assert m["reach_vs_move_squares"] == {"p90": 0.8, "max": 1.0, "contacts": 9}
     assert m["cancel"] == {"followed": 100, "cancelled": 90}
-    assert m["block_adv"] == NM and m["active"] == NM and m["recovery"] == NM
+    assert m["block_adv"]["value"] == -1 and m["block_adv"]["carried_from"] == "20261013"   # from the move property reference (1.12)
+    assert m["active"] == NM and m["recovery"] == NM
     assert "77" not in str(d)
 
 
@@ -54,5 +59,45 @@ def test_mcp_frame_data_not_measured(client):
 def test_whole_table_carries_no_wiki_value(client):
     d = call(client, "get_frame_data", character="Tester")
     assert {x["move"] for x in d["moves"]} == {"5MP", "2MK", "Test Fireball (L)"}
-    assert all(x["block_adv"] == NM for x in d["moves"])
+    assert all(x["block_adv"] == NM for x in d["moves"] if x["move"] != "5MP")
     assert FRAME_FULL["block_adv"]["5MP"] == -77 and "-77" not in str(d)
+
+
+# ---- schema 1.12: the move property reference (T-114)
+
+def test_snapshot_moves_newest_patch_carried_once_withheld_dropped(client):
+    con = _snapshot()
+    assert con.execute("select distinct patch from move_list").fetchall() == [("20261217",)]
+    ml = con.execute("select move_id, input, label, strength, variant_of, changed_in from move_list where character='Tester' order by ord").fetchall()
+    assert ml == [(600, "5MP", "5MP", None, None, "20261217"), (901, "236LP", "Test Fireball (L)", "L", None, None),
+                  (902, "236LP", "Test Fireball (L)", "L", 901, None)]
+    rows = con.execute("select move_id, field, value, carried_from, changed_in, new_value, new_n from move_frames where character='Tester'").fetchall()
+    bf = [r for r in rows if r[1] == "block_adv"]
+    assert bf == [(600, "block_adv", -1, "20261013", "20261217", 0, 1)]            # once, marked carried and changed
+    fields = {(r[0], r[1]) for r in rows}
+    assert (600, "pc_adv") not in fields and (901, "hit_adv") not in fields         # gate-withheld / move-withheld
+    assert (901, "recovery") in fields
+    assert len(rows) == sum(len(m["fields"]) for m in MOVE_FRAMES["characters"]["Tester"]["20261217"]) - 2
+
+
+def test_mcp_frame_data_measured(client):
+    d = call(client, "get_frame_data", character="Tester", move="Test Fireball")
+    ms = d["measured"]
+    assert [m["move_id"] for m in ms] == [901, 902] and ms[1]["variant_of"] == 901
+    f = ms[0]["fields"]
+    assert f["startup"] == {"value": 12, "n": 9, "agree": 1.0} and f["recovery"]["value"] == 34 and "hit_adv" not in f
+    m5 = call(client, "get_frame_data", character="Tester", move="5MP")["measured"][0]["fields"]
+    assert m5["block_adv"] == {"value": -1, "n": 12, "agree": 1.0, "range": [-1, 1], "carried_from": "20261013",
+                               "changed_in": "20261217", "new": {"value": 0, "n": 1}}
+    assert m5["reach"] == {"value": 0.75, "n": 40, "max": 1.0}                     # capture units / 2 = squares
+    assert "pc_adv" not in m5
+
+
+def test_moves_page_route(client):
+    r = client.get("/api/v1/characters/tester/moves")
+    assert r.status_code == 200
+    d = r.json()["data"]
+    assert d["character"] == "Tester" and d["patch"] == "20261217" and d["patches"] == ["20261013", "20261217"]
+    assert [m["input"] for m in d["moves"]] == ["5MP", "236LP", "236LP"]
+    assert "active" in d["not_measured"] and d["note"].startswith("Measured from SHOTOKAN")
+    assert client.get("/api/v1/characters/nobody/moves").status_code == 404

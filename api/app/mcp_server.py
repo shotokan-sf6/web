@@ -606,11 +606,15 @@ def character_matchup(character_a: str, character_b: str, ranked_only: bool = Fa
 
 @mcp.tool(annotations=RO)
 def get_frame_data(character: str, move: str | None = None) -> dict:
-    """A character's frame data as SHOTOKAN measured it from replay captures: startup (from the first hit of the combos a move
-    opened), reach and reach against an attacking opponent (training-room squares), how often a button was cancelled, and
-    hand-set poke classes. Block advantage, active and recovery frames are not measured yet, and anything missing says
-    "not measured yet": say so rather than filling it in. move: an input ('2MK') or an analyzer label ('Spiral Arrow (H)');
-    omit for the whole table."""
+    """A character's frame data as SHOTOKAN measured it from replay captures. `measured`: the move property reference per move
+    (keyed by the game's move id, newest patch): startup, total, block / hit / counter-hit / punish-counter advantage (with the
+    range of later active frames, and the Drive Rush and vs-burnout cases apart), damage, Drive and super gauge, hitstop,
+    knockdown advantage, reach (training-room squares), the cancels players used; each with its sample count n and agreement,
+    marked few (few samples), carried_from (an older patch's value: the newest patch has under 3 agreeing samples) or
+    changed_in (the patch notes changed it, not re-measured). Mention those marks when you quote a value. `moves`: the older
+    table (startup from combos, reach, cancel counts, poke classes). Active and recovery frames, invincibility and anything
+    missing are "not measured yet": say so rather than filling it in. move: an input ('2MK'), a move name ('Spiral Arrow (H)',
+    or 'Spiral Arrow' for every version); omit for the whole table."""
     log.info("mcp tool=get_frame_data user=%s %s %s", current_label(), character, move)
     return ST.frame_data(character, move)
 

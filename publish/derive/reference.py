@@ -10,6 +10,11 @@
   OWN are read, so a new field stays out until it is added.
 - frame_data_alias maps the analyzer's special-move labels to inputs ("?" takes L/M/H from the label, OD doubles the
   button): SHOTOKAN's own name mapping.
+- move_list / move_frames / move_frames_meta (schema 1.12, T-114, 2026-12-17): SHOTOKAN's move property reference, from the
+  tools' frame_data/move_frames.json (built by `cli.py frames build` from the captures; ours, keyed by the game's action
+  id). Per character only the newest patch: a value carried from an older patch is stored once with carried_from set, so
+  no patch's values are duplicated. Fields the tools' publish gate withheld (the move's `withheld` list, a field the gate
+  marks 'withheld') never reach the snapshot.
 - combo_library: the route library the lethal check uses (the tools' combos/<char>.json, cfg['combo_library_dir']): route,
   starter, position, Drive / super / stocks it needs, how often it was seen and killed, best and median damage by starter
   type, the farthest distance it was landed from, and the oki it leaves.
@@ -18,7 +23,10 @@ import glob, json, os, re
 
 OWN = ("reach", "reach_vs_move", "cancel", "poke_class", "aliases")   # the character-file keys read (T-118)
 STARTUP_FILE = "startup_measured.json"
-NOT_CHARACTER = re.compile(r"(_boxes\.json|^projectile_speeds\.json|^startup_measured\.json)$")
+NOT_CHARACTER = re.compile(r"(_boxes\.json|^projectile_speeds\.json|^startup_measured\.json|^move_frames\.json|^action_ids\.json"
+                           r"|^patch_moves_\d+\.json)$")
+MOVE_FILE = "move_frames.json"
+KIND_ORDER = ("normal", "throw", "drive", "unique", "special", "super", "other")
 SOURCE = ("SHOTOKAN captures: startup measured from the first hit of combos (3+), reach from contact distances, cancel from "
           "combo routes; poke_class set by hand")
 
@@ -61,6 +69,39 @@ def frame_rows(d):
     return rows, aliases
 
 
+def move_rows(d):
+    """([move_list rows], [move_frames rows], {meta}) from frame_data/move_frames.json: each character's newest patch, withheld
+    fields dropped, each value once (carried values marked, not copied from the older patch's rows)."""
+    try:
+        ex = json.load(open(os.path.join(d, MOVE_FILE), encoding="utf-8"))
+    except (OSError, ValueError):
+        return [], [], {}
+    gate = ex.get("gate") or {}
+    ml, mf = [], []
+    for ch, by in sorted((ex.get("characters") or {}).items()):
+        if not by:
+            continue
+        patch = sorted(by)[-1]
+        mvs = sorted(by[patch], key=lambda m: (KIND_ORDER.index(m.get("kind")) if m.get("kind") in KIND_ORDER else 9,
+                                               m.get("input") or "~", m.get("id") or 0))
+        for i, m in enumerate(mvs):
+            fields = {k: v for k, v in (m.get("fields") or {}).items()
+                      if k not in set(m.get("withheld") or ()) and gate.get(k) != "withheld"}
+            if not fields:
+                continue
+            st = "OD" if m.get("od") else m.get("strength")
+            ml.append((ch, m.get("id"), patch, m.get("input"), m.get("label"), m.get("kind"), st, m.get("starts"),
+                       m.get("modern_share"), m.get("variant_of"), m.get("changed_in"), i))
+            for k, v in fields.items():
+                val = v.get("value")
+                new = v.get("new") or {}
+                mf.append((ch, m.get("id"), k, val if not isinstance(val, (list, dict)) else json.dumps(val), v.get("n"), v.get("agree"),
+                           v.get("lo"), v.get("hi"), int(bool(v.get("few"))), v.get("carried"), v.get("changed"), v.get("was"),
+                           new.get("value"), new.get("n")))
+    meta = {k: ex.get(k) for k in ("built", "patches", "thresholds", "fields", "not_measured", "gate", "source")}
+    return ml, mf, meta
+
+
 def build(con, cfg):
     n = 0
     d = cfg.get("frame_data_dir")
@@ -69,6 +110,11 @@ def build(con, cfg):
         con.executemany("insert into frame_data values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
         con.executemany("insert into frame_data_alias values (?,?,?)", aliases)
         n += len(rows)
+        ml, mf, meta = move_rows(d)
+        con.executemany("insert into move_list values (?,?,?,?,?,?,?,?,?,?,?,?)", ml)
+        con.executemany("insert into move_frames values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", mf)
+        con.executemany("insert into move_frames_meta values (?,?)", [(k, json.dumps(v)) for k, v in meta.items()])
+        n += len(mf)
     d = cfg.get("combo_library_dir")
     if d and os.path.isdir(d):
         for p in sorted(glob.glob(os.path.join(d, "*.json"))):

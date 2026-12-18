@@ -50,6 +50,28 @@ CREATE TABLE frame_data (               -- SHOTOKAN's own frame data from the to
   cancel_followed INTEGER, cancel_cancelled INTEGER,  -- times followed in a combo route / times by a Drive Rush cancel, special or super
   poke_class TEXT, source TEXT);        -- poke_class: hand mark (poke / other); source: where the row's values come from
 CREATE TABLE frame_data_alias (character TEXT, label TEXT, input TEXT);   -- analyzer label -> input
+CREATE TABLE move_list (                -- SHOTOKAN's move property reference (schema 1.12, T-114; derive/reference.py from the tools'
+                                        -- frame_data/move_frames.json): one row per character and move id, the newest patch measured
+  character TEXT, move_id INTEGER,      -- move_id: the game's action id of the move's root (the key; labels can be wrong)
+  patch TEXT,                           -- the patch the row describes (the character's newest)
+  input TEXT, label TEXT, kind TEXT,    -- input notation (5MP, 236LK, 623KK, LPLK; NULL when unknown); our label; normal / throw / drive / unique / special / super / other
+  strength TEXT,                        -- L / M / H / OD from the move id map, NULL when not pinned
+  starts INTEGER, modern_share REAL,    -- times started on that patch; share on Modern controls
+  variant_of INTEGER,                   -- another id with the same input and more starts (a hold, a later version), else NULL
+  changed_in TEXT,                      -- the patch whose notes changed the move (hand-checked), else NULL
+  ord INTEGER);                         -- display order (normals, throws, Drive, unique, specials, supers)
+CREATE INDEX move_list_pk ON move_list (character, move_id);
+CREATE TABLE move_frames (              -- one row per move and measured field (schema 1.12, T-114): each value once; a value carried from an
+                                        -- older patch (under 3 agreeing samples on the newest) is stored once with carried_from set
+  character TEXT, move_id INTEGER, field TEXT,   -- field: startup, total, block_adv, hit_adv, ch_adv, pc_adv, damage, drive_*, super_*, hitstop_*, kd_adv*, reach, cancels ...
+  value,                                -- frames / damage / gauge units (10,000 = one Drive bar); reach in capture units (squares = units / 2); text for on_hit / cancels
+  n INTEGER, agree REAL,                -- samples; share at the value
+  lo INTEGER, hi INTEGER,               -- advantage: the range seen among samples that agree on the stun; knockdown: min / max; reach: hi = max
+  few INTEGER,                          -- 1: few samples (constants n < 3 or under 80% agreement; distances n < 30)
+  carried_from TEXT, changed_in TEXT,   -- the older patch the value comes from; the patch that changed the move (not re-measured)
+  was, new_value, new_n INTEGER);       -- re-measured after a patch-notes change: the older value; carried: the newest patch's own samples so far
+CREATE INDEX move_frames_pk ON move_frames (character, move_id);
+CREATE TABLE move_frames_meta (k TEXT PRIMARY KEY, v TEXT);   -- JSON: built, patches, thresholds, fields, not_measured, gate, source
 CREATE TABLE combo_library (            -- the tools' combos/<char>.json: the lethal check's route library
   character TEXT, route TEXT, starter TEXT, position TEXT, drive REAL, super REAL, stocks INTEGER, seen INTEGER, killed INTEGER,
   best INTEGER, damage_json TEXT, max_dist REAL, oki_json TEXT);

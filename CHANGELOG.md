@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-17 (snapshot 1.12: measured moves)
+- Snapshot 1.12: SHOTOKAN's move property reference measured from the captures (move_list / move_frames / move_frames_meta from the tools' move_frames.json; newest patch per character, carried values stored once and marked, withheld fields dropped). New page /characters/{slug}/moves, linked from the character page; API GET /characters/{slug}/moves; MCP get_frame_data returns `measured` with sample counts and the few / carried / changed marks (T-114).
+
 ## 2026-12-17 (Stats by MR and What winners do: cached and warmed)
 - Stats by MR and What winners do no longer time out: `mr_bands()` and `traits()` are cached per snapshot (`api/app/cache.py`, now the one `@cached` for the API: overlapping requests compute once, an older snapshot's results dropped) and warmed in a background thread at startup and after each publish (`SHOTOKAN_WARM_INTERVAL`, default 10 s). A cold call is ~3 s instead of 20-27 s: the MR bands registry lookup ran once per metric and player-set (300k snapshot-file checks), and both pages read all 2.8M `set_stats` rows instead of the ~80 counters they use. Output unchanged. Docs: architecture, docker, pages/mr-bands, pages/traits. Test: `test_slow_pages.py`.
 

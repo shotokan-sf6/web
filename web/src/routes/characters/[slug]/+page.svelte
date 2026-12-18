@@ -122,7 +122,7 @@
     {#each d.starters as s}<span class="chip">{s.starter} <span class="muted">{s.n}</span></span>{/each}</p>
 
   <nav class="toc small">
-    <a href="#combos">Combos</a>{#if d.drive_impact} · <a href="#drive-impact">Drive Impact</a>{/if}{#if d.jump} · <a href="#jump">{d.jump.label}</a>{/if} · <a href="#side-switch">Utility: side switch</a> · <a href="#lethal">Lethal</a>{#if d.install} · <a href="#install">{d.install.label}</a>{/if}{#if d.stocks} · <a href="#stocks">{d.stocks.label}</a>{/if} · <a href="#how">How it's measured</a>
+    <a href="/characters/{slug}/moves">Moves (measured frame data)</a> · <a href="#combos">Combos</a>{#if d.drive_impact} · <a href="#drive-impact">Drive Impact</a>{/if}{#if d.jump} · <a href="#jump">{d.jump.label}</a>{/if} · <a href="#side-switch">Utility: side switch</a> · <a href="#lethal">Lethal</a>{#if d.install} · <a href="#install">{d.install.label}</a>{/if}{#if d.stocks} · <a href="#stocks">{d.stocks.label}</a>{/if} · <a href="#how">How it's measured</a>
   </nav>
 
   <h2 id="combos">Combos</h2>
