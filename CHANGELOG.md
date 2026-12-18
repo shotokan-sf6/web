@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-17 (Stats by MR and What winners do: cached and warmed)
+- Stats by MR and What winners do no longer time out: `mr_bands()` and `traits()` are cached per snapshot (`api/app/cache.py`, now the one `@cached` for the API: overlapping requests compute once, an older snapshot's results dropped) and warmed in a background thread at startup and after each publish (`SHOTOKAN_WARM_INTERVAL`, default 10 s). A cold call is ~3 s instead of 20-27 s: the MR bands registry lookup ran once per metric and player-set (300k snapshot-file checks), and both pages read all 2.8M `set_stats` rows instead of the ~80 counters they use. Output unchanged. Docs: architecture, docker, pages/mr-bands, pages/traits. Test: `test_slow_pages.py`.
+
 ## 2026-12-17 (frame data: SHOTOKAN's own values only)
 - Snapshot schema 1.11 (T-118): `frame_data` holds SHOTOKAN's own values only (measured startup, reach, reach against an attacking opponent, cancel, poke class); no wiki block advantage or frame counts. MCP `get_frame_data` describes them as measured from captures, gives reach in training-room squares (p90 / max with sample counts; fixes T-116), and says "not measured yet" for block advantage, active and recovery. The API doesn't serve an older snapshot's frame data. Docs: data-model, mcp, mcp-guide. Test: `test_frame_data.py`.
 

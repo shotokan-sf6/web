@@ -41,6 +41,7 @@ def client(tmp_path_factory):
     (st / "index.html").write_text("<!doctype html><title>t</title>"); (st / "_app" / "version.json").write_text('{"version":"1"}')
     (st / "_app" / "immutable" / "a.js").write_text("export{}")
     os.environ["SHOTOKAN_STATIC"] = str(st)
+    os.environ.setdefault("SHOTOKAN_WARM_INTERVAL", "0.2")   # the background warmer (app/cache.py) checks the snapshot often in tests
     sys.path.insert(0, os.path.join(ROOT, "api"))
     from fastapi.testclient import TestClient
     from app.main import app

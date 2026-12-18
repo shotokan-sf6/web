@@ -6,6 +6,7 @@ see docs/analysis-methods.md), so higher-MR sets count for more."""
 from collections import defaultdict
 from ..db import rows
 from .. import metrics as M
+from ..cache import cached, register
 
 PER_ROUND = [  # (metric, label, group, lower_is_better); per round since 2026-12-10 (was per game), labels from the metrics registry
     ("throws", "Throws landed", "Offense", False),
@@ -49,6 +50,37 @@ INTERNAL = {"Space", "Drive spending"}   # internal spectra: set pages only, lef
 SET_ONLY = INTERNAL
 
 
+def set_stats_for(metrics, flag_prefix=None, player_id=None):
+    """Only the given set_stats counters (2026-12-17: the table holds ~850 metrics and 2.8M rows; reading all of it was
+    most of the MR bands and traits time). Returns (present, st, flagged): the (set_key, player_id) pairs with any
+    set_stats row, {pair: {metric: value or 0}} for the asked metrics, and the pairs with a metric starting with
+    flag_prefix (e.g. 'taken_share: ', the damage lenses). player_id limits all three to one player."""
+    who, p = ("", {}) if player_id is None else (" and player_id = :pid", {"pid": player_id})
+    present, flagged = set(), set()
+    lo = flag_prefix or ""
+    hi = flag_prefix[:-1] + chr(ord(flag_prefix[-1]) + 1) if flag_prefix else ""
+    # one pass over the (set_key, player_id, metric) index; the range is metric like 'prefix%', case-sensitive
+    for r in rows(f"select set_key, player_id, max(metric >= :lo and metric < :hi) as f from set_stats where 1{who} "
+                  "group by set_key, player_id", lo=lo, hi=hi, **p):
+        present.add((r["set_key"], r["player_id"]))
+        if r["f"]:
+            flagged.add((r["set_key"], r["player_id"]))
+    q = {f"m{i}": m for i, m in enumerate(sorted(set(metrics)))}
+    st = defaultdict(dict)
+    if q:
+        # in table order, not through the metric index: fewer page reads here, and the order the old full read had
+        for r in rows(f"select set_key, player_id, metric, value from set_stats not indexed "
+                      f"where metric in ({', '.join(':' + k for k in q)}){who}", **q, **p):
+            st[(r["set_key"], r["player_id"])][r["metric"]] = r["value"] or 0
+    return present, st, flagged
+
+
+def _needed():
+    """The set_stats counters the traits rows read."""
+    return ({"games", "rounds"} | {m for m, *_ in PER_ROUND} | {x for a, b, *_ in RATES for x in (a, b)}
+            | {f"taken_situation_share: {s}" for s in SITUATIONS})
+
+
 def me_id():
     """The configured player (settings 'me' in the snapshot), or None."""
     r = rows("select p.player_id from settings s join players p on p.name = s.value where s.key = 'me'")
@@ -64,9 +96,7 @@ def _pairs():
                    left join player_set pf on pf.set_key = s.set_key and pf.player_id = s.focus_player_id
                    left join player_set po on po.set_key = s.set_key and po.player_id = s.opp_player_id
                    where s.winner_player_id is not null""")
-    st = defaultdict(dict)
-    for r in rows("select set_key, player_id, metric, value from set_stats"):
-        st[(r["set_key"], r["player_id"])][r["metric"]] = r["value"] or 0
+    present, st, _ = set_stats_for(_needed())
     sp = defaultdict(dict)
     for r in rows("select set_key, player_id, axis, score from spectra where score is not null"):
         sp[(r["set_key"], r["player_id"])][r["axis"]] = r["score"]
@@ -74,8 +104,11 @@ def _pairs():
     out = []
     for s in sets:
         loser = s["o"] if s["w"] == s["f"] else s["f"]
-        W, L = st.get((s["set_key"], s["w"])), st.get((s["set_key"], loser))
-        if not W or not L or not W.get("games"):
+        kw, kl = (s["set_key"], s["w"]), (s["set_key"], loser)
+        if kw not in present or kl not in present:   # both players need set_stats rows
+            continue
+        W, L = st.get(kw, {}), st.get(kl, {})
+        if not W.get("games"):
             continue
         rd = W.get("rounds") or RC.get(s["set_key"]) or 1   # stored 'rounds' counter, else counted from games
         out.append(dict(set_key=s["set_key"], weight=(s["wf"] + s["wo"]) / 2, W=W, L=L, games=W["games"], rounds=rd, w=s["w"], l=loser,
@@ -98,6 +131,7 @@ def _row(metric, label, group, vals, unit, better=None):
                 winner_higher=None if hi is None else round(hi, 3), lower_is_better=better)
 
 
+@cached   # per snapshot (app/cache.py); every view is warmed in the background after startup and each publish
 def traits(view="all"):
     """view: 'all' (every decided set), 'others' (sets without the configured player) or 'me' (the configured
     player's own won sets against their lost sets)."""
@@ -138,9 +172,8 @@ def _my_traits(me):
     sets = rows("""select s.set_key, s.winner_player_id = :me as won, coalesce(ps.weight, 1) as w
                    from sets s left join player_set ps on ps.set_key = s.set_key and ps.player_id = :me
                    where s.winner_player_id is not null and :me in (s.focus_player_id, s.opp_player_id)""", me=me)
-    st = defaultdict(dict)
-    for r in rows("select set_key, metric, value from set_stats where player_id = :me", me=me):
-        st[r["set_key"]][r["metric"]] = r["value"] or 0
+    _present, st2, _ = set_stats_for(_needed(), player_id=me)
+    st = {k: v for (k, _p), v in st2.items()}
     sp = defaultdict(dict)
     for r in rows("select set_key, axis, score from spectra where player_id = :me and score is not null", me=me):
         sp[r["set_key"]][r["axis"]] = r["score"]
@@ -175,3 +208,7 @@ def _my_traits(me):
         out.append(row(f"spectrum: {ax}", f"{ax} (higher = {HIGH_END[ax]})" if ax in HIGH_END else ax, "Spectra",
                        lambda s, ax=ax: s["sW"].get(ax), "score 1-5"))
     return dict(view="me", me=me, pairs=len(S), won=len(won), lost=len(lost), rows=[r for r in out if r], archetypes=[])
+
+
+for _o, _v in enumerate(("all", "others", "me")):   # warmed after startup and after each publish (app/cache.py), after the MR bands defaults
+    register(f"traits {_v}", lambda _v=_v: traits(_v), order=20 + _o)

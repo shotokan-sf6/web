@@ -3,7 +3,7 @@ import contextlib, logging, os
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from . import settings, db
+from . import settings, db, cache
 from .auth import SharedLogin
 from .routers import meta, players, sets, head_to_head, matchups, analysis, reports, characters, rankings, manual
 
@@ -19,11 +19,17 @@ if settings.MCP_TOKENS:
 
 @contextlib.asynccontextmanager
 async def lifespan(app):
-    if _mcp_http is None:
-        yield
-        return
-    async with mcp.session_manager.run():
-        yield
+    # warm the slow pages (MR bands, traits) for the current snapshot and again after each publish (app/cache.py, 2026-12-17)
+    stop = cache.start_warmer()
+    try:
+        if _mcp_http is None:
+            yield
+        else:
+            async with mcp.session_manager.run():
+                yield
+    finally:
+        if stop is not None:
+            stop.set()
 
 
 app = FastAPI(title="SHOTOKAN Web", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json", lifespan=lifespan)

@@ -8,6 +8,9 @@ An overview of the archetypes and spectra that go with winning, **weighted towar
 - **Combinations:** the most and least successful spectrum combinations with enough data (e.g. Elastic + Steady).
 - **Profile of a consistent winner:** a written summary (from sf6-meta-description.md in the shotokan-sf6/meta-docs repo), with the current numbers next to each claim so it can be checked.
 
+## 2026-12-17
+- The API caches the result per snapshot and warms all three views in the background after startup and each publish; it reads only the `set_stats` counters it uses (a cold call ~1.5 s on the live data, was 6-17 s).
+
 ## 2026-12-10
 - Counts are **per round** (were per game), from the stored `rounds` counter; stat labels come from the metrics registry (`metric_defs`). The unit column reads "per round".
 

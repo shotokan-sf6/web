@@ -9,7 +9,8 @@ from collections import defaultdict
 from statistics import mean, median, pstdev
 from ..db import rows, meta_value
 from .. import metrics as M
-from .traits import me_id, HIGH_END
+from ..cache import cached, register
+from .traits import me_id, HIGH_END, set_stats_for
 
 # (key, label, group, kind, source): kind per_round / rate / value; source = metric or (num, den). Labels and scaling follow the
 # metrics registry (snapshot metric_defs, app/metrics.py) when the snapshot has it; counts are per round since 2026-12-10 (were per game).
@@ -106,6 +107,21 @@ def _stats(vals):
     return {"mean": round(mean(vals), 2), "median": round(median(vals), 2), "n": len(vals)}
 
 
+def _specs():
+    """METRICS with the registry's kind and num / den applied (Rule 3, 2026-12-13): [(key, kind, src)]. Resolved once per
+    call, not once per player-set (2026-12-17: the per-row registry lookup re-checked the snapshot file 300k times)."""
+    out = []
+    for key, _l, _g, kind, src in METRICS:
+        d = M.get(key)   # the registry's kind and num / den win over the local fallback
+        if d and d.get("num") and d["kind"] in ("count", "rate"):
+            kind, src = ("per_round", d["num"]) if d["kind"] == "count" else ("rate", (d["num"], d["den"]))
+            if d["kind"] == "count" and d.get("den"):   # per round of a smaller base (T-61: rounds with counter flags)
+                kind, src = "per_base", (d["num"], d["den"])
+        out.append((key, kind, src))
+    return out
+
+
+@cached   # per snapshot (app/cache.py); the common variants are warmed in the background after startup and each publish
 def mr_bands(view="all", context="all"):
     bands = _bands()
     ids = [b["id"] for b in bands]
@@ -114,9 +130,13 @@ def mr_bands(view="all", context="all"):
     ps = [p for p in ps if context_ok(p["context"], context)]
     unknown = sum(1 for p in ps if p["band"] == "unknown")
     ps = [p for p in ps if p["band"] in ids and (me is None or p["player_id"] != me)]
-    st = defaultdict(dict)
-    for r in rows("select set_key, player_id, metric, value from set_stats"):
-        st[(r["set_key"], r["player_id"])][r["metric"]] = r["value"] or 0
+    specs = _specs()
+    # only the set_stats counters this page reads (2026-12-17: the table holds ~850 metrics, 2.8M rows), plus which
+    # player-sets have any set_stats row and which have damage lenses
+    need = {"decision_presses", "press_rounds", "damage_dealt", "damage_taken", "rounds"} | {f"taken_share: {x}" for x in LENSES}
+    for _k, kind, src in specs:
+        if src: need |= {src} if isinstance(src, str) else set(src)
+    present, st, lensed = set_stats_for(need, flag_prefix="taken_share: ")
     res = defaultdict(lambda: defaultdict(float))
     rounds = defaultdict(int)
     lost_full = defaultdict(lambda: [0, 0])
@@ -146,6 +166,7 @@ def mr_bands(view="all", context="all"):
     def values(p):
         k = (p["set_key"], p["player_id"])
         s = st.get(k, {})
+        has = k in present   # the player-set has set_stats rows (s holds only the counters read here)
         o = st.get((p["set_key"], p["opp_id"]), {})
         v = {}
         dp, pr = s.get("decision_presses"), s.get("press_rounds")
@@ -165,21 +186,16 @@ def mr_bands(view="all", context="all"):
         tot = sum(sd.values()) if sd else 0
         for x in ("neutral", "pressure", "oki", "punish"):
             v[f"dealt_{x}"] = 100 * sd.get(x, 0) / tot if tot else None
-        for key, _l, _g, kind, src in METRICS:
-            d = M.get(key)   # the registry's kind and num / den win over the local fallback (Rule 3, 2026-12-13)
-            if d and d.get("num") and d["kind"] in ("count", "rate"):
-                kind, src = ("per_round", d["num"]) if d["kind"] == "count" else ("rate", (d["num"], d["den"]))
-                if d["kind"] == "count" and d.get("den"):   # per round of a smaller base (T-61: rounds with counter flags)
-                    kind, src = "per_base", (d["num"], d["den"])
-            if kind == "per_round" and s:
+        for key, kind, src in specs:
+            if kind == "per_round" and has:
                 v[key] = s.get(src, 0) / n if n else None
-            elif kind == "per_base" and s:
+            elif kind == "per_base" and has:
                 num, den = src
                 v[key] = s.get(num, 0) / s[den] if s.get(den) else None
-            elif kind == "rate" and s:
+            elif kind == "rate" and has:
                 num, den = src
                 v[key] = 100 * s.get(num, 0) / s[den] if s.get(den) else None
-        has_lens = any(m.startswith("taken_share: ") for m in s)   # lenses: both players since 2026-11-28 (older sets backfilled); a set without them is skipped
+        has_lens = k in lensed   # lenses: both players since 2026-11-28 (older sets backfilled); a set without them is skipped
         for lens in LENSES:
             v[f"lens:{lens}"] = 100 * s.get(f"taken_share: {lens}", 0) if has_lens else None
         return v
@@ -246,3 +262,9 @@ def mr_bands(view="all", context="all"):
                        "players": len({p["player_id"] for p, _v in by_band.get(b["id"], [])})} for b in bands],
             "unknown_left_out": unknown, "small": SMALL, "view": view, "context": context or "all",
             "metrics": metrics, "lenses": lenses, "spectra": spectra, "archetypes": arche, "biggest_differences": diffs[:12]}
+
+
+# warmed after startup and after each publish (app/cache.py): the page's default and the MCP tool (ranked) first, then the
+# player pages' band medians (all), then the same without the configured player
+for _o, (_v, _c) in enumerate((("all", "ranked"), ("all", "all"), ("others", "ranked"), ("others", "all"))):
+    register(f"mr_bands {_v} {_c}", lambda _v=_v, _c=_c: mr_bands(_v, _c), order=10 + 20 * (_v == "others") + _o)

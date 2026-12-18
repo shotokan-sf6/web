@@ -20,6 +20,7 @@ At runtime the container runs **uvicorn** with FastAPI serving both `/api/v1/...
 | `SHOTOKAN_PORT` | `8080` | Listen port. |
 | `SHOTOKAN_AUTH` | *(unset)* | `user:password-hash` to turn on a shared login inside the app (for running without nginx). Unset = no login, fine on localhost. Never baked into the image. |
 | `SHOTOKAN_BASE_URL` | `/` | If served under a sub-path. |
+| `SHOTOKAN_WARM_INTERVAL` | `10` | Seconds between the background warmer's checks (it fills the Stats by MR and What winners do results for the current snapshot, again after each publish; `api/app/cache.py`). `0` turns it off. |
 
 ## Running it locally
 

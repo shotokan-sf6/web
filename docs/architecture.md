@@ -54,6 +54,7 @@ web/
 │   ├── app/
 │   │   ├── main.py             creates the app, mounts routers, nothing else
 │   │   ├── db.py               engine (read-only), snapshot metadata
+│   │   ├── cache.py            per-snapshot result cache + background warmer (2026-12-17)
 │   │   ├── settings.py         paths, CORS, cache headers
 │   │   ├── routers/            one file per section, thin
 │   │   │   ├── players.py      search, profile
@@ -115,6 +116,7 @@ Rule of thumb: a new section = one router + one queries module + one schema modu
 - Lists are paged (`limit`, `cursor`) and filterable by date range, review level, ranked/casual, character and MR band where it makes sense.
 - Small results carry `n` (sample size) and a `confidence` so the frontend can grey out thin data instead of hiding it.
 - Responses are cacheable (`Cache-Control` keyed on snapshot ID); nginx can cache `/api` until the next publish.
+- Pages still computed per request (Stats by MR, What winners do, group pools, notables) are cached in the API per snapshot (`api/app/cache.py`, `@cached`: keyed on snapshot ID, function and arguments; overlapping requests compute once; an older snapshot's results are dropped). A background thread per worker warms the common variants (`cache.register`: MR bands ranked / all with and without the site owner, traits all / others / me) at startup and every `SHOTOKAN_WARM_INTERVAL` seconds (default 10), so after a publish the first visitor doesn't wait (2026-12-17: these pages took 17-27 s per call and hit nginx's 60 s proxy timeout under load).
 
 Planned endpoints (detailed per page in [pages/](pages/)):
 

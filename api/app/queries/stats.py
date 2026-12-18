@@ -813,22 +813,9 @@ def group_stats(group, character=None, band=None, context=None, keys=KEY_METRICS
 
 # ---- 2026-12-03 (second batch): cache, similar players, trends, predictions, habits, observations, timelines, matchups, reference
 
-_CACHE = {}
-
-
-def cached(fn):
-    """Remember results per snapshot (the published data can't change under a snapshot id). Small: a few group pools."""
-    import functools
-    from ..db import meta
-
-    @functools.wraps(fn)
-    def wrap(*a, **k):
-        key = (meta().get("id"), fn.__name__, a, tuple(sorted(k.items())))
-        if key not in _CACHE:
-            if len(_CACHE) > 256: _CACHE.clear()
-            _CACHE[key] = fn(*a, **k)
-        return _CACHE[key]
-    return wrap
+# Remember results per snapshot (the published data can't change under a snapshot id). One cache for the app since
+# 2026-12-17 (app/cache.py: computed once when requests overlap, least recently used dropped, older snapshots dropped).
+from ..cache import cached
 
 
 group_stats = cached(group_stats)   # the group pools are the slow part of group_stats
