@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-18 (About page)
+- About: trimmed from 27 cards to 17. The dated "Top player habits" and "What the data says" sections (numbers as of 6 December) are replaced by "Where to find the findings", linking MR bands, What winners do differently, Archetypes and Observations; "Make one adjustment at a time" and "Matchups can change the rules" move to "How I view the game"; the Archetypes card is shortened; new thanks (AZFGC; Satorha, LFH, Juzzy; Newbie Fight Club and E.X. Dojo). About cards can carry a link (`href`).
+
 ## 2026-12-18 (Library > Characters)
 - Library > Characters (T-131): /characters is a character picker (set counts; GET /characters gains "sets"); character pages get tabs: Frame data (default, /characters/{slug}, the measured moves) and Combo routes (/characters/{slug}/combos); a tab with too little data says "Not enough data yet"; /characters/{slug}/moves and the old combo anchors (#lethal, #combos, ...) redirect.
 

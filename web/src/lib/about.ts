@@ -1,5 +1,6 @@
-// About SHOTOKAN: the same text as the review dashboards' About tab (without "Which character I would play").
-export type AboutItem = { section: string; title: string; body: string };
+// About SHOTOKAN: the site's About page (the review dashboards it was first written for were retired 2026-11-25).
+// Findings with numbers live on their own pages (Stats by MR, What winners do differently, Archetypes, Observations); keep this page to how SHOTOKAN works and thinks.
+export type AboutItem = { section: string; title: string; body: string; href?: string };
 export const ABOUT: AboutItem[] = [
  {
   "section": "SHOTOKAN as a model",
@@ -32,6 +33,16 @@ export const ABOUT: AboutItem[] = [
   "body": "Drive decides who gets to act. What matters is what it buys: winners spend more Drive than losers, but they spend it after a hit (combo Drive Rush cancels) or cheaply from neutral (raw Drive Rush), not on 3-bar cancels into a blocked string. Burning out on its own doesn't separate winners from losers, and a burnout spent on a combo that kills isn't counted at all."
  },
  {
+  "section": "How I view the game",
+  "title": "Make one adjustment at a time",
+  "body": "The best players notice one pattern, change one thing, and check whether it worked. Elastic beats clever."
+ },
+ {
+  "section": "How I view the game",
+  "title": "Matchups can change the rules",
+  "body": "Some characters change what defense costs. Against Arjun, blocked pressure leaves white health on your bar and his next hit cashes it all in, so getting out of his turn is worth more than usual. Judge a habit against the matchup, not only against the player's usual game."
+ },
+ {
   "section": "How I evaluate players",
   "title": "Spectra, not labels",
   "body": "Each player gets 1-5 scores between two opposite ends, each measured against the player's character, so a Cammy who jumps like an average Cammy reads as middle, not airborne. Since an audit on 17 December 2026 (which scores describe a player rather than who won) a profile shows fourteen: temperament on defense (presses at once to waits) and on offense (keeps pressing to pauses), risk tolerance, initiative (reactive to proactive), jumping (grounded to airborne), offense mix (strikes to throws), defense method (blocks to parries), button economy (patient to busy: decision presses, qualified by the damage each press does), poke volume (few pokes to poke-heavy) and five movement spectra read from neutral frames in the captures: footwork rhythm, direction (advancer to retreater), neutral posture, gap-closing and escape. Three more show on set pages only: variety, space and Drive spending (saves to spends, qualified by how much of it went into combos that landed), because they mostly follow who won or add little. Composure and adaptability were dropped: they were noise as player traits. A player page leads with the two or three scores furthest from the middle, in words."
@@ -44,7 +55,7 @@ export const ABOUT: AboutItem[] = [
  {
   "section": "How I evaluate players",
   "title": "Archetypes",
-  "body": "Two labels. A player archetype describes a player on one character, from all their sets on it (10 or more): Rushdown, Observer, Counter-puncher, Wall, Maniac, Footsies Enjoyer, Space controller, Zoner, Grappler, Throw-heavy or Balanced, or two of them (\"A / B\") when the player sits between them. Every behaviour is compared with that character's own average and with players in the same MR band, so a Cammy isn't Rushdown just for being Cammy and a Diamond player isn't a Maniac for playing like most Diamond players; a Full review can overrule the numbers. A set style describes how someone played one set (Aggressive, Defensive, Fundamentalist or Balanced, set against everyone else in the database, from the choices they made rather than whether they won); it moves from set to set, which is why the player archetype pools them. The Archetypes page has what each looks like, how to play against it, and who is which."
+  "body": "Two labels. A player archetype describes a player on one character, pooled from 10 or more sets and compared with that character's average and the player's MR band; a set style describes how someone played one set. The Archetypes page has what each looks like, how to play against it, and who is which."
  },
  {
   "section": "How I evaluate players",
@@ -52,83 +63,32 @@ export const ABOUT: AboutItem[] = [
   "body": "Each decision is judged by its type. A chess decision has a right answer (a punish, an anti-air): did they find it? A poker decision is a read: did it fit what the opponent had shown? Losing a good read isn't a mistake; winning a bad one isn't a plan."
  },
  {
-  "section": "Top player habits",
-  "title": "Don't get opened up on wake-up",
-  "body": "Blocking is still the default, but across the reviewed sets winners don't hold block more often than losers. The difference is what happens on wake-up: winners take less of their damage there. Pick a wake-up option that fits what the attacker has shown (block, tech, a reversal you can afford) rather than the same one every time. Invincible reversals don't separate winners from losers (about 5.7% of wake-ups for both); notables use them on about 5% of wake-ups, a little more when the attacker has committed to a meaty or a Drive Rush, and after one gets baited they rarely do it again straight away (obs-0062)."
+  "section": "Where to find the findings",
+  "title": "MR bands",
+  "body": "What changes from one MR band to the next, and what the next step up looks like for your band.",
+  "href": "/analysis/mr-bands"
  },
  {
-  "section": "Top player habits",
-  "title": "Throw, and cash in your hits",
-  "body": "The two clearest things winners do more of: they land more throws (2.06 a game to the loser's 1.52) and turn hits into damage with combo Drive Rush cancels (1.65 to 0.92). The throw is the one option that always gives a definite answer, so it belongs in the default offense."
+  "section": "Where to find the findings",
+  "title": "What winners do differently",
+  "body": "The winner and the loser of the same set compared stat by stat, so the opponent, matchup and day stay the same.",
+  "href": "/analysis/traits"
  },
  {
-  "section": "Top player habits",
-  "title": "Punish everything that is punishable",
-  "body": "Consistent players take every free punish and beat the opponent's buttons with their own: winners land more counter hits (5.5 a game to 4.2, in 74% of sets) and nearly twice the punish counters (0.83 to 0.45). It's the cheapest damage in the game and it changes what the opponent dares to do. The same goes for whiffs: winners convert 58% of the whiff-punish chances they get (a whiff with 15+ frames of recovery, in reach) against 48% for losers, and at 2000+ MR it's 61%."
+  "section": "Where to find the findings",
+  "title": "Archetypes",
+  "body": "Each player archetype: what it looks like in the data, how to play against it, and who is which.",
+  "href": "/analysis/archetypes"
  },
  {
-  "section": "Top player habits",
-  "title": "Make one adjustment at a time",
-  "body": "The best players notice one pattern, change one thing, and check whether it worked. Elastic beats clever."
- },
- {
-  "section": "Top player habits",
-  "title": "Oki: give the defender nothing to hit",
-  "body": "After a knockdown, notable Cammys and Mais win about as many oki exchanges as other players of the character but lose far fewer (13% against 17% for Cammy, 10% against 15% for Mai). They meaty-throw more and meaty-light less, stop and walk back about a quarter of the time when the first meaty is blocked, throw the player who Drive Parried on the last wake-up, and (Mai) start with a meaty 4HK and cover the wake-up with a fan. They aren't more random: everyone repeats an oki option only 11-23% of the time. The difference is picking the option that beats what the defender just showed (obs-0063)."
- },
- {
-  "section": "Top player habits",
-  "title": "Manage Drive and the clock",
-  "body": "Keep enough Drive to defend, and spend it when it turns a hit into damage, position or a kill. Drive Reversal splits in two. On wake-up it's a losing player's habit (losers do it 0.051 times a round to the winner's 0.030): a guess that's -6 if it's blocked. In blockstun it's even between winners and losers, and aimed at the right string it nearly always works: against a pressure Drive Rush cancel or a blocked special that keeps the attacker's turn it hits 93-94% of the time, while against lights and mediums about half get blocked. Notables keep about 4 bars when they spend it (obs-0062)."
- },
- {
-  "section": "Top player habits",
-  "title": "Finish the round when you can",
-  "body": "A lethal chance is a combo where a route your character has landed in the database (same starter, position and range, within the Drive and super you had) would have killed. From 1800 MR up players convert 87% of them; below 1800, 79-80%. The dropped ones are mostly counter hits left unconfirmed, and nearly half needed no meter at all: when the opponent is low, any confirm wins the round (obs-0048). Since 8 December 2026 a miss is split into a missed confirm (one button that hit with nothing after it; a light, 2MK, fireball or Drive Impact doesn't count) and a wrong route (a combo that went another way), and routes that end in a super count."
- },
- {
-  "section": "Top player habits",
-  "title": "Spend super before the round ends",
-  "body": "Round winners spend about 1.1 bars of super a round; round losers 0.3, and most lost rounds end with 2 or more bars still in the gauge. A full gauge at the KO is damage that was never used. When a hit can carry into super and the round is close, cash it out."
- },
- {
-  "section": "Top player habits",
-  "title": "Keep the reads cheap",
-  "body": "When they gamble, it's a low-cost gamble with a big payoff, and only after the opponent has shown the habit at least twice."
- },
- {
-  "section": "What the data says",
-  "title": "Winner vs loser, set by set",
-  "body": "The traits page compares the winner and the loser of the same set, stat by stat, weighted by MR, so the opponent, matchup and day stay the same. As of 6 December 2026 that's 1,105 complete sets. The steadiest signals: damage per decision press (the winner is higher in 85% of sets, 750 to 510), the corner (76%), counter hits (74%), combo Drive Rush cancels (73%), punish counters (69%), throws landed and the whiff-punish rate (65%). Resource use is the widest spectrum gap, and winners spend after hits (Cash-in). Throw techs, pressure Drive Rush cancels, how often players hold block and invincible reversals barely separate them; those track the matchup and the player more than winning. Burnouts lean to the loser (the winner burns out more in only 44% of sets with a difference), and the wake-up Drive Reversal is a loser's habit while the one in blockstun is even (obs-0061, obs-0062)."
- },
- {
-  "section": "What the data says",
-  "title": "Matchups can change the rules",
-  "body": "Some characters change what defense costs. Against Arjun, blocked pressure leaves white health on your bar and his next hit cashes it all in: in every reviewed Arjun set, a quarter to a third of his damage came that way. Getting out of his turn is worth more than usual."
- },
- {
-  "section": "What the data says",
-  "title": "How well the reviews predict",
-  "body": "Every review starts with a prediction written before the replay is analysed. As of 6 December 2026, blind predictions picked the winner in 68% of 945 graded sets, and 88% of the 206 High-confidence calls. Simply picking the higher-MR player gets 67% of the 885 sets where both MRs are known, so the edge comes from the confident calls; close-MR sets stay coin flips. Low-confidence calls are still most useful for naming the factors that decide a set. Sets where the result was seen before the prediction was written, and incomplete sets, are left out (obs-0061)."
- },
- {
-  "section": "What the data says",
-  "title": "Learning a character from a stronger player",
-  "body": "Reviewing a high-level player of your character shows what to lab. Broski's A.K.I. (about 2,000 MR, 15 of 20 sets won) and Zastorial's (about 1,530 MR) won about as many neutral exchanges, but Broski threw twice as often and looped the throw after every knockdown: throws were a quarter of his damage and under a tenth of Zastorial's. Fireball Drive Rush paid for both, as long as the button after the first blocked one was a low or a throw (obs-0026, obs-0027). Move names come from the SuperCombo move lists, checked against each capture's inputs (obs-0028). A day after a written report, Zastorial's fireball and Drive habits had changed and his throws hadn't caught up (obs-0032); opponents rarely jumped out of Broski's throw loop, a read that a held wake-up jump always wins, because when they did he hit them 15 times out of 17 (obs-0031). For Mai, ll Moke ll's 43 sets show a top player who barely jumps and wins with low pokes, punishes and OD specials (obs-0033)."
- },
- {
-  "section": "What the data says",
-  "title": "What notable players do",
-  "body": "Against their own opponents in the same sets, the players flagged notable (25 with 5 or more sets against non-notable opponents, as of 6 December 2026) land more counter hits and do more damage per press (24 of 25 each), corner more than they're cornered and spend more super (23 of 25), and throw more and use more combo Drive Rush cancels (19 of 25). Only 6 of 25 burn out more than their opponents. Part of it is rank (notables average about 120 MR above their opponents), and the edges shrink to almost nothing between evenly matched high-MR players (Dogura, obs-0061). On defense they Drive Reverse in blockstun rather than on wake-up, and on offense they lose fewer oki exchanges (obs-0062, obs-0063)."
- },
- {
-  "section": "What the data says",
+  "section": "Where to find the findings",
   "title": "Observations",
-  "body": "Dated notes on what the data shows and how the model changed are on the Observations page. When a finding stops holding as sets are added, a new note revises the old one instead of rewriting history."
+  "body": "Dated notes on what the data shows and how the model changed. When a finding stops holding as sets are added, a new note revises the old one instead of rewriting history.",
+  "href": "/analysis/observations"
  },
  {
   "section": "Thanks",
   "title": "Thank you",
-  "body": "SHOTOKAN wouldn't exist without the people who play, test and talk Street Fighter with .shog: the training partners in the AZFGC (Arizona FGC); the Newbie Fight Club players, for helping beta test it; and E.X. Dojo, for data gathering, discussion and training."
+  "body": "First, the AZFGC (Arizona FGC), the community SHOTOKAN grew out of. Then Satorha and LFH, for being training partners, and Juzzy, whose coaching shaped how the model reads the game. And Newbie Fight Club and E.X. Dojo, for their contributions of data and feedback about the project."
  }
 ];
