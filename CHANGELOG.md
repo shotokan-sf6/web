@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-18 (punish windows with movement, corrected move labels)
+- MCP block_punishes: stand-still and with-movement window counts and rates, plus `windows_rule` (T-106); docs updated (mcp, analysis-methods, set-detail).
+- Moves, combos and whiff-punish rates use the corrected Terry / Sagat / E. Honda labels, Kimberly's spray cans and the new whiff windows (rebuilt data, T-127 / T-136 / T-137).
+- Glossary (site and MCP): Super insurance, a SHOTOKAN term, with the current calibration figure.
+
 ## 2026-12-18 (frame data tab order)
 - Frame data tab: specials grouped by motion and button (236, 214, 623 ...; L, M, H, OD), follow-ups under their starter, supers SA1 to CA; input-first rows with the move name in a tooltip; unknown inputs show the name marked 'input unknown' (T-132).
 

@@ -428,7 +428,10 @@ def block_punishes(player_id: int, character: str | None = None, date_from: str 
     its character ("Ryu 3HP", "Cammy 2HP"). punish_starters (2026-12-16): for the windows the player punished, the starter used
     vs the best available (highest-value library route that starts within the window and reaches, at the Drive / super the player
     spent): optimal_pct, damage_gap_per_punish, the same by window (-4 to -6, -7 to -10, -11 or worse), the starters used per band
-    and the biggest misses as G R @timer with the set key. Quote a punished move as "<character> <move> (<advantage>)"."""
+    and the biggest misses as G R @timer with the set key. Quote a punished move as "<character> <move> (<advantage>)".
+    Windows (2026-12-18): `windows` / `punished_pct` count stand-still windows (a starter reaches from where the player stood),
+    `windows_with_movement` / `punished_pct_with_movement` the windows a starter reaches after walking, dashing or Drive Rushing
+    in first; `windows_rule` says which a snapshot has. Always say which one you quote."""
     who, sets, win = _sets("block_punishes", player_id, character, date_from, date_to, context, None, last_n_sets)
     if who is None: return win
     return {"window": win, **ST.block_punishes(player_id, sets)}

@@ -589,7 +589,12 @@ def _mv(char, move, adv=None):
 
 def block_punishes(pid, sets, limit=20):
     """Block punish windows (punish_windows): by range, what happened instead, and since 2026-12-16 the punish starter chosen vs
-    the best available (verdict columns from the tools' punish step). Every move carries its character."""
+    the best available (verdict columns from the tools' punish step). Every move carries its character.
+    T-106 (2026-12-18): windows are counted two ways, as the registry does: `windows` stand-still (a starter fast enough
+    reaches from where the player stood: the tools' punish_windows.reach_still, the registry's punish_windows_close|mid) and
+    `windows_with_movement` (it reaches after walking, dashing or, with a Drive bar, Drive Rushing in: reach_moving,
+    punish_windows_*_mv); an unpunished window is left out only when its reach is 'no', and windows the wiki disagrees with
+    are left out of both. A snapshot without the reach columns counts every row (`windows_rule` says which)."""
     keys = [x["set_key"] for x in sets]
     if not keys: return {"sets": 0}
     q, p = _in("k", keys)
@@ -598,9 +603,15 @@ def block_punishes(pid, sets, limit=20):
     starter_cols = (", w.adv_used, w.adv_band, w.punish_starter, w.punish_damage, w.used_damage, w.best_starter, w.best_route, w.best_damage, "
                     "w.best_meterless_starter, w.best_meterless_damage, w.damage_gap, w.starter_verdict, w.verdict_note")
     where = f" from punish_windows w join games g using (replay_id) where w.set_key in {q} and (w.defender_id=:pid or w.attacker_id=:pid)"
+    has_reach = True
     try:
-        ps = rows(base + starter_cols + where, pid=pid, **p); has_starter = True
+        try:
+            ps = rows(base + starter_cols + ", w.reach_still, w.reach_moving" + where, pid=pid, **p)
+        except Exception:   # a snapshot from before T-106 (2026-12-18): no reach columns
+            ps = rows(base + starter_cols + where, pid=pid, **p); has_reach = False
+        has_starter = True
     except Exception:
+        has_reach = False
         try:   # a snapshot from before 2026-12-16: no starter columns, no character columns
             ps = rows(base.replace(_PW_CHAR.format(c="attacker"), "case when g.p1_player_id = w.attacker_id then g.p1_char else g.p2_char end attacker_char")
                           .replace(_PW_CHAR.format(c="defender"), "case when g.p1_player_id = w.defender_id then g.p1_char else g.p2_char end defender_char") + where,
@@ -615,9 +626,22 @@ def block_punishes(pid, sets, limit=20):
         x["when"] = f"G{x['game_no']} R{x['round']} @{x['round_timer']}"
     mine = [x for x in ps if x["defender_id"] == pid]; given = [x for x in ps if x["attacker_id"] == pid]
     out = {"sets": len(keys)}
+
+    def counted(x, col):   # the registry's rule (tools punish.window_counts): reach 'no' leaves an unpunished window out
+        return not (x.get("check_note") or "").startswith("wiki disagrees") and not (not punished(x) and x.get(col) == "no")
+    if has_reach:
+        out["windows_rule"] = ("windows: stand-still (a starter reaches from where the player stood; mid_punish_pct); windows_with_movement: "
+                               "a starter reaches after walking, forward dashing or (with a Drive bar) Drive Rushing in first (mid_punish_mv_pct); "
+                               "windows_all: every blocked move at -5 or worse before the reach check")
+    else:
+        out["windows_rule"] = "every blocked move at -5 or worse (this snapshot predates the reach check columns, 2026-12-18)"
     for rg in ("close", "mid"):
         xs = [x for x in mine if x["range"] == rg]
-        out[rg] = {"windows": len(xs), "punished": sum(punished(x) for x in xs),
+        still = [x for x in xs if counted(x, "reach_still")] if has_reach else xs
+        moving = [x for x in xs if counted(x, "reach_moving")] if has_reach else xs
+        pct = lambda ws: round(100 * sum(punished(x) for x in ws) / len(ws), 1) if ws else None
+        out[rg] = {"windows": len(still), "punished": sum(punished(x) for x in still), "punished_pct": pct(still),
+                   **({"windows_with_movement": len(moving), "punished_pct_with_movement": pct(moving), "windows_all": len(xs)} if has_reach else {}),
                    "instead": dict(Counter(x["result"] for x in xs if not punished(x)).most_common(6)),
                    "buttons_pressed_instead": dict(Counter(x["action"] for x in xs if x["action"] and not punished(x)).most_common(6))}
     slim = ("when", "set_key", "move", "adv", "distance_squares", "range", "result", "action", "check_note")
