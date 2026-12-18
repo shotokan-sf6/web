@@ -63,13 +63,15 @@ CREATE TABLE move_list (                -- SHOTOKAN's move property reference (s
 CREATE INDEX move_list_pk ON move_list (character, move_id);
 CREATE TABLE move_frames (              -- one row per move and measured field (schema 1.12, T-114): each value once; a value carried from an
                                         -- older patch (under 3 agreeing samples on the newest) is stored once with carried_from set
-  character TEXT, move_id INTEGER, field TEXT,   -- field: startup, total, block_adv, hit_adv, ch_adv, pc_adv, damage, drive_*, super_*, hitstop_*, kd_adv*, reach, cancels ...
+  character TEXT, move_id INTEGER, field TEXT,   -- field: startup, active, total, total_whiff, recovery, recovery_whiff, block_adv, hit_adv (1.13: the normal value), damage, drive_*, super_*, hitstop_*, kd_adv*, reach, cancels ...
   value,                                -- frames / damage / gauge units (10,000 = one Drive bar); reach in capture units (squares = units / 2); text for on_hit / cancels
   n INTEGER, agree REAL,                -- samples; share at the value
   lo INTEGER, hi INTEGER,               -- advantage: the range seen among samples that agree on the stun; knockdown: min / max; reach: hi = max
   few INTEGER,                          -- 1: few samples (constants n < 3 or under 80% agreement; distances n < 30)
   carried_from TEXT, changed_in TEXT,   -- the older patch the value comes from; the patch that changed the move (not re-measured)
-  was, new_value, new_n INTEGER);       -- re-measured after a patch-notes change: the older value; carried: the newest patch's own samples so far
+  was, new_value, new_n INTEGER,        -- re-measured after a patch-notes change: the older value; carried: the newest patch's own samples so far
+  varies TEXT);                         -- schema 1.13 (T-128): 'height' (an air normal: value = median, lo / hi = the range) or 'spacing'
+                                        -- (a special: value = the typical (median), hi = the best case); NULL: one value (the normal value)
 CREATE INDEX move_frames_pk ON move_frames (character, move_id);
 CREATE TABLE move_frames_meta (k TEXT PRIMARY KEY, v TEXT);   -- JSON: built, patches, thresholds, fields, not_measured, gate, source
 CREATE TABLE combo_library (            -- the tools' combos/<char>.json: the lethal check's route library

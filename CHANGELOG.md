@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-18 (snapshot 1.13: one normal value per move)
+- Snapshot 1.13 (T-128): `move_frames.varies` and `move_frames_meta.formula`. The moves page shows one normal value for block and hit (a clean hit on the first active frame), "few samples" instead of a meaty fallback, ranges marked "varies with height" for air normals and dive kicks, typical and best values marked "varies with spacing" for specials like Spiral Arrow, active frames and recovery / total as X(Y) (on contact, whiff in brackets), and the state formula line; the counter-hit / punish-counter columns and the "more" list are gone. MCP `get_frame_data` returns the same values with `notation` and the formula note; glossary entries for the new terms. Docs: data-model, mcp. Test: `test_frame_data.py`.
+
 ## 2026-12-18 (rekka methods)
 - Docs: analysis-methods "Rekka chains" section updated: the defender's real choice and outcomes, the 30-frame press window, Yasmine as rekka-like, "Alon 2" (T-125).
 

@@ -7,7 +7,11 @@ snapshot or an MCP answer; missing values read "not measured yet".
 
 Schema 1.12 (T-114): the move property reference (the tools' move_frames.json, conftest MOVE_FRAMES): the newest patch per
 character only, a carried value stored once and marked, withheld fields dropped; MCP get_frame_data's `measured` and the
-moves page route /characters/{slug}/moves."""
+moves page route /characters/{slug}/moves.
+
+Schema 1.13 (T-128): one normal value per move (no 'later active frames' range), counter hit / punish counter / Drive Rush
+by formula (the measured values, the best meaty and the hit effects never reach the snapshot, even from an older export),
+`varies` ('height' / 'spacing'), X(Y) notation for total and recovery, active and recovery in the older table's answer."""
 import os, sqlite3
 
 from conftest import FRAME_FULL, MOVE_FRAMES
@@ -42,7 +46,7 @@ def test_mcp_frame_data_measured_fields(client):
     assert m["reach_vs_move_squares"] == {"p90": 0.8, "max": 1.0, "contacts": 9}
     assert m["cancel"] == {"followed": 100, "cancelled": 90}
     assert m["block_adv"]["value"] == -1 and m["block_adv"]["carried_from"] == "20261013"   # from the move property reference (1.12)
-    assert m["active"] == NM and m["recovery"] == NM
+    assert m["active"]["value"] == 4 and m["recovery"]["value"] == 13             # measured since 1.13 (T-128)
     assert "77" not in str(d)
 
 
@@ -69,15 +73,17 @@ def test_snapshot_moves_newest_patch_carried_once_withheld_dropped(client):
     con = _snapshot()
     assert con.execute("select distinct patch from move_list").fetchall() == [("20261217",)]
     ml = con.execute("select move_id, input, label, strength, variant_of, changed_in from move_list where character='Tester' order by ord").fetchall()
-    assert ml == [(600, "5MP", "5MP", None, None, "20261217"), (901, "236LP", "Test Fireball (L)", "L", None, None),
+    assert ml == [(600, "5MP", "5MP", None, None, "20261217"), (650, "j.MK", "j.MK", None, None, None),
+                  (903, "236LK", "Test Arrow (L)", "L", None, None), (901, "236LP", "Test Fireball (L)", "L", None, None),
                   (902, "236LP", "Test Fireball (L)", "L", 901, None)]
     rows = con.execute("select move_id, field, value, carried_from, changed_in, new_value, new_n from move_frames where character='Tester'").fetchall()
-    bf = [r for r in rows if r[1] == "block_adv"]
+    bf = [r for r in rows if r[1] == "block_adv" and r[0] == 600]
     assert bf == [(600, "block_adv", -1, "20261013", "20261217", 0, 1)]            # once, marked carried and changed
     fields = {(r[0], r[1]) for r in rows}
     assert (600, "pc_adv") not in fields and (901, "hit_adv") not in fields         # gate-withheld / move-withheld
+    assert not fields & {(600, "ch_adv"), (600, "meaty_block_adv"), (600, "effect_pc")}   # T-128: internal, never published
     assert (901, "recovery") in fields
-    assert len(rows) == sum(len(m["fields"]) for m in MOVE_FRAMES["characters"]["Tester"]["20261217"]) - 2
+    assert len(rows) == sum(len(m["fields"]) for m in MOVE_FRAMES["characters"]["Tester"]["20261217"]) - 5
 
 
 def test_mcp_frame_data_measured(client):
@@ -87,10 +93,23 @@ def test_mcp_frame_data_measured(client):
     f = ms[0]["fields"]
     assert f["startup"] == {"value": 12, "n": 9, "agree": 1.0} and f["recovery"]["value"] == 34 and "hit_adv" not in f
     m5 = call(client, "get_frame_data", character="Tester", move="5MP")["measured"][0]["fields"]
-    assert m5["block_adv"] == {"value": -1, "n": 12, "agree": 1.0, "range": [-1, 1], "carried_from": "20261013",
-                               "changed_in": "20261217", "new": {"value": 0, "n": 1}}
+    assert m5["block_adv"] == {"value": -1, "n": 12, "agree": 1.0, "carried_from": "20261013",
+                               "changed_in": "20261217", "new": {"value": 0, "n": 1}}         # one normal value, no range
     assert m5["reach"] == {"value": 0.75, "n": 40, "max": 1.0}                     # capture units / 2 = squares
     assert "pc_adv" not in m5
+
+
+def test_t128_normal_value_formula_varies_and_xy(client):
+    d = call(client, "get_frame_data", character="Tester", move="5MP")
+    f = d["measured"][0]["fields"]
+    assert f["total"]["notation"] == "22(25)" and f["recovery"]["notation"] == "13(16)" and f["active"]["value"] == 4
+    assert not {"ch_adv", "pc_adv", "meaty_block_adv", "effect_pc"} & set(f)
+    assert "+2" in d["formula"] and "+4" in d["formula"]
+    assert d["moves"][0]["active"]["value"] == 4 and d["moves"][0]["recovery"]["value"] == 13   # the older table's answer
+    j = call(client, "get_frame_data", character="Tester", move="j.MK")["measured"][0]["fields"]["block_adv"]
+    assert j["varies"] == "height" and j["range"] == [2, 6] and j["value"] == 4
+    a = call(client, "get_frame_data", character="Tester", move="236LK")["measured"][0]["fields"]["block_adv"]
+    assert a["varies"] == "spacing" and a["typical"] == -3 and a["best"] == -1
 
 
 def test_moves_page_route(client):
@@ -98,6 +117,7 @@ def test_moves_page_route(client):
     assert r.status_code == 200
     d = r.json()["data"]
     assert d["character"] == "Tester" and d["patch"] == "20261217" and d["patches"] == ["20261013", "20261217"]
-    assert [m["input"] for m in d["moves"]] == ["5MP", "236LP", "236LP"]
+    assert [m["input"] for m in d["moves"]] == ["5MP", "j.MK", "236LK", "236LP", "236LP"]
     assert "active" in d["not_measured"] and d["note"].startswith("Measured from SHOTOKAN")
+    assert d["formula"] == "Other states come from the normal value by formula (test)."
     assert client.get("/api/v1/characters/nobody/moves").status_code == 404

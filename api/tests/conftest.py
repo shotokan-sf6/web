@@ -20,6 +20,7 @@ MOVE_FRAMES = {
     "version": 1, "built": "2026-12-17", "patches": ["20261013", "20261217"], "thresholds": {"min_n": 3, "min_agree": 0.8, "min_n_dist": 30, "carry_n": 3, "publish_agree": 0.85},
     "fields": {"startup": "const"}, "not_measured": ["active", "recovery (strikes)", "invincibility", "armor", "hit / hurt boxes"],
     "gate": {"startup": "publish", "block_adv": "publish", "pc_adv": "withheld"}, "source": "SHOTOKAN: measured from replay captures (T-114).",
+    "formula": "Other states come from the normal value by formula (test).",
     "characters": {"Tester": {
         "20261013": [
             {"id": 600, "name": "ATK_5MP", "label": "5MP", "input": "5MP", "kind": "normal", "strength": None, "od": False, "starts": 40,
@@ -28,8 +29,17 @@ MOVE_FRAMES = {
         "20261217": [
             {"id": 600, "name": "ATK_5MP", "label": "5MP", "input": "5MP", "kind": "normal", "strength": None, "od": False, "starts": 5,
              "changed_in": "20261217",
-             "fields": {"startup": _F(6, 5), "block_adv": dict(_F(-1, 12, lo=-1, hi=1), carried="20261013", changed="20261217", new={"value": 0, "n": 1}),
-                        "pc_adv": _F(9, 5), "reach": _F(1.5, 40, hi=2.0)}, "withheld": []},
+             "fields": {"startup": _F(6, 5), "block_adv": dict(_F(-1, 12), carried="20261013", changed="20261217", new={"value": 0, "n": 1}),
+                        "pc_adv": _F(9, 5), "reach": _F(1.5, 40, hi=2.0),
+                        # T-128: X(Y) totals and recovery, active from the meaty spread; internal fields an older export could
+                        # still carry (measured counter hit, best meaty, hit effect) must not reach the snapshot
+                        "total": _F(22, 9), "total_whiff": _F(25, 6), "active": dict(_F(4, 20), agree=None, cover=3),
+                        "recovery": _F(13, 9), "recovery_whiff": _F(16, 6), "ch_adv": _F(1, 9), "meaty_block_adv": _F(2, 9),
+                        "effect_pc": _F("crumple", 4)}, "withheld": []},
+            {"id": 650, "name": "ATK_8MK", "label": "j.MK", "input": "j.MK", "kind": "normal", "strength": None, "od": False, "starts": 30,
+             "fields": {"block_adv": dict(_F(4, 25), agree=None, lo=2, hi=6, varies="height")}, "withheld": []},
+            {"id": 903, "name": "SPA_ARROW", "label": "Test Arrow (L)", "input": "236LK", "kind": "special", "strength": "L", "od": False,
+             "starts": 40, "fields": {"block_adv": dict(_F(-3, 30), agree=None, lo=-12, hi=-1, best=-1, varies="spacing")}, "withheld": []},
             {"id": 901, "name": "SPA_FIREBALL", "label": "Test Fireball (L)", "input": "236LP", "kind": "special", "strength": "L", "od": False,
              "starts": 9, "fields": {"startup": dict(_F(12, 9), source_kind="projectile spawn"), "total": _F(46, 9), "recovery": _F(34, 9),
                                       "hit_adv": _F(3, 2)}, "withheld": ["hit_adv"]},

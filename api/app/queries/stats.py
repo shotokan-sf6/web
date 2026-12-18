@@ -1038,10 +1038,10 @@ FRAME_NOTE = ("Measured from SHOTOKAN's replay captures, not taken from a frame 
               "far the button made contact, centre to centre in training-room squares (90th percentile, max, contacts); "
               "reach_vs_move_squares: the same, only hits on an opponent who was attacking (as when whiff punishing). cancel: "
               "times the button was followed in a combo route / times by a Drive Rush cancel, special or super. poke_class: a "
-              "hand mark (poke / other) where one is set. block_adv: from the move property reference (measured, see "
-              "measured_note) where it has the move; active and recovery frames are not measured yet: say so rather than "
-              "filling them in. measured: every field of the move property reference for the move(s), with sample counts and "
-              "the few / carried_from / changed_in marks.")
+              "hand mark (poke / other) where one is set. block_adv, active and recovery: from the move property reference "
+              "(measured, see measured_note) where it has the move, else \"not measured yet\": say so rather than filling them "
+              "in. measured: every field of the move property reference for the move(s), with sample counts and the few / "
+              "carried_from / changed_in / varies marks.")
 
 
 def _frame_move(x, measured=()):
@@ -1055,21 +1055,32 @@ def _frame_move(x, measured=()):
            "reach_vs_move_squares": ({"p90": sq(x["reach_vs_move_p90"]), "max": sq(x["reach_vs_move_max"]), "contacts": x["reach_vs_move_n"]}
                                      if x["reach_vs_move_p90"] is not None else NM),
            "cancel": {"followed": x["cancel_followed"], "cancelled": x["cancel_cancelled"]} if x["cancel_followed"] is not None else NM,
-           "block_adv": (mm["fields"].get("block_adv") or NM) if mm else NM, "active": NM, "recovery": NM}
+           "block_adv": (mm["fields"].get("block_adv") or NM) if mm else NM,
+           "active": (mm["fields"].get("active") or NM) if mm else NM, "recovery": (mm["fields"].get("recovery") or NM) if mm else NM}
     if x["poke_class"]: out["poke_class"] = x["poke_class"]
     return out
 
 
 # --- the move property reference (schema 1.12, T-114): measured from the captures, keyed by the game's action id ----------
 MOVE_NOTE = ("Measured from SHOTOKAN's replay captures (not a frame data wiki), per move id on the patch shown. startup: the "
-             "first frame that made contact (a projectile move: the frame the projectile appears); total: frames until the "
-             "player can act again; block_adv / hit_adv / ch_adv / pc_adv: advantage at the move's first active frame (range: "
-             "later active frames seen), in the normal state; *_dr: the move straight out of a Drive Rush; block_adv_burnout: "
-             "blocked by a burnt-out opponent; damage: the whole move as a combo's first move; drive / super: gauge units "
-             "(10,000 = one Drive bar); kd_adv*: knockdown advantage. few: few samples (under 3, or under 80% agreeing; "
-             "distances under 30). carried_from: the newest patch doesn't have 3 agreeing samples yet, so the value is from "
-             "that older patch; changed_in: the patch notes changed the move and it isn't re-measured yet. Active frames, "
-             "strike recovery, invincibility and boxes are not measured yet: say so rather than filling them in.")
+             "first frame that made contact (a projectile move: the frame the projectile appears); active: from the frames "
+             "later hits connected on (where the samples cover every active frame); total and recovery: on contact, the "
+             "whiff value in brackets when a whiff takes longer (notation, e.g. 23(26)); recovery = total - startup - active "
+             "+ 1 (a projectile move: frames after it appears). block_adv / hit_adv: the normal value, a clean hit on the "
+             "move's first active frame (not meaty, counter hit, punish counter, Drive Rush or vs burnout); other states come "
+             "from it by formula (see formula). varies 'height': an air normal, value = the typical advantage, range = what "
+             "the height gave; varies 'spacing': a special, typical (median) and best case. damage: the whole move as a "
+             "combo's first move; drive / super: gauge units (10,000 = one Drive bar); kd_adv*: knockdown advantage. few: "
+             "few samples (under 3 clean first-frame samples, or under 80% agreeing; distances under 30): don't quote it as "
+             "the move's value; value null = no clean first-frame sample yet (never filled in from a meaty). carried_from: "
+             "the newest patch doesn't have 3 agreeing samples yet, so the value is from that older patch; changed_in: the "
+             "patch notes changed the move and it isn't re-measured yet. Invincibility, armor and boxes are not measured "
+             "yet: say so rather than filling them in.")
+FORMULA = ("Other states come from the normal value by formula: counter hit +2 and punish counter +4, on hit only (a blocked "
+           "move can't counter hit); out of a Drive Rush +4, on block and on hit; they add up (a punish counter out of a Drive "
+           "Rush is +8). The formula holds while the hit leaves the opponent standing: a counter hit or punish counter that "
+           "knocks down, crumples, launches, spins or wall splats is its own result.")
+ADV_FIELDS = ("block_adv", "hit_adv")
 DIST_FIELDS = ("reach", "reach_vs_move")
 
 
@@ -1078,8 +1089,15 @@ def _move_field(f, x):
     sq = (lambda v: _squares(v) if isinstance(v, (int, float)) else v) if f in DIST_FIELDS else (lambda v: v)
     out = {"value": sq(x["value"]), "n": x["n"]}
     if x["agree"] is not None and f not in DIST_FIELDS: out["agree"] = x["agree"]
+    varies = x.get("varies")   # schema 1.13 (T-128); an older snapshot has no column
     if f in DIST_FIELDS:
         if x["hi"] is not None: out["max"] = sq(x["hi"])
+    elif varies:
+        out["varies"] = varies
+        if x["lo"] is not None and x["hi"] is not None: out["range"] = [x["lo"], x["hi"]]
+        if varies == "spacing": out["typical"], out["best"] = x["value"], x["hi"]
+    elif f in ADV_FIELDS and x.get("varies", "") is None:
+        pass   # 1.13: the normal value is one number (the old 'later active frames' range is gone)
     elif x["lo"] is not None and x["hi"] is not None and x["lo"] != x["hi"]:
         out["range"] = [x["lo"], x["hi"]]
     if x["few"]: out["few"] = True
@@ -1088,6 +1106,14 @@ def _move_field(f, x):
     if x["was"] is not None: out["was"] = sq(x["was"])
     if x["new_value"] is not None: out["new"] = {"value": sq(x["new_value"]), "n": x["new_n"]}
     return out
+
+
+def _xy(contact, whiff):
+    """'23(26)': on contact (on whiff); '23' when they match or the whiff is unknown; '(26)' with only the whiff known."""
+    if contact is None and whiff is None: return None
+    if contact is None: return f"({whiff})"
+    if whiff is None or whiff == contact: return f"{contact}"
+    return f"{contact}({whiff})"
 
 
 def _has_moves():
@@ -1116,8 +1142,14 @@ def measured_moves(character, move=None):
         ff[x["move_id"]][x["field"]] = _move_field(x["field"], x)
     out = []
     for m in ml:
+        fields = ff.get(m["move_id"], {})
+        # X(Y) (T-128): the value on contact with the whiff value in brackets when a whiff takes longer
+        for k in ("total", "recovery"):
+            c, w = fields.get(k), fields.get(f"{k}_whiff")
+            if c or w:
+                (c or w)["notation"] = _xy(c["value"] if c else None, w["value"] if w else None)
         d = {"move_id": m["move_id"], "input": m["input"], "label": m["label"], "kind": m["kind"], "patch": m["patch"],
-             "starts": m["starts"], "fields": ff.get(m["move_id"], {})}
+             "starts": m["starts"], "fields": fields}
         for k in ("strength", "variant_of", "changed_in"):
             if m[k] is not None: d[k] = m[k]
         if m["modern_share"]: d["modern_share"] = m["modern_share"]
@@ -1140,7 +1172,8 @@ def moves_page(slug):
         return None
     meta = {x["k"]: _j_loads(x["v"]) for x in rows("select k, v from move_frames_meta")}
     return {"character": ch, "patch": mv[0]["patch"] if mv else None, "patches": meta.get("patches"), "built": meta.get("built"),
-            "thresholds": meta.get("thresholds"), "not_measured": meta.get("not_measured") or [], "moves": mv, "note": MOVE_NOTE}
+            "thresholds": meta.get("thresholds"), "not_measured": meta.get("not_measured") or [], "moves": mv, "note": MOVE_NOTE,
+            "formula": meta.get("formula") or FORMULA}
 
 
 def _j_loads(v):
@@ -1165,7 +1198,7 @@ def frame_data(character, move=None):
     _mch, measured = measured_moves(character, move)
     if not r and not measured: return {"character": character, "moves": [], "note": f"{NOT_MEASURED}: no SHOTOKAN frame data for {character}"}
     if not r:
-        return {"character": character, "moves": [], "measured": measured, "note": MOVE_NOTE}
+        return {"character": character, "moves": [], "measured": measured, "note": MOVE_NOTE, "formula": FORMULA}
     if move:
         m = move.strip().lower()
         inp = next((a["input"] for a in al if a["label"].lower() == m or m.startswith(a["label"].lower())), None)
@@ -1189,6 +1222,7 @@ def frame_data(character, move=None):
     if measured:
         out["measured"] = measured
         out["measured_note"] = MOVE_NOTE
+        out["formula"] = FORMULA
     return out
 
 

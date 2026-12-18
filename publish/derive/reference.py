@@ -14,7 +14,11 @@
   tools' frame_data/move_frames.json (built by `cli.py frames build` from the captures; ours, keyed by the game's action
   id). Per character only the newest patch: a value carried from an older patch is stored once with carried_from set, so
   no patch's values are duplicated. Fields the tools' publish gate withheld (the move's `withheld` list, a field the gate
-  marks 'withheld') never reach the snapshot.
+  marks 'withheld') never reach the snapshot. Schema 1.13 (T-128, 2026-12-18): block_adv / hit_adv are the normal value (a
+  clean hit on the move's first active frame); counter hit, punish counter and Drive Rush come by formula (move_frames_meta
+  'formula'), so the measured state values, the hit effects and the best meaty values (INTERNAL) never reach the snapshot,
+  even from an older export; `varies` marks a range (an air normal: 'height') or a typical + best case (a special:
+  'spacing').
 - combo_library: the route library the lethal check uses (the tools' combos/<char>.json, cfg['combo_library_dir']): route,
   starter, position, Drive / super / stocks it needs, how often it was seen and killed, best and median damage by starter
   type, the farthest distance it was landed from, and the oki it leaves.
@@ -27,6 +31,8 @@ NOT_CHARACTER = re.compile(r"(_boxes\.json|^projectile_speeds\.json|^startup_mea
                            r"|^patch_moves_\d+\.json)$")
 MOVE_FILE = "move_frames.json"
 KIND_ORDER = ("normal", "throw", "drive", "unique", "special", "super", "other")
+INTERNAL = {"ch_adv", "pc_adv", "block_adv_dr", "hit_adv_dr", "block_adv_burnout", "meaty_block_adv", "meaty_hit_adv",
+            "effect_hit", "effect_ch", "effect_pc"}   # T-128: the tools' internal fields, never published
 SOURCE = ("SHOTOKAN captures: startup measured from the first hit of combos (3+), reach from contact distances, cancel from "
           "combo routes; poke_class set by hand")
 
@@ -86,7 +92,7 @@ def move_rows(d):
                                                m.get("input") or "~", m.get("id") or 0))
         for i, m in enumerate(mvs):
             fields = {k: v for k, v in (m.get("fields") or {}).items()
-                      if k not in set(m.get("withheld") or ()) and gate.get(k) != "withheld"}
+                      if k not in set(m.get("withheld") or ()) and gate.get(k) != "withheld" and k not in INTERNAL}
             if not fields:
                 continue
             st = "OD" if m.get("od") else m.get("strength")
@@ -97,8 +103,8 @@ def move_rows(d):
                 new = v.get("new") or {}
                 mf.append((ch, m.get("id"), k, val if not isinstance(val, (list, dict)) else json.dumps(val), v.get("n"), v.get("agree"),
                            v.get("lo"), v.get("hi"), int(bool(v.get("few"))), v.get("carried"), v.get("changed"), v.get("was"),
-                           new.get("value"), new.get("n")))
-    meta = {k: ex.get(k) for k in ("built", "patches", "thresholds", "fields", "not_measured", "gate", "source")}
+                           new.get("value"), new.get("n"), v.get("varies")))
+    meta = {k: ex.get(k) for k in ("built", "patches", "thresholds", "fields", "not_measured", "gate", "source", "formula")}
     return ml, mf, meta
 
 
@@ -112,7 +118,7 @@ def build(con, cfg):
         n += len(rows)
         ml, mf, meta = move_rows(d)
         con.executemany("insert into move_list values (?,?,?,?,?,?,?,?,?,?,?,?)", ml)
-        con.executemany("insert into move_frames values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", mf)
+        con.executemany("insert into move_frames values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", mf)
         con.executemany("insert into move_frames_meta values (?,?)", [(k, json.dumps(v)) for k, v in meta.items()])
         n += len(mf)
     d = cfg.get("combo_library_dir")
