@@ -1,216 +1,152 @@
 <script lang="ts">
-  // One character's combo sheet (GET /characters/{slug}): efficient routes by starter, start condition and position,
-  // side-switch utility routes, and lethal routes by Drive budget. Starters whose route continues the same way share a row.
-  import { page } from '$app/stores';
+  // The Frame data tab, the character page's default (T-131, 2026-12-18; it was /characters/{slug}/moves, which now redirects
+  // here). Old combo-sheet anchors (#lethal, #combos, ...) go on to the Combo routes tab.
+  // One character's moves as SHOTOKAN measured them from the replay captures (GET /characters/{slug}/moves; schema 1.12,
+  // T-114): one row per move id on the newest patch, in input notation with our label, one row per strength / OD.
+  // T-128 (2026-12-18): one normal value per move (a clean hit on the first active frame); counter hit, punish counter and
+  // Drive Rush by formula (no columns); recovery and total as X(Y) (on contact, whiff in brackets); "varies with height /
+  // spacing" marks; under 3 clean samples "few samples", never a meaty value.
+  // T-130 (2026-12-18): damage is the normal damage; counter hit and punish counter damage by the damage formula (1.2x).
+  // Marks: few samples, carried from an older patch (~), changed in the patch notes and not re-measured (!).
+  import { page } from '$app/state';
+  import { goto } from '$app/navigation';
+  import { tick } from 'svelte';
   import { api } from '$lib/api';
   import Loading from '$lib/components/Loading.svelte';
-  let slug = $derived($page.params.slug);
-  let data = $derived(api(`/characters/${slug}`));
+  let slug = $derived(page.params.slug ?? '');
+  // T-131: the combo sheet's sections used to live at /characters/<slug>#...; send those links on to the Combo routes tab
+  const COMBO_ANCHORS = new Set(['combos', 'drive-impact', 'jump', 'side-switch', 'lethal', 'install', 'stocks']);
+  let comboAnchor = $derived(COMBO_ANCHORS.has(decodeURIComponent(page.url.hash.slice(1))));
+  $effect(() => { if (comboAnchor) goto(`/characters/${slug}/combos${page.url.hash}`, { replaceState: true }); });
+  // a 404 (no measured moves for this character) is "not enough data yet", like an empty list
+  let data = $derived(comboAnchor ? new Promise<any>(() => {}) : api(`/characters/${slug}/moves`).catch((e) => { if (e?.status === 404) return null; throw e; }));
+  // this tab's own anchors (#how) render after the moves load: scroll to them then
+  $effect(() => {
+    const h = page.url.hash;
+    if (!h || comboAnchor) return;
+    data.then(async () => { await tick(); document.getElementById(decodeURIComponent(h.slice(1)))?.scrollIntoView(); }).catch(() => {});
+  });
+  let showVariants = $state(false);
 
-  const POS = [['midscreen', 'Midscreen'], ['corner', 'Corner only routes']];
-  const CELLS = [['clean', 'Clean hit'], ['ch', 'Counter hit'], ['pcdr', 'Punish counter / Drive Rush']];
-  const ALL = [['all', '']];
-  const NEED: Record<string, string> = { natural: '', 'jump-in': '', CH: 'needs counter hit', PC: 'needs punish counter or Drive Rush', 'DR/meaty': 'needs Drive Rush or meaty' };
-  // the cell's own condition isn't repeated as a tag: only a need beyond it is shown
-  const COVERS: Record<string, string[]> = { clean: ['natural', 'jump-in'], ch: ['natural', 'jump-in', 'CH'], pcdr: ['natural', 'jump-in', 'CH', 'PC', 'DR/meaty'] };
-  const need = (cell: string, rq: string) => (cell === 'all' || COVERS[cell].includes(rq) ? '' : NEED[rq]);
-  const STARTS = [['clean', 'Clean-hit starts'], ['ch', 'Counter-hit starts (first link needs +2)'], ['pc', 'Punish counter / Drive Rush starts (first link needs +4)']];
-  // ≈ when the damage shown was converted with the 20% counter bonus rather than seen on that kind of hit
-  const est = (s: any, sk: string) => (s.n_clean == null ? '' : sk === 'clean' ? (s.n_clean ? '' : '≈') : (s.n_ch + s.n_pc ? '' : '≈'));
-  const n = (v: number | null | undefined) => (v == null ? '—' : Math.round(v).toLocaleString());
-  const res = (g: any) => [g.drive ? `${+g.drive.toFixed(1)} Drive` : '', g.super ? `${g.super} super` : ''].filter(Boolean).join(' + ') || 'none';
-  const adv = (v: number | null | undefined) => (v == null ? '—' : (v > 0 ? '+' : '') + Math.round(v));
+  const GROUPS: [string, string][] = [['normal', 'Normals'], ['throw', 'Throws'], ['drive', 'Drive'], ['unique', 'Unique moves'],
+    ['special', 'Specials'], ['super', 'Supers'], ['other', 'Other']];
+  const COLS: [string, string, string][] = [
+    ['startup', 'Startup', 'first frame that made contact (a projectile move: the frame it appears)'],
+    ['active', 'Active', 'frames the move can hit, from the frames later hits connected on'],
+    ['recovery', 'Recovery', 'frames after the active frames until the player can act; X(Y) = on contact (on whiff)'],
+    ['total', 'Total', 'frames until the player can act again; X(Y) = on contact (on whiff)'],
+    ['block_adv', 'On block', 'normal value: blocked on the first active frame'],
+    ['hit_adv', 'On hit', 'normal value: a clean hit on the first active frame, opponent standing'],
+    ['damage', 'Damage', 'the whole move as a combo’s first move; counter hit and punish counter by formula'],
+    ['drive_damage_block', 'Drive on block', 'Drive the blocker loses (10,000 = one bar)'],
+    ['kd_adv_normal', 'Knockdown', 'knockdown advantage against a normal recovery'],
+    ['reach', 'Reach', 'contact distance, training-room squares (90th percentile)'],
+  ];
+  const SIGNED = new Set(['block_adv', 'hit_adv', 'kd_adv_normal']);
+  const XY = new Set(['total', 'recovery']);
+
+  const day = (p: string | null | undefined) => (p && p.length === 8 ? `${p.slice(0, 4)}-${p.slice(4, 6)}-${p.slice(6)}` : p ?? '—');
+  const sg = (v: number) => (v > 0 ? '+' : '') + v;
+  // the field a column shows: total / recovery fall back to the whiff value alone, "(Y)"
+  const fieldOf = (m: any, k: string) => m.fields[k] ?? (XY.has(k) ? m.fields[`${k}_whiff`] : undefined);
+  function val(k: string, f: any): string {
+    if (!f) return '—';
+    if (f.few) return 'few samples';
+    if (XY.has(k) && f.notation) return f.notation;
+    const v = f.value;
+    if (v == null) return 'few samples';
+    if (typeof v !== 'number') return String(v);
+    if (f.varies === 'height' && f.range) return `${sg(f.range[0])} to ${sg(f.range[1])}`;
+    if (f.varies === 'spacing') return `${sg(v)}, best ${sg(f.best)}`;
+    if (SIGNED.has(k)) return sg(v);
+    return v.toLocaleString();
+  }
+  function tip(k: string, f: any): string {
+    if (!f) return 'not measured yet';
+    const bits = [`${f.n} sample${f.n === 1 ? '' : 's'}`];
+    if (f.few && f.value != null) bits.push(`few samples (${typeof f.value === 'number' && SIGNED.has(k) ? sg(f.value) : f.value} so far)`);
+    else if (f.value == null) bits.push('no clean first-frame sample yet');
+    if (f.agree != null && f.agree < 1) bits.push(`${Math.round(f.agree * 100)}% at this value`);
+    if (f.varies === 'height') bits.push(`varies with height; typical ${sg(f.value)}`);
+    if (f.varies === 'spacing') bits.push(`varies with spacing: typical (median) ${sg(f.value)}, best case ${sg(f.best)}`);
+    if (f.max != null) bits.push(`max ${f.max}`);
+    if (f.carried_from) bits.push(`carried from the ${day(f.carried_from)} patch` + (f.new ? `; this patch so far: ${f.new.value} (${f.new.n})` : ''));
+    if (f.changed_in) bits.push(`changed in the ${day(f.changed_in)} patch notes, not re-measured`);
+    if (f.was != null) bits.push(`was ${f.was}`);
+    return bits.join(' · ');
+  }
 </script>
 
-{#snippet effTables(E: any, stock: boolean)}
-  {#each POS as [pk, pl]}
-    <h3>{pl}</h3>
-    {#each CELLS as [ck, cl]}
-      {@const gs = E[pk][ck]}
-      <h4>{cl}</h4>
-      {#if !gs.length}<p class="muted small">{stock ? (pk === 'corner' ? 'No corner only stock route.' : 'No stock route beats the routes without stocks here.') : pk === 'corner' ? 'No corner only route: the midscreen routes are the best here too.' : 'No route with 3+ uses here yet.'}</p>{:else}
-      <div class="card flush"><div class="wrap"><table>
-        <thead><tr><th>Starter</th><th>Then</th><th class="n">Damage</th><th class="n">Net</th><th class="n">Carry</th><th class="n">Oki</th><th>Spends</th><th class="n">Uses</th></tr></thead>
-        <tbody>{#each gs as g}
-          <tr>
-            <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
-            <td class="route">… &gt; {g.after}
-              {#if need(ck, g.requires)}<span class="chip warn">{need(ck, g.requires)}</span>{/if}
-              {#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.stocks}<span class="chip" title="flame stocks the route spends (powered specials)">{g.stocks} stock{g.stocks > 1 ? 's' : ''}</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}
-              {#if g.low_starter}<span class="chip">low starter</span>{/if}
-              {#if g.starters.some((s: any) => s.few_uses)}<span class="chip few" title="fewer than 3 uses in this spot: the best route seen so far">few uses</span>{/if}
-              {#if g.starters[0].side_switch >= 50}<span class="chip">side switch</span>{/if}</td>
-            <td class="n">{#each g.starters as s}<div>{n(s.damage)}</div>{/each}</td>
-            <td class="n">{#each g.starters as s}<div>{n(s.net)}</div>{/each}</td>
-            <td class="n">{g.starters[0].carry?.toFixed(1) ?? '—'}</td>
-            <td class="n">{adv(g.starters[0].kd_adv)}</td>
-            <td>{res(g)}</td>
-            <td class="n">{#each g.starters as s}<div>{s.n}</div>{/each}</td>
-          </tr>
-        {/each}</tbody></table></div></div>
-      {/if}
-    {/each}
-  {/each}
+{#snippet cell(k: string, m: any)}
+  {@const f = fieldOf(m, k)}
+  <td class="n" class:few={f?.few || (f && f.value == null)} class:dim={!f} title={tip(k, f)}>{val(k, f)}{#if f?.varies}<span class="vary" title={tip(k, f)}>{f.varies === 'height' ? 'height' : 'spacing'}</span>{/if}{#if f?.carried_from}<sup>~</sup>{/if}{#if f?.changed_in}<sup class="chg">!</sup>{/if}</td>
 {/snippet}
 
-{#snippet commonTables(CM: any, kind: string, cells: any = CELLS, positions: any = POS)}
-  {#each positions as [pk, pl]}
-    <h3>{pl}</h3>
-    {#each cells as [ck, cl]}
-      {@const lst = CM?.[pk]?.[ck] ?? []}
-      {#if cl}<h4>{cl}</h4>{/if}
-      {#if !lst.length}<p class="muted small">{pk === 'corner' ? 'No corner only route: the midscreen routes are the ones used here too.' : kind === 'main' ? 'No route with 2+ uses here yet.' : 'None seen with 2+ uses yet.'}</p>{:else}
+{#await data}<Loading what="the frame data" />{:then r}
+  {#if !r?.data?.moves?.length}
+  <div class="notice"><b>Not enough data yet.</b> SHOTOKAN hasn't measured this character's moves from the replay captures yet: frame data shows here once enough reviewed sets have them.</div>
+  {:else}
+  {@const d = r.data}
+  <p class="muted">Measured from SHOTOKAN's replay captures, not taken from a frame data site: {d.moves.length} moves on the
+    {day(d.patch)} patch. Hover a value for its samples.</p>
+  <p class="small legend">
+    <span class="chip few">few samples</span> under {d.thresholds?.min_n ?? 3} clean samples on the first active frame, or under {Math.round((d.thresholds?.min_agree ?? 0.8) * 100)}% agreeing
+    <span class="chip">X(Y)</span> on contact (on whiff)
+    <span class="chip vary">height</span> varies with height
+    <span class="chip vary">spacing</span> varies with spacing (typical, best case)
+    <span class="chip">~ carried</span> from an older patch
+    <span class="chip warn">! changed</span> in the patch notes, not re-measured yet
+  </p>
+  <p class="small"><b>Counter hit, punish counter, Drive Rush:</b> {d.formula}</p>
+  {#if d.damage_formula}<p class="small"><b>Damage on counter hit and punish counter:</b> {d.damage_formula}</p>{/if}
+  <p class="small"><button class="toggle" aria-pressed={showVariants} onclick={() => (showVariants = !showVariants)}>Show variants</button>
+    <span class="muted">other ids with the same input (holds, later versions)</span></p>
+
+  {#each GROUPS as [gk, gl]}
+    {@const ms = d.moves.filter((m: any) => m.kind === gk && (showVariants || !m.variant_of))}
+    {#if ms.length}
+      <h2>{gl}</h2>
       <div class="card flush"><div class="wrap"><table>
-        <thead><tr><th>Starter</th><th>Then</th><th class="n">Uses</th><th class="n" title="median damage">Damage</th><th class="n" title="frame advantage when both players are free">Oki</th><th>Spends</th></tr></thead>
-        <tbody>{#each lst as s}
-          {#each s.routes as r, i}
-            <tr class:first={i === 0}>
-              <td>{#if i === 0}<b>{s.starter}</b><div class="muted small">{s.n} combos</div>{/if}</td>
-              <td class="route">… &gt; {r.after}
-                {#if need(ck, r.requires)}<span class="chip warn">{need(ck, r.requires)}</span>{/if}
-                {#if r.standing_only}<span class="chip warn" title="a move here whiffs on a crouching opponent and nothing before it forces stand">standing only</span>{/if}
-                {#if r.crouch_alt}<span class="chip alt" title="the starter's most-used route that also works on a crouching opponent">vs crouching</span>{/if}
-                {#if r.stocks}<span class="chip">{r.stocks} stock{r.stocks > 1 ? 's' : ''}</span>{/if}
-                {#if pk === 'corner' && r.corner_only}<span class="chip" title="the ender needs the opponent at the wall">needs the wall</span>{/if}</td>
-              <td class="n">{r.n}</td>
-              <td class="n">{n(r.damage)}</td>
-              <td class="n">{adv(r.kd_adv)}</td>
-              <td>{res(r)}</td>
-            </tr>
-          {/each}
-        {/each}</tbody></table></div></div>
-      {/if}
-    {/each}
-  {/each}
-{/snippet}
-
-
-{#snippet lethalTables(LT: any, stock: boolean)}
-  {#each POS as [pk, pl]}
-    {@const rows = LT?.[pk] ?? []}
-    <h3>{pl}</h3>
-    {#if !rows.length}<p class="muted small">{pk === 'corner' ? 'No corner only route: the midscreen routes do the most here too.' : 'No route that spends a super and 4-6 Drive from a light, medium or heavy normal yet.'}</p>{:else}
-    <div class="card flush"><div class="wrap"><table>
-      <thead><tr><th>Spends</th><th>Starts with</th><th>Starter</th><th>Then</th><th class="n">Normal hit</th><th class="n">Punish counter</th><th class="n">Uses</th><th class="n">Killed</th></tr></thead>
-      <tbody>{#each rows as r}
-        {#each r.entries as e, i}
-          <tr class:first={i === 0}>
-            <td>{#if i === 0}<b>{r.sup_label}</b><div class="muted small">{r.dcat_label}</div>{/if}</td>
-            <td>{e.strength_label}</td>
-            <td class="st">{e.starter}</td>
-            <td class="route">… &gt; {e.after}
-              {#if e.needs_pc}<span class="chip warn">needs punish counter or Drive Rush</span>{/if}
-              {#if e.standing_only}<span class="chip warn">standing only</span>{/if}
-              {#if e.stocks}<span class="chip">{e.stocks} stock{e.stocks > 1 ? 's' : ''}</span>{/if}
-              {#if pk === 'corner' && e.corner_only}<span class="chip">needs the wall</span>{/if}</td>
-            <td class="n">{e.normal == null ? '—' : (e.est_normal ? '≈' : '') + n(e.normal)}</td>
-            <td class="n">{e.pc == null ? '—' : (e.est_pc ? '≈' : '') + n(e.pc)}</td>
-            <td class="n">{e.n}</td>
-            <td class="n">{e.kills}</td>
+        <thead><tr><th>Input</th><th>Move</th>{#each COLS as [, l, t]}<th class="n" title={t}>{l}</th>{/each}<th class="n" title="times started on this patch">Used</th></tr></thead>
+        <tbody>{#each ms as m}
+          <tr class:variant={m.variant_of}>
+            <td class="st"><b>{m.input ?? '—'}</b></td>
+            <td class="lab">{m.label ?? '—'}{#if m.variant_of}<span class="chip" title="another id with the same input">variant</span>{/if}{#if m.changed_in}<span class="chip warn" title="changed in the {day(m.changed_in)} patch notes">changed</span>{/if}</td>
+            {#each COLS as [k]}{@render cell(k, m)}{/each}
+            <td class="n">{m.starts.toLocaleString()}</td>
           </tr>
-        {/each}
-      {/each}</tbody></table></div></div>
+        {/each}</tbody></table></div></div>
     {/if}
   {/each}
-{/snippet}
-
-{#await data}<Loading />{:then r}
-  {@const d = r.data}
-  <p class="small"><a href="/characters">Combo routes</a> /</p>
-  <h1>{d.char} combos</h1>
-  <p class="muted">From {d.combos.toLocaleString()} {d.char} combos in the reviewed sets. Common starters:
-    {#each d.starters as s}<span class="chip">{s.starter} <span class="muted">{s.n}</span></span>{/each}</p>
-
-  <nav class="toc small">
-    <a href="/characters/{slug}/moves">Moves (measured frame data)</a> · <a href="#combos">Combos</a>{#if d.drive_impact} · <a href="#drive-impact">Drive Impact</a>{/if}{#if d.jump} · <a href="#jump">{d.jump.label}</a>{/if} · <a href="#side-switch">Utility: side switch</a> · <a href="#lethal">Lethal</a>{#if d.install} · <a href="#install">{d.install.label}</a>{/if}{#if d.stocks} · <a href="#stocks">{d.stocks.label}</a>{/if} · <a href="#how">How it's measured</a>
-  </nav>
-
-  <h2 id="combos">Combos</h2>
-  <p class="muted small">The {d.char} players in the reviewed sets: for each kind of hit, the five most-used starters and their two or three most-used routes (3+ hits, 2+ uses). Routes whose first link doesn't work on that kind of hit are left out. A standing-only route with nothing that forces stand shows with the starter's most-used route that also works on crouchers. Corner only routes are the ones used from the corner that the midscreen list doesn't already have and that need the wall or do more damage there.</p>
-  {@render commonTables(d.common, 'main')}
-
-  {#if d.drive_impact}
-  <h2 id="drive-impact">{d.drive_impact.label}</h2>
-  <p class="muted small">Combos off a Drive Impact, and combos off a stun whatever starts them (the Drive Impact that stuns a burned-out opponent who blocked isn't a hit itself), from {d.drive_impact.combos.toLocaleString()} of them. They're kept out of the lists above. Split by what the Drive Impact did (a stun needs a wall splat with no Drive left, so stuns and wall splats are always at the wall); most-used starters and routes, with routes seen once listed too. Combos that killed aren't counted here.</p>
-  {#each d.drive_impact.types as t}
-    <h3>{t.label} <span class="muted small">{t.combos} combos</span></h3>
-    {@render commonTables(t.common, 'di', ALL, t.at_wall ? [['midscreen', 'At the wall']] : POS)}
-  {/each}
-  {/if}
-
-  {#if d.jump}
-  <h2 id="jump">{d.jump.label}</h2>
-  <p class="muted small">Combos that start with a jump attack (jump normals and air specials), from {d.jump.combos.toLocaleString()} of them. They're kept out of the list above. Same rules: most-used starters and routes, corner only routes, a crouching alternative, and the lethal routes from a light, a medium and a heavy jump button.</p>
-  {@render commonTables(d.jump.common, 'jump')}
-  <h3>Lethal from a jump</h3>
-  {@render lethalTables(d.jump.lethal, true)}
-  {/if}
-
-  <h2 id="side-switch">Utility: side switch</h2>
-  <p class="muted small">Routes that swap sides when {d.char} starts with their own back to the wall: a way out of the corner. The score doesn't count the corner escape itself, so these sit apart. Other setups will be added here.</p>
-  {#if !d.utility.side_switch.length}<p class="muted small">No side-switch route with 3+ uses from the corner yet.</p>{:else}
-  <div class="card flush"><div class="wrap"><table>
-    <thead><tr><th>Starter</th><th>Then</th><th class="n">Damage</th><th class="n">Net</th><th class="n">Oki</th><th>Spends</th><th class="n">Switched</th><th class="n">Uses</th></tr></thead>
-    <tbody>{#each d.utility.side_switch as g}
-      <tr>
-        <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
-        <td class="route">… &gt; {g.after}{#if NEED[g.requires]}<span class="chip warn">{NEED[g.requires]}</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.stocks}<span class="chip" title="flame stocks the route spends (powered specials)">{g.stocks} stock{g.stocks > 1 ? 's' : ''}</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}{#if g.starters.some((s: any) => s.few_uses)}<span class="chip few">few uses</span>{/if}</td>
-        <td class="n">{#each g.starters as s}<div>{n(s.damage)}</div>{/each}</td>
-        <td class="n">{#each g.starters as s}<div>{n(s.net)}</div>{/each}</td>
-        <td class="n">{adv(g.starters[0].kd_adv)}</td>
-        <td>{res(g)}</td>
-        <td class="n">{#each g.starters as s}<div>{s.side_switch}%</div>{/each}</td>
-        <td class="n">{#each g.starters as s}<div>{s.n}</div>{/each}</td>
-      </tr>
-    {/each}</tbody></table></div></div>
-  {/if}
-
-  <h2 id="lethal">Lethal</h2>
-  <p class="muted small">The most damaging route when spending everything: for each super (SA1, SA2, SA3 or Critical Art) and Drive spend (two Drive Rush cancels, or 5 or 6 Drive with OD moves or a raw Drive Rush), the best route from a light, a medium and a heavy normal. Damage on a normal hit and on a punish counter (a punish counter adds 20% of the starter's damage; ≈ when worked out rather than seen). Routes whose first link needs a punish counter or Drive Rush are tagged; counter-hit-only routes are left out. A combo that killed is capped by the life it took, so treat those as a floor.</p>
-  {@render lethalTables(d.lethal, false)}
-
-  {#if d.install}
-  <h2 id="install">{d.install.label}</h2>
-  <p class="muted small">Combos started while {d.char}'s level 2 install (or mode) was running, from {d.install.combos} such combos. They're kept out of the lists above. Same rules: most-used starters and routes, corner only routes, a crouching alternative, and the most damaging route per budget. There are few install combos so far, so routes seen once are listed too.</p>
-  {@render commonTables(d.install.common, 'install')}
-  <h3>Lethal</h3>
-  {@render lethalTables(d.install.lethal, true)}
-  {/if}
-
-  {#if d.stocks}
-  <h2 id="stocks">{d.stocks.label}</h2>
-  <p class="muted small">Routes that spend {d.stocks.resource}, kept out of the lists above. Most-used routes per starter, then the lethal routes: a stock route shows there only when it does more damage than the starter's best route without stocks, and each extra stock has to add damage too.</p>
-  {#if d.stocks.common}{@render commonTables(d.stocks.common, 'stocks')}{/if}
-  <h3>Lethal</h3>
-  {@render lethalTables(d.stocks.lethal, true)}
-  {/if}
 
   <h2 id="how">How it's measured</h2>
   <ul class="small muted">
-    <li><b>Start condition:</b> clean hit (including jump-ins), counter hit (+2 on the starter) or punish counter / Drive Rush / meaty (+4). A route is listed under a condition only when it was landed that way and its first link works there (wiki hit advantage against the next button's startup). Counter-hit and punish-counter routes are never merged.</li>
-    <li><b>Position:</b> corner when the opponent starts within 2.5 of the wall behind them; side-switch routes start with {d.char}'s own back within 2.5 of the wall.</li>
-    <li><b>Net:</b> damage + the change in position value (from what happens in the 10 s after combos) + the oki value of the knockdown, minus Drive and super at {d.char}'s own values: the damage a bar of each adds to {d.char}'s combos from the same starter (about {d.calibration?.drive_bar ?? '—'} and {d.calibration?.super_bar ?? '—'}), blended toward the all-character values when there are few samples. Characters convert Drive differently, so the same spend can be efficient for one and not another. Carry is in stage units toward the wall behind the opponent; oki is the frame advantage when both players are free.</li>
-    <li><b>Ranked routes:</b> 3+ hits (Drive Rush steps don't count) and 3+ uses in that spot for efficient routes (else the best with 2, else 1, tagged "few uses"), 2+ uses for lethal ones. Low starters (2LK, 2MK, 2HK) are flagged: they hit players who stand or walk back, which the score doesn't count.</li>
-    <li><b>Lethal start types:</b> from the route's first link (wiki hit advantage against the next button's startup): 1-2 frames short needs a counter hit, 3-4 a punish counter or Drive Rush. Counter hits and punish counters add 20% of the starter's damage (on identical routes in the database, both do 1.2x), so damage is converted between hit types with the starter's wiki damage.</li>
-    <li><b>Standing only / vs crouching:</b> a route is standing only when it has a move that whiffs on a crouching opponent (wiki notes) with nothing earlier that forces stand. When a starter's best route is standing only, its best route that also works on crouchers is listed too, tagged "vs crouching". Corner-only routes (the ender needs the wall) never show in midscreen tables.</li>
-    <li><b>Corner only routes:</b> combo lists show corner routes that the midscreen list doesn't already have for that starter and that need the wall or do more damage there; lethal tables show corner routes that do more damage than the midscreen route in the same budget and super row.</li>
-    <li><b>Drive Impact and stun combos:</b> a stun is found from the dizzy state (the capture's dizzy flag from 2 Dec 2026, before that the dizzy-loop animation). Crumple: the Drive Impact hit them during an attack or special; wall splat: near the wall.</li>
-    <li><b>Jump-in combos:</b> combos that start with a jump attack (jump normals and air specials such as dive kicks) have their own section and are left out of the main lists.</li>
-    <li><b>Install routes:</b> combos started with the attacker's level 2 install or mode running (the capture's install timer) are listed in their own section and left out of the main lists.</li>
-    <li><b>Stocks (Mai):</b> routes with powered specials (Homura) spend one flame stock each. They have their own section; a stock route shows only when it beats the starter's best route without stocks, and each extra stock only when it adds damage. Other character states (Denjin charge, drink levels, poison and so on) will get sections like it once they're captured.</li>
-    <li><b>Lethal Drive spends:</b> 2 DRCs (4+ Drive, a burnout DRC included); 5 Drive or 6 Drive (one DRC with OD moves or a raw Drive Rush, or OD moves alone). Supers: SA1, SA2, SA3 / Critical Art.</li>
+    <li><b>One row per move id:</b> the game's own number for the move the player started. Its parts that follow by themselves (a rise and its landing, a super's cinematic) count as the same move; a button pressed in between starts a new one.</li>
+    <li><b>Normal value:</b> the advantage on a clean hit (or block) on the move's first active frame: the stun the opponent got minus the frames the move still had left. Meaties, counter hits, punish counters, Drive Rush and burnt-out opponents are left out; under {d.thresholds?.min_n ?? 3} such samples it reads "few samples", never a meaty's value.</li>
+    <li><b>Other states</b> by formula from the normal value: counter hit +2 and punish counter +4 on hit only, Drive Rush +4 on block and on hit, added up.</li>
+    <li><b>Varies:</b> an air normal's advantage depends on how high it hit (the range seen); some specials depend on the distance they hit from (the typical value and the best case).</li>
+    <li><b>Active, recovery, total:</b> a hit on active frame k adds k − 1 to the advantage, so the frames later hits connected on show the active frames; recovery = total − startup − active + 1. X(Y): on contact, and on a whiff in brackets when a whiff takes longer.</li>
+    <li><b>Damage and gauges:</b> the whole move as a combo's first move, in the normal state; counter hit and punish counter do 1.2 times (on most multi-hit moves the first hit only). Drive and super in gauge units (10,000 = one Drive bar).</li>
+    <li><b>Checked:</b> each kind of value is published only when 85%+ of the moves it could be compared on agree with other references; a value that disagrees is left out.</li>
+    <li><b>Not measured yet:</b> {d.not_measured.join(', ')}.</li>
   </ul>
+  {/if}
 {:catch e}<Loading error={e} />{/await}
 
 <style>
-  .toc { margin: 4px 0 16px; }
-  h2 { margin-top: 28px; } h4 { margin: 14px 0 6px; }
+  h2 { margin-top: 28px; }
   .flush { padding: 0; margin-bottom: 8px; }
   .st { white-space: nowrap; }
-  .route { min-width: 260px; }
-  .route .chip { margin-left: 6px; }
-  .alt { background: color-mix(in srgb, var(--ok) 18%, var(--chip)); }
-  .few { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+  .lab { min-width: 200px; }
+  .lab .chip { margin-left: 6px; }
+  .legend .chip { margin-left: 10px; }
+  .few { border: 1px dashed var(--line); color: var(--muted); }
+  span.chip.few { background: transparent; }
+  .dim { color: var(--muted); }
   .warn { background: color-mix(in srgb, var(--accent) 18%, var(--chip)); }
-  tr.first td { border-top: 2px solid var(--line); }
+  .vary { margin-left: 4px; font-size: 0.75em; color: var(--muted); }
+  span.chip.vary { margin-left: 10px; font-size: inherit; }
+  sup { color: var(--muted); }
+  sup.chg { color: var(--accent); }
+  tr.variant td { color: var(--muted); }
 </style>

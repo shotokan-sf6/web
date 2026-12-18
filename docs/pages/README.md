@@ -12,7 +12,7 @@ One spec per view. Each maps to one API router (`api/app/routers/`) and one fron
 | [Set detail](set-detail.md) | `/sets/{set_key}` | `/api/v1/sets/{set_key}` |
 | [Head to head](head-to-head.md) | `/h2h/{a}/{b}` | `/api/v1/h2h/{a}/{b}` |
 | [Stats by Character](character-matchups.md) | `/matchups` | `/api/v1/matchups` |
-| [Characters](characters.md) (combo sheets; measured moves, schema 1.12) | `/characters`, `/characters/{slug}`, `/characters/{slug}/moves` | `/api/v1/characters`, `/{slug}`, `/{slug}/moves` |
+| [Characters](characters.md) (Library; picker, then tabs: Frame data = measured moves, schema 1.12; Combo routes = combo sheet; T-131) | `/characters`, `/characters/{slug}` (Frame data), `/characters/{slug}/combos`; `/characters/{slug}/moves` redirects | `/api/v1/characters`, `/{slug}/moves`, `/{slug}` |
 | [Stats by MR](mr-bands.md) | `/analysis/mr-bands` | `/api/v1/analysis/mr-bands` |
 | [What winning players do](traits.md) | `/analysis/traits` | `/api/v1/analysis/traits` |
 | [Observations](observations.md) | `/analysis/observations` | `/api/v1/analysis/observations` |

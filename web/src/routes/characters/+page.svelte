@@ -1,24 +1,25 @@
 <script lang="ts">
-  // Characters: one combo sheet per character (GET /characters), built from every reviewed combo (tools/character_combos.py).
+  // Characters (T-131, 2026-12-18): a picker. Each card opens the character's page, whose tabs (Frame data, Combo routes)
+  // are in [slug]/+layout.svelte. GET /characters: one row per character with a combo sheet, with the sets it was played in.
   import { api } from '$lib/api';
   import Loading from '$lib/components/Loading.svelte';
   let data = $derived(api('/characters'));
 </script>
 
-<h1>Combo routes</h1>
-<p class="muted">Combo sheets built from every combo in the reviewed sets: the most efficient route from each common starter (clean hit, counter hit, punish counter or Drive Rush, midscreen and corner), side-switch routes, and the most damaging route for each Drive budget.</p>
-{#await data}<Loading />{:then r}
-  {#if !r.data.length}<div class="notice">No combo sheets in this snapshot.</div>{:else}
+<h1>Characters</h1>
+<p class="muted">Every character in the reviewed sets. Pick one for its frame data, measured from the replay captures, and its combo routes, built from every combo the reviewed players landed.</p>
+{#await data}<Loading what="the characters" />{:then r}
+  {#if !r.data.length}<div class="notice">No characters in this snapshot yet.</div>{:else}
   <div class="tiles">
     {#each r.data as c (c.slug)}
-      <a class="card char" class:thin={c.efficient_routes + c.lethal_routes < 5} href={`/characters/${c.slug}`}>
+      <a class="card char" class:thin={(c.sets ?? 1) < 5} href={`/characters/${c.slug}`}>
         <h3>{c.char}</h3>
-        <div class="muted small">{c.combos.toLocaleString()} combos · {c.starters} starters</div>
-        <div class="small">{c.efficient_routes} efficient · {c.lethal_routes} lethal routes</div>
+        {#if c.sets != null}<div class="small"><span class="num">{c.sets.toLocaleString()}</span> set{c.sets === 1 ? '' : 's'}</div>{/if}
+        <div class="muted small">{c.combos.toLocaleString()} combos</div>
       </a>
     {/each}
   </div>
-  <p class="muted small">Dimmed: fewer than 5 routes so far. Characters with few reviewed sets have thin sheets; routes with fewer than 3 uses are tagged on the sheet.</p>
+  <p class="muted small">Dimmed: fewer than 5 reviewed sets. A tab with too little data says so; values with few samples are marked on each tab.</p>
   {/if}
 {:catch e}<Loading error={e} />{/await}
 

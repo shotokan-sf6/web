@@ -25,7 +25,7 @@ All are read-only (`readOnlyHint`). Use `search_players` first to get a `player_
 | `list_sets(query, result, context, page)` | Every set, or one player's |
 | `head_to_head(player_a_id, player_b_id)` | Two players' sets against each other |
 | `character_matchups(band, ranked_only)` | Character vs character win rates |
-| `list_characters()`, `get_character(slug)` | Combo sheets |
+| `list_characters()`, `get_character(slug)` | Combo sheets (the list also gives each character's reviewed sets) |
 | `archetypes(band, ranked_only)` | Player archetypes (who is which) and set styles |
 | `winning_traits(view)` | What winners do, winner vs loser stat by stat |
 | `mr_bands(ranked_only)` | Stats by MR band |

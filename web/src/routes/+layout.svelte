@@ -20,7 +20,8 @@
   // a title per page (2026-12-09), so tabs and history entries say where they are; set pages add the tab name
   const TITLES: Record<string, string> = {
     '/': 'Home', '/about': 'About', '/glossary': 'Glossary', '/matchups': 'Matchups', '/players': 'Players', '/sets': 'Sets',
-    '/reports': 'Reports', '/reports/[id]': 'Report', '/characters': 'Characters', '/characters/[slug]': 'Character',
+    '/reports': 'Reports', '/reports/[id]': 'Report', '/characters': 'Characters', '/characters/[slug]': 'Character frame data',
+    '/characters/[slug]/combos': 'Character combo routes', '/characters/[slug]/moves': 'Character frame data',
     '/h2h/[a]/[b]': 'Head to head', '/analysis/archetypes': 'Archetypes', '/analysis/archetype-predictions': 'Archetype predictions',
     '/analysis/mr-bands': 'MR bands', '/analysis/observations': 'Observations', '/analysis/traits': 'Winning traits',
     '/r/[id]': 'Opening set', '/players/[id]': 'Player', '/players/[id]/profile': 'Player profile', '/players/[id]/sets': 'Player sets', '/players/[id]/winrates': 'Player win rates',

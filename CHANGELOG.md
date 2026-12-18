@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-18 (Library > Characters)
+- Library > Characters (T-131): /characters is a character picker (set counts; GET /characters gains "sets"); character pages get tabs: Frame data (default, /characters/{slug}, the measured moves) and Combo routes (/characters/{slug}/combos); a tab with too little data says "Not enough data yet"; /characters/{slug}/moves and the old combo anchors (#lethal, #combos, ...) redirect.
+
 ## 2026-12-18 (damage formula)
 - Moves page and get_frame_data: normal damage only, damage_formula note (1.2x on counter hit / punish counter); per-state damage dropped from older exports and snapshots (T-130).
 

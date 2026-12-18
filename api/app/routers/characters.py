@@ -9,7 +9,7 @@ router = APIRouter(prefix="/characters", tags=["characters"])
 
 @router.get("")
 def characters():
-    """Every character with a combo sheet: combos counted, common starters, route rows."""
+    """Every character with a combo sheet: sets played (the Characters picker, T-131), combos counted, common starters, route rows."""
     return wrap(Q.all_())
 
 

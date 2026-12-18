@@ -36,6 +36,9 @@ def test_character_sheet(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "DB_PATH", str(tmp_path / "data" / "current.db"))
     lst = combos.all_()
     assert lst[0]["slug"] == "ryu" and lst[0]["efficient_routes"] == 1 and lst[0]["starters"] == 1 and lst[0]["lethal_routes"] == 2
+    # T-131: the Characters picker's set count: distinct sets with Ryu on either side (a mirror set once)
+    want = snap.execute("select count(distinct set_key) from games where p1_char='Ryu' or p2_char='Ryu'").fetchone()[0]
+    assert want > 0 and lst[0]["sets"] == want
     d = combos.get("ryu")
     assert d["char"] == "Ryu" and d["efficient"]["midscreen"]["clean"][0]["starters"][0]["damage"] == 1200
     assert combos.get("ken") is None
