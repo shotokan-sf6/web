@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-18 (About: lenses, spectra, AZFGC)
+- About: "The lenses" leads with .shog's coaching rules (they win when sources disagree) and adds E.X. Dojo; "Spectra, not labels" shortened; the thanks credit the AZFGC's local sessions and suggest supporting grassroots scenes.
+
 ## 2026-12-18 (About page)
 - About: trimmed from 27 cards to 17. The dated "Top player habits" and "What the data says" sections (numbers as of 6 December) are replaced by "Where to find the findings", linking MR bands, What winners do differently, Archetypes and Observations; "Make one adjustment at a time" and "Matchups can change the rules" move to "How I view the game"; the Archetypes card is shortened; new thanks (AZFGC; Satorha, LFH, Juzzy; Newbie Fight Club and E.X. Dojo). About cards can carry a link (`href`).
 

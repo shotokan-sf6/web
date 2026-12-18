@@ -15,7 +15,7 @@ export const ABOUT: AboutItem[] = [
  {
   "section": "SHOTOKAN as a model",
   "title": "The lenses",
-  "body": "Coach Juzzy for practical habits, Maj's Footsies Handbook for neutral, the FGC glossary for shared terms, character notes for what is normal for each character, and .shog's own coaching rules and theories on top (Structure and Conditioning, the Economy of Buttons, read or react)."
+  "body": ".shog's own coaching rules and theories come first and win when sources disagree: read or react, risk matching the skill gap, Structure and Conditioning, the Economy of Buttons, and when taking a throw is correct. Many of them are measured directly. Around them: Coach Juzzy for practical habits, E.X. Dojo for fundamentals, Maj's Footsies Handbook for neutral, the FGC glossary for shared terms, and character notes for what is normal for each character."
  },
  {
   "section": "How I view the game",
@@ -45,7 +45,7 @@ export const ABOUT: AboutItem[] = [
  {
   "section": "How I evaluate players",
   "title": "Spectra, not labels",
-  "body": "Each player gets 1-5 scores between two opposite ends, each measured against the player's character, so a Cammy who jumps like an average Cammy reads as middle, not airborne. Since an audit on 17 December 2026 (which scores describe a player rather than who won) a profile shows fourteen: temperament on defense (presses at once to waits) and on offense (keeps pressing to pauses), risk tolerance, initiative (reactive to proactive), jumping (grounded to airborne), offense mix (strikes to throws), defense method (blocks to parries), button economy (patient to busy: decision presses, qualified by the damage each press does), poke volume (few pokes to poke-heavy) and five movement spectra read from neutral frames in the captures: footwork rhythm, direction (advancer to retreater), neutral posture, gap-closing and escape. Three more show on set pages only: variety, space and Drive spending (saves to spends, qualified by how much of it went into combos that landed), because they mostly follow who won or add little. Composure and adaptability were dropped: they were noise as player traits. A player page leads with the two or three scores furthest from the middle, in words."
+  "body": "Each player gets 1-5 scores between two opposite ends, measured against their own character, so a Cammy who jumps like an average Cammy reads as middle, not airborne. A profile shows fourteen: temperament, risk, initiative, jumping, offense mix, defense method, button economy, poke volume and five movement spectra read from neutral; three more show on set pages only. A player page leads with the two or three scores furthest from the middle, in words. The Glossary defines each one."
  },
  {
   "section": "How I evaluate players",
@@ -89,6 +89,6 @@ export const ABOUT: AboutItem[] = [
  {
   "section": "Thanks",
   "title": "Thank you",
-  "body": "First, the AZFGC (Arizona FGC), the community SHOTOKAN grew out of. Then Satorha and LFH, for being training partners, and Juzzy, whose coaching shaped how the model reads the game. And Newbie Fight Club and E.X. Dojo, for their contributions of data and feedback about the project."
+  "body": "First, the AZFGC (Arizona FGC), which shaped the way .shog sees the game at a foundational level. Its local sessions, playing people in person, talking through sets and getting feedback on the spot, are where much of how SHOTOKAN reads Street Fighter started. If you have a local scene, go and support it: grassroots communities are where players grow, and they run on people showing up and helping out. Then Satorha and LFH, for being training partners, and Juzzy, whose coaching shaped how the model reads the game. And Newbie Fight Club and E.X. Dojo, for their contributions of data and feedback about the project."
  }
 ];
