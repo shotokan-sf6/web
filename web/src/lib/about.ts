@@ -1,6 +1,6 @@
 // About SHOTOKAN: the site's About page (the review dashboards it was first written for were retired 2026-11-25).
 // Findings with numbers live on their own pages (Stats by MR, What winners do differently, Archetypes, Observations); keep this page to how SHOTOKAN works and thinks.
-export type AboutItem = { section: string; title: string; body: string; href?: string };
+export type AboutItem = { section: string; title: string; body: string; href?: string; list?: string[] };
 export const ABOUT: AboutItem[] = [
  {
   "section": "SHOTOKAN as a model",
@@ -88,7 +88,14 @@ export const ABOUT: AboutItem[] = [
  },
  {
   "section": "Thanks",
-  "title": "Thank you",
-  "body": "First, the AZFGC (Arizona FGC), which shaped the way .shog sees the game at a foundational level. Its local sessions, playing people in person, talking through sets and getting feedback on the spot, are where much of how SHOTOKAN reads Street Fighter started. If you have a local scene, go and support it: grassroots communities are where players grow, and they run on people showing up and helping out. Then Satorha and LFH, for being training partners, and Juzzy, whose coaching shaped how the model reads the game. And Newbie Fight Club and E.X. Dojo, for their contributions of data and feedback about the project, and the E.X. Dojo community, a source of fundamental training."
+  "title": "A Note from shog",
+  "body": "A big thank you to:",
+  "list": [
+   "The AZFGC (Arizona FGC), which shaped the way I see the game at a foundational level. Playing people in person, talking through sets and getting feedback on the spot are immeasurably valuable. Support your local scene: grassroots communities are where players grow, and they run on people showing up and helping out.",
+   "Satorha and LFH, for being great training partners.",
+   "Juzzy, whose coaching shaped how the model reads the game.",
+   "Newbie Fight Club, for their contributions of data and feedback about the project.",
+   "The E.X. Dojo community, a great source of fundamental training and discussion."
+  ]
  }
 ];
