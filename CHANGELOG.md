@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-20 (Overnight batch 2026-12-20: T-105, T-138, T-141, T-145, T-146, T-148, T-149, T-151, T-155)
+- MR bands lens table and the MCP glossary: "Own offense beaten by a reversal" replaced by "Own offense beaten by an invincible reversal" and "Own offense beaten by a wake-up button" (T-146).
+- No code change. After the A.K.I. sets are re-analysed and published, the site shows A.K.I. 6HK / 6HP in move usage, press outcomes, combo routes and the frame data tab instead of 4HK / 6MP. (T-148)
+- No code change. After the backfill and the next publish, the throw rows in press_summary, throw_attempts, defense_presses and round_openers show real throw damage, and a few presses move from whiffed to got throw (whiffed_pct down, got_hit_pct up). (T-149)
+
 ## 2026-12-19 (mid-set character switch, publish from a frozen copy)
 - docs/data-sync.md: the publish builds from a frozen copy of sf6.db (T-150); the hourly run skips only while a long job holds the writer lock.
 - Mid-set character switch (tools T-152): the set page shows "Elena (G1 Chun-Li)" and each game's own character on the stat tabs; a set counts on every character played in it (player_character, profile characters); a switcher is banded by the MR of the set's character; the per-game Vs filter and the MCP `character_matchup` count games by each game's characters (`sets_with_switch` added); test `api/tests/test_char_switch.py`.

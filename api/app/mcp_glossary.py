@@ -128,7 +128,9 @@ A **set style** describes one set, against everyone in the database, from choice
 - **Jumped:** hit while airborne (anti-aired or air-to-air).
 - **Jumped in on (no anti-air):** the opponent's jump-in landed.
 - **Neutral skip:** hit by a move that skips footsies (teleport, Dragonlash Kick, Spin Knuckle, Hooligan...).
-- **Own offense beaten by a reversal:** their offense was beaten by an invincible reversal or super.
+- **Own offense beaten by an invincible reversal:** their offense was beaten by a move the opponent started out of wake-up (or, a special or super, straight out of blockstun) that is invincible from frame 1 by frame data, armored or countering from frame 1, or a Drive Reversal.
+- **Own offense beaten by a wake-up button:** the same, but the move was not invincible from frame 1: a normal (lights included), a throw, or a special or super frame data says isn't invincible (or doesn't list).
+  (Until 20 Dec 2026 both were one lens, "Own offense beaten by a reversal", which counted any move out of wake-up.)
 - **Unclear / super:** none of the above (often supers).
 - **Armor absorbed:** the hit landed on armor (Drive Impact, E. Honda's OD Sumo Headbutt, Alex's Heavy Lariat): hit kind 'armor', no damage, not a combo or a lethal chance (16 Dec 2026).
 
