@@ -17,7 +17,12 @@ def context_of(s):
 
 
 def mr_at_set(con, set_key, pid, s):
-    for g in con.execute("select * from games where set_key=? order by game_no", (set_key,)):
+    # MR is per character: a player who switched mid-set (T-152) is banded by their first game on the set's character
+    ch = s["focus_char"] if pid == s["focus_player_id"] else s["opp_char"]
+    gs = con.execute("select * from games where set_key=? order by game_no", (set_key,)).fetchall()
+    mine = lambda g: g["p1_char"] if g["p1_player_id"] == pid else g["p2_char"] if g["p2_player_id"] == pid else None
+    gs = [g for g in gs if not ch or mine(g) in (None, ch)] + [g for g in gs if ch and mine(g) not in (None, ch)]
+    for g in gs:
         side = "p1" if g["p1_player_id"] == pid else "p2" if g["p2_player_id"] == pid else None
         if not side:
             continue

@@ -42,11 +42,53 @@ def _taken_pie(share, dmg):
     return [[k, round(100 * v / tot, 1), None] for v, k in sh] if tot else None
 
 
+def _games_by_set(pid, keys):
+    """{set_key: [(my character, opponent's character, won 1 / 0 / None)]} per game in order, from games (tools T-152)."""
+    if not keys:
+        return {}
+    ink, kp = _in("k", keys)
+    out = defaultdict(list)
+    for g in rows(f"""select set_key, p1_player_id as a, p2_player_id as b, p1_char as ca, p2_char as cb, winner_player_id as w
+                      from games where set_key in {ink} order by set_key, game_no""", **kp):
+        if pid not in (g["a"], g["b"]):
+            continue
+        me, op = (g["ca"], g["cb"]) if g["a"] == pid else (g["cb"], g["ca"])
+        out[g["set_key"]].append((me, op, None if g["w"] is None else int(g["w"] == pid)))
+    return out
+
+
+def _matches(gs, character, opp_character):
+    """The games of one set (from _games_by_set) the filters keep."""
+    return [x for x in gs if (not character or (x[0] or "").lower() == character.lower())
+            and (not opp_character or (x[1] or "").lower() == opp_character.lower())]
+
+
+def sets_by_game(pid, character=None, opp_character=None):
+    """(the player's sets with at least one game on `character` against `opp_character`, {set_key: games of the set}): the
+    characters are each game's own (tools T-152: a player can switch mid-set), so a set where the opponent played Chun-Li
+    for one game and Elena after is found under both. Sets whose games have no characters match on the set's labels."""
+    every = select_sets(pid)
+    gbs = _games_by_set(pid, [s["set_key"] for s in every])
+    lab = {s["set_key"] for s in select_sets(pid, character, opp_character=opp_character)}
+    out = []
+    for s in every:
+        gs = gbs.get(s["set_key"]) or []
+        if any(x[0] and x[1] for x in gs):
+            if _matches(gs, character, opp_character): out.append(s)
+        elif s["set_key"] in lab:
+            out.append(s)
+    return out, gbs
+
+
 def opponent_characters(pid, character=None):
-    """[{character, sets}] the player has faced (on `character` when given), most sets first."""
+    """[{character, sets}] the player has faced (on `character` when given), most sets first; by the characters played in
+    each game (T-152), so a set counts under every opponent character met in it."""
     n = defaultdict(int)
-    for s in select_sets(pid, character):
-        for c in {x.strip() for x in (s["opp_character"] or "").split("/") if x.strip()}:
+    sets, gbs = sets_by_game(pid, character)
+    for s in sets:
+        gs = [x for x in gbs.get(s["set_key"]) or [] if x[0] and x[1]]
+        met = {x[1] for x in _matches(gs, character, None)} if gs else {x.strip() for x in (s["opp_character"] or "").split("/") if x.strip()}
+        for c in met:
             n[c] += 1
     return [{"character": c, "sets": k} for c, k in sorted(n.items(), key=lambda x: (-x[1], x[0]))]
 
@@ -55,7 +97,7 @@ def per_game(pid, character=None, opp_character=None, window="all", today=None):
     """Per-game numbers, the damage pie and the record over the player's sets on `character` (optional) against
     `opp_character` (optional), in a window: all, recent10 (the last 10 matching sets) or last7 (the 7 days before today).
     None when no set matches."""
-    sets = select_sets(pid, character, opp_character=opp_character)
+    sets, gbs = sets_by_game(pid, character, opp_character)
     if window == "recent10":
         sets = sets[-10:]
     elif window == "last7":
@@ -132,6 +174,16 @@ def per_game(pid, character=None, opp_character=None, window="all", today=None):
               lethal_wrong_route=sum(x["miss_kind"] == "wrong route" for x in lc))
     pie = _taken_pie(share, dmg)
     if pie: pg["taken_share"] = pie
+    # games by each game's characters for a set with a switch (T-152 Q3); every other set counts its stored score (which
+    # includes games missing from the database)
+    gwl = [0, 0]
+    for s in sets:
+        gs = [x for x in gbs.get(s["set_key"]) or [] if x[0] and x[1]]
+        if len({x[:2] for x in gs}) > 1:   # a mid-set switch: only the games the filters keep
+            for x in _matches(gs, character, opp_character):
+                if x[2] is not None: gwl[0 if x[2] else 1] += 1
+        else:
+            gwl[0] += s["games_won"] or 0; gwl[1] += s["games_lost"] or 0
     pg["record"] = {"sets": len(sets), "won": sum(1 for s in sets if s["won"] == 1), "lost": sum(1 for s in sets if s["won"] == 0),
-                    "games_won": sum(s["games_won"] or 0 for s in sets), "games_lost": sum(s["games_lost"] or 0 for s in sets)}
+                    "games_won": gwl[0], "games_lost": gwl[1]}
     return pg

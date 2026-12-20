@@ -71,13 +71,34 @@ export function lostRoundsWithSuper(d: any, p: P) {
 // The set narrowed to one game (replay ID), or all games with k = 1 / games so counts can be shown as per-game averages.
 // One game: hits, events, resources and games filtered to it, and each player's stats from game_stats (empty for sets
 // reviewed before game_stats existed; `perGameStats` says whether they're there). Rates and per-round numbers need no k.
+// ---- characters per game (tools T-152, 2026-12-19): a player can switch character between games. The set's character
+// (player_set / set_summary) is the one played most, ties to the first; games carry each game's own.
+const gameChar = (g: any, pid: number): string | null => (g.p1_player_id === pid ? g.p1_char : g.p2_player_id === pid ? g.p2_char : null);
+// "Elena (G1 Chun-Li)" when the player switched mid-set, else the set's character; `main` is the stored set character
+export function charLabel(d: any, pid: number, main?: string | null): string {
+  const p = (d.players ?? []).find((x: any) => x.player_id === pid);
+  const m = main ?? p?.character ?? '';
+  const other: Record<string, number[]> = {};
+  for (const g of d.games ?? []) { const c = gameChar(g, pid); if (c && c !== m) (other[c] ??= []).push(g.game_no); }
+  const runs = (ns: number[]) => {   // [1, 2, 3, 5] -> 'G1-3, G5'
+    const out: string[] = []; let a = ns[0];
+    ns.forEach((x, i) => { if (ns[i + 1] !== x + 1) { out.push(a === x ? `G${a}` : `G${a}-${x}`); a = ns[i + 1]; } });
+    return out.join(', ');
+  };
+  const parts = Object.entries(other).map(([c, ns]) => `${runs(ns)} ${c}`);
+  return parts.length && (d.games ?? []).some((g: any) => gameChar(g, pid) === m) ? `${m} (${parts.join('; ')})` : m;
+}
+
 export function scope(d: any, game: string) {
   const g = game && d.games.some((x: any) => x.replay_id === game) ? game : '';
-  if (!g) return { ...d, game: '', k: 1 / Math.max(1, d.games.length), perGameStats: true };
+  // the players' character as shown: the switch spelled out on All games, the game's own character on one game (T-152)
+  if (!g) return { ...d, game: '', k: 1 / Math.max(1, d.games.length), perGameStats: true,
+    players: d.players.map((p: any) => ({ ...p, character: charLabel(d, p.player_id) })) };
+  const one = d.games.find((x: any) => x.replay_id === g);
   const only = (xs: any[]) => xs.filter((x: any) => x.replay_id === g);
   return { ...d, game: g, k: 1, games: only(d.games), hits: only(d.hits), events: only(d.events), resources: only(d.resources), lethal_chances: only(d.lethal_chances ?? []), throw_attempts: only(d.throw_attempts ?? []), pokes: only(d.pokes ?? []), oki_strings: only(d.oki_strings ?? []), pressure_strings: only(d.pressure_strings ?? []),
     perGameStats: d.players.every((p: any) => p.game_stats?.[g]),
-    players: d.players.map((p: any) => ({ ...p, stats: p.game_stats?.[g] ?? {} })) };
+    players: d.players.map((p: any) => ({ ...p, character: gameChar(one, p.player_id) ?? p.character, stats: p.game_stats?.[g] ?? {} })) };
 }
 // a count shown in scope: per-game average on All games, as is on one game
 export const per = (d: any) => (v: number | null) => (v == null ? null : v * d.k);

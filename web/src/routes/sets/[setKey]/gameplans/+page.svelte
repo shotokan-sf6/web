@@ -5,6 +5,7 @@
   import { api } from '$lib/api';
   import Loading from '$lib/components/Loading.svelte';
   import { habitTitle, habitFix } from '$lib/wording';
+  import { charLabel } from '$lib/setStats';
   import SetHeader from '$lib/components/SetHeader.svelte';
   import TocLayout from '$lib/components/TocLayout.svelte';
 
@@ -33,7 +34,7 @@
   {:else}<p class="muted">Gameplans are written in Full reviews; this set had a Quick review. Each player's habits are below.</p>{/if}
 
   {#each d.players as p}
-    <h2 id={slug(p.name)}>{p.name}'s habits <span class="muted small">({p.character}, {p.habits.length})</span></h2>
+    <h2 id={slug(p.name)}>{p.name}'s habits <span class="muted small">({charLabel(d, p.player_id)}, {p.habits.length})</span></h2>
     {#if p.habits.length}
       <div class="grid">{#each byKind(p.habits) as h}
         <div class="card"><span class="chip" class:ok={h.kind === 'Strength'} class:bad={h.kind === 'Leak'}>{h.kind} · {h.area}</span>

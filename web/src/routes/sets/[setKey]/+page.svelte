@@ -14,6 +14,7 @@
   import StyleLabels from '$lib/components/StyleLabels.svelte';
   import TsText from '$lib/components/TsText.svelte';
   import { ENDS } from '$lib/styleLabels';
+  import { charLabel } from '$lib/setStats';
 
   let key = $derived($page.params.setKey);
   let data = $derived(api(`/sets/${key}`));
@@ -94,7 +95,7 @@
   {@const ks = ps.map((p: any) => kpis(d, p.player_id))}
   {@const drs = ps.map((p: any) => drive(d, p.player_id))}
   <div class="wrap card" style="padding:0"><table class="cmp">
-    <thead><tr><th scope="col">In this set</th>{#each ps as p, i}<th scope="col" class="n"><i class={`dot d${i}`} aria-hidden="true"></i><a class={`pn${i}`} href={`/players/${p.player_id}`}>{p.name}</a> <span class="muted">{p.character}</span></th>{/each}</tr></thead>
+    <thead><tr><th scope="col">In this set</th>{#each ps as p, i}<th scope="col" class="n"><i class={`dot d${i}`} aria-hidden="true"></i><a class={`pn${i}`} href={`/players/${p.player_id}`}>{p.name}</a> <span class="muted">{charLabel(d, p.player_id)}</span></th>{/each}</tr></thead>
     <tbody>
       {#if ps.some((p: any) => p.read)}<tr><th scope="row"><Term t="set style">Set style</Term></th>{#each ps as p}<td class="n txt">{p.read?.archetype ?? '—'}</td>{/each}</tr>{/if}
       {#each Object.keys(ks[0] ?? {}) as l}<tr><th scope="row">{l}</th>{#each ks as k}<td class="n">{k[l]}</td>{/each}</tr>{/each}

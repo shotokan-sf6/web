@@ -1022,16 +1022,39 @@ def round_timeline(set_key, game_no=1, round_no=1):
             "note": "Times are the round timer (99 down to 0), written @t. Damage counts white (recoverable) health a hit cashed in."}
 
 
+def _matchup_games(ps, char_a, char_b, context=None, band=None):
+    """([games won by the char_a side, by the char_b side], {set keys}) over decided games where char_a played char_b, by each
+    game's own characters (tools T-152 Q3), with the context / band filters on the char_a player's player_set row. A mirror
+    counts every game from both sides, as the set rows did."""
+    side = {(x["set_key"], x["player_id"]): x for x in ps}
+    won, keys = [0, 0], set()
+    for g in rows("""select set_key, p1_player_id as a, p2_player_id as b, p1_char as ca, p2_char as cb, winner_player_id as w
+                     from games where winner_player_id is not null"""):
+        for me, c, oc in ((g["a"], g["ca"], g["cb"]), (g["b"], g["cb"], g["ca"])):
+            if (c or "").lower() != char_a.lower() or (oc or "").lower() != char_b.lower(): continue
+            x = side.get((g["set_key"], me))
+            if x is None or (context == "ranked" and x["context"] != "ranked") or (band and x["band"] != band): continue
+            won[0 if g["w"] == me else 1] += 1; keys.add(g["set_key"])
+    return won, keys
+
+
 def character_matchup(char_a, char_b, context=None, band=None, top=10):
     ps = rows("select set_key, player_id, opp_id, character, opp_character, won, games_won, games_lost, band, context from player_set")
     ok = lambda c, want: want.lower() in [x.strip().lower() for x in (c or "").split("/")]
     sel = [x for x in ps if ok(x["character"], char_a) and ok(x["opp_character"], char_b)]
     if context == "ranked": sel = [x for x in sel if x["context"] == "ranked"]
     if band: sel = [x for x in sel if x["band"] == band]
-    if not sel: return {"note": f"no reviewed sets of {char_a} against {char_b}"}
+    # games by the characters played in each game (tools T-152 Q3): a set with a mid-set switch counts each game under
+    # its own matchup; the set-level numbers (metrics, sets won) stay with the sets' own characters
+    gw, mixed = _matchup_games(ps, char_a, char_b, context, band)
+    mixed -= {x["set_key"] for x in sel}
+    if not sel and not mixed: return {"note": f"no reviewed sets of {char_a} against {char_b}"}
+    if not sel:
+        return {"matchup": f"{char_a} vs {char_b}", "sets": 0, "sets_with_switch": len(mixed), "games_won_by_a": gw[0], "games_won_by_b": gw[1],
+                "note": f"Only played in sets where a player switched character mid-set ({len(mixed)}): games are counted, set-level numbers aren't."}
     dec = [x for x in sel if x["won"] is not None]
     a = pool_group(sel); b = pool_group([dict(x, player_id=x["opp_id"]) for x in sel])
-    keys = list({x["set_key"] for x in sel}); q, p = _in("k", keys)
+    keys = list({x["set_key"] for x in sel} | mixed); q, p = _in("k", keys)
     hs = rows(f"select attacker_char, victim_char, damage, starter, lens, hit_kind from hits where set_key in {q}", **p)
     def starters(att, vic):
         c = defaultdict(lambda: [0, 0])
@@ -1047,7 +1070,7 @@ def character_matchup(char_a, char_b, context=None, band=None, top=10):
         return [{"lens": k, "share_pct": round(100 * v / t, 1)} for k, v in c.most_common(8)]
     names = {r["player_id"]: r["name"] for r in rows("select player_id, name from players")}
     pl = Counter(x["player_id"] for x in sel)
-    return {"matchup": f"{char_a} vs {char_b}", "sets": len(sel), "games_won_by_a": sum(x["games_won"] or 0 for x in sel), "games_won_by_b": sum(x["games_lost"] or 0 for x in sel),
+    return {"matchup": f"{char_a} vs {char_b}", "sets": len(sel), "sets_with_switch": len(mixed), "games_won_by_a": gw[0], "games_won_by_b": gw[1],
             "sets_won_by_a": sum(1 for x in dec if x["won"]), "sets_won_by_b": sum(1 for x in dec if not x["won"]),
             "a_metrics": {k: a["me"].get(k) for k in KEY_METRICS}, "b_metrics": {k: b["me"].get(k) for k in KEY_METRICS},
             "a_top_starters": starters(char_a, char_b), "b_top_starters": starters(char_b, char_a),

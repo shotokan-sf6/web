@@ -8,6 +8,7 @@
   import { habitTitle, habitFix } from '$lib/wording';
   import SetHeader from '$lib/components/SetHeader.svelte';
   import TocLayout from '$lib/components/TocLayout.svelte';
+  import { charLabel } from '$lib/setStats';
 
   let key = $derived($page.params.setKey);
   let data = $derived(api(`/sets/${key}`));
@@ -34,7 +35,7 @@
     {#if hf.length}
       <p class="muted small">From the habits found in this set. A Full review adds hand-written fixes and drills.</p>
       {#each hf as x}
-        <h3 style="margin-top:16px">{x.p.name} <span class="muted small">({x.p.character})</span></h3>
+        <h3 style="margin-top:16px">{x.p.name} <span class="muted small">({charLabel(d, x.p.player_id)})</span></h3>
         <div class="grid">{#each x.hs as h}
           {@const hf = habitFix(h.fix)}
           <div class="card"><span class="chip" class:ok={h.kind === 'Strength'} class:bad={h.kind === 'Leak'}>{h.kind === 'Strength' ? 'Keep doing' : h.kind === 'Leak' ? 'Fix' : 'Pattern'}</span>

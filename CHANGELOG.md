@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-19 (mid-set character switch, publish from a frozen copy)
+- docs/data-sync.md: the publish builds from a frozen copy of sf6.db (T-150); the hourly run skips only while a long job holds the writer lock.
+- Mid-set character switch (tools T-152): the set page shows "Elena (G1 Chun-Li)" and each game's own character on the stat tabs; a set counts on every character played in it (player_character, profile characters); a switcher is banded by the MR of the set's character; the per-game Vs filter and the MCP `character_matchup` count games by each game's characters (`sets_with_switch` added); test `api/tests/test_char_switch.py`.
+
 ## 2026-12-18 (punish windows with movement, corrected move labels)
 - MCP block_punishes: stand-still and with-movement window counts and rates, plus `windows_rule` (T-106); docs updated (mcp, analysis-methods, set-detail).
 - Moves, combos and whiff-punish rates use the corrected Terry / Sagat / E. Honda labels, Kimberly's spray cans and the new whiff windows (rebuilt data, T-127 / T-136 / T-137).

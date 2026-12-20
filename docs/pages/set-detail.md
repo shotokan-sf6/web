@@ -7,6 +7,8 @@ A shared header (`SetHeader`: date and context line, players, score, winner, sco
 
 **Game filter** (the four stat tabs, 2026-11-28): a sticky dropdown, **All games** (counts shown as per-game averages; rates and per-round numbers cover the whole set) or one game (`?game=<replay ID>`, kept on the stat tabs' links). One game uses that game's `game_stats` (returned per player as `game_stats: {replay_id: {metric: value}}` by `GET /sets/{key}`) and only its hits, events and Drive rounds (`scope()` in `setStats.ts`); sets ingested before game_stats existed show a note that their stat rows are empty for one game.
 
+**A mid-set character switch** (2026-12-19, tools T-152): the set's character is the one each player played most games on, ties to the one played first (the tools' `sets.focus_char` / `opp_char`; `games` keeps every game's own). The header, the Summary's player table, Gameplans and Practise show the switch, e.g. **Elena (G1 Chun-Li)** (`charLabel()` in `setStats.ts`, from `games[].p1_char` / `p2_char`); on the stat tabs `scope()` gives each player that label on All games and the game's own character on one game.
+
 ### Summary
 1. **Prediction** (if one was written before review): the grade chip, predicted and actual, path, **what happened as bullet points** (one per sentence) and lessons.
 2. **Story of the set** (Full / Tournament): top highs and lows, and all findings by category.

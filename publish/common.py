@@ -156,6 +156,38 @@ def split_chars(label):
     return [c.strip() for c in (label or "").split(" / ") if c.strip()]
 
 
+def main_char(chars):
+    """The most-played character in a played-order list, ties to the one played first (tools shotokan/chars.py, T-152 Q1)."""
+    chars = [c for c in chars if c]
+    if not chars:
+        return None
+    top = max(chars.count(c) for c in chars)
+    return next(c for c in chars if chars.count(c) == top)
+
+
+def set_chars(con):
+    """{(set_key, player_id): [characters per game, in game order]} from games (T-152: a player can switch mid-set)."""
+    out = {}
+    for r in con.execute("select set_key, p1_player_id, p2_player_id, p1_char, p2_char from games order by set_key, game_no, replay_id"):
+        for pid, ch in ((r[1], r[3]), (r[2], r[4])):
+            if pid is not None:
+                out.setdefault((r[0], pid), []).append(ch)
+    return out
+
+
+def chars_played(played, set_key, pid, label):
+    """The characters a player played in a set, the set's (most-played) one first, then the others in the order first
+    played (T-152 Q2: a set counts on every character played in it; set-level stats stay on the first). Falls back to the
+    set's label (split_chars) when the set has no games with characters."""
+    cs = [c for c in played.get((set_key, pid), []) if c]
+    if not cs:
+        return split_chars(label)
+    first = split_chars(label)[:1] or [main_char(cs)]
+    if first[0] not in cs:   # a hand-set label no game has: keep it alone
+        return split_chars(label)
+    return first + [c for c in dict.fromkeys(cs) if c != first[0]]
+
+
 def spectrum_label(axis, s):
     if axis in LABELS: return LABELS[axis][s - 1]
     l, r = ENDS[axis]

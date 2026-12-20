@@ -4,9 +4,12 @@
   import { page } from '$app/stores';
   import RoundStrip from './RoundStrip.svelte';
   import ResultStamp from './ResultStamp.svelte';
+  import { charLabel } from '$lib/setStats';
   type Tab = 'summary' | 'gameplans' | 'fixes' | 'buttons' | 'drive' | 'neutral' | 'offense';
   let { d, active }: { d: any; active: Tab } = $props();
   const s = $derived(d.summary);
+  // 'Elena (G1 Chun-Li)' when a player switched character mid-set (tools T-152); the set's character otherwise
+  const c1 = $derived(charLabel(d, s.p1_id, s.p1_char)), c2 = $derived(charLabel(d, s.p2_id, s.p2_char));
   // the stat tabs share the game filter (?game=), so their links keep it
   const game = $derived($page.url.searchParams.get('game') ?? '');
   // short tab names (2026-12-09): all seven fit a phone row; the two groups are the review (story) and the stats
@@ -16,9 +19,9 @@
 </script>
 
 <div class="head">
-  <h1 id="top"><a class="p1" href={`/players/${s.p1_id}`}>{s.p1_name}</a> <span class="ch">{s.p1_char}</span>
+  <h1 id="top"><a class="p1" href={`/players/${s.p1_id}`}>{s.p1_name}</a> <span class="ch">{c1}</span>
     <span class="score">{s.p1_games}–{s.p2_games}</span>
-    <a class="p2" href={`/players/${s.p2_id}`}>{s.p2_name}</a> <span class="ch">{s.p2_char}</span></h1>
+    <a class="p2" href={`/players/${s.p2_id}`}>{s.p2_name}</a> <span class="ch">{c2}</span></h1>
   <div class="side">
     <!-- the stamp on the story tabs (Summary, What to practise); the data tabs keep the header compact -->
     {#if s.winner_id != null && (active === 'summary' || active === 'fixes')}

@@ -3,9 +3,12 @@
 Per-game stats come from game_stats (one row per game, with that game's character), so a mid-set character switch
 is split correctly. Sets ingested before game_stats existed fall back to their whole-set stats, counted under the
 set's character (stats_source 'sets'). Spectra are per set, so they go to the set's character. A set with a character
-swap ("Cammy / Mai") counts as a set on each of its characters, so no combined row appears (2026-11-30)."""
+swap ("Cammy / Mai") counts as a set on each of its characters, so no combined row appears (2026-11-30). Since T-152
+(2026-12-19) the characters of a set come from its games: a player who switched mid-set (Chun-Li in game 1, Elena after)
+has the set counted on both, while its whole-set numbers (spectra, damage pie, style labels, set_stats fallback) stay on
+the set's character, the one played most (tools sets.focus_char / opp_char)."""
 import collections, datetime, json, statistics
-from common import PROFILE_AXES as AXES, ENDS, spectrum_label, split_chars, profile_line   # internal spectra stay off profiles
+from common import PROFILE_AXES as AXES, ENDS, spectrum_label, split_chars, profile_line, set_chars, chars_played   # internal spectra stay off profiles
 
 PG = ("throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries")
 # counter hits / punish counters per game only over games whose capture has the counter flags (T-61, 2026-12-16): the
@@ -138,11 +141,13 @@ def build(con, cfg):
                 st[key][r["metric"]] += r["value"] or 0
             src.setdefault(key, "games")
     ps = con.execute("select set_key, player_id, character, won from player_set").fetchall()
-    # played-order sets per (player, set character), for the Last 10 sets / Last 7 days windows
+    played = set_chars(con)   # characters per game (T-152): a set counts on every character the player played in it
+    # played-order sets per (player, character played), for the Last 10 sets / Last 7 days windows (their per-game numbers
+    # come from that character's games in game_stats)
     ordered = collections.defaultdict(list); today = datetime.date.today()
     for r in con.execute("""select ps.set_key, ps.player_id, ps.character, ps.played_date, ps.games_won, ps.games_lost from player_set ps
                             order by ps.played_date, (select min(g.played_time) from games g where g.set_key = ps.set_key), ps.set_key"""):
-        for ch in split_chars(r["character"]): ordered[(r["player_id"], ch)].append(r)   # a swap set counts for each character
+        for ch in chars_played(played, r["set_key"], r["player_id"], r["character"]): ordered[(r["player_id"], ch)].append(r)   # a swap set counts for each character
     for s in ps:
         if (s["set_key"], s["player_id"]) in covered or not s["character"]:
             continue
@@ -153,10 +158,10 @@ def build(con, cfg):
             elif not r["metric"].startswith("taken_"):
                 st[key][r["metric"]] += r["value"] or 0
         src[key] = "sets" if src.get(key) is None else ("mixed" if src[key] == "games" else src[key])
-    # sets and spectra under the set's character
+    # sets under every character played in them (T-152 Q2); spectra, the damage pie and style labels under the set's character
     sets_n, sets_w = collections.Counter(), collections.Counter(); sp = collections.defaultdict(lambda: collections.defaultdict(list))
     for s in ps:
-        for ch in split_chars(s["character"]):
+        for ch in chars_played(played, s["set_key"], s["player_id"], s["character"]):
             key = (s["player_id"], ch)
             sets_n[key] += 1; sets_w[key] += int(s["won"] or 0)
     spw = collections.defaultdict(lambda: collections.defaultdict(list)); spl = collections.defaultdict(lambda: collections.defaultdict(list))

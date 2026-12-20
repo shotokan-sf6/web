@@ -3,7 +3,7 @@
 Aggregates every set a player is in. Sentences are built from the numbers only (same approach as
 the tools repo's profiles_from_db.py)."""
 import collections, datetime, json, re, statistics
-from common import PROFILE_AXES as AXES, ENDS, spectrum_label, confidence_for, split_chars   # internal spectra stay off profiles
+from common import PROFILE_AXES as AXES, ENDS, spectrum_label, confidence_for, split_chars, set_chars, chars_played   # internal spectra stay off profiles
 from .player_character import taken_pie, taken_dmg_add, per_game_for, recent_windows, lethal_counts, lethal_fields, per_game_value
 
 # What a spectrum extreme leaves open, and how opponents use it (2026-12-08: names the player, never "they"; the page
@@ -40,6 +40,7 @@ def build(con, cfg):
                             order by ps.played_date, (select min(g.played_time) from games g where g.set_key = ps.set_key), ps.set_key"""):
         ps_all[r["player_id"]].append(r)
     n = 0
+    played = set_chars(con)
     for pid, sets in ps_all.items():
         p = players.get(pid)
         if not p:
@@ -47,7 +48,8 @@ def build(con, cfg):
         keys = [s["set_key"] for s in sets]
         ph = ",".join("?" * len(keys))
         won = sum(s["won"] or 0 for s in sets); gw = sum(s["games_won"] or 0 for s in sets); gl = sum(s["games_lost"] or 0 for s in sets)
-        chars = collections.Counter(c for s in sets for c in split_chars(s["character"]))   # a swap set counts for each character
+        cp = {s["set_key"]: chars_played(played, s["set_key"], pid, s["character"]) for s in sets}   # T-152: every character played
+        chars = collections.Counter(c for s in sets for c in cp[s["set_key"]])   # a swap set counts for each character
         # rank shown for the player: each character's most recent rated set, then the highest MR among them (a player
         # trying a new character keeps their main's rank); with no MR on any character, the most recent rated set
         by_char = {}
@@ -178,8 +180,9 @@ def build(con, cfg):
                        first=sets[0]["played_date"], last=sets[-1]["played_date"], games=int(games), strengths=top_h("Strength"), leaks=leaks))
         # the same windows per character (by the set's character, as for the spectra), for the page's character filter
         if len(chars) > 1:
-            windows["by_character"] = {ch: dict(recent10=window(cs[-10:]), last7=window([s for s in week if ch in split_chars(s["character"])]), all=window(cs))
-                                       for ch in chars if ch for cs in [[s for s in sets if ch in split_chars(s["character"])]]}
+            # whole-set numbers, so a set with a mid-set switch goes to its own (most-played) character only (T-152 Q2)
+            windows["by_character"] = {ch: dict(recent10=window(cs[-10:]), last7=window([s for s in week if ch in cp[s["set_key"]][:1]]), all=window(cs))
+                                       for ch in chars if ch for cs in [[s for s in sets if ch in cp[s["set_key"]][:1]]]}
 
         # damage taken
         share = collections.defaultdict(list); dmg = collections.defaultdict(float)
