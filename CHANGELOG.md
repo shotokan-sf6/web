@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-20 (T-158: block punishes wording; mid-range punish windows internal)
+- "Block punishes" instead of "close punishes" on the site and in the MCP; glossary entries for block punish and whiff punish, and a line that ranged block punishes are internal; the set page's Punishes card drops the mid-range row; MCP block_punishes returns block_punishes / missed_block_punishes (was close / mid / missed_close); pooled stats and set stats leave the mid-range punish metrics out (T-158).
+
 ## 2026-12-20 (Overnight batch 2026-12-20: T-105, T-138, T-141, T-145, T-146, T-148, T-149, T-151, T-155)
 - MR bands lens table and the MCP glossary: "Own offense beaten by a reversal" replaced by "Own offense beaten by an invincible reversal" and "Own offense beaten by a wake-up button" (T-146).
 - No code change. After the A.K.I. sets are re-analysed and published, the site shows A.K.I. 6HK / 6HP in move usage, press outcomes, combo routes and the frame data tab instead of 4HK / 6MP. (T-148)

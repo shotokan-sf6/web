@@ -1,6 +1,7 @@
 """block_punishes windows (T-106, 2026-12-18): stand-still and with-movement counts from the tools' punish_windows reach columns,
 the registry's rule (wiki-disagrees windows out, an unpunished window out only when its reach is 'no'); a snapshot without the
-columns counts every row. Synthetic rows, no snapshot."""
+columns counts every row. T-158 (2026-12-20): readers see one figure, block punishes (close range); ranged (mid) windows stay
+internal and are not returned. Synthetic rows, no snapshot."""
 import pytest
 
 
@@ -10,7 +11,7 @@ def ST(client):   # the session client sets the snapshot env first (importing ap
     return stats
 
 ROW = dict(set_key="S1", game_no=1, round=1, round_timer=80, defender_id=1, attacker_id=2, attacker_char="Ryu", defender_char="Cammy",
-           move="3HP", adv=-20, distance=4.0, range="mid", action=None, check_note="ok", adv_used=-20, adv_band="11", punish_starter=None,
+           move="3HP", adv=-20, distance=2.0, range="close", action=None, check_note="ok", adv_used=-20, adv_band="11", punish_starter=None,
            punish_damage=None, used_damage=None, best_starter=None, best_route=None, best_damage=None, best_meterless_starter=None,
            best_meterless_damage=None, damage_gap=None, starter_verdict=None, verdict_note=None)
 
@@ -34,7 +35,7 @@ def _rows(with_reach):
 
 def test_stand_still_and_with_movement(monkeypatch, ST):
     monkeypatch.setattr(ST, "rows", _rows(True))
-    m = ST.block_punishes(1, [{"set_key": "S1"}])["mid"]
+    m = ST.block_punishes(1, [{"set_key": "S1"}])["block_punishes"]
     assert (m["windows"], m["windows_with_movement"], m["windows_all"], m["punished"]) == (3, 4, 6, 1)
     assert m["punished_pct"] == 33.3 and m["punished_pct_with_movement"] == 25.0
 
@@ -42,4 +43,28 @@ def test_stand_still_and_with_movement(monkeypatch, ST):
 def test_old_snapshot_counts_every_row(monkeypatch, ST):
     monkeypatch.setattr(ST, "rows", _rows(False))
     out = ST.block_punishes(1, [{"set_key": "S1"}])
-    assert out["mid"]["windows"] == 6 and "windows_with_movement" not in out["mid"] and "predates" in out["windows_rule"]
+    assert out["block_punishes"]["windows"] == 6 and "windows_with_movement" not in out["block_punishes"] and "predates" in out["windows_rule"]
+
+
+def test_ranged_windows_stay_internal(monkeypatch, ST):
+    """T-158: mid-range windows are never returned or added to block punishes; the old output had a "mid" figure."""
+    base = _rows(True)
+    monkeypatch.setattr(ST, "rows", lambda sql, **kw: base(sql, **kw) + [dict(r, range="mid") for r in base(sql, **kw)])
+    out = ST.block_punishes(1, [{"set_key": "S1"}])
+    assert "mid" not in out and "close" not in out and "missed_close" not in out
+    assert out["block_punishes"]["windows_all"] == 6          # the close rows only
+    assert all(x["range"] == "close" for x in out["missed_block_punishes"])
+    assert "mid_punish" not in out["windows_rule"]
+
+
+def test_mid_metrics_left_out_of_pooled_outputs(monkeypatch, ST):
+    """T-158: the registry keeps mid_punish_pct and its counters; the pooled metrics the pages and the MCP show leave them out."""
+    from collections import Counter
+    assert {"mid_punish_pct", "mid_punish_mv_pct", "punish_windows_mid", "punish_windows_mid_mv"} <= ST.INTERNAL
+    monkeypatch.setattr(ST, "_registry", lambda: [("close_punish_pct", ["punish_close"], "rate", "punishes_landed_close", "punish_windows_close"),
+                                                  ("mid_punish_pct", [], "rate", "punishes_landed_mid", "punish_windows_mid"),
+                                                  ("punish_windows_mid", [], "base", "punish_windows_mid", None)])
+    s = Counter(punishes_landed_close=2, punish_windows_close=4, punishes_landed_mid=0, punish_windows_mid=9)
+    m = ST._metrics(s, Counter(), 3, 1)
+    assert m["close_punish_pct"] == 50.0 and m["punish_close"] == 50.0
+    assert "mid_punish_pct" not in m and "punish_windows_mid_n" not in m

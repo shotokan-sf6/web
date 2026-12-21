@@ -16,6 +16,11 @@ def played_at(a):
             f"from games g where g.set_key = {a}.set_key), {a}.played_date)")
 
 
+# T-158 (2026-12-20): readers see one figure, block punishes (close range); the ranged (mid) block punish counters stay
+# internal (the tools keep them; reviews name them only as a leak), so a set's stats leave them out.
+INTERNAL_COUNTERS = {"punish_windows_mid", "punishes_landed_mid", "punish_windows_mid_mv", "punishes_landed_mid_mv"}
+
+
 def detail(set_key):
     s = one("""select ss.*, a.name as p1_name, b.name as p2_name from set_summary ss
                join players a on a.player_id=ss.p1_id join players b on b.player_id=ss.p2_id where ss.set_key=:k""", k=set_key)
@@ -32,13 +37,14 @@ def detail(set_key):
             p["style_labels"] = None
         p["read"] = one("select archetype, lean, confidence, evidence, counter_note, risk_tolerance, temperament from reads where set_key=:k and player_id=:pid", k=k, pid=pid)
         p["habits"] = rows("select kind, area, habit, seen, times, fix, confidence, source from habits where set_key=:k and player_id=:pid order by habit_row", k=k, pid=pid)
-        p["stats"] = {r["metric"]: r["value"] for r in rows("select metric, value from set_stats where set_key=:k and player_id=:pid", k=k, pid=pid)}
+        p["stats"] = {r["metric"]: r["value"] for r in rows("select metric, value from set_stats where set_key=:k and player_id=:pid", k=k, pid=pid)
+                      if r["metric"] not in INTERNAL_COUNTERS}
         p["baseline"] = _baseline(k, pid)
         # per game: {replay_id: {metric: value}} (game_stats; sets ingested before it existed have none), for the set tabs' game filter
         p["game_stats"] = {}
         if one("select 1 as x from sqlite_master where type='table' and name='game_stats'"):
             for r in rows("select replay_id, metric, value from game_stats where set_key=:k and player_id=:pid", k=k, pid=pid):
-                p["game_stats"].setdefault(r["replay_id"], {})[r["metric"]] = r["value"]
+                if r["metric"] not in INTERNAL_COUNTERS: p["game_stats"].setdefault(r["replay_id"], {})[r["metric"]] = r["value"]
     docs = {r["dataset"]: loads(r["rows"], []) for r in rows("select dataset, rows from review_docs where set_key=:k", k=k) if is_doc(r["dataset"])}
     return {
         "summary": s,

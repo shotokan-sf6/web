@@ -84,14 +84,20 @@ def _resources(pairs):
     return out
 
 
+# T-158 (2026-12-20): readers see one figure, block punishes (close range); the ranged (mid) windows stay internal:
+# registry metrics kept, left out of the pooled outputs the pages and the MCP (player_stats, compare, group_stats) show.
+INTERNAL = {"mid_punish_pct", "mid_punish_mv_pct", "punish_windows_mid", "punish_windows_mid_mv"}
+
+
 def _metrics(s, res, R, games):
-    """The pooled metric dict from summed set_stats (s) and resources (res) over R rounds."""
+    """The pooled metric dict from summed set_stats (s) and resources (res) over R rounds (INTERNAL metrics left out)."""
     d = lambda a, b: round(a / b, 3) if b else None
     m = {}
     reg = _registry()
     if not reg:   # a snapshot without metric_defs (older builds, the demo): every counter per round, no rates
         reg = [(k, [], "count", k, None) for k in s if ":" not in k]
     for key, aliases, kind, num, den in reg:
+        if key in INTERNAL: continue
         if kind == "base": m[f"{num}_n"] = int(s[num]); continue   # base counters: the sample only
         if kind == "count": v = d(s[num], s[den] if den else R); m[f"{num}_n"] = int(s[num])   # a count with den: per round of that base (T-61, 2026-12-16)
         elif kind == "rate": v = round(100 * s[num] / s[den], 1) if s[den] else None
@@ -581,14 +587,15 @@ _PW_CHAR = ("coalesce(w.{c}_char, case when g.p1_player_id = w.{c}_id then g.p1_
 
 
 def _mv(char, move, adv=None):
-    """A move named with whose it is (Sean, 2026-12-16): 'Ryu 3HP (-18)', 'Cammy 2HP'."""
+    """A move named with whose it is (2026-12-16): 'Ryu 3HP (-18)', 'Cammy 2HP'."""
     if not move: return move
     s = f"{char} {move}" if char else move
     return f"{s} ({adv:+d})" if adv is not None else s
 
 
 def block_punishes(pid, sets, limit=20):
-    """Block punish windows (punish_windows): by range, what happened instead, and since 2026-12-16 the punish starter chosen vs
+    """Block punish windows (punish_windows): close range only since T-158 (2026-12-20; ranged windows stay internal and are
+    not returned, so a reader never adds them to block punishes), what happened instead, and since 2026-12-16 the punish starter chosen vs
     the best available (verdict columns from the tools' punish step). Every move carries its character.
     T-106 (2026-12-18): windows are counted two ways, as the registry does: `windows` stand-still (a starter fast enough
     reaches from where the player stood: the tools' punish_windows.reach_still, the registry's punish_windows_close|mid) and
@@ -630,22 +637,22 @@ def block_punishes(pid, sets, limit=20):
     def counted(x, col):   # the registry's rule (tools punish.window_counts): reach 'no' leaves an unpunished window out
         return not (x.get("check_note") or "").startswith("wiki disagrees") and not (not punished(x) and x.get(col) == "no")
     if has_reach:
-        out["windows_rule"] = ("windows: stand-still (a starter reaches from where the player stood; mid_punish_pct); windows_with_movement: "
-                               "a starter reaches after walking, forward dashing or (with a Drive bar) Drive Rushing in first (mid_punish_mv_pct); "
-                               "windows_all: every blocked move at -5 or worse before the reach check")
+        out["windows_rule"] = ("block punishes at close range. windows: stand-still (a starter reaches from where the player stood; close_punish_pct); "
+                               "windows_with_movement: a starter reaches after walking, forward dashing or (with a Drive bar) Drive Rushing in first "
+                               "(close_punish_mv_pct); windows_all: every blocked move at -5 or worse before the reach check")
     else:
         out["windows_rule"] = "every blocked move at -5 or worse (this snapshot predates the reach check columns, 2026-12-18)"
-    for rg in ("close", "mid"):
+    for rg in ("close",):   # T-158: ranged (mid) windows stay internal
         xs = [x for x in mine if x["range"] == rg]
         still = [x for x in xs if counted(x, "reach_still")] if has_reach else xs
         moving = [x for x in xs if counted(x, "reach_moving")] if has_reach else xs
         pct = lambda ws: round(100 * sum(punished(x) for x in ws) / len(ws), 1) if ws else None
-        out[rg] = {"windows": len(still), "punished": sum(punished(x) for x in still), "punished_pct": pct(still),
+        out["block_punishes"] = {"windows": len(still), "punished": sum(punished(x) for x in still), "punished_pct": pct(still),
                    **({"windows_with_movement": len(moving), "punished_pct_with_movement": pct(moving), "windows_all": len(xs)} if has_reach else {}),
                    "instead": dict(Counter(x["result"] for x in xs if not punished(x)).most_common(6)),
                    "buttons_pressed_instead": dict(Counter(x["action"] for x in xs if x["action"] and not punished(x)).most_common(6))}
     slim = ("when", "set_key", "move", "adv", "distance_squares", "range", "result", "action", "check_note")
-    out["missed_close"] = [{k: x[k] for k in slim} for x in mine if x["range"] == "close" and not punished(x)][-limit:]
+    out["missed_block_punishes"] = [{k: x[k] for k in slim} for x in mine if x["range"] == "close" and not punished(x)][-limit:]
     out["unsafe_moves_they_threw_out"] = dict(Counter(x["move"] for x in given).most_common(10))
     out["of_those_punished"] = sum(punished(x) for x in given)
     if has_starter:

@@ -108,8 +108,8 @@
       <h2 id="punish">Punishes</h2>
       <div class="card">
         <StackBar parts={['Punished', 'Not punished']} colors={['var(--ok)', 'var(--chip-strong)']} fmt={f1}
-                  rows={[a, b].flatMap((p: any) => [['close', 'close'], ['mid', 'mid range']].map(([k, l]) => ({ name: `${p.name}, ${l}${rate(p, `punishes_landed_${k}`, `punish_windows_${k}`) != null ? ` · ${pct0(rate(p, `punishes_landed_${k}`, `punish_windows_${k}`)!)}` : ''}`, values: split2(c, p, `punishes_landed_${k}`, `punish_windows_${k}`) })))} />
-        <p class="muted small" style="margin-bottom:0">Punish windows: a blocked unsafe move (-5 or worse) in range, {d.game ? 'in this game' : 'per game'}, and how many each player punished.</p>
+                  rows={[a, b].flatMap((p: any) => [['close', 'block punishes']].map(([k, l]) => ({ name: `${p.name}, ${l}${rate(p, `punishes_landed_${k}`, `punish_windows_${k}`) != null ? ` · ${pct0(rate(p, `punishes_landed_${k}`, `punish_windows_${k}`)!)}` : ''}`, values: split2(c, p, `punishes_landed_${k}`, `punish_windows_${k}`) })))} />
+        <p class="muted small" style="margin-bottom:0"><Term t="block punish">Block punishes</Term>: a blocked unsafe move (-5 or worse) at close range, {d.game ? 'in this game' : 'per game'}, and how many each player punished.</p>
       </div>
     </div>
   </div>

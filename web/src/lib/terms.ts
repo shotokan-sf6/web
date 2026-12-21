@@ -14,4 +14,6 @@ export const TERMS: Record<string, { def: string; topic: string }> = {
   'wrong route': { def: 'A combo landed, but another route would have killed.', topic: 'terms' },
   'cash-in': { def: 'How much of the Drive and super spent went into combos that landed. The qualifier of Drive spending.', topic: 'spectra' },
   'punish counter': { def: 'A hit on a move’s startup or recovery: extra damage and hitstun.', topic: 'terms' },
+  'block punish': { def: 'Punishing a move that was blocked and is unsafe on block (the defender is in blockstun next to the attacker).', topic: 'terms' },
+  'whiff punish': { def: 'Punishing the recovery of a move that missed completely (15+ frame recovery).', topic: 'terms' },
 };

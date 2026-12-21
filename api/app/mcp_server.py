@@ -423,13 +423,14 @@ def whiff_punishes(player_id: int, character: str | None = None, date_from: str 
 @mcp.tool(annotations=RO)
 def block_punishes(player_id: int, character: str | None = None, date_from: str | None = None, date_to: str | None = None,
                    context: str | None = None, last_n_sets: int | None = None) -> dict:
-    """Moves the player blocked that were -5 or worse, by range (close, mid): how many were punished and what happened instead
-    (held, pressed but didn't connect, Drive Parry, jumped); and the unsafe moves the player threw out. Every move is named with
+    """Block punishes: moves the player blocked at close range that were -5 or worse (unsafe on block), how many were punished and
+    what happened instead (held, pressed but didn't connect, Drive Parry, jumped); and the unsafe moves the player threw out.
+    Ranged (mid-range) windows are tracked internally and not returned (T-158, 2026-12-20): never add them to block punishes. Every move is named with
     its character ("Ryu 3HP", "Cammy 2HP"). punish_starters (2026-12-16): for the windows the player punished, the starter used
     vs the best available (highest-value library route that starts within the window and reaches, at the Drive / super the player
     spent): optimal_pct, damage_gap_per_punish, the same by window (-4 to -6, -7 to -10, -11 or worse), the starters used per band
     and the biggest misses as G R @timer with the set key. Quote a punished move as "<character> <move> (<advantage>)".
-    Windows (2026-12-18): `windows` / `punished_pct` count stand-still windows (a starter reaches from where the player stood),
+    Windows (2026-12-18): `block_punishes.windows` / `punished_pct` count stand-still windows (a starter reaches from where the player stood),
     `windows_with_movement` / `punished_pct_with_movement` the windows a starter reaches after walking, dashing or Drive Rushing
     in first; `windows_rule` says which a snapshot has. Always say which one you quote."""
     who, sets, win = _sets("block_punishes", player_id, character, date_from, date_to, context, None, last_n_sets)
@@ -575,7 +576,7 @@ def habit_search(text: str, kind: str | None = None, area: str | None = None) ->
 @mcp.tool(annotations=RO)
 def spectra_trend(player_id: int, character: str | None = None, bucket: str = "month", sets_per_bucket: int = 10) -> dict:
     """A player's spectra and key stats over time, by calendar month (bucket 'month') or every N sets (bucket 'sets'): record, MR,
-    mean spectra, decision presses, damage per press, counter hits, anti-air, whiff-punish, close-punish and lethal rates, burnouts.
+    mean spectra, decision presses, damage per press, counter hits, anti-air, whiff-punish, block-punish and lethal rates, burnouts.
     For longer-term progress than compare_to_baseline."""
     log.info("mcp tool=spectra_trend user=%s player=%s", current_label(), player_id)
     if not _player(player_id): return {"error": "player not found", "status": 404}

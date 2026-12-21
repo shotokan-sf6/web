@@ -58,7 +58,7 @@ METRICS = [
     ("press_after_minus_won_pct", "Presses after minus that hit first (%)", "Defense", "rate", ("presses_after_minus_won", "presses_after_minus")),
     ("wake_up_hold", "Held block on wake-up (%)", "Defense", "rate", ("wake_up_hold", "wake_up_n")),
     ("wake_up_attack", "Pressed a button on wake-up (%)", "Defense", "rate", ("wake_up_attack", "wake_up_n")),
-    ("punish_close", "Close punish windows punished (%)", "Defense", "rate", ("punishes_landed_close", "punish_windows_close")),
+    ("punish_close", "Block punishes: windows punished, stand-still (%)", "Defense", "rate", ("punishes_landed_close", "punish_windows_close")),
     ("anti_air_rate", "Jump-ins anti-aired, when free to (%)", "Defense", "rate", ("jump_ins_anti_aired", "jump_ins_free")),
     ("jump_in_stopped", "Jump-ins stopped (anti-air, parry or landing punish), when free to (%)", "Defense", "rate", ("jump_ins_stopped", "jump_ins_free")),
     ("jump_ins_hit", "Jump-ins that hit while free to anti-air", "Defense", "per_round", "jump_ins_hit"),

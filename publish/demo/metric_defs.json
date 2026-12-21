@@ -92,7 +92,7 @@
 },
 {
 "key": "punish_windows_close",
-"label": "Close block-punish windows",
+"label": "Block punish windows",
 "grp": "Base",
 "kind": "base",
 "num": "punish_windows_close",
@@ -1769,7 +1769,7 @@
 },
 {
 "key": "close_punish_pct",
-"label": "Close punish windows punished (%)",
+"label": "Block punishes: windows punished (%)",
 "grp": "Defense",
 "kind": "rate",
 "num": "punishes_landed_close",
