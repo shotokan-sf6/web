@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-20 (T-159, T-160, T-161: safe by spacing, lights thrown, findings by patch)
+- API: the T-159 / T-160 metrics and counters stay internal (`stats.INTERNAL`, `sets.INTERNAL_COUNTERS`); test in api/tests/test_block_punish_windows.py.
+
 ## 2026-12-20 (T-158: block punishes wording; mid-range punish windows internal)
 - "Block punishes" instead of "close punishes" on the site and in the MCP; glossary entries for block punish and whiff punish, and a line that ranged block punishes are internal; the set page's Punishes card drops the mid-range row; MCP block_punishes returns block_punishes / missed_block_punishes (was close / mid / missed_close); pooled stats and set stats leave the mid-range punish metrics out (T-158).
 

@@ -86,7 +86,9 @@ def _resources(pairs):
 
 # T-158 (2026-12-20): readers see one figure, block punishes (close range); the ranged (mid) windows stay internal:
 # registry metrics kept, left out of the pooled outputs the pages and the MCP (player_stats, compare, group_stats) show.
-INTERNAL = {"mid_punish_pct", "mid_punish_mv_pct", "punish_windows_mid", "punish_windows_mid_mv"}
+# T-159 / T-160 (2026-12-20): the attacker's unsafe moves left at range and the lights thrown stay internal the same way.
+INTERNAL = {"mid_punish_pct", "mid_punish_mv_pct", "punish_windows_mid", "punish_windows_mid_mv",
+            "unsafe_blocked", "unsafe_at_range", "unsafe_at_range_pct", "unsafe_at_range_punished_pct", "lights_thrown"}
 
 
 def _metrics(s, res, R, games):

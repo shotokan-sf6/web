@@ -68,3 +68,17 @@ def test_mid_metrics_left_out_of_pooled_outputs(monkeypatch, ST):
     m = ST._metrics(s, Counter(), 3, 1)
     assert m["close_punish_pct"] == 50.0 and m["punish_close"] == 50.0
     assert "mid_punish_pct" not in m and "punish_windows_mid_n" not in m
+
+
+def test_t159_t160_metrics_left_out_of_pooled_outputs(monkeypatch, ST):
+    """T-159 / T-160 (2026-12-20): the attacker's unsafe moves at range and the lights thrown stay internal (the old lists let them through)."""
+    from collections import Counter
+    from app.queries import sets as SE
+    assert {"unsafe_blocked", "unsafe_at_range", "unsafe_at_range_pct", "unsafe_at_range_punished_pct", "lights_thrown"} <= ST.INTERNAL
+    assert {"unsafe_blocked", "unsafe_at_range", "unsafe_at_range_punished", "lights_thrown"} <= SE.INTERNAL_COUNTERS
+    monkeypatch.setattr(ST, "_registry", lambda: [("unsafe_at_range_pct", [], "rate", "unsafe_at_range", "unsafe_blocked"),
+                                                  ("lights_thrown", [], "count", "lights_thrown", None),
+                                                  ("throws", [], "count", "throws", None)])
+    m = ST._metrics(Counter(unsafe_at_range=3, unsafe_blocked=6, lights_thrown=4, throws=6), Counter(), 3, 1)
+    assert m["throws"] == 2.0
+    assert not {"unsafe_at_range_pct", "unsafe_blocked_n", "lights_thrown", "lights_thrown_n"} & set(m)
