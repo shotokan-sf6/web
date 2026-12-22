@@ -82,3 +82,17 @@ def test_t159_t160_metrics_left_out_of_pooled_outputs(monkeypatch, ST):
     m = ST._metrics(Counter(unsafe_at_range=3, unsafe_blocked=6, lights_thrown=4, throws=6), Counter(), 3, 1)
     assert m["throws"] == 2.0
     assert not {"unsafe_at_range_pct", "unsafe_blocked_n", "lights_thrown", "lights_thrown_n"} & set(m)
+
+
+def test_t157_carry_flags_left_out_of_pooled_outputs(monkeypatch, ST):
+    """T-157 (2026-12-21): the corner carry flags stay internal (registry INTERNAL; the old lists let them through)."""
+    from collections import Counter
+    from app.queries import sets as SE
+    assert {"carry_flags", "carry_rounds"} <= ST.INTERNAL
+    assert {"carry_flags", "carry_rounds"} <= SE.INTERNAL_COUNTERS
+    monkeypatch.setattr(ST, "_registry", lambda: [("carry_rounds", [], "base", "carry_rounds", None),
+                                                  ("carry_flags", [], "count", "carry_flags", "carry_rounds"),
+                                                  ("throws", [], "count", "throws", None)])
+    m = ST._metrics(Counter(carry_flags=2, carry_rounds=6, throws=6), Counter(), 3, 1)
+    assert m["throws"] == 2.0
+    assert not {"carry_flags", "carry_flags_n", "carry_rounds_n"} & set(m)

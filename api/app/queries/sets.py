@@ -19,7 +19,8 @@ def played_at(a):
 # T-158 (2026-12-20): readers see one figure, block punishes (close range); the ranged (mid) block punish counters stay
 # internal (the tools keep them; reviews name them only as a leak), so a set's stats leave them out.
 INTERNAL_COUNTERS = {"punish_windows_mid", "punishes_landed_mid", "punish_windows_mid_mv", "punishes_landed_mid_mv",
-                     "unsafe_blocked", "unsafe_at_range", "unsafe_at_range_punished", "lights_thrown"}   # T-159 / T-160 (2026-12-20)
+                     "unsafe_blocked", "unsafe_at_range", "unsafe_at_range_punished", "lights_thrown",   # T-159 / T-160 (2026-12-20)
+                     "carry_flags", "carry_rounds"}   # T-157 (2026-12-21): the corner carry check
 
 
 def detail(set_key):

@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-21 (T-157, T-162, T-163, T-164: corner carry fix, Drive Impact context, defender-aware safe jumps)
+- API: carry_flags / carry_rounds stay internal (stats.INTERNAL, sets.INTERNAL_COUNTERS) (T-157).
+- docs/analysis-methods.md, "Safe jumps on oki": the number now depends on the defender's fastest usable reversal (text in work\t163-t164\after.md); metric meanings change through `metric_defs` at the next publish. (T-163)
+
 ## 2026-12-20 (T-159, T-160, T-161: safe by spacing, lights thrown, findings by patch)
 - API: the T-159 / T-160 metrics and counters stay internal (`stats.INTERNAL`, `sets.INTERNAL_COUNTERS`); test in api/tests/test_block_punish_windows.py.
 
