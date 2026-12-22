@@ -127,7 +127,7 @@
       { label: 'Follow-ups with a gap', a: sa.gapPct, b: sb.gapPct, fmt: pct0, note: 'a 4f button wins' },
       { label: 'Follow-up throws', a: c(sa.throws), b: c(sb.throws), fmt: f1 },
       { label: 'Strings that landed', a: sa.landedPct, b: sb.landedPct, fmt: pct0, note: 'strike or throw, or a hit right after the shimmy' },
-      { label: 'Landed by the first press', a: c(sa.land.first), b: c(sb.land.first), fmt: f1, note: lab === 'Oki' ? 'the meaty' : 'the opener' },
+      { label: 'Landed by the first press', a: c(sa.land.first), b: c(sb.land.first), fmt: f1, note: lab === 'Oki' ? 'meaty or not' : 'the opener' },
       { label: 'Landed by a later strike', a: c(sa.land.followup), b: c(sb.land.followup), fmt: f1, note: 'frame trap, blockstring or gap' },
       { label: 'Landed by a throw', a: c(sa.land.throw), b: c(sb.land.throw), fmt: f1 },
       { label: 'Landed after a shimmy', a: c(sa.land.shimmy), b: c(sb.land.shimmy), fmt: f1, note: 'walked back, then hit' },

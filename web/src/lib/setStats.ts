@@ -111,7 +111,7 @@ const top1 = (xs: (string | null)[]) => {
   const e = Object.entries(m).sort((a, b) => b[1] - a[1])[0];
   return e ? `${e[0]} (${e[1]})` : '-';
 };
-// the follow-up named by the move itself (5HK, Spiral Arrow, Drive Rush) when it was a press; throws stay 'throw' (Sean, 2026-12-13)
+// the follow-up named by the move itself (5HK, Spiral Arrow, Drive Rush) when it was a press; throws stay 'throw' (2026-12-13)
 const followName = (x: any) =>
   (x.follow === 'button' || x.follow === 'special') && x.next_move ? x.next_move : x.follow === 'throw' ? 'throw' : x.follow;
 // one row per poke button: count, mean range in squares, hit / got hit / whiff shares, net damage per poke, the usual follow-up
@@ -137,7 +137,7 @@ export function stringSummary(rows: any[], pid: number) {
   const by: Record<string, any[]> = {};
   for (const x of mine) (by[`${x.replay_id}|${x.string_no}`] ??= []).push(x);
   const strings = Object.values(by).map((xs) => xs.sort((a, b) => a.idx - b.idx));
-  const fol = mine.filter((x: any) => x.idx > 1 && !['approach', 'frame kill', 'meaty', 'opener'].includes(x.kind));
+  const fol = mine.filter((x: any) => x.idx > 1 && !['approach', 'frame kill', 'first press', 'opener'].includes(x.kind));
   const ft = fol.filter((x: any) => x.kind === 'frame trap' || x.kind === 'blockstring').length;
   const gap = fol.filter((x: any) => x.kind === 'gapped').length;
   const dmg = mine.reduce((s: number, x: any) => s + (x.damage ?? 0), 0);
