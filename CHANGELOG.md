@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-22 (Guard type per move and low / overhead starter metrics (T-173))
+- Snapshot: `hits.starter_guard` stays out of the snapshot (frame-data derived, T-118) and `validate()` refuses it; the low / overhead starter counts ship as registry metrics (T-173).
+
 ## 2026-12-22 (T-167: oki first press, real meaty timing, 12-frame oki window)
 - Set page Offense tab: the oki "Landed by the first press" note no longer says "the meaty"; the string follow-up filter reads kind `first press` (T-167). docs: situations.md and data-model.md describe the first press, its meaty timing and the 12-frame oki window.
 

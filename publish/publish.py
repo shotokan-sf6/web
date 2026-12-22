@@ -17,7 +17,8 @@ import derive  # noqa: E402
 # source tables copied as-is, minus private columns
 SOURCE = {
     "players": None, "player_names": None, "sets": ["dashboard", "ingested_at"], "games": ["capture_file"],
-    "hits": None, "events": None, "resources": None, "parries": None, "timings": None, "set_stats": None, "game_stats": None,
+    "hits": ["starter_guard"],   # T-173 (2026-12-22): the starter's guard type comes from the wiki / FAT values we don't ship (T-118); the counts built from it (set_stats gd_*) ship
+    "events": None, "resources": None, "parries": None, "timings": None, "set_stats": None, "game_stats": None,
     "reads": None, "spectra": None, "style_labels": None, "habits": None, "usage": None, "review_docs": None, "settings": None,
     "player_baseline": None,   # the configured player vs their own last 7 days (tools: player_baseline.py); optional
     "player_flags": None,      # notable / pro players (tools: shared_core_db.py flag); optional
@@ -254,6 +255,8 @@ def validate(path):
     cols = [r[1] for r in con.execute("pragma table_info(games)")]
     if "capture_file" in cols:
         errs.append("private column games.capture_file present")
+    if "starter_guard" in [r[1] for r in con.execute("pragma table_info(hits)")]:   # T-173: internal (wiki / FAT derived)
+        errs.append("internal column hits.starter_guard present")
     for t, allowed in SOURCE_ONLY.items():
         extra = [r[1] for r in con.execute(f"pragma table_info({t})") if r[1] not in allowed]
         if extra:
