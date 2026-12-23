@@ -87,7 +87,11 @@ eport.md`):** Composure and Adaptability dropped (noise as player traits); Resou
 ## Traits views
 - **All sets:** winner vs loser of every decided set (paired within the set).
 - **Everyone else:** the same, leaving out sets with the configured player.
-- **You: wins vs losses:** the configured player's own stats in the sets they won against the sets they lost. Not paired (different opponents and days), so each side is the MR-weighted mean over its sets and there is no "higher in" share.
+- **You: wins vs losses:** the configured player's own stats in the sets they won against the sets they lost. Not paired (different opponents and days), so each side is pooled over its sets with their MR weights and there is no "higher in" share.
+- **Pooled, not averaged (2026-12-22, T-181):** every traits value is the metrics registry's (looked up by key in `metric_defs`): each side's counters summed with the MR weights, then num / den (counts per round, rates as a share of their base). Before it each side was the weighted mean of per-set values, so a short set counted as much as a long one. "Winner higher in X%" stays a per-set count.
+
+## Pooling by group (2026-12-22, T-181)
+The MR bands page, winning traits, the player page's Summary and the MCP pool the stored counters by registry key, as the tools do (Rule 3): a group's value is sum(num) / sum(den), counts per round of the rounds played (or per round of their own base, such as counter hits over the rounds with counter flags). On the MR bands page the spread beside a band's value is the **median of its players' own pooled values** (each player's player-sets in the band pooled first), never the value itself; a player-set enters a metric when it stores the metric's base counter. Drive, OD and super bars spent, Drive lost and gained on block, press share, damage dealt by situation and lost rounds with full super are registry metrics over stored counters too (tools `shotokan/economy.py`); a lost round's loser comes from the game's round results, not from who took the last hit.
 
 ## Damage
 - A hit's damage is the permanent life the victim lost: the drop in the recoverable-health cap over the combo. When a hit lands while the victim has white (recoverable) health, the white health it cashes in counts. Damage that only adds white health (a blocked Arjun string, a Drive Reversal) counts 0 until a later hit cashes it in.

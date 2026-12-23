@@ -27,7 +27,7 @@ If the site ever moves to MariaDB, `publish.py` keeps the same "build → check 
 ## publish.py (planned)
 ```
 python publish/publish.py \
-  --source "D:\SF6-Claude-Coaching\history\sf6.db" \
+  --source "<workspace>\history\sf6.db" \
   --target ec2-user@shotokan:/srv/shotokan/data \
   [--private]        # default: full names; --anonymize: aliases for opponents
   [--dry-run]        # build and validate only
@@ -59,5 +59,5 @@ The tools' `py tools/cli.py publish auto` (scheduled hourly on the publishing PC
 
 ## Schema versions
 - `publish/schema.sql` carries a version number; the API refuses a snapshot whose major version it doesn't know, and keeps serving the previous one.
-- Adding a table or a column is a minor version (1.0 → 1.1). An API that needs the new column sets its minimum minor version and asks for a re-publish if the snapshot is older. Renaming or removing a column is a major version, so deploy the API first.
+- Adding a table or a column is a minor version (1.0 → 1.1). An API that needs the new column sets its minimum minor version and asks for a re-publish if the snapshot is older. Renaming or removing a column is a major version, so deploy the API first. Removing a column that no API version reads (internal values that should never have shipped, e.g. the wiki's frame values in 1.14, T-179) is a minor version: no API can break on it.
 - History: **1.1** added `set_summary.game_scores_p2` (game scores from the second player's side).

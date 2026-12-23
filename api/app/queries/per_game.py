@@ -1,8 +1,11 @@
-"""Per game average for one player over a filtered window, computed live from the snapshot (2026-12-12).
+"""Per round average for one player over a filtered window, computed live from the snapshot (2026-12-12; per game until
+T-181, 2026-12-22, grill Q4).
 
-The player page's Per game section normally reads the numbers built at publish (publish/derive/player_character.py
+The player page's Per round section normally reads the numbers built at publish (publish/derive/player_character.py
 per_game_for). This module computes the same fields when the page adds a filter publish doesn't precompute: the
-opponent's character ("my Mai against Ryu"). Keep the fields and the arithmetic in step with per_game_for.
+opponent's character ("my Mai against Ryu"). Each number is the registry metric of its key (snapshot metric_defs,
+app/metrics.py value(): counts per round, rates pooled), the same keys and rounding as per_round_values in publish; lethal_pct
+over the lethal_chances rows of the kept games. The module keeps its name (the route is /players/{id}/per-game).
 
 The opponent's character is matched per game where game_stats exist (the opponent's own row for that game carries the
 character they played), so a mid-set character switch splits correctly. Sets reviewed before game_stats existed fall
@@ -13,15 +16,29 @@ from collections import defaultdict
 from statistics import mean
 
 from ..db import rows
+from .. import metrics as M
 from .stats import select_sets, _in
 
-PG = ("throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries")
-# counter hits / punish counters per game only over games whose capture has the counter flags (T-61, 2026-12-16): the
-# stored cf_* counters over cf_games; a snapshot from before them (no cf_games) falls back to the old counters per game
+# the Summary's registry keys, as publish/derive/player_character.py PR (T-181)
+PR = ("throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries",
+      "after_block_attack_pct", "wake_up_attack_pct", "anti_air_pct", "whiff_punish_pct", "lethal_pct")
 CF = {"counter_hits": "cf_counter_hits", "punish_counters": "cf_punish_counters"}
 
 
+def per_round_values(m):
+    """{key: value} for PR from summed counters m (counts to 2 decimals, rates whole), plus the tiles' samples."""
+    out = {}
+    for k in PR:
+        d = M.get(k); v = M.value(d, m) if d else None
+        out[k] = None if v is None else round(v, 0 if d["kind"] == "rate" else 2)
+    out.update(jump_ins_free=int(m.get("jump_ins_free", 0)), whiff_chances=int(m.get("whiff_chances", 0)), rounds=int(m.get("rounds", 0)))
+    if out["rounds"]:
+        out["per"] = "round"
+    return out
+
+
 def per_game_value(m, k, games, nd=1):
+    """Per game (the head-to-head page): counter hits / punish counters over the games with counter flags (T-61)."""
     if k in CF and "cf_games" in m:
         return round(m.get(CF[k], 0) / m["cf_games"], nd) if m.get("cf_games") else None
     return round(m.get(k, 0) / games, nd)
@@ -153,12 +170,6 @@ def per_game(pid, character=None, opp_character=None, window="all", today=None):
         elif not mt.startswith("taken_"):
             m[mt] += r["value"] or 0
     g = games or sum((s["games_won"] or 0) + (s["games_lost"] or 0) for s in sets) or 1
-    pct = lambda a, b: round(100 * m.get(a, 0) / m[b]) if m.get(b) else None
-    pg = {k: per_game_value(m, k, g) for k in PG}
-    pg.update(after_block_attack_pct=pct("after_block_attack", "after_block_n"), wake_up_attack_pct=pct("wake_up_attack", "wake_up_n"),
-              anti_air_pct=pct("jump_ins_anti_aired", "jump_ins_free"), jump_ins_free=int(m.get("jump_ins_free", 0)),
-              whiff_punish_pct=pct("whiff_punishes", "whiff_chances"), whiff_chances=int(m.get("whiff_chances", 0)), games=int(g),
-              sets=len(sets), first=sets[0]["played_date"], last=sets[-1]["played_date"])
     # lethals by the attacker's character, in the kept games (whole sets where no game_stats)
     lsql = f"""select h.replay_id, h.set_key, h.attacker_char, l.converted, l.miss_kind from lethal_chances l join hits h using (hit_id)
                where l.attacker_id=:p and l.set_key in {ink}"""
@@ -169,7 +180,9 @@ def per_game(pid, character=None, opp_character=None, window="all", today=None):
     lc = [x for x in lc if (x["replay_id"] in keep if x["set_key"] in covered else True)
           and (not character or (x["attacker_char"] or "").lower() == character.lower())]
     n = len(lc); c = sum(x["converted"] or 0 for x in lc)
-    pg.update(lethal_pct=round(100 * c / n) if n else None, lethal_chances=n, lethals_converted=int(c),
+    m["lethal_chances"], m["lethals_converted"] = n, int(c)   # the registry's counters (lethal_pct), from the kept games
+    pg = per_round_values(m)
+    pg.update(games=int(g), sets=len(sets), first=sets[0]["played_date"], last=sets[-1]["played_date"], lethal_chances=n, lethals_converted=int(c),
               lethal_missed_confirm=sum(x["miss_kind"] == "missed confirm" for x in lc),
               lethal_wrong_route=sum(x["miss_kind"] == "wrong route" for x in lc))
     pie = _taken_pie(share, dmg)

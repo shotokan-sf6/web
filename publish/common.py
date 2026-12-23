@@ -1,7 +1,7 @@
 """Shared definitions for the publish step: schema version, MR bands, weights, spectra."""
 import re
 
-SCHEMA_VERSION = "1.13"         # major.minor: the API refuses an unknown major, or a minor older than it needs
+SCHEMA_VERSION = "1.14"         # major.minor: the API refuses an unknown major, or a minor older than it needs
 # 1.1: set_summary.game_scores_p2 (game scores from the second player's side)
 # 1.4: reports (standalone HTML reports from the config's reports_dir)
 # 1.9: manual_versions / manual_blobs / manual_timeline (the /manual pages, from the config's manual_dir; 2026-12-15)
@@ -12,6 +12,9 @@ SCHEMA_VERSION = "1.13"         # major.minor: the API refuses an unknown major,
 # 1.13: move_frames.varies ('height' / 'spacing'); block_adv / hit_adv are the normal value (a clean hit on the first active
 #       frame), counter-hit / punish-counter / Drive Rush values come by formula and leave the snapshot; active, recovery and
 #       the whiff totals join (T-128, 2026-12-18)
+# 1.14: the wiki's frame values leave the copied tables (T-179, 2026-12-22): punish_windows.wiki_adv, pokes.startup,
+#       oki_strings / pressure_strings startup and wiki_adv; punish_windows.adv_used is the measured adv only (adv_band NULL
+#       without it) and check_note drops the wiki's number. No API reads the removed columns, so a minor version (docs/data-sync.md)
 
 # ---- MR bands (docs/analysis-methods.md) -------------------------------------
 BANDS = [  # (id, label, lo, hi) on effective MR; Master only

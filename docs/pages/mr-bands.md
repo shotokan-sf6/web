@@ -2,7 +2,7 @@
 
 How players differ by MR band. Named "MR bands" until 2026-11-26. Bands are defined in [analysis-methods.md](../analysis-methods.md): Under Master, Below 1400, 1400-1599, 1600-1699, 1700-1799, 1800-1999, 2000+. MR unknown player-sets are left out and counted.
 
-**Unit:** a player-set (one player in one reviewed set), banded by their MR at that set. A cell is the band's mean over its player-sets; hovering shows the median and n. Bands under 15 player-sets are dimmed.
+**Unit:** a player-set (one player in one reviewed set), banded by their MR at that set. Since 2026-12-22 (T-181) a cell is the band's **pooled** value, the registry's way: the counters summed over its player-sets, then per round (counts) or as a share of the base (rates); "med" (Show medians and counts) is the median of the band's players' own pooled values, the spread, with n player-sets and the players. Before it a cell was the mean of per-set values. Bands under 15 player-sets are dimmed. The Drive / OD / super bars, press share, damage-dealt shares and lost rounds with full super rows are registry metrics over stored counters (they were computed on the page), and a lost round's loser comes from the round results. API cells: `value` (and `mean`, the same number, for older clients), `median`, `n`, `players`; the answer carries `pooled: true`.
 
 ## Sections (built 2026-11-26)
 - **What changes with MR:** hand-written notes on button economy, Drive economy, offense / pressure / oki, defense, spectra and archetypes. They're dated and come with the sample size; text in `web/src/lib/mrBandsNotes.ts`. Rewrite a note when the live tables stop matching it.

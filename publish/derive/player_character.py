@@ -1,6 +1,12 @@
-"""player_character: each player's record, per-game stats and spectra split by the character they played.
+"""player_character: each player's record, per-round stats and spectra split by the character they played.
 
-Per-game stats come from game_stats (one row per game, with that game's character), so a mid-set character switch
+The Summary's numbers (per_game_json, the column keeps its name) are per round since T-181 (2026-12-22, grill Q4; they were
+per game): each is the registry metric of its key (the snapshot's metric_defs: counts per round of the rounds or of their own
+base, rates 100 x sum(num) / sum(den)), pooled over the stored counters; `per` = 'round' marks them. lethal_pct is the
+registry's lethals_converted / lethal_chances, its counters counted from lethal_chances by the attacker's character in that game
+(game_stats has no lethal counters).
+
+Per-round stats come from game_stats (one row per game, with that game's character), so a mid-set character switch
 is split correctly. Sets ingested before game_stats existed fall back to their whole-set stats, counted under the
 set's character (stats_source 'sets'). Spectra are per set, so they go to the set's character. A set with a character
 swap ("Cammy / Mai") counts as a set on each of its characters, so no combined row appears (2026-11-30). Since T-152
@@ -10,13 +16,54 @@ the set's character, the one played most (tools sets.focus_char / opp_char)."""
 import collections, datetime, json, statistics
 from common import PROFILE_AXES as AXES, ENDS, spectrum_label, split_chars, profile_line, set_chars, chars_played   # internal spectra stay off profiles
 
-PG = ("throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries")
-# counter hits / punish counters per game only over games whose capture has the counter flags (T-61, 2026-12-16): the
-# stored cf_* counters over cf_games; a snapshot from before them (no cf_games) falls back to the old counters per game
-CF = {"counter_hits": "cf_counter_hits", "punish_counters": "cf_punish_counters"}
+# the Summary's registry keys (T-181): counts per round, rates pooled; counter hits / punish counters per round of the games
+# whose capture has the counter flags (the registry's den cf_rounds, T-61)
+PR = ("throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries",
+      "after_block_attack_pct", "wake_up_attack_pct", "anti_air_pct", "whiff_punish_pct", "lethal_pct")
+PG = PR   # older name, kept for importers
+
+
+def registry(con):
+    """{key or alias: metric_defs row as a dict} from the snapshot (copied from the tools' registry); {} without the table."""
+    try:
+        rs = con.execute("select * from metric_defs").fetchall()
+    except Exception:
+        return {}
+    out = {}
+    for r in rs:
+        d = dict(r) if hasattr(r, "keys") else dict(zip([c[0] for c in con.execute("select * from metric_defs limit 0").description], r))
+        out[d["key"]] = d
+        for a in (d.get("aliases") or "").split(","):
+            if a.strip(): out.setdefault(a.strip(), d)
+    return out
+
+
+def metric_value(d, t):
+    """The tools' metrics.compute on pooled counters t ('rounds' / 'games' the bases): count per round (or its den), rate
+    100 x num / den, ratio num / den. None when the base is 0 or d is None."""
+    if not d: return None
+    g = lambda k: t.get(k) or 0
+    if d["kind"] == "count":
+        b = g(d["den"]) if d.get("den") else {"round": g("rounds"), "game": g("games"), "set": t.get("_sets", 1)}[d.get("per") or "round"]
+        return g(d["num"]) / b if b else None
+    if d["kind"] in ("rate", "ratio"):
+        return (100 if d["kind"] == "rate" else 1) * g(d["num"]) / g(d["den"]) if g(d["den"]) else None
+    return None
+
+
+def per_round_values(reg, m):
+    """{key: value} for PR from summed counters m: counts to 2 decimals, rates whole (the page's %), plus the samples the tiles show."""
+    out = {}
+    for k in PR:
+        d = reg.get(k); v = metric_value(d, m)
+        out[k] = None if v is None else round(v, 0 if d["kind"] == "rate" else 2)
+    out.update(jump_ins_free=int(m.get("jump_ins_free", 0)), whiff_chances=int(m.get("whiff_chances", 0)), rounds=int(m.get("rounds", 0)), per="round")
+    return out
 
 
 def per_game_value(m, k, games, nd=1):
+    """Per game (h2h page, player_profile's opponents line): counter hits / punish counters over the games with counter flags."""
+    CF = {"counter_hits": "cf_counter_hits", "punish_counters": "cf_punish_counters"}
     if k in CF and "cf_games" in m:
         return round(m.get(CF[k], 0) / m["cf_games"], nd) if m.get("cf_games") else None
     return round(m.get(k, 0) / games, nd)
@@ -42,10 +89,11 @@ def taken_dmg_add(dmg, metric, value):
     if k != "Unclear / super": dmg[k] += value or 0
 
 
-def per_game_for(con, pid, sets, character=None, has_gs=True):
-    """Per-game numbers and the damage pie over a subset of a player's sets (the Summary's Last 10 sets / Last 7 days
-    windows, 2026-11-28). Uses game_stats where a set has them (only that character's games when `character` is set),
-    else the set's whole-set stats. None when no sets."""
+def per_game_for(con, pid, sets, character=None, has_gs=True, reg=None):
+    """Per-round numbers (T-181; per game before) and the damage pie over a subset of a player's sets (the Summary's Last 10
+    sets / Last 7 days windows, 2026-11-28). Uses game_stats where a set has them (only that character's games when
+    `character` is set), else the set's whole-set stats. None when no sets."""
+    reg = registry(con) if reg is None else reg
     if not sets: return None
     keys = [s["set_key"] for s in sets]; q = ",".join("?" * len(keys))
     m = collections.defaultdict(float); games = 0; covered = set()
@@ -66,13 +114,10 @@ def per_game_for(con, pid, sets, character=None, has_gs=True):
             elif r["metric"] == "games": games += r["value"] or 0
             elif not r["metric"].startswith("taken_"): m[r["metric"]] += r["value"] or 0
     g = games or sum((s["games_won"] or 0) + (s["games_lost"] or 0) for s in sets) or 1
-    pct = lambda a, b: round(100 * m.get(a, 0) / m[b]) if m.get(b) else None
-    pg = {k: per_game_value(m, k, g) for k in PG}
-    pg.update(after_block_attack_pct=pct("after_block_attack", "after_block_n"), wake_up_attack_pct=pct("wake_up_attack", "wake_up_n"),
-              anti_air_pct=pct("jump_ins_anti_aired", "jump_ins_free"), jump_ins_free=int(m.get("jump_ins_free", 0)),
-              whiff_punish_pct=pct("whiff_punishes", "whiff_chances"), whiff_chances=int(m.get("whiff_chances", 0)), games=int(g),
-              sets=len(sets), first=sets[0]["played_date"], last=sets[-1]["played_date"])
-    pg.update(lethal_fields(lethal_counts(con, pid, keys, character).values()))
+    lf = lethal_fields(lethal_counts(con, pid, keys, character).values())
+    m["lethal_chances"], m["lethals_converted"] = lf["lethal_chances"], lf["lethals_converted"]   # the registry's counters, by character
+    pg = per_round_values(reg, m)
+    pg.update(lf, games=int(g), sets=len(sets), first=sets[0]["played_date"], last=sets[-1]["played_date"])
     pie = taken_pie(share, dmg)
     if pie: pg["taken_share"] = pie
     return pg
@@ -99,12 +144,12 @@ def lethal_counts(con, pid=None, keys=None, character=None):
 
 
 def lethal_fields(counts):
-    """lethal_pct / lethal_chances / lethals_converted / lethal_missed_confirm / lethal_wrong_route, summed over keys."""
+    """lethal_chances / lethals_converted / lethal_missed_confirm / lethal_wrong_route, summed over keys (lethal_pct comes from
+    the registry metric over these counters, per_round_values; T-181)."""
     counts = list(counts)
     n = sum(v[0] for v in counts); c = sum(v[1] for v in counts)
     mc = sum(v[2] for v in counts if len(v) > 2); wr = sum(v[3] for v in counts if len(v) > 3)
-    return dict(lethal_pct=round(100 * c / n) if n else None, lethal_chances=int(n), lethals_converted=int(c),
-                lethal_missed_confirm=int(mc), lethal_wrong_route=int(wr))
+    return dict(lethal_chances=int(n), lethals_converted=int(c), lethal_missed_confirm=int(mc), lethal_wrong_route=int(wr))
 
 
 def recent_windows(sets, today):
@@ -195,19 +240,18 @@ def build(con, cfg):
                 labels[(r["player_id"], ch)][r["set_key"]].append(dict(label=r["label"], pair=r["pair"], profile=r["profile"], tell=r["tell"]))
     keys = set(g_n) | set(sets_n)
     lethal = lethal_counts(con)
+    reg = registry(con)
     n = 0
     for key in sorted(keys, key=lambda k: (k[0], -g_n[k])):
         pid, ch = key
         m, gms = st[key], st_games[key] or g_n[key] or 1
-        pg = {k: per_game_value(m, k, gms) for k in PG}
-        pct = lambda a, b: round(100 * m.get(a, 0) / m[b]) if m.get(b) else None
-        pg.update(after_block_attack_pct=pct("after_block_attack", "after_block_n"), wake_up_attack_pct=pct("wake_up_attack", "wake_up_n"),
-                  anti_air_pct=pct("jump_ins_anti_aired", "jump_ins_free"), jump_ins_free=int(m.get("jump_ins_free", 0)),
-                  whiff_punish_pct=pct("whiff_punishes", "whiff_chances"), whiff_chances=int(m.get("whiff_chances", 0)), games=int(gms))
-        pg.update(lethal_fields([lethal[key]] if key in lethal else []))
+        lf = lethal_fields([lethal[key]] if key in lethal else [])
+        m["lethal_chances"], m["lethals_converted"] = lf["lethal_chances"], lf["lethals_converted"]   # the registry's counters, by character
+        pg = per_round_values(reg, m)
+        pg.update(lf, games=int(gms))
         pie = taken_pie(share[key], dmg[key])
         if pie: pg["taken_share"] = pie
-        pg["windows"] = {k: per_game_for(con, pid, v, ch, has_gs) for k, v in recent_windows(ordered[key], today).items()}
+        pg["windows"] = {k: per_game_for(con, pid, v, ch, has_gs, reg) for k, v in recent_windows(ordered[key], today).items()}
         spectra = []
         for a in AXES:
             v = sp[key].get(a) or []

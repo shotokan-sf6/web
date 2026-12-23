@@ -58,7 +58,7 @@
         <td class="n">{num(x.from_mean, dp(x.from_mean))}</td><td class="n">{num(x.to_mean, dp(x.from_mean))}</td><td class="n">{x.effect > 0 ? '+' : ''}{Number(x.effect).toFixed(1)}</td>
         <td><Bar value={50 + (50 * x.effect) / maxEff} from={50} title={`${x.effect > 0 ? 'Up' : 'Down'} ${Math.abs(x.effect)} spreads from ${bandLabel(d, x.from)} to ${bandLabel(d, x.to)}`} /></td></tr>
     {/each}</tbody></table></div>
-  <p class="muted small">Change: how far the average moved between the two bands, counted in spreads (standard deviations) of the measure across all player-sets, so different measures compare; +1.0 is a large move (the bar: right is up, left is down, against the biggest change shown). Only neighbouring MR bands with at least {d.small} player-sets are compared; Under Master is a league group, so it isn't. {d.unknown_left_out} player-sets with no MR or league are left out. Column headers show each band's player-sets (and players, with "Show medians and counts"); dimmed: fewer than {d.small}, read as a hint.</p>
+  <p class="muted small">Change: how far the band value moved between the two bands, counted in spreads (standard deviations) of the measure across {d.pooled ? "players (each player's own pooled value in a band)" : 'all player-sets'}, so different measures compare; +1.0 is a large move (the bar: right is up, left is down, against the biggest change shown). Only neighbouring MR bands with at least {d.small} player-sets are compared; Under Master is a league group, so it isn't. {d.unknown_left_out} player-sets with no MR or league are left out. Column headers show each band's player-sets (and players, with "Show medians and counts"); dimmed: fewer than {d.small}, read as a hint.</p>
 
   {#snippet bandTable(id: string, title: string, rows: any[], pctRows = false)}
     <h2 {id}>{title}</h2>
@@ -67,14 +67,14 @@
       <tbody>{#each rows as m}
         <tr><td>{m.label}{m.high_end ? ` (high = ${m.high_end})` : ''}</td>
           {#each ids as bid}{@const c = m.bands[bid]}
-            <td class="n" class:dim={!c || c.n < d.small} title={c ? `mean ${c.mean}, median ${c.median}, n ${c.n}` : 'no data'}>{c ? num(c.mean, pctRows ? 0 : 2) : '—'}{#if detail && c}<div class="muted small nh">med {num(c.median, pctRows ? 0 : 2)} · n {c.n}</div>{/if}</td>{/each}
+            <td class="n" class:dim={!c || c.n < d.small} title={c ? (c.players != null ? `pooled ${c.value ?? c.mean} over ${c.n} player-sets; median player ${c.median} (${c.players} players)` : `mean ${c.mean}, median ${c.median}, n ${c.n}`) : 'no data'}>{c ? num(c.value ?? c.mean, pctRows ? 0 : 2) : '—'}{#if detail && c}<div class="muted small nh">med {num(c.median, pctRows ? 0 : 2)} · n {c.n}</div>{/if}</td>{/each}
           <td><Spark name={m.label} {labels} dim={ids.map((bid: string) => !m.bands[bid] || m.bands[bid].n < d.small)}
-                     values={ids.map((bid: string) => m.bands[bid]?.mean ?? null)} fmt={(v) => num(v, pctRows ? 0 : 2)} /></td></tr>
+                     values={ids.map((bid: string) => m.bands[bid]?.value ?? m.bands[bid]?.mean ?? null)} fmt={(v) => num(v, pctRows ? 0 : 2)} /></td></tr>
       {/each}</tbody></table></div>
   {/snippet}
 
   {#each groups as g}{@render bandTable(slug(g), g, d.metrics.filter((m: any) => m.group === g))}{/each}
-  <p class="muted small">Counts are per round played in the set; % rows are shares. Definitions match the tools' metrics registry.</p>
+  <p class="muted small">{d.pooled ? "Each band's value is pooled: the band's counts summed, then per round played (counts) or as a share of its base (% rows), the metrics registry's rule; \"med\" is the median of the band's players' own values, the spread. " : 'Counts are per round played in the set; % rows are shares. '}Definitions match the tools' metrics registry.</p>
   {@render bandTable('damage-taken', 'Damage taken, by how it was taken (% of damage taken)', d.lenses, true)}
   {@render bandTable('spectra', 'Spectra (1-5)', d.spectra)}
 

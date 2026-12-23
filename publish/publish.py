@@ -14,10 +14,24 @@ sys.path.insert(0, HERE)
 from common import SCHEMA_VERSION, BANDS, NON_MASTER, UNKNOWN, WEIGHTS, JP_OFFSET, DROPPED, RENAMED  # noqa: E402
 import derive  # noqa: E402
 
-# source tables copied as-is, minus private columns
+# Columns that hold the SuperCombo wiki's or the FAT app's frame values (T-118: those stay on the tools' PC; the counts and
+# verdicts built from them ship). Left out of the copy and refused by validate(). T-173 (2026-12-22): hits.starter_guard, the
+# starter's guard type from FAT. T-179 (2026-12-22): the wiki's block advantage (wiki_adv) and startup (startup, read from the
+# wiki's frames by shared_core_turns.startup) in the block-punish windows, pokes and strings; the strings' measured_adv,
+# gap / kind / wake_active / meaty (derived) still ship. punish_windows' adv_used and check_note are scrubbed instead
+# (scrub_wiki), since they mix our values with the wiki's.
+INTERNAL = {
+    "hits": ["starter_guard"],
+    "punish_windows": ["wiki_adv"],
+    "pokes": ["startup"],
+    "oki_strings": ["startup", "wiki_adv"],
+    "pressure_strings": ["startup", "wiki_adv"],
+}
+
+# source tables copied as-is, minus private columns (and minus INTERNAL, added in copy_source)
 SOURCE = {
     "players": None, "player_names": None, "sets": ["dashboard", "ingested_at"], "games": ["capture_file"],
-    "hits": ["starter_guard"],   # T-173 (2026-12-22): the starter's guard type comes from the wiki / FAT values we don't ship (T-118); the counts built from it (set_stats gd_*) ship
+    "hits": None,
     "events": None, "resources": None, "parries": None, "timings": None, "set_stats": None, "game_stats": None,
     "reads": None, "spectra": None, "style_labels": None, "habits": None, "usage": None, "review_docs": None, "settings": None,
     "player_baseline": None,   # the configured player vs their own last 7 days (tools: player_baseline.py); optional
@@ -56,7 +70,8 @@ def copy_source(src, dst, cfg):
         cols = [r[1] for r in s.execute(f"pragma table_info({t})")]
         if not cols:
             continue
-        keep = [c for c in cols if c in SOURCE_ONLY[t]] if t in SOURCE_ONLY else [c for c in cols if c not in (drop or [])]
+        drop = [*(drop or []), *INTERNAL.get(t, [])]
+        keep = [c for c in cols if c in SOURCE_ONLY[t]] if t in SOURCE_ONLY else [c for c in cols if c not in drop]
         if t == "players" and "region" not in keep:
             keep_sql = ", ".join(keep) + ", NULL AS region"; cols_out = keep + ["region"]
         else:
@@ -68,6 +83,7 @@ def copy_source(src, dst, cfg):
         dst.executemany(f"insert into {t} values ({','.join('?' * len(cols_out))})", rows)
         copy_indexes(s, dst, t, cols_out)
     s.close()
+    scrub_wiki(dst)
     drop_private_queue(dst, cfg)
     mark_queue_recorded(dst)
     drop_excluded(dst)
@@ -89,6 +105,67 @@ def copy_indexes(src, dst, t, cols):
         ic = [r[2] for r in src.execute(f"pragma index_info({name})")]
         if ic and all(c in cols for c in ic) and ic not in made:
             dst.execute(f"create index if not exists ix_{t}__{'_'.join(ic)} on {t} ({', '.join(ic)})"); made.append(ic)
+
+
+_WIKI_NOTE = re.compile(r"^(?:(.*?) \(wiki [+-]?\d+\)|wiki [+-]?\d+)$")
+
+
+def scrub_note(note):
+    """A punish window's check_note without the wiki's block advantage (T-179): 'ok (wiki -5)' -> 'ok', 'wiki disagrees
+    (wiki -2)' -> 'wiki disagrees', 'later hit blocked (wiki -30)' -> 'later hit blocked', 'wiki -40' (the recovery wasn't
+    seen, only the wiki had a value) -> 'recovery not seen'; 'unverified' (no wiki value) and NULL stay. The words the API's
+    counting rule reads ('wiki disagrees' leaves a window out) are kept."""
+    m = _WIKI_NOTE.match(note) if note else None
+    if not m:
+        return note
+    return m.group(1) if m.group(1) is not None else "recovery not seen"
+
+
+def scrub_wiki(con):
+    """punish_windows mixes our values with the wiki's (T-179): adv_used is the measured adv, else the wiki's block advantage
+    (the tools' punish.py), and check_note quotes the wiki's value. In the snapshot adv_used is the measured adv only (NULL
+    where the capture didn't give one; adv_band, its band, NULL with it) and check_note keeps its verdict word without the
+    number. The starter verdict judged on the wiki's value (starter_verdict, best_*, damage_gap) ships, as the counts do."""
+    cols = {r[1] for r in con.execute("pragma table_info(punish_windows)")}
+    if not cols:
+        return
+    if {"adv_used", "adv"} <= cols:
+        n = con.execute("update punish_windows set adv_used = NULL where adv is null and adv_used is not null").rowcount
+        if "adv_band" in cols:
+            con.execute("update punish_windows set adv_band = NULL where adv is null and adv_band is not null")
+        if n:
+            print(f"  punish windows: {n} wiki block advantage(s) left out of adv_used")
+    if "check_note" in cols:
+        fix = [(scrub_note(note), rid) for rid, note in con.execute("select rowid, check_note from punish_windows where check_note like '%wiki%'")]
+        con.executemany("update punish_windows set check_note=? where rowid=?", fix)
+
+
+def wiki_leaks(con):
+    """validate()'s T-118 check: the INTERNAL columns, a punish window whose adv_used isn't the measured adv (or whose band
+    has no measured adv) and a check_note that still carries a wiki number."""
+    errs = []
+    have = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
+    for t, internal in INTERNAL.items():
+        cols = {r[1] for r in con.execute(f"pragma table_info({t})")}
+        for c in internal:
+            if c in cols:
+                errs.append(f"internal column {t}.{c} present (wiki / FAT frame values, T-118)")
+    if "punish_windows" in have:
+        cols = {r[1] for r in con.execute("pragma table_info(punish_windows)")}
+        if {"adv_used", "adv"} <= cols:
+            n = con.execute("select count(*) from punish_windows where adv_used is not null and adv_used is not adv").fetchone()[0]
+            if n:
+                errs.append(f"{n} punish_windows rows have adv_used other than the measured adv (a wiki value, T-179)")
+        if {"adv_band", "adv"} <= cols:
+            n = con.execute("select count(*) from punish_windows where adv is null and adv_band is not null").fetchone()[0]
+            if n:
+                errs.append(f"{n} punish_windows rows have adv_band without a measured adv (a wiki value, T-179)")
+        if "check_note" in cols:
+            # the analyzer's words carry no number once scrubbed ('ok', 'wiki disagrees', ...): a digit is a frame value
+            bad = [n for (n,) in con.execute("select distinct check_note from punish_windows where check_note is not null") if re.search(r"\d", n)]
+            if bad:
+                errs.append(f"punish_windows.check_note {bad[0]!r} carries a number (the wiki's block advantage, T-179)")
+    return errs
 
 
 def drop_private_queue(con, cfg):
@@ -255,8 +332,7 @@ def validate(path):
     cols = [r[1] for r in con.execute("pragma table_info(games)")]
     if "capture_file" in cols:
         errs.append("private column games.capture_file present")
-    if "starter_guard" in [r[1] for r in con.execute("pragma table_info(hits)")]:   # T-173: internal (wiki / FAT derived)
-        errs.append("internal column hits.starter_guard present")
+    errs += wiki_leaks(con)   # T-118: hits.starter_guard (T-173), the wiki's block advantage and startup (T-179)
     for t, allowed in SOURCE_ONLY.items():
         extra = [r[1] for r in con.execute(f"pragma table_info({t})") if r[1] not in allowed]
         if extra:

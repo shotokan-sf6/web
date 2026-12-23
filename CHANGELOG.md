@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-23 (T-179, T-180, T-181, T-186: wiki values out of the snapshot, economy counters, Capcom frame data)
+- Snapshot 1.14 (T-179): the SuperCombo wiki's block advantage and startup leave the snapshot (`punish_windows.wiki_adv`, `pokes.startup`, `oki_strings` / `pressure_strings` `startup` and `wiki_adv`); `punish_windows.adv_used` is the measured advantage only (`adv_band` NULL without it) and `check_note` keeps the analyzer's word without the wiki's number; `validate()` refuses a snapshot that still has any of them (`publish.py` `INTERNAL`, `scrub_wiki`, `wiki_leaks`). MCP `block_punishes` definitions say so.
+- T-181: MR bands and winning traits pool num / den per group by registry key (median of players' pooled values kept as the spread); the player page's Summary is per round from the registry ("Per round average"); MCP stats honour `per`, keep ratios to 2 decimals, read internal metrics from metric_defs.internal and list only registry key metrics.
+
 ## 2026-12-22 (Guard type per move and low / overhead starter metrics (T-173))
 - Snapshot: `hits.starter_guard` stays out of the snapshot (frame-data derived, T-118) and `validate()` refuses it; the low / overhead starter counts ship as registry metrics (T-173).
 

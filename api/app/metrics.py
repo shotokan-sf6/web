@@ -11,6 +11,10 @@ Scaling rules (the same as the tools):
   ratio  sum(num) / sum(den)
   share  stored 0-1 share, shown as a percentage
 Rounds come from the stored 'rounds' counter; snapshots from before it existed count them from games.round_winners.
+
+T-181 (2026-12-22): value() is the tools' metrics.compute (one rule for every page: pooled sums in, the metric out),
+counters() the stored set_stats counters a metric reads, internal() the keys metric_defs flags internal (the snapshot's
+metric_defs.internal, filled from the tools' metrics.INTERNAL; pages and MCP tools leave them out instead of keeping a copy).
 """
 from .db import rows, engine, _state
 
@@ -67,6 +71,47 @@ def round_counts(set_keys=None):
             continue
         out[x["set_key"]] = out.get(x["set_key"], 0) + len([w for w in (x["round_winners"] or "").split(",") if w.strip()])
     return out
+
+
+def counters(key):
+    """The set_stats counters the metric reads (num, den), or []."""
+    d = get(key)
+    return [x for x in ((d or {}).get("num"), (d or {}).get("den")) if x]
+
+
+def value(key_or_def, totals):
+    """The metric's value from pooled counters (a dict of sums over player-sets; '_sets' = how many were pooled, 'rounds' /
+    'games' the bases), as the tools' metrics.compute: count per round (or per its den, per game, per set), rate
+    100 x sum(num) / sum(den), ratio sum(num) / sum(den), share 100 x sum / sets, base the sum. None when the base is 0 or the
+    metric is unknown or a 'value' metric."""
+    d = get(key_or_def) if isinstance(key_or_def, str) else key_or_def
+    if not d:
+        return None
+    g = lambda k: totals.get(k) or 0
+    kind, num, den = d["kind"], d.get("num"), d.get("den")
+    if kind == "count":
+        b = g(den) if den else {"round": g("rounds"), "game": g("games"), "set": totals.get("_sets", 1)}[d.get("per") or "round"]
+        return g(num) / b if b else None
+    if kind in ("rate", "ratio"):
+        return (100 if kind == "rate" else 1) * g(num) / g(den) if g(den) else None
+    if kind == "share":
+        return 100 * g(num) / (totals.get("_sets") or 1)
+    if kind == "base":
+        return g(num)
+    return None
+
+
+def base_of(key_or_def):
+    """The counter a player-set must store to enter the metric's pool: its den, else its num (counts per round also need
+    'rounds'). A player-set without it is unknown for that metric, not zero."""
+    d = get(key_or_def) if isinstance(key_or_def, str) else key_or_def
+    return (d.get("den") or d.get("num")) if d else None
+
+
+def internal():
+    """The metric keys (and their aliases) flagged internal in the snapshot's metric_defs (T-181); empty for a snapshot
+    from before the flag."""
+    return {k for k, d in defs().items() if d.get("internal")}
 
 
 def per_round(counters, num, rounds=None):

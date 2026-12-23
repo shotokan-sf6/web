@@ -60,7 +60,7 @@ def test_ranged_windows_stay_internal(monkeypatch, ST):
 def test_mid_metrics_left_out_of_pooled_outputs(monkeypatch, ST):
     """T-158: the registry keeps mid_punish_pct and its counters; the pooled metrics the pages and the MCP show leave them out."""
     from collections import Counter
-    assert {"mid_punish_pct", "mid_punish_mv_pct", "punish_windows_mid", "punish_windows_mid_mv"} <= ST.INTERNAL
+    assert {"mid_punish_pct", "mid_punish_mv_pct", "punish_windows_mid", "punish_windows_mid_mv"} <= ST.internal()   # metric_defs.internal (T-181)
     monkeypatch.setattr(ST, "_registry", lambda: [("close_punish_pct", ["punish_close"], "rate", "punishes_landed_close", "punish_windows_close"),
                                                   ("mid_punish_pct", [], "rate", "punishes_landed_mid", "punish_windows_mid"),
                                                   ("punish_windows_mid", [], "base", "punish_windows_mid", None)])
@@ -74,7 +74,7 @@ def test_t159_t160_metrics_left_out_of_pooled_outputs(monkeypatch, ST):
     """T-159 / T-160 (2026-12-20): the attacker's unsafe moves at range and the lights thrown stay internal (the old lists let them through)."""
     from collections import Counter
     from app.queries import sets as SE
-    assert {"unsafe_blocked", "unsafe_at_range", "unsafe_at_range_pct", "unsafe_at_range_punished_pct", "lights_thrown"} <= ST.INTERNAL
+    assert {"unsafe_blocked", "unsafe_at_range", "unsafe_at_range_pct", "unsafe_at_range_punished_pct", "lights_thrown"} <= ST.internal()
     assert {"unsafe_blocked", "unsafe_at_range", "unsafe_at_range_punished", "lights_thrown"} <= SE.INTERNAL_COUNTERS
     monkeypatch.setattr(ST, "_registry", lambda: [("unsafe_at_range_pct", [], "rate", "unsafe_at_range", "unsafe_blocked"),
                                                   ("lights_thrown", [], "count", "lights_thrown", None),
@@ -88,7 +88,7 @@ def test_t157_carry_flags_left_out_of_pooled_outputs(monkeypatch, ST):
     """T-157 (2026-12-21): the corner carry flags stay internal (registry INTERNAL; the old lists let them through)."""
     from collections import Counter
     from app.queries import sets as SE
-    assert {"carry_flags", "carry_rounds"} <= ST.INTERNAL
+    assert {"carry_flags", "carry_rounds"} <= ST.internal()
     assert {"carry_flags", "carry_rounds"} <= SE.INTERNAL_COUNTERS
     monkeypatch.setattr(ST, "_registry", lambda: [("carry_rounds", [], "base", "carry_rounds", None),
                                                   ("carry_flags", [], "count", "carry_flags", "carry_rounds"),

@@ -16,7 +16,8 @@
 
   let id = $derived($page.params.id);
   let data = $derived(Promise.all([api(`/players/${id}`), api(`/players/${id}/archetypes`)]));
-  // Per game average in three groups (2026-12-09: 13 equal tiles read as one block). Each tile: [player key, label, MR band
+  // Per round average in three groups (2026-12-09: 13 equal tiles read as one block; per game until T-181, 2026-12-22: the numbers
+  // are the registry's, per round, the same scale as the MR band medians beside them). Each tile: [player key, label, MR band
   // metric key or null, percent?, tooltip?]. The band median comes from /analysis/mr-bands for the player's latest band.
   type Tile = [string, string, string | null, boolean, string?];
   const GROUPS: [string, Tile[]][] = [
@@ -66,7 +67,9 @@
   const byChar = (p: any) => (char ? (p.by_character ?? []).find((c: any) => c.character === char) : null);
   // the 5 most recent sets on the filter's character (or all), newest first, from the archetype timeline (played order)
   const recentSets = (tl: any[], ch: string) => tl.filter((t) => !ch || t.character === ch).slice(-5).reverse();
-  const TOC: [string, string][] = [['top', 'Return to top'], ['mr', 'MR over time'], ['per-game', 'Per game average'],
+  // per_game.per === 'round' since T-181; an older snapshot's numbers are per game
+  const unitOf = (pg: any) => (pg?.per === 'round' ? 'round' : 'game');
+  const TOC: [string, string][] = [['top', 'Return to top'], ['mr', 'MR over time'], ['per-game', 'Per round average'],
     ['damage', 'Damage taken by situation'], ['strengths', 'Strengths and leaks']];
   const winPct = (w: number, l: number) => (w + l ? Math.round((100 * w) / (w + l)) + '%' : '—');
   // strengths / leaks window: last 10 sets, last 7 days (before the snapshot was built) or all time
@@ -126,7 +129,7 @@
          title={`${t.played_date}: ${t.won === 1 ? 'won' : t.won === 0 ? 'lost' : 'unfinished'} ${t.games_won ?? '?'}-${t.games_lost ?? '?'} vs ${t.opponent}${pc ? '' : ` (${t.character})`}. Open the set`}><span class="wl">{t.won === 1 ? 'W' : t.won === 0 ? 'L' : '–'}</span> vs {t.opponent} <span class="score">{t.games_won ?? '?'}-{t.games_lost ?? '?'}</span> <span aria-hidden="true">→</span></a>
     {/each}
   </nav>
-  {#if vs}<p class="muted small">Record, Per game average and Damage taken{pc ? ` on ${pc.character}` : ''} in games against {vs}{liveBusy ? ' (loading…)' : ''}. MR over time and Strengths and leaks are against all characters.</p>{/if}
+  {#if vs}<p class="muted small">Record, Per round average and Damage taken{pc ? ` on ${pc.character}` : ''} in games against {vs}{liveBusy ? ' (loading…)' : ''}. MR over time and Strengths and leaks are against all characters.</p>{/if}
   <div class="tiles">
     <div class="card tile"><div class="muted small">Sets</div><div class="v">{rec.sets_won}-{rec.sets - rec.sets_won}</div></div>
     <div class="card tile"><div class="muted small">Games</div><div class="v">{rec.games_won}-{rec.games_lost}</div></div>
@@ -143,7 +146,7 @@
   <h2 id="mr" class="anchor">MR over time{pc ? ` on ${pc.character}` : ''}</h2>
   <MrChart pid={p.player_id} character={char} />
 
-  <h2 id="per-game" class="anchor">Per game average{pc ? ` on ${pc.character}` : ''}{vsLabel}</h2>
+  <h2 id="per-game" class="anchor">Per {unitOf(pgAll)} average{pc ? ` on ${pc.character}` : ''}{vsLabel}</h2>
   <p class="muted small">{WINDOWS.find((w) => w[0] === win)?.[1]}{pc ? `, ${pc.character} only` : ''}{vs ? `, games against ${vs} only` : ''}. Change it at the top of the page.</p>
   {#if vs && liveBusy && !live}<Loading />{:else if !vs && !pgAll.windows && pgWin !== 'all'}<p class="muted small">This snapshot only has all-time numbers.</p>{/if}
   {#if pg}
@@ -162,9 +165,9 @@
       {/each}
     </div>
   {/each}
-  {#if band}<p class="muted small">Band median: the middle player-set in {band}, this player's latest MR band (<a href="/analysis/mr-bands">Stats by MR band</a>). Per game unless it's a %.</p>{/if}
+  {#if band}<p class="muted small">Band median: the middle player in {band}, this player's latest MR band (<a href="/analysis/mr-bands">Stats by MR band</a>). Per {unitOf(pg)} unless it's a %.</p>{/if}
   {/await}
-  <p class="muted small">Over {pg.games} games{pc && pc.stats_source === 'sets' ? ' (from whole-set stats: these sets were reviewed before per-game stats were kept)' : ''}. Opponents (all time{pc ? ', all characters' : ''}) counter-hit them {num(p.opp_did.counter_hits_taken)}×, anti-aired them {num(p.opp_did.anti_aired)}× and threw them {num(p.opp_did.thrown)}× a game.</p>
+  <p class="muted small">Over {pg.games} games{pg.rounds ? ` (${pg.rounds} rounds)` : ''}{pc && pc.stats_source === 'sets' ? ' (from whole-set stats: these sets were reviewed before per-game stats were kept)' : ''}. Opponents (all time{pc ? ', all characters' : ''}) counter-hit them {num(p.opp_did.counter_hits_taken)}×, anti-aired them {num(p.opp_did.anti_aired)}× and threw them {num(p.opp_did.thrown)}× a game.</p>
   {#if pg.taken_share?.length}
     <h3 id="damage" class="anchor" style="margin-top:16px">Damage taken by situation{pc ? ` on ${pc.character}` : ''}{vsLabel}</h3>
     <DamagePie slices={pg.taken_share} games={pg.games} />

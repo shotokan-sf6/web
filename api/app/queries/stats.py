@@ -15,14 +15,15 @@ from ..db import rows, one
 
 
 def _registry():
-    """[(key, aliases, kind, num, den)] for the metrics computed from set_stats."""
+    """[(key, aliases, kind, num, den, per)] for the metrics computed from set_stats (per: a count's scaling, 'round' / 'game' /
+    'set'; T-181: it was dropped, so the per-game counts came out per round)."""
     from .. import metrics as MD
     seen, out = set(), []
     for k, d in MD.defs().items():
         if d["key"] != k or k in seen: continue
         seen.add(k)
         if d["kind"] in ("count", "rate", "ratio", "base") and d.get("num"):
-            out.append((k, [a.strip() for a in (d.get("aliases") or "").split(",") if a.strip()], d["kind"], d["num"], d.get("den")))
+            out.append((k, [a.strip() for a in (d.get("aliases") or "").split(",") if a.strip()], d["kind"], d["num"], d.get("den"), d.get("per")))
     return out
 
 
@@ -84,35 +85,39 @@ def _resources(pairs):
     return out
 
 
-# T-158 (2026-12-20): readers see one figure, block punishes (close range); the ranged (mid) windows stay internal:
-# registry metrics kept, left out of the pooled outputs the pages and the MCP (player_stats, compare, group_stats) show.
-# T-159 / T-160 (2026-12-20): the attacker's unsafe moves left at range and the lights thrown stay internal the same way;
-# T-157 (2026-12-21) the corner carry flags too.
-INTERNAL = {"mid_punish_pct", "mid_punish_mv_pct", "punish_windows_mid", "punish_windows_mid_mv",
-            "unsafe_blocked", "unsafe_at_range", "unsafe_at_range_pct", "unsafe_at_range_punished_pct", "lights_thrown",
-            "carry_flags", "carry_rounds"}   # T-157 (2026-12-21): the corner carry check
+# Internal metrics (T-158 block punishes at range, T-159 / T-160 unsafe moves at range and lights thrown, T-157 corner carry
+# flags): kept in the registry, left out of the pooled outputs the pages and the MCP (player_stats, compare, group_stats)
+# show. Since T-181 (2026-12-22) the list is the snapshot's metric_defs.internal flag (tools metrics.INTERNAL), not a copy here.
+def internal():
+    from .. import metrics as MD
+    return MD.internal()
 
 
-def _metrics(s, res, R, games):
-    """The pooled metric dict from summed set_stats (s) and resources (res) over R rounds (INTERNAL metrics left out)."""
+def _metrics(s, res, R, games, sets=1):
+    """The pooled metric dict from summed set_stats (s) and resources (res) over R rounds, `games` games and `sets` sets
+    (internal metrics left out). Counts per round, per game or per set as the registry's `per` says; rates to 1 decimal,
+    ratios to 2 (T-181: they were rounded to integers, which flattened small ratios such as seconds per install)."""
     d = lambda a, b: round(a / b, 3) if b else None
     m = {}
     reg = _registry()
+    hide = internal()
     if not reg:   # a snapshot without metric_defs (older builds, the demo): every counter per round, no rates
         reg = [(k, [], "count", k, None) for k in s if ":" not in k]
-    for key, aliases, kind, num, den in reg:
-        if key in INTERNAL: continue
+    for key, aliases, kind, num, den, *rest in reg:
+        if key in hide: continue
+        per = (rest[0] if rest else None) or "round"
         if kind == "base": m[f"{num}_n"] = int(s[num]); continue   # base counters: the sample only
-        if kind == "count": v = d(s[num], s[den] if den else R); m[f"{num}_n"] = int(s[num])   # a count with den: per round of that base (T-61, 2026-12-16)
+        if kind == "count":   # a count with den: per round of that base (T-61, 2026-12-16); else per round / game / set
+            v = d(s[num], s[den] if den else {"round": R, "game": games, "set": sets}.get(per, R)); m[f"{num}_n"] = int(s[num])
         elif kind == "rate": v = round(100 * s[num] / s[den], 1) if s[den] else None
-        else: v = round(s[num] / s[den]) if s[den] else None
+        else: v = round(s[num] / s[den], 2) if s[den] else None
         for k in [key] + aliases: m.setdefault(k, v)
         if den: m[f"{den}_n"] = int(s[den])
-    m["drive_bars_spent"] = d(res["drive_total"], R); m["drive_rush_bars"] = d(res["drive_rush"], R); m["od_bars"] = d(res["od_specials"], R)
-    m["drive_impact_bars"] = d(res["drive_impact"], R); m["drive_parry_bars"] = d(res["drive_parry"], R); m["super_bars_spent"] = d(res["super_bars"], R)
-    m["drive_lost_blocking"] = d(res["loss_block"], R); m["drive_lost_to_hits"] = d(res["loss_hit"], R)
-    m["damage_dealt_per_game"] = round(s["damage_dealt"] / games) if games else None
-    m["damage_taken_per_game"] = round(s["damage_taken"] / games) if games else None
+    # resource splits the registry doesn't have yet (Drive Rush, Drive Impact, Drive Parry bars, Drive lost to hits); the
+    # registry's drive_bars_spent / od_bars / super_bars_spent / drive_lost_blocking come from the stored counters (T-181)
+    m["drive_rush_bars"] = d(res["drive_rush"], R)
+    m["drive_impact_bars"] = d(res["drive_impact"], R); m["drive_parry_bars"] = d(res["drive_parry"], R)
+    m["drive_lost_to_hits"] = d(res["loss_hit"], R)
     return m
 
 
@@ -136,9 +141,7 @@ def pool(pid, sets):
         O.update(st[(x["set_key"], x["opp_id"])]); RO.update(rs[(x["set_key"], x["opp_id"])])
     R = sum(rounds[k] for k in keys) or 1
     games = sum((x["games_won"] or 0) + (x["games_lost"] or 0) for x in sets) or 1
-    me, op = _metrics(S, RS, R, games), _metrics(O, RO, R, games)
-    pr = (S["decision_presses"] + O["decision_presses"]) or 1
-    me["press_share_pct"] = round(100 * S["decision_presses"] / pr, 1)
+    me, op = _metrics(S, RS, R, games, len(sets)), _metrics(O, RO, R, games, len(sets))   # press_share_pct: the registry's press_share (T-181)
     dec = [x for x in sets if x["won"] is not None]
     mrs = [x["mr"] for x in sets if x["mr"]]
     return {"sets": len(sets), "games": games, "rounds": R, "sets_won": sum(1 for x in dec if x["won"]), "sets_lost": sum(1 for x in dec if not x["won"]),
@@ -158,16 +161,26 @@ def per_set_values(pid, sets, metric_keys):
     return out
 
 
+# the MCP's headline metrics: registry keys or aliases only (T-181: press_share_pct, drive_bars_spent, od_bars and super_bars_spent
+# are registry aliases now; damage dealt / taken per game became the registry's per round)
 KEY_METRICS = ["decision_presses", "damage_per_press", "press_share_pct", "counter_hits", "punish_counters", "throws", "throw_techs", "anti_air_pct",
                "perfect_parries", "drive_reversals", "raw_drive_rush", "pressure_drive_rush_cancel", "combo_drive_rush_cancel", "burnouts",
                "after_block_attack_pct", "after_block_hold_pct", "wake_up_attack_pct", "wake_up_hold_pct", "close_punish_pct", "whiff_punish_pct",
                "punish_starter_optimal_pct", "punish_damage_gap",
                "ch_light_confirm_pct", "pc_light_confirm_pct", "clean_light_confirm_pct", "ch_route_pct",   # light confirms (T-66, 2026-12-16)
-               "lethal_pct", "cornering_pct", "cornered_pct", "drive_bars_spent", "od_bars", "super_bars_spent", "damage_dealt_per_game", "damage_taken_per_game"]
+               "lethal_pct", "cornering_pct", "cornered_pct", "drive_bars_spent", "od_bars", "super_bars_spent", "damage_dealt", "damage_taken"]
 
 
-def compare(a, b, keys=KEY_METRICS):
+def key_metrics(keys=None):
+    """KEY_METRICS (or the given keys) that the snapshot's registry has: an older snapshot without a metric is left out, never
+    filled from a local formula."""
+    from .. import metrics as MD
+    return [k for k in (keys or KEY_METRICS) if MD.get(k)]
+
+
+def compare(a, b, keys=None):
     """Side-by-side rows {metric, a, b, diff} from two pool() results' `me` dicts."""
+    keys = key_metrics(keys)
     out = []
     for k in keys:
         x, y = a["me"].get(k), b["me"].get(k)
@@ -198,7 +211,7 @@ def pool_group(sets_by_player):
     for k in pairs: S.update(st[k]); RS.update(rs[k])
     R = sum(rounds[x["set_key"]] for x in sets_by_player) or 1
     games = sum((x["games_won"] or 0) + (x["games_lost"] or 0) for x in sets_by_player) or 1
-    m = _metrics(S, RS, R, games)
+    m = _metrics(S, RS, R, games, len(pairs))
     return {"sets": len(pairs), "players": len({x["player_id"] for x in sets_by_player}), "rounds": R, "me": m}
 
 
@@ -686,11 +699,13 @@ def _punish_starters(xs, limit=10):
                               "best_starter": _mv(x["defender_char"], x["best_starter"]), "best_route": x["best_route"], "best_damage": x["best_damage"],
                               "meterless_best": _mv(x["defender_char"], x["best_meterless_starter"]), "meterless_best_damage": x["best_meterless_damage"],
                               "damage_gap": x["damage_gap"]} for x in worst]
-    out["definitions"] = ("Judged = punished windows with the advantage known (measured, else the wiki's), the punish linked frame-exact to its combo and a "
+    out["definitions"] = ("Judged = punished windows with the advantage known (measured, or judged on a value we don't ship), the punish linked frame-exact to its combo and a "
                           "library route that reaches. Best = the highest-value library route (median punish-counter damage, else counter hit, else clean hit, "
                           "2+ uses) the punisher could start: startup within the window, in reach on a frame the attacker was grounded, the same Drive / super "
                           "as the player spent. Suboptimal = a better starter beat the one used by 15% of its value and 300 damage; unknown = only a starter "
-                          "whose reach or startup isn't known would have. damage_gap = best minus the damage dealt (starter and execution together).")
+                          "whose reach or startup isn't known would have. damage_gap = best minus the damage dealt (starter and execution together). "
+                          "The wiki's advantage isn't shipped (T-179): a window judged on it (the capture didn't show the advantage) counts in judged "
+                          "and optimal_pct, but shows no advantage on its blocked move and has no window band, so by_window and starters_used leave it out.")
     return out
 
 
@@ -793,9 +808,10 @@ def per_pair_metrics(set_rows, pid=None):
     return out
 
 
-def baseline_compare(pid, recent, base_rows, base_pid=None, keys=KEY_METRICS):
+def baseline_compare(pid, recent, base_rows, base_pid=None, keys=None):
     """Recent window vs a baseline: pooled values, difference, the baseline's per-set spread, and a flag where the recent
     mean sits outside what a window of this size would usually show (|diff| > 2 x per-set sd / sqrt(recent sets))."""
+    keys = key_metrics(keys)
     a = pool(pid, recent)
     if base_pid is not None:
         b = pool(base_pid, base_rows)
@@ -816,10 +832,11 @@ def baseline_compare(pid, recent, base_rows, base_pid=None, keys=KEY_METRICS):
     return a, b, out
 
 
-def group_stats(group, character=None, band=None, context=None, keys=KEY_METRICS):
+def group_stats(group, character=None, band=None, context=None, keys=None):
     """A baseline group's pooled metrics and per-set spread, without a player: everyone on a character ('character'),
     notable players on a character or overall ('notables'), an MR band ('mr_band'), or every set ('all'). For comparing
     numbers from somewhere else (e.g. the caller's own local sf6.db) with the same definitions."""
+    keys = key_metrics(keys)
     if group == "character":
         if not character: return {"error": "group 'character' needs a character"}
         base = _group_sets(character=character, context=context); what = f"everyone on {character}"
@@ -877,9 +894,7 @@ def _pool_features(min_sets):
         S, O, RS = Counter(), Counter(), Counter()
         for x in v: S.update(st[(x["set_key"], pc[0])]); O.update(st[(x["set_key"], x["opp_id"])]); RS.update(rs[(x["set_key"], pc[0])])
         R = sum(rounds[x["set_key"]] for x in v) or 1; G = sum((x["games_won"] or 0) + (x["games_lost"] or 0) for x in v) or 1
-        m = _metrics(S, RS, R, G); pr = (S["decision_presses"] + O["decision_presses"]) or 1
-        m["press_share_pct"] = round(100 * S["decision_presses"] / pr, 1)
-        raw[pc] = m
+        raw[pc] = _metrics(S, RS, R, G, len(v))   # press_share_pct from the registry (T-181)
     if len(raw) < 3: return {}, raw, {pc: len(v) for pc, v in pools.items()}
     chars = defaultdict(list)
     for pc in raw: chars[pc[1]].append(pc)
@@ -1083,7 +1098,7 @@ def character_matchup(char_a, char_b, context=None, band=None, top=10):
     pl = Counter(x["player_id"] for x in sel)
     return {"matchup": f"{char_a} vs {char_b}", "sets": len(sel), "sets_with_switch": len(mixed), "games_won_by_a": gw[0], "games_won_by_b": gw[1],
             "sets_won_by_a": sum(1 for x in dec if x["won"]), "sets_won_by_b": sum(1 for x in dec if not x["won"]),
-            "a_metrics": {k: a["me"].get(k) for k in KEY_METRICS}, "b_metrics": {k: b["me"].get(k) for k in KEY_METRICS},
+            "a_metrics": {k: a["me"].get(k) for k in key_metrics()}, "b_metrics": {k: b["me"].get(k) for k in key_metrics()},
             "a_top_starters": starters(char_a, char_b), "b_top_starters": starters(char_b, char_a),
             "a_takes_damage_from": lenses(char_a, char_b), "b_takes_damage_from": lenses(char_b, char_a),
             "a_players": [{"name": names.get(k), "sets": v} for k, v in pl.most_common(8)],

@@ -4,7 +4,7 @@ Aggregates every set a player is in. Sentences are built from the numbers only (
 the tools repo's profiles_from_db.py)."""
 import collections, datetime, json, re, statistics
 from common import PROFILE_AXES as AXES, ENDS, spectrum_label, confidence_for, split_chars, set_chars, chars_played   # internal spectra stay off profiles
-from .player_character import taken_pie, taken_dmg_add, per_game_for, recent_windows, lethal_counts, lethal_fields, per_game_value
+from .player_character import taken_pie, taken_dmg_add, per_game_for, recent_windows, lethal_counts, lethal_fields, per_game_value, registry, per_round_values
 
 # What a spectrum extreme leaves open, and how opponents use it (2026-12-08: names the player, never "they"; the page
 # shows these as "What opponents can exploit", so the player reads them as what to tighten). {n} = the player's name.
@@ -41,6 +41,7 @@ def build(con, cfg):
         ps_all[r["player_id"]].append(r)
     n = 0
     played = set_chars(con)
+    reg = registry(con)
     for pid, sets in ps_all.items():
         p = players.get(pid)
         if not p:
@@ -65,15 +66,12 @@ def build(con, cfg):
             if r["metric"] == "games": games += r["value"]
             elif not r["metric"].startswith("taken_"): st[r["metric"]] += r["value"]
         games = games or (gw + gl) or 1
-        pg = lambda m: round(st.get(m, 0) / games, 1)
-        pct = lambda a, b: round(100 * st.get(a, 0) / st[b]) if st.get(b) else None
-        ab, wu = pct("after_block_attack", "after_block_n"), pct("wake_up_attack", "wake_up_n")
-        per_game = dict(throws=pg("throws"), throw_techs=pg("throw_techs"), anti_airs=pg("anti_airs"), counter_hits=per_game_value(st, "counter_hits", games),
-                        punish_counters=per_game_value(st, "punish_counters", games), raw_drive_rush=pg("raw_drive_rush"), burnouts=pg("burnouts"),
-                        perfect_parries=pg("perfect_parries"), after_block_attack_pct=ab, wake_up_attack_pct=wu,
-                        anti_air_pct=pct("jump_ins_anti_aired", "jump_ins_free"), jump_ins_free=int(st.get("jump_ins_free", 0)),
-                        whiff_punish_pct=pct("whiff_punishes", "whiff_chances"), whiff_chances=int(st.get("whiff_chances", 0)), games=int(games))
-        per_game.update(lethal_fields(lethal_counts(con, pid, keys).values()))
+        pg = lambda m: round(st.get(m, 0) / games, 1)   # per game: the opponents line and the derived leaks below keep it
+        # the Summary's numbers (per_game_json): per round from the registry since T-181 (2026-12-22, grill Q4)
+        lf = lethal_fields(lethal_counts(con, pid, keys).values())
+        st["lethal_chances"], st["lethals_converted"] = lf["lethal_chances"], lf["lethals_converted"]
+        per_game = per_round_values(reg, st)
+        per_game.update(lf, games=int(games))
 
         # what opponents did to them
         os_ = collections.defaultdict(float)
@@ -137,8 +135,9 @@ def build(con, cfg):
         derived = []
         if (opp_did["counter_hits_taken"] or 0) >= 5: derived.append(f"got counter-hit {opp_did['counter_hits_taken']}× a game")
         if opp_did["anti_aired"] >= 1.5: derived.append(f"anti-aired {opp_did['anti_aired']}× a game")
-        if opp_did["thrown"] >= 1.5 and per_game["throw_techs"] < opp_did["thrown"] / 2: derived.append(f"thrown {opp_did['thrown']}× a game, teching {per_game['throw_techs']}")
-        if per_game["burnouts"] >= 0.5 and not any(h.startswith("Burn") for (k, h) in hab if k == "Leak"): derived.append(f"burned out {per_game['burnouts']}× a game")
+        if opp_did["thrown"] >= 1.5 and pg("throw_techs") < opp_did["thrown"] / 2: derived.append(f"thrown {opp_did['thrown']}× a game, teching {pg('throw_techs')}")
+        if pg("burnouts") >= 0.5 and not any(h.startswith("Burn") for (k, h) in hab if k == "Leak"): derived.append(f"burned out {pg('burnouts')}× a game")
+        ab = per_game["after_block_attack_pct"]
         if (ab or 0) >= 40: derived.append(f"attacks first after blocking {ab}% of the time")
         leaks = "; ".join(x for x in [top_h("Leak"), "; ".join(derived)] if x)
 
@@ -194,7 +193,7 @@ def build(con, cfg):
         if pie: per_game["taken_share"] = pie
         # Per game average and the pie over the Last 10 sets / Last 7 days (all time is the numbers above)
         has_gs = bool(con.execute("select 1 from sqlite_master where type='table' and name='game_stats'").fetchone())
-        per_game["windows"] = {k: per_game_for(con, pid, v, None, has_gs) for k, v in recent_windows(sets, today).items()}
+        per_game["windows"] = {k: per_game_for(con, pid, v, None, has_gs, reg) for k, v in recent_windows(sets, today).items()}
 
         # summary + how to beat
         opps = sorted({s["opp_id"] for s in sets})

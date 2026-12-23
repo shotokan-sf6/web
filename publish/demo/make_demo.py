@@ -93,6 +93,11 @@ def main(out, seed=7):
             for m in METRICS:
                 con.execute("insert into set_stats values (?,?,?,?)", (key, pid, m, R.randint(0, 6) * games if not m.endswith("_n") else 12 * games))
             con.execute("insert into set_stats values (?,?,?,?)", (key, pid, "games", games))
+            # T-181: the rounds base and the economy counters (tools shotokan/economy.py) behind the registry's pooled metrics
+            for m_, v_ in (("rounds", 3 * games), ("decision_presses", R.randint(20, 40) * games), ("set_decision_presses", 60 * games),
+                           ("econ_drive_spent", R.randint(3, 9) * games), ("econ_rounds_lost", games), ("econ_lost_full_super", R.randint(0, games)),
+                           ("econ_dealt_all", 5000 * games), ("econ_dealt: neutral", R.randint(500, 2500) * games)):
+                con.execute("insert into set_stats values (?,?,?,?)", (key, pid, m_, v_))
             for l in LENSES:
                 con.execute("insert into set_stats values (?,?,?,?)", (key, pid, f"taken_share: {l}", round(R.random() / 3, 2)))
             arch = p["arch"] if R.random() < 0.75 else R.choice(ARCH)
@@ -132,8 +137,9 @@ def main(out, seed=7):
     # the metrics registry as the tools write it (tools repo shotokan/metrics.py; refresh: copy sf6.db metric_defs to metric_defs.json)
     md = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "metric_defs.json"), encoding="utf-8"))
     con.execute("drop table if exists metric_defs")
-    con.execute("create table metric_defs (key TEXT PRIMARY KEY, label TEXT, grp TEXT, kind TEXT, num TEXT, den TEXT, per TEXT, better TEXT, meaning TEXT, since TEXT, aliases TEXT)")
-    con.executemany("insert into metric_defs values (:key,:label,:grp,:kind,:num,:den,:per,:better,:meaning,:since,:aliases)", md)
+    con.execute("create table metric_defs (key TEXT PRIMARY KEY, label TEXT, grp TEXT, kind TEXT, num TEXT, den TEXT, per TEXT, better TEXT, meaning TEXT, since TEXT, aliases TEXT, internal INTEGER)")
+    con.executemany("insert into metric_defs values (:key,:label,:grp,:kind,:num,:den,:per,:better,:meaning,:since,:aliases,:internal)",
+                    [dict(d, internal=d.get("internal") or 0) for d in md])   # internal: T-181 (metrics.INTERNAL)
     # the capture queue as the tools write it (tools shotokan/intake/wanted.py; 2026-12-15). note and last_error are private:
     # publish.py copies only its allowlist. One recorded row points at a demo game; the coosco list must not reach the snapshot.
     con.execute("create table capture_queue (replay_id TEXT PRIMARY KEY, list TEXT, pos INTEGER, player TEXT, uploaded_at TEXT, battle_type TEXT, "
