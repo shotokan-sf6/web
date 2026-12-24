@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-24 (README thanks)
+- README: thanks to Satorha, Schmiddy, DoYouWannaTaste, Cheez and Exous for their feedback and help testing SHOTOKAN.
+
 ## 2026-12-24 (Hands-off batches, faster round endings, Ed's Flicker, players who changed name, lengths end with the round)
 - No code change; the next publish carries the relabelled special strengths (combo sheets, move usage, special strengths) after the full re-analysis. (T-192)
 - No code change. After the re-analysis, Seconds per burnout, Seconds installed and the per-second install metrics no longer include the time after a round's end. (T-195)

@@ -134,4 +134,5 @@ Game win rates of every character against every other, filtered by set type (ran
 A note from .shog, who made SHOTOKAN:
 - My training partners in the AZFGC (Arizona FGC).
 - The Newbie Fight Club players, for helping beta test SHOTOKAN.
+- Satorha, Schmiddy, DoYouWannaTaste, Cheez and Exous, for their feedback and help testing SHOTOKAN.
 - E.X. Dojo, for data gathering, discussion and training.
