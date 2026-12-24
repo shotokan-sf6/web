@@ -2,6 +2,13 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-24 (Hands-off batches, faster round endings, Ed's Flicker, players who changed name, lengths end with the round)
+- No code change; the next publish carries the relabelled special strengths (combo sheets, move usage, special strengths) after the full re-analysis. (T-192)
+- No code change. After the re-analysis, Seconds per burnout, Seconds installed and the per-second install metrics no longer include the time after a round's end. (T-195)
+- No code change. The two fireball metrics' descriptions change with the next publish. (T-197)
+- T-214: docs/analysis-methods.md: Ed's Psycho Flicker is counted once per use, with OD, charged and quick as separate moves.
+- T-216 (seen when T-214 was published): publish.py waits up to 20 minutes, was 10, for the server to check and switch to a new snapshot; a 2.7 GB snapshot takes about 9.
+
 ## 2026-12-23 (T-179, T-180, T-181, T-186: wiki values out of the snapshot, economy counters, Capcom frame data)
 - Snapshot 1.14 (T-179): the SuperCombo wiki's block advantage and startup leave the snapshot (`punish_windows.wiki_adv`, `pokes.startup`, `oki_strings` / `pressure_strings` `startup` and `wiki_adv`); `punish_windows.adv_used` is the measured advantage only (`adv_band` NULL without it) and `check_note` keeps the analyzer's word without the wiki's number; `validate()` refuses a snapshot that still has any of them (`publish.py` `INTERNAL`, `scrub_wiki`, `wiki_leaks`). MCP `block_punishes` definitions say so.
 - T-181: MR bands and winning traits pool num / den per group by registry key (median of players' pooled values kept as the spread); the player page's Summary is per round from the registry ("Per round average"); MCP stats honour `per`, keep ratios to 2 decimals, read internal metrics from metric_defs.internal and list only registry key metrics.

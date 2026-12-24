@@ -409,7 +409,7 @@ def compress(snap):
 # 2026-12-15: BatchMode so a locked ssh-agent (or a key that needs a passphrase) fails at once instead of waiting for a prompt
 # nobody answers (the hourly publish runs unattended); keepalives end a stalled transfer; each step also has a hard timeout.
 SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=30", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4"]
-SCP_TIMEOUT, SWAP_TIMEOUT = 1800, 600
+SCP_TIMEOUT, SWAP_TIMEOUT = 1800, 1200   # swap 600 -> 1200 (T-216, 2026-12-24): the server checks a 2.7 GB snapshot in about 9 min
 
 
 def upload(snap, target, compressed=False):
