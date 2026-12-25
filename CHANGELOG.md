@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-25 (Every move by its own name, landed throws counted once, a stopped re-analysis counts as a failure)
+- T-219: no code change. docs/analysis-methods.md: how follow-ups, target combos and Jamie's drink moves are named, and that Mexican Typhoon and DDT count as specials.
+- T-221: no change.
+- T-224: no code change; the numbers move with the next publish after the re-analysis.
+
 ## 2026-12-24 (README thanks)
 - README: thanks to Satorha, Schmiddy, DoYouWannaTaste, Cheez and Exous for their feedback and help testing SHOTOKAN.
 - README: one more thank-you, for technical support and resources.
