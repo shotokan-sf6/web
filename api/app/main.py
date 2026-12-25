@@ -3,6 +3,7 @@ import contextlib, logging, os
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 from . import settings, db, cache
 from .auth import SharedLogin
 from .routers import meta, players, sets, head_to_head, matchups, analysis, reports, characters, rankings, manual
@@ -62,6 +63,20 @@ async def cache_headers(request: Request, call_next):
         # the app shell (HTML) and /_app/version.json: revalidate every time (ETag keeps it cheap), so a deploy shows at once
         resp.headers["Cache-Control"] = "no-cache"
     return resp
+
+
+class Compress:
+    """gzip for the API's JSON, the app shell and its assets (T-236: the players list is 857 KB as plain JSON). /mcp streams
+    its answers, so it passes through untouched."""
+    def __init__(self, app):
+        self.app, self.gzip = app, GZipMiddleware(app, minimum_size=1000, compresslevel=5)
+
+    async def __call__(self, scope, receive, send):
+        plain = scope["type"] != "http" or scope["path"].startswith("/mcp")
+        await (self.app if plain else self.gzip)(scope, receive, send)
+
+
+app.add_middleware(Compress)
 
 
 @app.get("/healthz", include_in_schema=False)

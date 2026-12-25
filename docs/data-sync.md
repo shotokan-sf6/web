@@ -10,7 +10,7 @@ Data is produced on the local PC (captures, analyzer, reviews). The server only 
                                     → validates it      (schema version, row counts, no private columns)
                                     → uploads it        scp/rsync to ec2:/srv/shotokan/data/incoming/
                                     → runs on server    deploy/swap_snapshot.sh
-3. server: swap_snapshot.sh        → integrity check (PRAGMA integrity_check, schema version)
+3. server: swap_snapshot.sh        → checksum against the one publish.py sends (without one: PRAGMA integrity_check), schema version
                                     → mv into data/snapshots/, repoint data/current.db symlink
                                     → signal the API to reopen (or it checks the link on each request)
                                     → keep the last 5 snapshots for rollback
@@ -41,9 +41,10 @@ Steps:
 3. Write `snapshot_meta` and the `observations`: the markdown files in the publish config's `observations_dir` (a path relative to the config file, or absolute). Without a config, or with no `observations_dir`, the snapshot has no observations. A config at `publish/publish.json` is gitignored. The config's `reports_dir` adds the `reports` table the same way: self-contained HTML files, checked for scripts and external resources, left out when anonymizing (`docs/pages/reports.md`).
 4. Validate: schema version matches the API's, every derived table non-empty, foreign keys resolve, a sample of profile numbers matches a direct recomputation.
 5. Upload over SSH (key auth; no passwords in the script or config).
-6. Run `swap_snapshot.sh` remotely and print the new snapshot ID.
+6. Run `swap_snapshot.sh` remotely with the snapshot's SHA-256 and print the new snapshot ID. The server compares the unpacked file with it instead of repeating step 4's integrity check, which took about 11 minutes on a 2.7 GB snapshot (T-236).
 
 ## Indexes and shared definitions (2026-12-10)
+- Copied tables keep their column types (T-236, 2026-12-25). SQLite can't use the index of an untyped column when it's compared with a typed one, so without them the set lists compared every pair of players. `games` is also indexed by `set_key`.
 - Each copied source table gets its primary-key index and every source index whose columns were all kept (`copy_indexes`). Before this the snapshot had none and a full publish took about 10 minutes; now about 45 s.
 - `metric_defs` and `schema_tables` are copied as they are (see [architecture.md](architecture.md), "Shared definitions with the tools").
 - From the tools folder, `py tools/cli.py publish` runs this script as a dry run with the right `--config` and a `--source` that is a frozen copy of sf6.db (T-150, 2026-12-19: `VACUUM INTO` a temp folder outside the repos, deleted afterwards, so the build needs no writer lock). Before it, it syncs the capture queue (`wanted sync`, after a backup when anything is still open) and builds the manual (2026-12-15).

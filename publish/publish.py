@@ -67,16 +67,18 @@ QUEUE_PRIVATE_LISTS = ("exdojo", "ex_dojo", "ex-dojo", "ex.dojo", "coosco", "doc
 def copy_source(src, dst, cfg):
     s = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
     for t, drop in [*SOURCE.items(), *((t, None) for t in SOURCE_ONLY)]:
-        cols = [r[1] for r in s.execute(f"pragma table_info({t})")]
+        info = s.execute(f"pragma table_info({t})").fetchall()
+        cols = [r[1] for r in info]
         if not cols:
             continue
+        types = {r[1]: r[2] for r in info}   # T-236: keep the types; SQLite can't use an untyped column's index against a typed one
         drop = [*(drop or []), *INTERNAL.get(t, [])]
         keep = [c for c in cols if c in SOURCE_ONLY[t]] if t in SOURCE_ONLY else [c for c in cols if c not in drop]
         if t == "players" and "region" not in keep:
             keep_sql = ", ".join(keep) + ", NULL AS region"; cols_out = keep + ["region"]
         else:
             keep_sql = ", ".join(keep); cols_out = keep
-        dst.execute(f"create table {t} ({', '.join(cols_out)})")
+        dst.execute(f"create table {t} ({', '.join(f'{c} {types.get(c) or str()}'.strip() for c in cols_out)})")
         rows = s.execute(f"select {keep_sql} from {t}").fetchall()
         if t == "settings":
             rows = [r for r in rows if r[0] in KEEP_SETTINGS]
@@ -412,14 +414,25 @@ SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=30", "-o", "ServerAlive
 SCP_TIMEOUT, SWAP_TIMEOUT = 1800, 1200   # swap 600 -> 1200 (T-216, 2026-12-24): the server checks a 2.7 GB snapshot in about 9 min
 
 
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 22), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
 def upload(snap, target, compressed=False):
+    """Send a validated snapshot and swap it in. The snapshot's checksum goes along (T-236): swap_snapshot.sh compares it with
+    the unpacked file instead of repeating the integrity check validate() already ran here (about 11 minutes on the server)."""
     host, path = target.split(":", 1)
+    digest = sha256_file(snap)
     send = compress(snap) if compressed else snap
     if compressed:
         print(f"compressed {os.path.getsize(snap) / 1e6:.0f} MB -> {os.path.getsize(send) / 1e6:.0f} MB")
     try:
         subprocess.run(["scp", "-q", *SSH_OPTS, send, f"{host}:{path.rstrip('/')}/incoming/"], check=True, timeout=SCP_TIMEOUT)
-        subprocess.run(["ssh", *SSH_OPTS, host, f"sudo -u shotokan /srv/shotokan/deploy/swap_snapshot.sh {path.rstrip('/')}/incoming/{os.path.basename(send)}"],
+        subprocess.run(["ssh", *SSH_OPTS, host, f"sudo -u shotokan /srv/shotokan/deploy/swap_snapshot.sh {path.rstrip('/')}/incoming/{os.path.basename(send)} {digest}"],
                        check=True, timeout=SWAP_TIMEOUT)
     finally:
         if send != snap and os.path.exists(send):

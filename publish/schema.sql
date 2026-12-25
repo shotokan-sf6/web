@@ -97,6 +97,9 @@ CREATE TABLE set_summary (
   p1_archetype TEXT, p2_archetype TEXT,
   has_prediction INTEGER, prediction_verdict TEXT, prediction_correct INTEGER);
 
+-- T-236: the set lists look up each set's games; games' own index is by replay_id
+CREATE INDEX IF NOT EXISTS ix_games__set_key ON games (set_key);
+
 CREATE TABLE predictions (
   set_key TEXT, idx INTEGER, written_at TEXT, predicted TEXT, actual TEXT, verdict TEXT, correct INTEGER, body_json TEXT,
   PRIMARY KEY (set_key, idx));

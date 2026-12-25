@@ -129,7 +129,9 @@ def per_game(pid, character=None, opp_character=None, window="all", today=None):
     try:   # snapshots without game_stats (older ones, the demo) use whole-set stats, as publish does
         rids = [r["replay_id"] for r in rows(f"select replay_id from games where set_key in {ink}", **kp)]
         inr, rp = _in("r", rids)
-        gs = rows(f"select set_key, replay_id, player_id, character, metric, value from game_stats where replay_id in {inr}", **rp)
+        # one row per player and game (every game has a 'games' counter); the counters are summed in SQL below (T-236: loading
+        # them all was 1.1 million rows for a player with 1,250 games, 10+ s on the server)
+        gs = rows(f"select set_key, replay_id, player_id, character from game_stats where metric='games' and replay_id in {inr}", **rp)
     except Exception:
         gs = []
     opp_of = {s["set_key"]: s["opp_id"] for s in sets}
@@ -147,15 +149,22 @@ def per_game(pid, character=None, opp_character=None, window="all", today=None):
             continue
         keep.add(rid)
     m = defaultdict(float); games = 0; covered = {r["set_key"] for r in gs if r["player_id"] == pid}
-    for r in gs:
-        if r["player_id"] != pid or r["replay_id"] not in keep:
-            continue
-        if r["metric"] == "games":
-            games += r["value"] or 0
-        elif not r["metric"].startswith("taken_"):
-            m[r["metric"]] += r["value"] or 0
+    if keep:
+        kin, kpp = _in("g", sorted(keep))
+        for r in rows(f"""select metric, sum(value) as value from game_stats where player_id=:p and replay_id in {kin}
+                          and not (metric >= 'taken_' and metric < 'taken`') group by metric""", p=pid, **kpp):
+            if r["metric"] == "games": games += r["value"] or 0
+            else: m[r["metric"]] += r["value"] or 0
     share = defaultdict(list); dmg = defaultdict(float)
-    for r in rows(f"select set_key, metric, value from set_stats where player_id=:p and set_key in {ink}", p=pid, **kp):
+    # the damage pie's rows for every set; the other counters only for sets without game_stats
+    st = rows(f"""select set_key, metric, value from set_stats where player_id=:p and set_key in {ink}
+                  and metric >= 'taken_' and metric < 'taken`'""", p=pid, **kp)
+    bare = [k for k in keys if k not in covered]
+    if bare:
+        bin_, bp = _in("b", bare)
+        st += rows(f"""select set_key, metric, value from set_stats where player_id=:p and set_key in {bin_}
+                       and not (metric >= 'taken_' and metric < 'taken`')""", p=pid, **bp)
+    for r in st:
         mt = r["metric"]
         if mt.startswith("taken_share:"):
             k = mt.split(": ", 1)[1]

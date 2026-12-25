@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-25 (Faster pages and publishes, T-236)
+- Snapshot: copied tables keep their column types and `games` is indexed by `set_key`, so the home page and the set lists use their indexes (the queries took 1.7 s locally and 4 s on the server; now about 0.03 s locally). Same data; the schema version stays 1.14.
+- Per round average (`/players/{id}/per-game`): the counters are summed in SQL instead of loading every row (4.0 s to 0.5 s locally for a player with 1,250 games).
+- The API, the app shell and its assets are sent gzipped to browsers that accept it; `/mcp` is untouched.
+- Publishing: publish.py sends the snapshot's SHA-256 and `swap_snapshot.sh` compares it instead of repeating the integrity check (about 11 minutes on the server). Without a checksum the script checks as before. Needs the new `swap_snapshot.sh` installed on the server; the old one ignores the checksum.
+
 ## 2026-12-25 (Every move by its own name, landed throws counted once, a stopped re-analysis counts as a failure)
 - T-219: no code change. docs/analysis-methods.md: how follow-ups, target combos and Jamie's drink moves are named, and that Mexican Typhoon and DDT count as specials.
 - T-221: no change.

@@ -18,7 +18,7 @@ Users: `shotokan` owns `/srv/shotokan`; the API runs as `shotokan-api`, with rea
 
 ## Services
 - **API:** systemd unit `shotokan-api.service` runs `uvicorn app.main:app --host 127.0.0.1 --port 8100 --workers 2`. The SQLite file is opened read-only (`mode=ro`, `immutable=1` per snapshot file).
-- **Snapshot swap:** `deploy/swap_snapshot.sh` checks the upload (integrity check, schema version), moves it into `snapshots/`, repoints `current.db`, and sends `systemctl reload shotokan-api` (or the API reopens when the link target changes).
+- **Snapshot swap:** `deploy/swap_snapshot.sh` checks the upload (the checksum publish.py sends, or a full integrity check without one; schema version), moves it into `snapshots/`, repoints `current.db`, and sends `systemctl reload shotokan-api` (or the API reopens when the link target changes).
 - **Frontend:** `npm ci && npm run build` (locally or on the server), then rsync `web/build/` to `/srv/shotokan/web/`.
 
 ## nginx (sketch)
