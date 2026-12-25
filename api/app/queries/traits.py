@@ -6,9 +6,10 @@ see docs/analysis-methods.md), so higher-MR sets count for more. Since T-181 (20
 the registry's way, with the weights: sum(w x num) / sum(w x den) over the pairs (metrics looked up by key in metric_defs);
 winner_higher stays a per-pair count (the weighted share of sets where the winner's own value was higher)."""
 from collections import defaultdict
-from ..db import rows
+from sqlalchemy import text
+from ..db import engine, rows
 from .. import metrics as M
-from ..cache import cached, register
+from ..cache import cached, register, shared
 
 # The page's curated registry keys (Rule 3; T-181, 2026-12-22, grill Q3): (key, fallback label, page group). Kind, num / den,
 # label and which way is better come from metric_defs (app/metrics.py). Before T-181 two hand lists (PER_ROUND, RATES) held
@@ -52,28 +53,35 @@ SET_ONLY = INTERNAL
 
 
 def set_stats_for(metrics, flag_prefix=None, player_id=None):
-    """Only the given set_stats counters (2026-12-17: the table holds ~850 metrics and 2.8M rows; reading all of it was
-    most of the MR bands and traits time). Returns (present, st, flagged): the (set_key, player_id) pairs with any
-    set_stats row, {pair: {metric: value or 0}} for the asked metrics, and the pairs with a metric starting with
-    flag_prefix (e.g. 'taken_share: ', the damage lenses). player_id limits all three to one player."""
-    who, p = ("", {}) if player_id is None else (" and player_id = :pid", {"pid": player_id})
-    present, flagged = set(), set()
-    lo = flag_prefix or ""
-    hi = flag_prefix[:-1] + chr(ord(flag_prefix[-1]) + 1) if flag_prefix else ""
-    # one pass over the (set_key, player_id, metric) index; the range is metric like 'prefix%', case-sensitive
-    for r in rows(f"select set_key, player_id, max(metric >= :lo and metric < :hi) as f from set_stats where 1{who} "
-                  "group by set_key, player_id", lo=lo, hi=hi, **p):
-        present.add((r["set_key"], r["player_id"]))
-        if r["f"]:
-            flagged.add((r["set_key"], r["player_id"]))
-    q = {f"m{i}": m for i, m in enumerate(sorted(set(metrics)))}
-    st = defaultdict(dict)
-    if q:
-        # in table order, not through the metric index: fewer page reads here, and the order the old full read had
-        for r in rows(f"select set_key, player_id, metric, value from set_stats not indexed "
-                      f"where metric in ({', '.join(':' + k for k in q)}){who}", **q, **p):
-            st[(r["set_key"], r["player_id"])][r["metric"]] = r["value"] or 0
-    return present, st, flagged
+    """Only the given set_stats counters. Returns (present, st, flagged): the (set_key, player_id) pairs with any set_stats
+    row, {pair: {metric: value or 0}} for the asked metrics, and the pairs with a metric starting with flag_prefix (e.g.
+    'taken_share: ', the damage lenses). player_id limits all three to one player. Callers must not change the result:
+    during a warm run the variants share one read (T-237)."""
+    metrics = tuple(sorted(set(metrics)))
+    return shared(("set_stats_for", metrics, flag_prefix, player_id), lambda: _read_set_stats(metrics, flag_prefix, player_id))
+
+
+def _read_set_stats(metrics, flag_prefix, player_id):
+    """From the compact tables behind the set_stats view (publish/derive/compact.py), as plain tuples: the view and one dict per row
+    took about four times as long over the whole table (T-237)."""
+    with engine().connect() as c:
+        who, p = ("", {}) if player_id is None else (" where player_id = :pid", {"pid": player_id})
+        pair = {i: (k, pl) for i, k, pl in c.execute(text(f"select id, set_key, player_id from stat_sets{who}"), p)}
+        ids = {i: m for i, m in c.execute(text("select id, metric from stat_metrics"))}
+        # one player: seek their sets; everyone: one pass over the values in table order
+        src = "stat_set_values v" if player_id is None else "stat_sets s cross join stat_set_values v on v.sp = s.id"
+        cond = "" if player_id is None else " and s.player_id = :pid"
+
+        def of(want, cols):
+            q = ", ".join(str(i) for i, m in ids.items() if want(m)) or "null"
+            return c.execute(text(f"select {cols} from {src} where v.metric in ({q}){cond}"), p)
+
+        asked = set(metrics)
+        st = defaultdict(dict)
+        for sp, m, v in of(lambda m: m in asked, "v.sp, v.metric, v.value"):
+            st[pair[sp]][ids[m]] = v or 0
+        flagged = {pair[sp] for (sp,) in of(lambda m: m.startswith(flag_prefix), "distinct v.sp")} if flag_prefix else set()
+    return set(pair.values()), st, flagged
 
 
 def _keys():

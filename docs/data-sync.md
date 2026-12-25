@@ -61,4 +61,5 @@ The tools' `py tools/cli.py publish auto` (scheduled hourly on the publishing PC
 ## Schema versions
 - `publish/schema.sql` carries a version number; the API refuses a snapshot whose major version it doesn't know, and keeps serving the previous one.
 - Adding a table or a column is a minor version (1.0 → 1.1). An API that needs the new column sets its minimum minor version and asks for a re-publish if the snapshot is older. Renaming or removing a column is a major version, so deploy the API first. Removing a column that no API version reads (internal values that should never have shipped, e.g. the wiki's frame values in 1.14, T-179) is a minor version: no API can break on it.
+- **1.15** (T-237, 2026-12-25): `game_stats` and `set_stats` became views over compact tables (docs/data-model.md, "Compact stats"). Same names, columns and rows, so an older API still reads the snapshot; only its set page's game filter looks for a table by that name and stays empty. This API needs 1.15, so publish first, then rebuild the container.
 - History: **1.1** added `set_summary.game_scores_p2` (game scores from the second player's side).

@@ -9,8 +9,11 @@ goes. Cached results are shared: callers must not change them.
 `register(name, fn)` adds a common variant (e.g. the MR bands page's default) to the warm list; `start_warmer()` (run
 from the app's lifespan, once per worker) calls them in a daemon thread at startup and then every SHOTOKAN_WARM_INTERVAL
 seconds (default 10; 0 turns the warmer off). A variant still cached is a lookup; after a publish (db.meta()'s snapshot id
-changes) or an eviction it is computed again, so the first visitor after a publish doesn't wait."""
-import functools, logging, os, threading, time
+changes) or an eviction it is computed again, so the first visitor after a publish doesn't wait.
+
+T-237: the variants of one warm run share their big reads (`shared`), and the workers warm one after the other (`_turn`), so
+one CPU stays free for visitors while the other prepares the pages."""
+import contextlib, functools, logging, os, tempfile, threading, time
 from collections import OrderedDict
 from . import db
 
@@ -20,6 +23,7 @@ _CACHE = OrderedDict()   # (snapshot id, module, function, args, kwargs) -> resu
 _LOCK = threading.Lock()
 _KEY_LOCKS = {}          # key -> lock held while that key is computed
 _WARM = []               # [(order, name, fn)], warmed lowest order first
+_RUN = threading.local()  # .reads: the big reads of the warm run on this thread, dropped when it ends
 state = {"warmed": None, "times": {}, "runs": 0}   # snapshot id last warmed, seconds per variant, warm runs so far
 
 
@@ -79,8 +83,42 @@ def register(name, fn, order=50):
     _WARM.sort(key=lambda x: x[0])
 
 
+def shared(key, read):
+    """read()'s result, kept for the rest of the warm run on this thread; outside a warm run, just read(). For rows several
+    variants need and that are too big to keep: they are dropped when the run ends."""
+    reads = getattr(_RUN, "reads", None)
+    if reads is None:
+        return read()
+    key = (_snap(), key)
+    if key not in reads:
+        reads[key] = read()
+    return reads[key]
+
+
+@contextlib.contextmanager
+def _turn():
+    """Hold the warm lock shared by this server's workers (a file lock, freed when a worker dies). Without file locks
+    (Windows, local runs) there is nothing to wait for."""
+    try:
+        import fcntl
+    except ImportError:
+        yield
+        return
+    with open(os.path.join(tempfile.gettempdir(), "shotokan-warm.lock"), "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
 def warm():
     """Compute every registered variant for the current snapshot; returns {name: seconds} (cache hits take ~0)."""
+    _RUN.reads = {}
+    try:
+        return _warm()
+    finally:
+        _RUN.reads = None
+
+
+def _warm():
     times = {}
     for _o, name, fn in list(_WARM):
         t = time.perf_counter()
@@ -100,9 +138,10 @@ def _loop(interval, stop):
         try:
             # every tick: a variant still in the cache is a lookup (~0 s); one that is missing (a new snapshot, or pushed out
             # of the cache) is computed again
-            snap = _snap()
-            t = time.perf_counter()
-            times = warm()
+            with _turn():
+                snap = _snap()
+                t = time.perf_counter()
+                times = warm()
             if snap != state["warmed"] or any(v >= 0.01 for v in times.values()):
                 state.update(warmed=snap, times=times, runs=state["runs"] + 1)
                 log.info("warmed snapshot %s in %.1f s: %s", snap, time.perf_counter() - t, times)

@@ -1,7 +1,7 @@
 """Shared definitions for the publish step: schema version, MR bands, weights, spectra."""
 import re
 
-SCHEMA_VERSION = "1.14"         # major.minor: the API refuses an unknown major, or a minor older than it needs
+SCHEMA_VERSION = "1.15"         # major.minor: the API refuses an unknown major, or a minor older than it needs
 # 1.1: set_summary.game_scores_p2 (game scores from the second player's side)
 # 1.4: reports (standalone HTML reports from the config's reports_dir)
 # 1.9: manual_versions / manual_blobs / manual_timeline (the /manual pages, from the config's manual_dir; 2026-12-15)
@@ -15,6 +15,8 @@ SCHEMA_VERSION = "1.14"         # major.minor: the API refuses an unknown major,
 # 1.14: the wiki's frame values leave the copied tables (T-179, 2026-12-22): punish_windows.wiki_adv, pokes.startup,
 #       oki_strings / pressure_strings startup and wiki_adv; punish_windows.adv_used is the measured adv only (adv_band NULL
 #       without it) and check_note drops the wiki's number. No API reads the removed columns, so a minor version (docs/data-sync.md)
+# 1.15: game_stats and set_stats are views over compact tables with coded ids (stat_metrics, stat_games, stat_game_values, stat_sets,
+#       stat_set_values; derive/compact.py, T-237, 2026-12-25). Same names, columns and rows for anything that reads them
 
 # ---- MR bands (docs/analysis-methods.md) -------------------------------------
 BANDS = [  # (id, label, lo, hi) on effective MR; Master only

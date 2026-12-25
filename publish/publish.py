@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common import SCHEMA_VERSION, BANDS, NON_MASTER, UNKNOWN, WEIGHTS, JP_OFFSET, DROPPED, RENAMED  # noqa: E402
 import derive  # noqa: E402
+from derive import compact  # noqa: E402
 
 # Columns that hold the SuperCombo wiki's or the FAT app's frame values (T-118: those stay on the tools' PC; the counts and
 # verdicts built from them ship). Left out of the copy and refused by validate(). T-173 (2026-12-22): hits.starter_guard, the
@@ -313,6 +314,7 @@ def build(source, out_file, cfg):
                 counts=json.dumps(counts),
                 phases=json.dumps(cfg.get("phases") or []))   # ranked phase start dates from the config, for the MR chart's "Last phase"
     con.executemany("insert into snapshot_meta values (?,?)", meta.items())
+    compact.build(con)   # last: derive/ and the merges above read and change the plain tables
     con.commit(); con.execute("vacuum"); con.close()
     return counts
 

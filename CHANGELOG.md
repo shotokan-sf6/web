@@ -2,6 +2,11 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-25 (Compact stats, T-237)
+- Snapshot 1.15: `game_stats` and `set_stats` are views over compact tables with coded ids (`publish/derive/compact.py`), with the same columns and rows. The snapshot went from 2.7 GB to 0.84 GB. The API needs 1.15: publish first, then rebuild the container.
+- Set pages with many games (1.0 s to 0.1 s locally) and head-to-head (0.8 s to 0.2 s) read far less.
+- MR bands and winning traits read the compact tables directly (3.5 s to 1.8 s, 2.1 s to 0.9 s locally), and after a publish the prepared pages share one read of the counters: 19 s of work per worker is now 6 s. The workers prepare them one after the other, so one CPU stays free for visitors.
+
 ## 2026-12-25 (Faster pages and publishes, T-236)
 - Snapshot: copied tables keep their column types and `games` is indexed by `set_key`, so the home page and the set lists use their indexes (the queries took 1.7 s locally and 4 s on the server; now about 0.03 s locally). Same data; the schema version stays 1.14.
 - Per round average (`/players/{id}/per-game`): the counters are summed in SQL instead of loading every row (4.0 s to 0.5 s locally for a player with 1,250 games).
