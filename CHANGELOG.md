@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-26 (Automatic import from a second PC, faster reviews, Ryu's Denjin Charge)
+- T-242: Combo routes: Ryu's routes with a Denjin Charge have their own section, with a "Denjin" chip instead of a stock count (needs a rebuild).
+- T-242: analysis methods and the characters page doc: the charged moves, and how the charge is read.
+
 ## 2026-12-26 (Lethal check: okizeme helps links, not cancels; two coaching rules)
 - T-239: analysis methods: what a hit gives a combo route's opening, okizeme included (docs only). "Missed lethals: super left unspent" dropped by about 10%.
 

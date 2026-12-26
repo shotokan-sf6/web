@@ -27,6 +27,7 @@ table show an empty picker.
   the most efficient route per common starter (net = damage + position value + oki value - Drive and super spent, from
   `combo_efficiency.py`). Starters whose route continues the same way share a row, each with its own damage.
 - **Utility: side switch:** routes that swap sides in half or more of their uses when the attacker starts with their own back to the wall.
+- **Character resource (`#stocks`):** routes that spend Mai's flame stocks or use Ryu's Denjin Charge, in a section of their own (the sheet's `stocks`: label, resource, most-used and lethal routes) and out of the other lists.
 - **Lethal:** the most damaging clean-hit route per starter for each Drive budget (no Drive, 1 OD, 1 DRC, 2 OD, 1 DRC + OD, 2 DRCs), with and without super.
 
 ## Frame data (`/characters/{slug}`; schema 1.12, 2026-12-17, T-114, at `/moves` until T-131)

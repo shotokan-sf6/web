@@ -31,6 +31,10 @@
   const est = (s: any, sk: string) => (s.n_clean == null ? '' : sk === 'clean' ? (s.n_clean ? '' : '≈') : (s.n_ch + s.n_pc ? '' : '≈'));
   const n = (v: number | null | undefined) => (v == null ? '—' : Math.round(v).toLocaleString());
   const res = (g: any) => [g.drive ? `${+g.drive.toFixed(1)} Drive` : '', g.super ? `${g.super} super` : ''].filter(Boolean).join(' + ') || 'none';
+  // the resource a route spends: Mai's flame stocks, or Ryu's Denjin Charge (one at most, so no count; T-242)
+  let denjin = $derived(slug === 'ryu');
+  const stockChip = (k: number) => (denjin ? 'Denjin' : `${k} stock${k > 1 ? 's' : ''}`);
+  let stockTitle = $derived(denjin ? 'uses the Denjin Charge' : 'flame stocks the route spends (powered specials)');
   const adv = (v: number | null | undefined) => (v == null ? '—' : (v > 0 ? '+' : '') + Math.round(v));
 </script>
 
@@ -48,7 +52,7 @@
             <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
             <td class="route">… &gt; {g.after}
               {#if need(ck, g.requires)}<span class="chip warn">{need(ck, g.requires)}</span>{/if}
-              {#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.stocks}<span class="chip" title="flame stocks the route spends (powered specials)">{g.stocks} stock{g.stocks > 1 ? 's' : ''}</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}
+              {#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.stocks}<span class="chip" title={stockTitle}>{stockChip(g.stocks)}</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}
               {#if g.low_starter}<span class="chip">low starter</span>{/if}
               {#if g.starters.some((s: any) => s.few_uses)}<span class="chip few" title="fewer than 3 uses in this spot: the best route seen so far">few uses</span>{/if}
               {#if g.starters[0].side_switch >= 50}<span class="chip">side switch</span>{/if}</td>
@@ -82,7 +86,7 @@
                 {#if need(ck, r.requires)}<span class="chip warn">{need(ck, r.requires)}</span>{/if}
                 {#if r.standing_only}<span class="chip warn" title="a move here whiffs on a crouching opponent and nothing before it forces stand">standing only</span>{/if}
                 {#if r.crouch_alt}<span class="chip alt" title="the starter's most-used route that also works on a crouching opponent">vs crouching</span>{/if}
-                {#if r.stocks}<span class="chip">{r.stocks} stock{r.stocks > 1 ? 's' : ''}</span>{/if}
+                {#if r.stocks}<span class="chip" title={stockTitle}>{stockChip(r.stocks)}</span>{/if}
                 {#if pk === 'corner' && r.corner_only}<span class="chip" title="the ender needs the opponent at the wall">needs the wall</span>{/if}</td>
               <td class="n">{r.n}</td>
               <td class="n">{n(r.damage)}</td>
@@ -113,7 +117,7 @@
             <td class="route">… &gt; {e.after}
               {#if e.needs_pc}<span class="chip warn">needs punish counter or Drive Rush</span>{/if}
               {#if e.standing_only}<span class="chip warn">standing only</span>{/if}
-              {#if e.stocks}<span class="chip">{e.stocks} stock{e.stocks > 1 ? 's' : ''}</span>{/if}
+              {#if e.stocks}<span class="chip" title={stockTitle}>{stockChip(e.stocks)}</span>{/if}
               {#if pk === 'corner' && e.corner_only}<span class="chip">needs the wall</span>{/if}</td>
             <td class="n">{e.normal == null ? '—' : (e.est_normal ? '≈' : '') + n(e.normal)}</td>
             <td class="n">{e.pc == null ? '—' : (e.est_pc ? '≈' : '') + n(e.pc)}</td>
@@ -167,7 +171,7 @@
     <tbody>{#each d.utility.side_switch as g}
       <tr>
         <td>{#each g.starters as s}<div class="st">{s.starter}</div>{/each}</td>
-        <td class="route">… &gt; {g.after}{#if NEED[g.requires]}<span class="chip warn">{NEED[g.requires]}</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.stocks}<span class="chip" title="flame stocks the route spends (powered specials)">{g.stocks} stock{g.stocks > 1 ? 's' : ''}</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}{#if g.starters.some((s: any) => s.few_uses)}<span class="chip few">few uses</span>{/if}</td>
+        <td class="route">… &gt; {g.after}{#if NEED[g.requires]}<span class="chip warn">{NEED[g.requires]}</span>{/if}{#if g.standing_only}<span class="chip warn">standing only</span>{/if}{#if g.stocks}<span class="chip" title={stockTitle}>{stockChip(g.stocks)}</span>{/if}{#if g.crouch_alt}<span class="chip alt" title="the best route from this starter that also works on a crouching opponent (the one above is standing only)">vs crouching</span>{/if}{#if g.starters.some((s: any) => s.few_uses)}<span class="chip few">few uses</span>{/if}</td>
         <td class="n">{#each g.starters as s}<div>{n(s.damage)}</div>{/each}</td>
         <td class="n">{#each g.starters as s}<div>{n(s.net)}</div>{/each}</td>
         <td class="n">{adv(g.starters[0].kd_adv)}</td>
@@ -192,7 +196,11 @@
 
   {#if d.stocks}
   <h2 id="stocks">{d.stocks.label}</h2>
+  {#if denjin}
+  <p class="muted small">Routes with a Hadoken, Hashogeki, SA1 or SA2 done with a Denjin Charge, kept out of the lists above. The charged Hashogeki (H) hits 10 frames sooner than the plain one, so more buttons combo into it. Most-used routes per starter, then the most damaging ones when spending everything, where the charge adds damage.</p>
+  {:else}
   <p class="muted small">Routes that spend {d.stocks.resource}, kept out of the lists above. Most-used routes per starter, then the lethal routes: a stock route shows there only when it does more damage than the starter's best route without stocks, and each extra stock has to add damage too.</p>
+  {/if}
   {#if d.stocks.common}{@render commonTables(d.stocks.common, 'stocks')}{/if}
   <h3>Lethal</h3>
   {@render lethalTables(d.stocks.lethal, true)}
@@ -210,7 +218,8 @@
     <li><b>Drive Impact and stun combos:</b> a stun is found from the dizzy state (the capture's dizzy flag from 2 Dec 2026, before that the dizzy-loop animation). Crumple: the Drive Impact hit them during an attack or special; wall splat: near the wall.</li>
     <li><b>Jump-in combos:</b> combos that start with a jump attack (jump normals and air specials such as dive kicks) have their own section and are left out of the main lists.</li>
     <li><b>Install routes:</b> combos started with the attacker's level 2 install or mode running (the capture's install timer) are listed in their own section and left out of the main lists.</li>
-    <li><b>Stocks (Mai):</b> routes with powered specials (Homura) spend one flame stock each. They have their own section; a stock route shows only when it beats the starter's best route without stocks, and each extra stock only when it adds damage. Other character states (Denjin charge, drink levels, poison and so on) will get sections like it once they're captured.</li>
+    <li><b>Stocks (Mai):</b> routes with powered specials (Homura) spend one flame stock each. They have their own section; a stock route shows only when it beats the starter's best route without stocks, and each extra stock only when it adds damage. Other character states (drink levels, poison and so on) will get sections like it once they're captured.</li>
+    <li><b>Denjin Charge (Ryu):</b> with a charge, Hadoken and Hashogeki (H and OD), SA1 and SA2 are moves of their own, marked (Denjin). Their routes have their own section.</li>
     <li><b>Lethal Drive spends:</b> 2 DRCs (4+ Drive, a burnout DRC included); 5 Drive or 6 Drive (one DRC with OD moves or a raw Drive Rush, or OD moves alone). Supers: SA1, SA2, SA3 / Critical Art.</li>
   </ul>
   {/if}
