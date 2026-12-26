@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-26 (Lethal check: okizeme helps links, not cancels; two coaching rules)
+- T-239: analysis methods: what a hit gives a combo route's opening, okizeme included (docs only). "Missed lethals: super left unspent" dropped by about 10%.
+
 ## 2026-12-25 (Compact stats, T-237)
 - Snapshot 1.15: `game_stats` and `set_stats` are views over compact tables with coded ids (`publish/derive/compact.py`), with the same columns and rows. The snapshot went from 2.7 GB to 0.84 GB. The API needs 1.15: publish first, then rebuild the container.
 - Set pages with many games (1.0 s to 0.1 s locally) and head-to-head (0.8 s to 0.2 s) read far less.
