@@ -34,7 +34,8 @@ NOT_CHARACTER = re.compile(r"(_boxes\.json|^projectile_speeds\.json|^startup_mea
                            r"|^patch_moves_\d+\.json)$")
 MOVE_FILE = "move_frames.json"
 KIND_ORDER = ("normal", "throw", "drive", "unique", "special", "super", "other")
-INTERNAL = {"ch_adv", "pc_adv", "block_adv_dr", "hit_adv_dr", "block_adv_burnout", "meaty_block_adv", "meaty_hit_adv",
+INTERNAL = {"whiff_id",   # T-264: the action id a normal whiffs on
+            "ch_adv", "pc_adv", "block_adv_dr", "hit_adv_dr", "block_adv_burnout", "meaty_block_adv", "meaty_hit_adv",
             "effect_hit", "effect_ch", "effect_pc",   # T-128: the tools' internal fields, never published
             "damage_ch", "damage_pc", "drive_damage_pc"}   # T-130: per-state damage, by formula instead
 SOURCE = ("SHOTOKAN captures: startup measured from the first hit of combos (3+), reach from contact distances, cancel from "

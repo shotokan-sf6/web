@@ -2,6 +2,7 @@
   // Badge for a player flag (player_flags): "admin" = a pig face + "Boss Hog" (the site admin); "notable" = ★ Notable player; "azfgc" = Arizona state flag + AZFGC;
   // "display_name" = a name tag + "aka <note>" (the name a player is known by; not a filter); "og" = a gold crown + OG (a long-time veteran of the scene); community groups with their own logo (static/badges/*.png):
   // "fightrise" = FightRise, "nfc" = Newbie Fight Club, "exdojo" = E.X. Dojo;
+  // "clown" = a clown face + its label (left a ranked set after one game; cosmetic, never counted as notable; T-270);
   // country codes (ca, do, fr, it, jp, kr, mx, no, gb, us) = that country's flag + its name. Flags are drawn as SVG because flag emoji
   // don't render on Windows. compact = icon only (player lists); the admin badge isn't shown compact. Accessible names say what a badge means, not what it draws.
   let { flag, compact = false }: { flag: { flag: string; label: string; note?: string | null }; compact?: boolean } = $props();
@@ -45,6 +46,7 @@
 
   const title = $derived(flag.flag === 'display_name' ? `Also known as ${flag.note ?? flag.label}` : flag.note && !country ? flag.note : flag.flag === 'azfgc' ? 'Arizona FGC player' : country ? country.who
     : flag.flag === 'og' ? 'OG: a long-time veteran of the fighting game scene' : group ? group.who
+    : flag.flag === 'clown' ? 'Left a ranked set after one game'
     : flag.flag === 'notable' ? (flag.note ?? 'Notable / pro player: their sets are worth studying for their character') : flag.label);
 </script>
 
@@ -142,6 +144,17 @@
     </svg>
     {#if !compact}<span>{flag.label}</span>{/if}
   </span>
+{:else if flag.flag === 'clown'}
+  <span class="badge clown" class:compact {title}>
+    <svg viewBox="0 0 24 20" width={compact ? 18 : 20} height={compact ? 15 : 17} role="img" aria-label={title}>
+      <circle cx="4" cy="8" r="3.4" fill="#e4572e" stroke="#7a2412" stroke-width=".8" /><circle cx="20" cy="8" r="3.4" fill="#e4572e" stroke="#7a2412" stroke-width=".8" />
+      <circle cx="12" cy="10.5" r="7.6" fill="#fdf3e7" stroke="#7a2412" stroke-width="1" />
+      <circle cx="9" cy="8.4" r="1.1" fill="#23303f" /><circle cx="15" cy="8.4" r="1.1" fill="#23303f" />
+      <path d="M7.8 12.6 Q12 17.6 16.2 12.6 Z" fill="#c1272d" stroke="#7a2412" stroke-width=".7" stroke-linejoin="round" />
+      <circle cx="12" cy="11" r="1.9" fill="#e4343a" stroke="#7a2412" stroke-width=".7" />
+    </svg>
+    {#if !compact}<span>{flag.label}</span>{/if}
+  </span>
 {:else if flag.flag === 'display_name'}
   <span class="badge aka" class:compact {title}>
     <svg viewBox="0 0 24 18" width={compact ? 18 : 20} height={compact ? 14 : 15} role="img" aria-label={title}>
@@ -167,6 +180,8 @@
   .badge.grp.compact { background: none; }
   img { display: block; object-fit: contain; }
   .badge.hog.compact { background: none; }
+  .badge.clown { background: #5b3a86; }
+  .badge.clown.compact { background: none; }
   .badge.aka { background: #1d4e89; }
   .badge.aka.compact { background: none; }
 </style>

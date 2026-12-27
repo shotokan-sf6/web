@@ -54,9 +54,15 @@ The character's moves as SHOTOKAN measured them from the replay captures: the to
   the first active frame; a range for later active frames), damage, Drive on block, knockdown advantage, reach (squares), times
   used; "more" lists the Drive Rush and vs-burnout cases, counter / punish counter damage, starter scaling, gauges, hitstop,
   other knockdown kinds and the cancels players used.
+- **Total: whiff / hit / block** (normals, T-264, 2026-12-26): one Total column. "38 / 33 / 33" = the total frames from the press
+  until the player can act again when the move whiffs, hits and is blocked (bold when they differ, hitstop left out), our
+  measurement only (`len_whiff` / `len_hit` / `len_block`): uncancelled presses, given when the whiffs and the hits or blocks each
+  have 10+ presses agreeing 90%+; "–" for a result with fewer. Without them (jump attacks, specials, too few presses, a snapshot
+  without the fields) the plain `total`, X(Y) = on contact (on whiff). Recovery is in the same order where the three differ: the
+  page moves its value (on block, else on hit) by the difference in total, since startup and active are the same.
 - **Marks:** dashed = few samples (under 3, or under 80% agreeing; distances under 30); `~` = carried from an older patch
   (the newest has under 3 agreeing samples); `!` / "changed" = the patch notes changed the move, not re-measured yet. Blank startup = the value measured isn't the
   move's own (its object appears long before it hits, or it's another version's) (T-251). A value's
-  tooltip gives its samples. Active frames, strike recovery, invincibility, armor and boxes say "not measured yet".
+  tooltip gives its samples, except a three-number Recovery (worked out from the totals, whose tooltips do). Active frames, strike recovery, invincibility, armor and boxes say "not measured yet".
 - **Withheld:** a field the tools' check publishes under 85% agreement with other references, and a move's value that
   disagrees with its reference, never reach the snapshot.

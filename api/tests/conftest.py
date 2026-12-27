@@ -35,7 +35,8 @@ MOVE_FRAMES = {
                         "pc_adv": _F(9, 5), "reach": _F(1.5, 40, hi=2.0),
                         # T-128: X(Y) totals and recovery, active from the meaty spread; internal fields an older export could
                         # still carry (measured counter hit, best meaty, hit effect) must not reach the snapshot
-                        "total": _F(22, 9), "total_whiff": _F(25, 6), "active": dict(_F(4, 20), agree=None, cover=3),
+                        "total": _F(22, 9), "total_whiff": _F(25, 6), "len_whiff": _F(25, 14), "len_block": _F(22, 12),   # T-264: too few hits
+                        "whiff_id": _F(601, 14, lo=10), "active": dict(_F(4, 20), agree=None, cover=3),
                         "recovery": _F(13, 9), "recovery_whiff": _F(16, 6), "ch_adv": _F(1, 9), "meaty_block_adv": _F(2, 9),
                         "effect_pc": _F("crumple", 4),
                         # T-130: per-state damage an older export could still carry must not reach the snapshot

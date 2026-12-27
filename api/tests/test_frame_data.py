@@ -86,7 +86,7 @@ def test_snapshot_moves_newest_patch_carried_once_withheld_dropped(client):
     assert (600, "pc_adv") not in fields and (901, "hit_adv") not in fields         # gate-withheld / move-withheld
     assert not fields & {(600, "ch_adv"), (600, "meaty_block_adv"), (600, "effect_pc")}   # T-128: internal, never published
     assert (901, "recovery") in fields
-    assert len(rows) == sum(len(m["fields"]) for m in MOVE_FRAMES["characters"]["Tester"]["20261217"]) - 8   # T-130: 3 more
+    assert len(rows) == sum(len(m["fields"]) for m in MOVE_FRAMES["characters"]["Tester"]["20261217"]) - 9   # T-130: 3 more; T-264: whiff_id
 
 
 def test_mcp_frame_data_measured(client):
@@ -113,6 +113,15 @@ def test_t128_normal_value_formula_varies_and_xy(client):
     assert j["varies"] == "height" and j["range"] == [2, 6] and j["value"] == 4
     a = call(client, "get_frame_data", character="Tester", move="236LK")["measured"][0]["fields"]["block_adv"]
     assert a["varies"] == "spacing" and a["typical"] == -3 and a["best"] == -1
+
+
+def test_t264_length_by_result(client):
+    """A normal's total frames on whiff and block; a result without enough presses is absent, the whiff's action id stays internal."""
+    m = next(m for m in client.get("/api/v1/characters/tester/moves").json()["data"]["moves"] if m["input"] == "5MP")
+    f = m["fields"]
+    assert (f["len_whiff"]["value"], f["len_whiff"]["n"], f["len_block"]["value"]) == (25, 14, 22)
+    assert "len_hit" not in f and "whiff_id" not in f
+    assert "len_whiff / len_hit / len_block" in call(client, "get_frame_data", character="Tester", move="5MP")["measured_note"]
 
 
 def test_moves_page_route(client):

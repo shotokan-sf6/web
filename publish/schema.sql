@@ -63,7 +63,7 @@ CREATE TABLE move_list (                -- SHOTOKAN's move property reference (s
 CREATE INDEX move_list_pk ON move_list (character, move_id);
 CREATE TABLE move_frames (              -- one row per move and measured field (schema 1.12, T-114): each value once; a value carried from an
                                         -- older patch (under 3 agreeing samples on the newest) is stored once with carried_from set
-  character TEXT, move_id INTEGER, field TEXT,   -- field: startup, active, total, total_whiff, recovery, recovery_whiff, block_adv, hit_adv (1.13: the normal value), damage, drive_*, super_*, hitstop_*, kd_adv*, reach, cancels ...
+  character TEXT, move_id INTEGER, field TEXT,   -- field: startup, active, total, total_whiff, len_whiff / len_hit / len_block (T-264: a normal's total by result), recovery, recovery_whiff, block_adv, hit_adv (1.13: the normal value), damage, drive_*, super_*, hitstop_*, kd_adv*, reach, cancels ...
   value,                                -- frames / damage / gauge units (10,000 = one Drive bar); reach in capture units (squares = units / 2); text for on_hit / cancels
   n INTEGER, agree REAL,                -- samples; share at the value
   lo INTEGER, hi INTEGER,               -- advantage: the range seen among samples that agree on the stun; knockdown: min / max; reach: hi = max

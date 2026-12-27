@@ -9,7 +9,7 @@ GLOSSARY = {
 - **Set key:** the set's id, its replay IDs joined with `_`.
 - **Quick / Full / Tournament review:** Quick = generated from the capture data only; Full = hand-written story, habits, gameplans and fixes on top; Tournament = Full plus a decision audit.
 - **Blind prediction:** written before any capture or video of the set is opened, then graded.
-- **Notable player:** flagged as a strong / pro player worth studying. Other flags: countries and communities (E.X. Dojo, FightRise, Newbie Fight Club, AZFGC, OG).
+- **Notable player:** flagged as a strong / pro player worth studying. Other flags: countries and communities (E.X. Dojo, FightRise, Newbie Fight Club, AZFGC, OG), and `clown` (left a ranked set after one game; a cosmetic badge that says nothing about skill).
 - **Rank labels:** below Master the league only ("Diamond"); Master with an MR ("1850 MR"); "MR unknown" when the replay has none.
 - **Decision press:** a new button, special, super or throw while the opponent isn't being hit, knocked down or getting up. Damage per press = damage dealt / decision presses (the Economy of Buttons).
 - **Drive Rush classes:** raw drive rush (from neutral, 1 bar; Drive Parry > Drive Rush is raw even inside a blockstring); pressure drive rush cancel (from a blocked normal, 3 bars); combo drive rush cancel (inside a combo, 3 bars). Raw Drive Rush is fairly low risk; it's a leak only when it keeps getting checked and the player doesn't adjust.

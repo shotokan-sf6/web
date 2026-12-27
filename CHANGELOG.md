@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-27 (Whiff lengths, knockdown advantage, repeated moves in combos)
+- Frame data tab: the normals' Total column shows whiff / hit / block (T-264). Also in the frame data API and MCP.
+- Player badge `clown`: a clown face with "one and done \ rage quit" for a player who left a ranked set after one game. Cosmetic, like the community badges: the notable stats, comparisons and MR bands never use it (T-270; shipped with T-264).
+- Combo routes and move lists: a move used twice in a row shows as two steps, and Ed's Kill Switch Break and Chaser are listed apart (T-265, T-267). No code change.
+- Docs: how knockdown advantage is counted (T-266).
+
 ## 2026-12-27 (Full re-read: throw techs on wake-up, knockdown advantage without freezes, measured startups)
 - T-251: characters page doc: a startup that doesn't fit the move is left blank.
 - The style label "Reversal gambler" is now "Reversal-happy" (set pages, player pages, Glossary); older data shows under the new name. Needs a rebuild. (T-254)

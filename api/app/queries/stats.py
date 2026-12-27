@@ -1138,7 +1138,8 @@ def _frame_move(x, measured=()):
 MOVE_NOTE = ("Measured from SHOTOKAN's replay captures (not a frame data wiki), per move id on the patch shown. startup: the "
              "first frame that made contact (a projectile move: the frame the projectile appears); active: from the frames "
              "later hits connected on (where the samples cover every active frame); total and recovery: on contact, the "
-             "whiff value in brackets when a whiff takes longer (notation, e.g. 23(26)); recovery = total - startup - active "
+             "whiff value in brackets when it differs (notation, e.g. 23(26)); len_whiff / len_hit / len_block "
+             "(normals): the total frames when the move whiffs, hits and is blocked, given with 10+ presses agreeing 90%+; recovery = total - startup - active "
              "+ 1 (a projectile move: frames after it appears). block_adv / hit_adv: the normal value, a clean hit on the "
              "move's first active frame (not meaty, counter hit, punish counter, Drive Rush or vs burnout); other states come "
              "from it by formula (see formula). varies 'height': an air normal, value = the typical advantage, range = what "
@@ -1157,7 +1158,7 @@ DAMAGE_FORMULA = ("Counter hit and punish counter damage come from the normal da
                   "and on a punish counter alike (Cammy 2HP: 700, 840 on both). On most multi-hit moves only the first hit is "
                   "raised. A counter hit or punish counter that launches into extra hits is its own result.")
 # T-130: the tools' internal fields; derive/reference.py keeps them out of the snapshot, and the API drops them from an older one
-INTERNAL_FIELDS = {"ch_adv", "pc_adv", "block_adv_dr", "hit_adv_dr", "block_adv_burnout", "meaty_block_adv", "meaty_hit_adv",
+INTERNAL_FIELDS = {"whiff_id", "ch_adv", "pc_adv", "block_adv_dr", "hit_adv_dr", "block_adv_burnout", "meaty_block_adv", "meaty_hit_adv",
                    "effect_hit", "effect_ch", "effect_pc", "damage_ch", "damage_pc", "drive_damage_pc"}
 ADV_FIELDS = ("block_adv", "hit_adv")
 DIST_FIELDS = ("reach", "reach_vs_move")
@@ -1224,7 +1225,7 @@ def measured_moves(character, move=None):
     out = []
     for m in ml:
         fields = ff.get(m["move_id"], {})
-        # X(Y) (T-128): the value on contact with the whiff value in brackets when a whiff takes longer
+        # X(Y) (T-128): the value on contact with the whiff value in brackets when it differs
         for k in ("total", "recovery"):
             c, w = fields.get(k), fields.get(f"{k}_whiff")
             if c or w:

@@ -12,6 +12,8 @@
   // starter; supers SA1, SA2, SA3, CA); inputs in one notation (236[HK] held, 236P > 2K follow-up, 4MP~4HK target combo);
   // hovering (or focusing) an input shows the move's name in the site's tooltip; normals show the input only; a move
   // with no known input shows its name, marked "input unknown".
+  // T-264 (2026-12-26): the Total column of the normals gives whiff / hit / block (len_whiff / len_hit / len_block) where measured,
+  // the plain total elsewhere (jump attacks, too few presses, a snapshot without the fields).
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { tick } from 'svelte';
@@ -37,7 +39,7 @@
   const COLS: [string, string, string][] = [
     ['startup', 'Startup', 'first frame that made contact (a projectile move: the frame it appears)'],
     ['active', 'Active', 'frames the move can hit, from the frames later hits connected on'],
-    ['recovery', 'Recovery', 'frames after the active frames until the player can act; X(Y) = on contact (on whiff)'],
+    ['recovery', 'Recovery', 'frames after the active frames until the player can act; whiff / hit / block when they differ, X(Y) = on contact (on whiff)'],
     ['total', 'Total', 'frames until the player can act again; X(Y) = on contact (on whiff)'],
     ['block_adv', 'On block', 'normal value: blocked on the first active frame'],
     ['hit_adv', 'On hit', 'normal value: a clean hit on the first active frame, opponent standing'],
@@ -48,6 +50,24 @@
   ];
   const SIGNED = new Set(['block_adv', 'hit_adv', 'kd_adv_normal']);
   const XY = new Set(['total', 'recovery']);
+
+  // T-264: a normal's total frames by result, "38 / 33 / 33" (whiff / hit / block, a dash for a result without enough presses),
+  // in the Total column where measured; the plain total elsewhere. Recovery follows in the same order when the results differ:
+  // startup and active are the same, so it moves by the difference in total (its value is the one on block, else on hit).
+  const LEN: [string, string][] = [['len_whiff', 'whiff'], ['len_hit', 'hit'], ['len_block', 'block']];
+  const LEN_TITLE = 'frames until the player can act again when the move whiffs / hits / is blocked (hitstop left out); one number: the plain total';
+  const hasLen = (m: any) => m.fields.len_whiff?.value != null;
+  const lens = (m: any): (number | null)[] => LEN.map(([k]) => m.fields[k]?.value ?? null);
+  const differs = (m: any) => hasLen(m) && new Set(lens(m).filter((v) => v != null)).size > 1;
+  const byResult = (k: string, m: any) => (k === 'total' ? hasLen(m) : k === 'recovery' && differs(m) && !m.fields.recovery?.few && m.fields.recovery?.value != null);
+  function results(k: string, m: any): (number | null)[] {
+    const shift = k === 'recovery' ? m.fields.recovery.value - (m.fields.len_block ?? m.fields.len_hit).value : 0;
+    return lens(m).map((v) => (v == null ? null : v + shift));
+  }
+  const resultTip = (k: string, m: any) => (k === 'total' ? 'total frames: ' : 'recovery: ') + LEN.map(([f, l], i) => {
+    const v = results(k, m)[i];
+    return v == null ? `${l}: too few presses` : k === 'total' ? `${l} ${v} (${m.fields[f].n} presses)` : `${l} ${v}`;
+  }).join(' · ');
 
   const day = (p: string | null | undefined) => (p && p.length === 8 ? `${p.slice(0, 4)}-${p.slice(4, 6)}-${p.slice(6)}` : p ?? '—');
   const sg = (v: number) => (v > 0 ? '+' : '') + v;
@@ -83,7 +103,11 @@
 
 {#snippet cell(k: string, m: any)}
   {@const f = fieldOf(m, k)}
+  {#if byResult(k, m)}
+  <td class="n len" class:differ={differs(m)} title={resultTip(k, m)}>{results(k, m).map((v) => v ?? '–').join(' / ')}{#if k === 'recovery' && f.carried_from}<sup title={tip(k, f)}>~</sup>{/if}</td>
+  {:else}
   <td class="n" class:few={f?.few || (f && f.value == null)} class:dim={!f} title={tip(k, f)}>{val(k, f)}{#if f?.varies}<span class="vary" title={tip(k, f)}>{f.varies === 'height' ? 'height' : 'spacing'}</span>{/if}{#if f?.carried_from}<sup>~</sup>{/if}{#if f?.changed_in}<sup class="chg">!</sup>{/if}</td>
+  {/if}
 {/snippet}
 
 <!-- the input with the move's name in the site's tooltip (Term / StyleLabels style; a button so a tap or Tab shows it);
@@ -104,10 +128,11 @@
   {:else}
   {@const d = r.data}
   <p class="muted">Measured from SHOTOKAN's replay captures, not taken from a frame data site: {d.moves.length} moves on the
-    {day(d.patch)} patch. Hover an input for the move's name, a value for its samples.</p>
+    {day(d.patch)} patch. Hover an input for the move's name, a value for its samples (Total has them for a three-number Recovery).</p>
   <p class="small legend">
     <span class="chip few">few samples</span> under {d.thresholds?.min_n ?? 3} clean samples on the first active frame, or under {Math.round((d.thresholds?.min_agree ?? 0.8) * 100)}% agreeing
-    <span class="chip">X(Y)</span> on contact (on whiff)
+    {#if d.moves.some(hasLen)}<span class="chip">38 / 33 / 33</span> on whiff / on hit / on block, <b>bold</b> when they differ (– too few presses){/if}
+    <span class="chip">X(Y)</span> {d.moves.some(hasLen) ? 'where that isn’t measured: ' : ''}on contact (on whiff)
     <span class="chip vary">height</span> varies with height
     <span class="chip vary">spacing</span> varies with spacing (typical, best case)
     <span class="chip">~ carried</span> from an older patch
@@ -123,10 +148,11 @@
   {#each GROUPS as [gk, gl]}
     {@const ms = d.moves.filter((m: any) => m.kind === gk && (showVariants || !m.variant_of))}
     {@const named = gk !== 'normal'}
+    {@const split = gk === 'normal' && ms.some(hasLen)}
     {#if ms.length}
       <h2>{gl}</h2>
       <div class="card flush"><div class="wrap"><table>
-        <thead><tr><th>Input</th>{#if named}<th>Move</th>{/if}{#each COLS as [, l, t]}<th class="n" title={t}>{l}</th>{/each}<th class="n" title="times started on this patch">Used</th></tr></thead>
+        <thead><tr><th>Input</th>{#if named}<th>Move</th>{/if}{#each COLS as [k, l, t]}<th class="n" title={k === 'total' && split ? LEN_TITLE : t}>{k === 'total' && split ? 'Total: whiff / hit / block' : l}</th>{/each}<th class="n" title="times started on this patch">Used</th></tr></thead>
         <tbody>{#each ms as m}
           <tr class:variant={m.variant_of}>
             <td class="st">{@render inp(m)}{#if !named}{@render marks(m)}{/if}</td>
@@ -144,7 +170,8 @@
     <li><b>Normal value:</b> the advantage on a clean hit (or block) on the move's first active frame: the stun the opponent got minus the frames the move still had left. Meaties, counter hits, punish counters, Drive Rush and burnt-out opponents are left out; under {d.thresholds?.min_n ?? 3} such samples it reads "few samples", never a meaty's value.</li>
     <li><b>Other states</b> by formula from the normal value: counter hit +2 and punish counter +4 on hit only, Drive Rush +4 on block and on hit, added up.</li>
     <li><b>Varies:</b> an air normal's advantage depends on how high it hit (the range seen); some specials depend on the distance they hit from (the typical value and the best case).</li>
-    <li><b>Active, recovery, total:</b> a hit on active frame k adds k − 1 to the advantage, so the frames later hits connected on show the active frames; recovery = total − startup − active + 1. X(Y): on contact, and on a whiff in brackets when a whiff takes longer.</li>
+    <li><b>Active, recovery, total:</b> a hit on active frame k adds k − 1 to the advantage, so the frames later hits connected on show the active frames; recovery = total − startup − active + 1. X(Y): on contact, and on a whiff in brackets when the two differ.</li>
+    <li><b>Total: whiff / hit / block</b> (normals): the total frames from the press until the player can act again, by what the move met, hitstop left out. The three can differ: many normals take longer when they whiff, some on hit or on block. From presses that were not cancelled or interrupted; shown when the whiffs and the hits or the blocks each have 10+ presses with 90%+ at the same number, and a dash for a result that has fewer. Where the three differ, Recovery is given in the same order. One number is the plain total: jump attacks and moves without enough presses. The On block and On hit columns come from blocked and landed moves, so any difference in length is already in them.</li>
     <li><b>Damage and gauges:</b> the whole move as a combo's first move, in the normal state; counter hit and punish counter do 1.2 times (on most multi-hit moves the first hit only). Drive and super in gauge units (10,000 = one Drive bar).</li>
     <li><b>Checked:</b> each kind of value is published only when 85%+ of the moves it could be compared on agree with other references; a value that disagrees is left out.</li>
     <li><b>Not measured yet:</b> {d.not_measured.join(', ')}.</li>
@@ -171,6 +198,8 @@
   .few { border: 1px dashed var(--line); color: var(--muted); }
   span.chip.few { background: transparent; }
   .dim { color: var(--muted); }
+  .len { white-space: nowrap; }
+  .differ { font-weight: 600; }
   .warn { background: color-mix(in srgb, var(--accent) 18%, var(--chip)); }
   .vary { margin-left: 4px; font-size: 0.75em; color: var(--muted); }
   span.chip.vary { margin-left: 10px; font-size: inherit; }
