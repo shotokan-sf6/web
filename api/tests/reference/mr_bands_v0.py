@@ -78,7 +78,7 @@ METRICS = [
 LENSES = ["Counter-hit at mid range", "Walked in", "Hit walking back", "Hit standing still", "Thrown walking forward", "Thrown walking back", "Thrown standing still", "Jumped in on (no anti-air)", "Jumped", "Blocking, opened up", "Challenging pressure",
           "Challenging okizeme", "Pressed after turn ended", "Own offense beaten by an invincible reversal", "Own offense beaten by a wake-up button",
           "Unsafe move punished", "Drive Rush / Impact checked",   # T-146: kept in step with app/queries/mr_bands.py
-          "Whiff punished", "Neutral skip"]
+          "Whiff punished", "Whiffed throw punished", "Throw tech punished", "Neutral skip"]
 SMALL = 15   # fewer player-sets than this: the page dims the band
 CONTEXTS = ("ranked", "other", "all")   # ranked sets / everything else (casual, custom room, local, tournament, unknown) / both
 

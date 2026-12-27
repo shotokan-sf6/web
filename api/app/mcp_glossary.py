@@ -76,7 +76,7 @@ A style label names a pair of spectra when both lean clearly one way: a score of
 |---|---|
 | Drive spending × Cash-in (set pages only) | **Converter** (spends a lot, and it lands in combos), **Loose spender** (spends a lot on things that don't become damage), **Banker** (spends little, all of it in combos), **Hoarder** (spends little, and wastes it) |
 | Button economy × Press value | **Button taker** (presses a lot and it pays), **Volume presser** (presses a lot for little), **Observant** (few presses, each one counts), **Passive** (few presses, little damage) |
-| Initiative × Risk tolerance | **Gambler** (starts exchanges with risky options), **Grinder** (starts them with safe options), **Reversal gambler** (waits, then takes big risks on defense), **Cautious** (likely overly cautious: waits and takes no risks) |
+| Initiative × Risk tolerance | **Gambler** (starts exchanges with risky options), **Grinder** (starts them with safe options), **Reversal-happy** (waits, then takes big risks on defense; "Reversal gambler" in older data), **Cautious** (likely overly cautious: waits and takes no risks) |
 | Temperament (defense) × Defense method | **Early parrier** (parries on reversal timing), **Early presser** (presses buttons on reversal timing), **Reader** (delays, then parries on purpose), **Holder** (delays and blocks) |
 | Offense mix × Temperament (offense) | **Tick-thrower** (throws a lot, and throws while minus; a style, not the measured tick-throw count), **Judoka** (throws a lot, but from plus frames and oki), **Turn-Stealer** (mostly strikes, and strikes while minus), **Turn-Taker** (mostly strikes, waits for the turn) |
 | Direction × Space | **Herder** (walks forward and uses the threat of moving in to corner the opponent), **Cornered advancer** (walks forward but still ends up cornered), **Controller** (walks back but takes ground with pokes and fireballs), **Pushed back** (retreats and gets cornered) |
@@ -125,7 +125,9 @@ A **set style** describes one set, against everyone in the database, from choice
 - **Challenging okizeme:** pressed on wake-up into the opponent's oki.
 - **Pressed after turn ended:** their own move was blocked, then they pressed again once the attacker was free.
 - **Unsafe move punished:** their move was blocked and punished in its recovery.
-- **Whiff punished:** caught in the recovery of a whiffed move (punish counter).
+- **Whiff punished:** caught in the recovery of a whiffed move (punish counter). Throws are apart (the next two) since 26 Dec 2026.
+- **Whiffed throw punished:** a normal throw missed and was punished in its recovery.
+- **Throw tech punished:** a throw tech pressed after blocking or on wake-up missed and was punished: likely a shimmy.
 - **Drive Rush / Impact checked:** hit out of their own Drive Rush or Drive Impact.
 - **Jumped:** hit while airborne (anti-aired or air-to-air).
 - **Jumped in on (no anti-air):** the opponent's jump-in landed.

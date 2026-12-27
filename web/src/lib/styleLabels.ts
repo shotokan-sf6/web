@@ -22,7 +22,7 @@ type Pair = [string, string, Record<string, string>];
 // fallback only (older snapshots): pairs whose both axes are spectra rows; the qualifier pairs (Button economy x Press value,
 // Drive spending x Cash-in) need the qualifier score, which only the tools have
 const PAIRS: Pair[] = [
-  ['Initiative', 'Risk tolerance', { 'Proactive|High': 'Gambler', 'Proactive|Low': 'Grinder', 'Reactive|High': 'Reversal gambler', 'Reactive|Low': 'Cautious' }],
+  ['Initiative', 'Risk tolerance', { 'Proactive|High': 'Gambler', 'Proactive|Low': 'Grinder', 'Reactive|High': 'Reversal-happy', 'Reactive|Low': 'Cautious' }],
   ['Temperament (defense)', 'Defense method', { 'Reversal timing|Parries': 'Early parrier', 'Reversal timing|Blocks': 'Early presser', 'Delay timing|Parries': 'Reader', 'Delay timing|Blocks': 'Holder' }],
   ['Offense mix', 'Temperament (offense)', { 'Throws|Presses when minus': 'Tick-thrower', 'Throws|Respects minus': 'Judoka', 'Strikes|Presses when minus': 'Turn-Stealer', 'Strikes|Respects minus': 'Turn-Taker' }],
   ['Direction', 'Space', { 'Advancer|Takes ground': 'Herder', 'Advancer|Gives ground': 'Cornered advancer', 'Retreater|Takes ground': 'Controller', 'Retreater|Gives ground': 'Pushed back' }],
@@ -35,7 +35,7 @@ export const LABEL_NOTES: Record<string, string> = {
   Converter: 'Spends a lot of Drive and super, and it lands in combos.', 'Loose spender': 'Spends a lot on rushes, parries and OD moves that don’t become damage.',
   Banker: 'Spends little, but what is spent goes into combos.', Hoarder: 'Spends little, and wastes what is spent.',
   'Button taker': 'Presses a lot, and the presses pay.', 'Volume presser': 'Presses a lot for little damage.', Observant: 'Few presses, each one counts: adjusts from what they learn.', Passive: 'Few presses and little damage: rarely takes the turn back.',
-  Gambler: 'Starts exchanges with risky options.', Grinder: 'Starts exchanges with safe options.', 'Reversal gambler': 'Waits, then takes big risks on defense.', 'Cautious': 'Waits and takes few risks.',
+  Gambler: 'Starts exchanges with risky options.', Grinder: 'Starts exchanges with safe options.', 'Reversal-happy': 'Waits, then takes big risks on defense.', 'Cautious': 'Waits and takes few risks.',
   'Early parrier': 'Drive Parries on reversal timing.', 'Early presser': 'Presses buttons on reversal timing on defense.', Reader: 'Parries on purpose, late.', Holder: 'Blocks patiently.',
   'Tick-thrower': 'Throws a lot, and throws while minus.', Judoka: 'Throws a lot, but from plus frames and oki, not while minus.', 'Turn-Stealer': 'Mostly strikes, and strikes while minus.', 'Turn-Taker': 'Mostly strikes, and waits for the turn instead of pressing while minus.',
   Herder: 'Walks forward and uses the threat of moving in to corner the opponent.', 'Cornered advancer': 'Walks forward but still ends up cornered.',
@@ -45,11 +45,14 @@ export const LABEL_NOTES: Record<string, string> = {
   'Rarely crouches': 'A movement tell: open to lows.',
 };
 
+// names changed since an older snapshot was built (2026-12-26): shown under the new one
+const RENAMED: Record<string, string> = { 'Reversal gambler': 'Reversal-happy' };
+
 export type StyleLabel = { label: string; pair: string | null; strength: number; tell?: boolean | number; note?: string };
 
 /** A set's stored labels (API sets: style_labels, strongest first) with their notes; the tools write ' x ' between pair names. */
 export function storedLabels(rows: { label: string; pair: string | null; strength: number; tell: number | boolean }[]): StyleLabel[] {
-  return rows.map((r) => ({ label: r.label, pair: r.pair ? r.pair.replace(' x ', ' × ') : null, strength: r.strength, tell: !!r.tell,
+  return rows.map((r) => ({ ...r, label: RENAMED[r.label] ?? r.label })).map((r) => ({ label: r.label, pair: r.pair ? r.pair.replace(' x ', ' × ') : null, strength: r.strength, tell: !!r.tell,
     note: LABEL_NOTES[r.label] ?? (r.label.startsWith('Balanced') ? 'No pair of spectra stands out; this is the strongest single lean.' : undefined) }));
 }
 

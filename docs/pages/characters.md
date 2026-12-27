@@ -55,7 +55,8 @@ The character's moves as SHOTOKAN measured them from the replay captures: the to
   used; "more" lists the Drive Rush and vs-burnout cases, counter / punish counter damage, starter scaling, gauges, hitstop,
   other knockdown kinds and the cancels players used.
 - **Marks:** dashed = few samples (under 3, or under 80% agreeing; distances under 30); `~` = carried from an older patch
-  (the newest has under 3 agreeing samples); `!` / "changed" = the patch notes changed the move, not re-measured yet. A value's
+  (the newest has under 3 agreeing samples); `!` / "changed" = the patch notes changed the move, not re-measured yet. Blank startup = the value measured isn't the
+  move's own (its object appears long before it hits, or it's another version's) (T-251). A value's
   tooltip gives its samples. Active frames, strike recovery, invincibility, armor and boxes say "not measured yet".
 - **Withheld:** a field the tools' check publishes under 85% agreement with other references, and a move's value that
   disagrees with its reference, never reach the snapshot.

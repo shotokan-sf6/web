@@ -231,13 +231,15 @@ def build(con, cfg):
         for ch in split_chars(r["character"]):
             if r["metric"].startswith("taken_share:"): share[(r["player_id"], ch)][k].append(r["value"])
             else: dmg[(r["player_id"], ch)][k] += r["value"] or 0
-    # style labels per set (tools table style_labels, schema 1.10), for "Herder in 7 of 12 sets"
+    # style labels per set (tools table style_labels, schema 1.10), for "Herder in 7 of 12 sets"; a renamed label counts under its
+    # new name, so a set stored before the rename and one after count together (2026-12-26)
+    RENAMED = {"Reversal gambler": "Reversal-happy"}
     labels = collections.defaultdict(lambda: collections.defaultdict(list))
     if con.execute("select 1 from sqlite_master where type='table' and name='style_labels'").fetchone():
         for r in con.execute("""select sl.set_key, sl.player_id, ps.character, sl.label, sl.pair, sl.profile, sl.tell from style_labels sl
                                 join player_set ps on ps.set_key = sl.set_key and ps.player_id = sl.player_id"""):
             for ch in split_chars(r["character"]):
-                labels[(r["player_id"], ch)][r["set_key"]].append(dict(label=r["label"], pair=r["pair"], profile=r["profile"], tell=r["tell"]))
+                labels[(r["player_id"], ch)][r["set_key"]].append(dict(label=RENAMED.get(r["label"], r["label"]), pair=r["pair"], profile=r["profile"], tell=r["tell"]))
     keys = set(g_n) | set(sets_n)
     lethal = lethal_counts(con)
     reg = registry(con)
