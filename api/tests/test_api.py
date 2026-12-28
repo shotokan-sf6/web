@@ -232,3 +232,29 @@ def test_player_per_game_vs(client):
     only = client.get(f"/api/v1/players/{pid}/per-game", params={"stats": 0}).json()
     assert only["data"] is None and only["opponents"] == opps
     assert client.get("/api/v1/players/999999/per-game").status_code == 404
+
+
+def test_latest_character(client):
+    """T-283: the character filter starts on the character of the newest reviewed game, one the player has a row for."""
+    checked = 0
+    for p in client.get("/api/v1/players").json()["data"][:8]:
+        prof = client.get(f"/api/v1/players/{p['player_id']}").json()["data"]
+        names = [c["character"] for c in prof["by_character"]]
+        if names:
+            assert prof["latest_character"] in names
+            checked += 1
+    assert checked
+
+
+def test_latest_character_is_the_last_game(client, monkeypatch):
+    """The newest game decides, not the newest set's first character or the most played one."""
+    from app.queries import players as P
+    import sqlite3
+    con = sqlite3.connect(":memory:"); con.row_factory = sqlite3.Row
+    con.executescript("""create table games (set_key, game_no, played_time, p1_player_id, p2_player_id, p1_char, p2_char);
+        create table player_set (set_key, player_id, played_date);
+        insert into player_set values ('A', 1, '2026-12-01'), ('A', 2, '2026-12-01'), ('B', 1, '2026-12-02'), ('B', 2, '2026-12-02');
+        insert into games values ('A', 1, '2026-12-01 10:00', 1, 2, 'Cammy', 'Ryu'), ('A', 2, '2026-12-01 10:05', 1, 2, 'Cammy', 'Ryu'),
+            ('B', 1, '2026-12-02 10:00', 2, 1, 'Ken', 'Cammy'), ('B', 2, '2026-12-02 10:05', 2, 1, 'Ken', 'Mai');""")
+    monkeypatch.setattr(P, "rows", lambda q, **k: [dict(r) for r in con.execute(q, k)])
+    assert (P.latest_character(1), P.latest_character(2), P.latest_character(9)) == ("Mai", "Ken", None)

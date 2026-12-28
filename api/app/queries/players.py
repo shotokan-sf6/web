@@ -58,6 +58,15 @@ def list_all():
     return r
 
 
+def latest_character(pid):
+    """The character of the player's newest reviewed game, per game, so a set with a character switch gives the one played last."""
+    r = rows("""select case when g.p1_player_id=:pid then g.p1_char else g.p2_char end as ch
+                from games g join player_set ps on ps.set_key=g.set_key and ps.player_id=:pid
+                where :pid in (g.p1_player_id, g.p2_player_id)
+                order by coalesce(g.played_time, ps.played_date) desc, g.game_no desc limit 1""", pid=pid)
+    return r[0]["ch"] if r else None
+
+
 def profile(pid):
     p = one("select * from player_profile where player_id=:pid", pid=pid)
     if not p:
@@ -84,6 +93,7 @@ def profile(pid):
                        order by coalesce((select max(g.played_time) from games g where g.set_key = ps.set_key), ps.played_date) desc limit 1""",
                     pid=pid, ch=c["character"])
         c["latest_mr"], c["latest_league"] = (last[0]["mr"], last[0]["league"]) if last else (None, None)
+    p["latest_character"] = latest_character(pid)
     # Opponents of the most recent sets, newest first (one link per opponent)
     p["top_opponents"] = rows("""select ps.opp_id as player_id, pp.name, count(*) as sets, sum(ps.won) as wins,
         max(coalesce((select min(g.played_time) from games g where g.set_key = ps.set_key), ps.played_date)) as last_played

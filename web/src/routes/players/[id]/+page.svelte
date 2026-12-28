@@ -7,6 +7,7 @@
   import { api } from '$lib/api';
   import { num, pct } from '$lib/format';
   import { archetypeOf } from '$lib/archetype';
+  import { defaultChar } from '$lib/defaultChar';
   import Loading from '$lib/components/Loading.svelte';
   import TocLayout from '$lib/components/TocLayout.svelte';
   import Term from '$lib/components/Term.svelte';
@@ -44,15 +45,19 @@
     const m = bd.data.metrics.find((x: any) => x.key === key);
     return b && m && m.bands[b.id] && m.bands[b.id].n >= bd.data.small ? m.bands[b.id].median : null;
   };
-  let char = $state('');   // '' = all characters
-  $effect(() => { id; char = ''; });
+  let char = $state('');   // '' = all characters; starts on the character played last
+  let ready = $state(false);   // the player's default is set, so the "vs" list is asked for once
+  $effect(() => {
+    const n = id; ready = false;
+    data.then(([pr]) => { if (n === id) { char = defaultChar(pr.data); ready = true; } }).catch(() => {});
+  });
   // vs: '' = all opponent characters; otherwise live numbers from /players/{id}/per-game (character, opponent character, window)
   let vs = $state('');
   $effect(() => { id; vs = ''; });
   let opps = $state<any[]>([]);
   // a counter per request, so a slow answer to an older filter never overwrites a newer one
   let oppsReq = 0, liveReq = 0;
-  $effect(() => { const n = ++oppsReq; api(`/players/${id}/per-game`, { character: char, stats: 0 }).then((r) => { if (n === oppsReq) opps = (r.opponents as any[]) ?? []; }).catch(() => { if (n === oppsReq) opps = []; }); });
+  $effect(() => { if (!ready) return; const n = ++oppsReq; api(`/players/${id}/per-game`, { character: char, stats: 0 }).then((r) => { if (n === oppsReq) opps = (r.opponents as any[]) ?? []; }).catch(() => { if (n === oppsReq) opps = []; }); });
   let live = $state<any>(null);
   let liveBusy = $state(false);
   $effect(() => {

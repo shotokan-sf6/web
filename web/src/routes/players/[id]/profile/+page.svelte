@@ -6,6 +6,7 @@
   import { api } from '$lib/api';
   import { num } from '$lib/format';
   import { archetypeCounts, archetypeOf } from '$lib/archetype';
+  import { defaultChar } from '$lib/defaultChar';
   import Loading from '$lib/components/Loading.svelte';
   import PlayerHeader from '$lib/components/PlayerHeader.svelte';
   import SpectrumBar from '$lib/components/SpectrumBar.svelte';
@@ -14,8 +15,8 @@
   let id = $derived($page.params.id);
   let data = $derived(Promise.all([api(`/players/${id}`), api(`/players/${id}/archetypes`)]));
   const diff = (a?: number | null, b?: number | null) => (a == null || b == null ? null : Math.round((a - b) * 10) / 10);
-  let char = $state('');   // '' = all characters
-  $effect(() => { id; char = ''; });
+  let char = $state('');   // '' = all characters; starts on the character played last
+  $effect(() => { const n = id; data.then(([pr]) => { if (n === id) char = defaultChar(pr.data); }).catch(() => {}); });
   const byChar = (p: any) => (char ? (p.by_character ?? []).find((c: any) => c.character === char) : null);
   // won vs lost rows: the profile's (all characters) or one character's, from player_character spectra
   const wl = (a: any, pc: any) => !pc ? a.spectra_by_result

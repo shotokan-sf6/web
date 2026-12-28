@@ -5,10 +5,10 @@
   import { api } from '$lib/api';
   import StackBar from '$lib/components/StackBar.svelte';
 
-  let { pid, characters }: { pid: number | string; characters: string[] } = $props();
+  let { pid, characters, start = '' }: { pid: number | string; characters: string[]; start?: string } = $props();
 
   let ranked = $state(false);
-  let pick = $state('');
+  let pick = $state(start);   // starts on the character played last ('' = all)
   let d: any = $state(null);
   let loading = $state(true);
   let error = $state('');

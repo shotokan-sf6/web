@@ -5,7 +5,7 @@
   import { api } from '$lib/api';
   import Pager from '$lib/components/Pager.svelte';
 
-  let { pid }: { pid: number | string } = $props();
+  let { pid, start = '' }: { pid: number | string; start?: string } = $props();
 
   type Row = { games: number; won: number; lost: number; win_pct: number | null };
   type Band = Row & { band: string; mr_from: number };
@@ -15,7 +15,7 @@
 
   let ranked = $state(false);
   let chars: Char[] = $state([]);
-  let pick = $state('');
+  let pick = $state(start);   // starts on the character played last ('' = all)
   let loading = $state(true);
   let error = $state('');
   const SMALL = 5;   // fewer games than this: shown dimmed, too few to read much into

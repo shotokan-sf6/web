@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-28 (Player pages open on the character played last)
+- Player pages: the character filter on all four tabs starts on the character of the newest reviewed game; All characters is still in the list. `GET /players/{id}` returns `latest_character`. Needs a rebuild. (T-283)
+
 ## 2026-12-27 (Whiff lengths, knockdown advantage, repeated moves in combos)
 - Frame data tab: the normals' Total column shows whiff / hit / block (T-264). Also in the frame data API and MCP.
 - Player badge `clown`: a clown face with "one and done \ rage quit" for a player who left a ranked set after one game. Cosmetic, like the community badges: the notable stats, comparisons and MR bands never use it (T-270; shipped with T-264).
