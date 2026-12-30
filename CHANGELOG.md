@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-30 (Badge text: bozo)
+- The clown badge now reads "bozo" instead of "one and done \ rage quit", on player pages and in the flag filter. The flag itself is still `clown`. Needs a rebuild.
+
 ## 2026-12-28 (Player pages open on the character played last)
 - Player pages: the character filter on all four tabs starts on the character of the newest reviewed game; All characters is still in the list. `GET /players/{id}` returns `latest_character`. Needs a rebuild. (T-283)
 
