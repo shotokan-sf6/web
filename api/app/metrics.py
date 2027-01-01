@@ -9,7 +9,10 @@ Scaling rules (the same as the tools):
   count  per round: sum(num) / sum(rounds), pooled over the sets in view
   rate   percentage: 100 * sum(num) / sum(den), pooled
   ratio  sum(num) / sum(den)
+  gap    percentage points: 100 * sum(num) / sum(den) - 100 * sum(num2) / sum(den2), each side pooled
   share  stored 0-1 share, shown as a percentage
+A metric with min_n has no value until its den, and its den2 when it names one, both reach it (T-313: hit confirms need 25 hits and
+25 blocks, for a share of the hits too).
 Rounds come from the stored 'rounds' counter; snapshots from before it existed count them from games.round_winners.
 
 T-181 (2026-12-22): value() is the tools' metrics.compute (one rule for every page: pooled sums in, the metric out),
@@ -74,16 +77,22 @@ def round_counts(set_keys=None):
 
 
 def counters(key):
-    """The set_stats counters the metric reads (num, den), or []."""
-    d = get(key)
-    return [x for x in ((d or {}).get("num"), (d or {}).get("den")) if x]
+    """The set_stats counters the metric reads (num, den, and num2 / den2 of a gap or a floor), or []."""
+    d = get(key) or {}
+    return [x for x in (d.get("num"), d.get("den"), d.get("num2"), d.get("den2")) if x]
+
+
+def enough(d, totals):
+    """Both sides of the metric reach its min_n (True for a metric without one)."""
+    n = d.get("min_n")
+    return not n or all((totals.get(k) or 0) >= n for k in (d.get("den"), d.get("den2")) if k)
 
 
 def value(key_or_def, totals):
     """The metric's value from pooled counters (a dict of sums over player-sets; '_sets' = how many were pooled, 'rounds' /
     'games' the bases), as the tools' metrics.compute: count per round (or per its den, per game, per set), rate
-    100 x sum(num) / sum(den), ratio sum(num) / sum(den), share 100 x sum / sets, base the sum. None when the base is 0 or the
-    metric is unknown or a 'value' metric."""
+    100 x sum(num) / sum(den), ratio sum(num) / sum(den), gap the difference of two rates in points, share 100 x sum / sets, base the
+    sum. None when a base is 0 or under the metric's min_n, or the metric is unknown or a 'value' metric."""
     d = get(key_or_def) if isinstance(key_or_def, str) else key_or_def
     if not d:
         return None
@@ -92,6 +101,10 @@ def value(key_or_def, totals):
     if kind == "count":
         b = g(den) if den else {"round": g("rounds"), "game": g("games"), "set": totals.get("_sets", 1)}[d.get("per") or "round"]
         return g(num) / b if b else None
+    if not enough(d, totals):
+        return None
+    if kind == "gap":
+        return 100 * (g(num) / g(den) - g(d.get("num2")) / g(d.get("den2"))) if g(den) and g(d.get("den2")) else None
     if kind in ("rate", "ratio"):
         return (100 if kind == "rate" else 1) * g(num) / g(den) if g(den) else None
     if kind == "share":

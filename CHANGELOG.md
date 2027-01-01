@@ -2,6 +2,12 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2026-12-31 (Hit confirms on character and player pages)
+- Character page, Frame data tab: a **Hit confirm** section under the normals. Per button that cancels: how many frames there are to see the hit, marked measured or calculated; under 15 frames, and every 2MK that cancels, it says "can't be confirmed reliably"; a button without a window says why. Per link (written with a comma, `5MP, 5LP`): frames to confirm, to see it and to press.
+- Player page, Summary: **Hit confirms** per character: cancels and Drive Rush cancels (buttons of 15 frames or more, and 2MK on its own) as the share on hit and on block side by side; light strings and links as the difference in points with both shares under it. Each from 25 hits and 25 blocks, "not enough yet" before that. Every reviewed game captured since 4 December 2026. No combined score.
+- API: `GET /players/{id}/hit-confirms`; `hit_confirm` in `GET /characters/{slug}/moves`. The metric kind `gap` and a metric's sample floor (`min_n`) work in the pooled stats, the metrics page and the MCP.
+- Snapshot 1.16: `confirm_windows` (our own measured or calculated windows, an allowlist of columns). The player numbers need the tools' metrics public (tools T-313, site part). Needs a rebuild **before** the first 1.16 snapshot goes up: an older API would show the shares without their 25 + 25 floor. (T-313)
+
 ## 2026-12-30 (Badge text: bozo)
 - The clown badge now reads "bozo" instead of "one and done \ rage quit", on player pages and in the flag filter. The flag itself is still `clown`. Needs a rebuild.
 

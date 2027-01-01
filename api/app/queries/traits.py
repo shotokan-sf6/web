@@ -117,8 +117,10 @@ def _in_pool(d, c):
 
 def _pool(d, sides):
     """[(counters, weight)] -> the metric's value pooled with the MR weights: sum(w x num) / sum(w x den) (shares: the weighted
-    mean), scaled for the page."""
-    tot = defaultdict(float)
+    mean), scaled for the page. A metric's min_n is counted on the stored counters, not the weighted ones (T-313)."""
+    if d.get("min_n") and not M.enough(d, {k: sum(c.get(k) or 0 for c, _ in sides) for k in (d.get("den"), d.get("den2")) if k}):
+        return None
+    d, tot = dict(d, min_n=None), defaultdict(float)
     for c, w in sides:
         for x in [d.get("num"), d.get("den"), "rounds", "games"]:
             if x: tot[x] += w * (c.get(x) or 0)

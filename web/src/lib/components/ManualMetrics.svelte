@@ -3,12 +3,12 @@
   // pooled), what it is computed from, which way is better and what it means. Used by /manual/metrics (live metric_defs)
   // and by an older manual version's metrics.json.
   import { slug } from '$lib/manual';
-  type M = { key: string; label: string; group: string; kind: string; num?: string | null; den?: string | null; per?: string | null;
+  type M = { key: string; label: string; group: string; kind: string; num?: string | null; den?: string | null; per?: string | null; num2?: string | null; den2?: string | null; min_n?: number | null;
     better?: string | null; meaning?: string | null; since?: string | null; aliases?: string[]; scaling?: string };
   let { groups, q = $bindable('') }: { groups: { group: string; metrics: M[] }[]; q?: string } = $props();
-  const KIND: Record<string, string> = { count: 'per round', rate: 'rate (%), pooled', ratio: 'ratio, pooled', share: 'share of damage taken (%)', base: 'base count (n)', value: 'value' };
+  const KIND: Record<string, string> = { count: 'per round', rate: 'rate (%), pooled', ratio: 'ratio, pooled', gap: 'percentage points, pooled', share: 'share of damage taken (%)', base: 'base count (n)', value: 'value' };
   const scaling = (m: M) => m.scaling ?? (m.kind === 'count' && m.per ? `per ${m.per}` : KIND[m.kind] ?? m.kind);
-  const from = (m: M) => (m.kind === 'rate' || m.kind === 'ratio') && m.num && m.den ? `${m.num} / ${m.den}` : m.num ?? '';
+  const from = (m: M) => m.kind === 'gap' ? `${m.num} / ${m.den} - ${m.num2} / ${m.den2}` : (m.kind === 'rate' || m.kind === 'ratio') && m.num && m.den ? `${m.num} / ${m.den}` : m.num ?? '';
   const match = (m: M, t: string) => !t || [m.key, m.label, m.meaning, m.group, ...(m.aliases ?? [])].some((x) => (x ?? '').toLowerCase().includes(t));
   let shown = $derived.by(() => {
     const t = q.trim().toLowerCase();

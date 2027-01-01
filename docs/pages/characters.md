@@ -60,6 +60,11 @@ The character's moves as SHOTOKAN measured them from the replay captures: the to
   have 10+ presses agreeing 90%+; "–" for a result with fewer. Without them (jump attacks, specials, too few presses, a snapshot
   without the fields) the plain `total`, X(Y) = on contact (on whiff). Recovery is in the same order where the three differ: the
   page moves its value (on block, else on hit) by the difference in total, since startup and active are the same.
+- **Hit confirm** (`#hit-confirm`, under the normals; `ConfirmWindows.svelte`, T-313, 2026-12-31): how many frames each button gives to see that it hit
+  before the follow-up has to come out. *Cancels:* one row per button that cancels: the window, "measured" or "calculated" (hover: from what), and
+  "Can you confirm it?": yes from 15 frames; "can't be confirmed reliably" under 15 and for every 2MK that cancels, whatever its number; "no window" with
+  the reason in words. *Links:* `5MP, 2LP` (a comma, only in this section: `LINK` in the component) with frames to confirm, to see it and to press, judged per link. From `hit_confirm` in the same API answer
+  (`queries/confirms.py` `windows()`, snapshot table `confirm_windows`); null for a character or snapshot without it: no section.
 - **Marks:** dashed = few samples (under 3, or under 80% agreeing; distances under 30); `~` = carried from an older patch
   (the newest has under 3 agreeing samples); `!` / "changed" = the patch notes changed the move, not re-measured yet. Blank startup = the value measured isn't the
   move's own (its object appears long before it hits, or it's another version's) (T-251). A value's

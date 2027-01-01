@@ -5,7 +5,7 @@ from .. import db
 from ..db import rows, one
 from ..util import loads
 
-KIND = {"count": "per round", "rate": "rate (%), pooled", "ratio": "ratio, pooled", "share": "share of damage taken (%)",
+KIND = {"count": "per round", "rate": "rate (%), pooled", "ratio": "ratio, pooled", "gap": "percentage points, pooled", "share": "share of damage taken (%)",
         "base": "base count (n)", "value": "value"}
 
 
@@ -143,7 +143,7 @@ def metrics():
     else:
         mj = {}
     if have:
-        ms = [{"key": r["key"], "label": r["label"], "group": r["grp"], "kind": r["kind"], "num": r["num"], "den": r["den"],
+        ms = [{"key": r["key"], "label": r["label"], "group": r["grp"], "kind": r["kind"], "num": r["num"], "den": r["den"], "num2": r.get("num2"), "den2": r.get("den2"), "min_n": r.get("min_n"),
                "per": r["per"], "better": r["better"], "meaning": attribution(r["meaning"]), "since": r["since"],
                "aliases": [a for a in (r["aliases"] or "").split(",") if a]}
               for r in rows("select * from metric_defs")]

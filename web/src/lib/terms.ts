@@ -15,5 +15,12 @@ export const TERMS: Record<string, { def: string; topic: string }> = {
   'cash-in': { def: 'How much of the Drive and super spent went into combos that landed. The qualifier of Drive spending.', topic: 'spectra' },
   'punish counter': { def: 'A hit on a move’s startup or recovery: extra damage and hitstun.', topic: 'terms' },
   'block punish': { def: 'Punishing a move that was blocked and is unsafe on block (the defender is in blockstun next to the attacker).', topic: 'terms' },
+  'hit confirm': { def: 'Seeing that a button hit before committing to the follow-up, instead of pressing it and hoping.', topic: 'terms' },
+  'to confirm': { def: 'The hit confirm window: the frames there are to see the hit and still get the follow-up out. 60 frames are one second.', topic: 'terms' },
+  'to see it': { def: 'The hit observation window: all the frames between the hit and the moment the next button has to start.', topic: 'terms' },
+  'to press': { def: 'The press window: how many frames there are to press the next button, the 4 early ones the game still accepts included.', topic: 'terms' },
+  link: { def: 'A second button that combos after the first one has finished, without cancelling it.', topic: 'terms' },
+  cancel: { def: 'A special, super or Drive Rush started out of a button before the button is over.', topic: 'terms' },
+  'light string': { def: 'Two or more light buttons in a row at the start of a combo or blockstring.', topic: 'terms' },
   'whiff punish': { def: 'Punishing the recovery of a move that missed completely (15+ frame recovery).', topic: 'terms' },
 };

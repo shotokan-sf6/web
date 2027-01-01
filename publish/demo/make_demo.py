@@ -14,6 +14,20 @@ LABEL = {1: "Very", 2: "Leans", 3: "Middle", 4: "Leans", 5: "Very"}
 METRICS = ["throws", "throw_techs", "anti_airs", "counter_hits", "punish_counters", "raw_drive_rush", "burnouts", "perfect_parries",
            "after_block_attack", "after_block_n", "wake_up_attack", "wake_up_n", "drive_reversals"]
 LENSES = ["Pressed at mid range", "Walked in", "Jumped", "Blocking, opened up", "Pressed in their pressure / on wake-up", "Unsafe move punished"]
+# hit confirm windows as the tools write them (shotokan/confirm.py, T-313), numbers made up. 77 and 'demo basis' stand for what must
+# not reach the snapshot: the measured and calculated numbers behind a window, why one was used, the advantage on block
+CONFIRM_WINDOWS = [   # char, button, follow-up ('' = a cancel), window, to see it, link leniency, press window, source, n, confirmable, why
+    ("Cammy", "5LP", "", 13, 13, None, None, "measured", 400, 0, "under 15f"),
+    ("Cammy", "5MP", "", 18, 18, None, None, "calculated", 40, 1, None),
+    ("Cammy", "5MP", "2LP", 19, 31, 2, 6, "calculated", 12, 1, None),
+    ("Cammy", "5MP", "5MK", 14, 26, 1, 5, "calculated", 9, 0, "under 15f"),
+    ("Cammy", "2MK", "", 16, 16, None, None, "measured", 900, 0, "a cancelable 2MK is not confirmed on one hit"),
+    ("Cammy", "5HK", "", 16, 16, None, None, "measured", 150, 1, "hits more than once: not in the numbers"),
+    ("Juri", "5HP", "", 18, 18, None, None, "measured", 300, 1, None),
+    ("Juri", "4HK", "", None, None, None, None, None, 2, 0, "hits more than once: not in the numbers"),
+    ("Juri", "6HP", "", None, None, None, None, None, 2, 0, "no window: active frames")]
+# the hit confirm counters per game: kind -> (hits, followed up, blocks, followed up); few blocked light strings, so that number stays empty
+CONFIRMS = {"cancel": (4, 1, 6, 0), "drc": (4, 1, 6, 1), "drc2mk": (5, 4, 5, 3), "light": (3, 2, 0, 0), "link": (4, 3, 4, 1)}
 HABITS = [("Strength", "Offense", "Throws landed"), ("Strength", "Neutral", "Anti-airs on reaction"), ("Strength", "Offense", "Counter hits in pressure"),
           ("Leak", "Neutral", "Buttons at mid range got beaten"), ("Leak", "Defense", "Pressing after blocked strings"), ("Leak", "Drive", "Burns out and loses the round"),
           ("Leak", "Neutral", "Jumps into anti-airs")]
@@ -98,6 +112,10 @@ def main(out, seed=7):
                            ("econ_drive_spent", R.randint(3, 9) * games), ("econ_rounds_lost", games), ("econ_lost_full_super", R.randint(0, games)),
                            ("econ_dealt_all", 5000 * games), ("econ_dealt: neutral", R.randint(500, 2500) * games)):
                 con.execute("insert into set_stats values (?,?,?,?)", (key, pid, m_, v_))
+            for k_, v_ in CONFIRMS.items():   # hit confirms (T-313): the counters behind the confirm_* metrics; Juri has no 2MK that cancels and no links
+                if p["char"] == "Juri" and k_ in ("drc2mk", "link"): v_ = (0, 0, 0, 0)
+                for s_, x_ in zip(("hit_n", "hit_c", "blk_n", "blk_c"), v_):
+                    con.execute("insert into set_stats values (?,?,?,?)", (key, pid, f"hc_{k_}_{s_}", x_ * games))
             for l in LENSES:
                 con.execute("insert into set_stats values (?,?,?,?)", (key, pid, f"taken_share: {l}", round(R.random() / 3, 2)))
             arch = p["arch"] if R.random() < 0.75 else R.choice(ARCH)
@@ -137,9 +155,19 @@ def main(out, seed=7):
     # the metrics registry as the tools write it (tools repo shotokan/metrics.py; refresh: copy sf6.db metric_defs to metric_defs.json)
     md = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "metric_defs.json"), encoding="utf-8"))
     con.execute("drop table if exists metric_defs")
-    con.execute("create table metric_defs (key TEXT PRIMARY KEY, label TEXT, grp TEXT, kind TEXT, num TEXT, den TEXT, per TEXT, better TEXT, meaning TEXT, since TEXT, aliases TEXT, internal INTEGER)")
-    con.executemany("insert into metric_defs values (:key,:label,:grp,:kind,:num,:den,:per,:better,:meaning,:since,:aliases,:internal)",
-                    [dict(d, internal=d.get("internal") or 0) for d in md])   # internal: T-181 (metrics.INTERNAL)
+    con.execute("create table metric_defs (key TEXT PRIMARY KEY, label TEXT, grp TEXT, kind TEXT, num TEXT, den TEXT, per TEXT, better TEXT, meaning TEXT, since TEXT, aliases TEXT, internal INTEGER, num2 TEXT, den2 TEXT, min_n INTEGER)")
+    con.executemany("insert into metric_defs values (:key,:label,:grp,:kind,:num,:den,:per,:better,:meaning,:since,:aliases,:internal,:num2,:den2,:min_n)",
+                    [dict(dict(num2=None, den2=None, min_n=None), **dict(d, internal=d.get("internal") or 0)) for d in md])   # internal: T-181 (metrics.INTERNAL); num2, den2, min_n: T-313
+    con.execute("drop table if exists confirm_windows")
+    con.execute("create table confirm_windows (patch TEXT, char TEXT, button TEXT, move_id INTEGER, kind TEXT, follow_up TEXT, confirm_window INTEGER, observation_window INTEGER, "
+                "leniency INTEGER, press_window INTEGER, source TEXT, measured_window INTEGER, formula_window INTEGER, basis TEXT, n INTEGER, confirmable INTEGER, why TEXT, "
+                "block_adv INTEGER, PRIMARY KEY (patch, char, button, kind, follow_up))")
+    con.executemany("insert into confirm_windows values ('20261217',?,?,?,?,?,?,?,?,?,?,77,77,'demo basis',?,?,?,77)",
+                    [(c, b, 600 + i, "link" if to else "cancel", to, w, o, le, pw, src, n, ok, why) for i, (c, b, to, w, o, le, pw, src, n, ok, why) in enumerate(CONFIRM_WINDOWS)])
+    # what the windows and the counters are made from: never in a snapshot (publish.py NEVER)
+    con.execute("drop table if exists confirm_obs"); con.execute("create table confirm_obs (set_key TEXT, player_id INTEGER, char TEXT, move_id INTEGER, obs TEXT)")
+    con.execute("drop table if exists confirm_chances"); con.execute("create table confirm_chances (set_key TEXT, replay_id TEXT, player_id INTEGER, button TEXT, hit INTEGER)")
+    con.execute("insert into confirm_obs values ('D000G1', 1, 'Cammy', 600, '{}')"); con.execute("insert into confirm_chances values ('D000G1', 'D000G1', 1, '5MP', 1)")
     # the capture queue as the tools write it (tools shotokan/intake/wanted.py; 2026-12-15). note and last_error are private:
     # publish.py copies only its allowlist. One recorded row points at a demo game; the coosco list must not reach the snapshot.
     con.execute("create table capture_queue (replay_id TEXT PRIMARY KEY, list TEXT, pos INTEGER, player TEXT, uploaded_at TEXT, battle_type TEXT, "

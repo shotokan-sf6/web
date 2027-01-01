@@ -14,9 +14,14 @@
   import MrChart from '$lib/components/MrChart.svelte';
   import DamagePie from '$lib/components/DamagePie.svelte';
   import PlayerHeader from '$lib/components/PlayerHeader.svelte';
+  import ConfirmNumbers from '$lib/components/ConfirmNumbers.svelte';
 
   let id = $derived($page.params.id);
   let data = $derived(Promise.all([api(`/players/${id}`), api(`/players/${id}/archetypes`)]));
+  // T-313: hit confirms per character, over every game that marks its punish counters; [] in an older snapshot (no section then)
+  let confirms = $derived(api(`/players/${id}/hit-confirms`).catch(() => null));
+  let hasConfirms = $state(false);
+  $effect(() => { const n = id; hasConfirms = false; confirms.then((r: any) => { if (n === id) hasConfirms = !!r?.data?.length; }); });
   // Per round average in three groups (2026-12-09: 13 equal tiles read as one block; per game until T-181, 2026-12-22: the numbers
   // are the registry's, per round, the same scale as the MR band medians beside them). Each tile: [player key, label, MR band
   // metric key or null, percent?, tooltip?]. The band median comes from /analysis/mr-bands for the player's latest band.
@@ -75,7 +80,7 @@
   // per_game.per === 'round' since T-181; an older snapshot's numbers are per game
   const unitOf = (pg: any) => (pg?.per === 'round' ? 'round' : 'game');
   const TOC: [string, string][] = [['top', 'Return to top'], ['mr', 'MR over time'], ['per-game', 'Per round average'],
-    ['damage', 'Damage taken by situation'], ['strengths', 'Strengths and leaks']];
+    ['damage', 'Damage taken by situation'], ['hit-confirms', 'Hit confirms'], ['strengths', 'Strengths and leaks']];
   const winPct = (w: number, l: number) => (w + l ? Math.round((100 * w) / (w + l)) + '%' : '—');
   // strengths / leaks window: last 10 sets, last 7 days (before the snapshot was built) or all time
   const WINDOWS: [string, string][] = [['recent10', 'Last 10 sets'], ['last7', 'Last 7 days'], ['all', 'All time']];
@@ -117,7 +122,7 @@
   {@const hb = beatOf(p.how_to_beat)}
   <div id="top" class="anchor"></div>
   <PlayerHeader {p} active="summary" />
-  <TocLayout items={TOC.filter(([k]) => k !== 'damage' || pg?.taken_share?.length)} sticky>
+  <TocLayout items={TOC.filter(([k]) => (k !== 'damage' || pg?.taken_share?.length) && (k !== 'hit-confirms' || hasConfirms))} sticky>
   <div class="filters sticky-filter">
     {#if (p.by_character ?? []).length > 1}<span class="field"><label class="small" for="char-pick">Character</label>
       <select id="char-pick" bind:value={char}><option value="">All characters</option>{#each p.by_character as c}<option value={c.character}>{c.character} ({c.games} games)</option>{/each}</select></span>{/if}
@@ -182,6 +187,11 @@
   {:else}
     {#if !(vs && liveBusy)}<p class="muted">No sets in this window{vs ? ` against ${vs}` : ""}.</p>{/if}
   {/if}
+
+  {#await confirms then hc}{#if hc?.data?.length}
+  <h2 id="hit-confirms" class="anchor">Hit confirms{pc ? ` on ${pc.character}` : ''}</h2>
+  <ConfirmNumbers chars={hc.data as any[]} only={pc?.character ?? null} filtered={win !== 'all' || !!vs} />
+  {/if}{/await}
 
   <h2 id="strengths" class="anchor">Strengths and leaks{pc && charWin(p) ? ` on ${pc.character}` : ''}</h2>
   {#if pc && !charWin(p)}<p class="muted small">All characters (this snapshot has no per-character strengths yet).</p>{/if}

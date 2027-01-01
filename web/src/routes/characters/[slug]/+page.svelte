@@ -14,11 +14,13 @@
   // with no known input shows its name, marked "input unknown".
   // T-264 (2026-12-26): the Total column of the normals gives whiff / hit / block (len_whiff / len_hit / len_block) where measured,
   // the plain total elsewhere (jump attacks, too few presses, a snapshot without the fields).
+  // T-313 (2026-12-31): the Hit confirm section under the normals (ConfirmWindows.svelte), when the snapshot has the windows.
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { tick } from 'svelte';
   import { api } from '$lib/api';
   import Loading from '$lib/components/Loading.svelte';
+  import ConfirmWindows from '$lib/components/ConfirmWindows.svelte';
   let slug = $derived(page.params.slug ?? '');
   // T-131: the combo sheet's sections used to live at /characters/<slug>#...; send those links on to the Combo routes tab
   const COMBO_ANCHORS = new Set(['combos', 'drive-impact', 'jump', 'side-switch', 'lethal', 'install', 'stocks']);
@@ -162,6 +164,7 @@
           </tr>
         {/each}</tbody></table></div></div>
     {/if}
+    {#if gk === 'normal' && d.hit_confirm}<ConfirmWindows w={d.hit_confirm} />{/if}
   {/each}
 
   <h2 id="how">How it's measured</h2>

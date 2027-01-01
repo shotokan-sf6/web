@@ -126,6 +126,7 @@ GET /api/v1/players                        every player (with player_archetype o
 GET /api/v1/players/{id}                    profile (with player_archetypes per character, schema 1.6+)
 GET /api/v1/players/{id}/archetypes         set-style history, by result, deviations
 GET /api/v1/players/{id}/mr                 MR over time (one point per game)
+GET /api/v1/players/{id}/hit-confirms       follow-ups on hit and on block per character (T-313)
 GET /api/v1/players/{id}/winrates           game win rates by opponent MR / character, head to head per opponent
 GET /api/v1/players/{id}/sets               set list (filters)
 GET /api/v1/players/{id}/per-game           per game average, damage pie and record, live (character, opp_character, window; stats=0 = opponents only)

@@ -8,6 +8,7 @@ import math
 from collections import Counter, defaultdict
 from statistics import mean, pstdev
 from ..db import rows, one
+from . import confirms
 
 # Every set_stats metric comes from the registry (snapshot metric_defs, app/metrics.py; Rule 3, 2026-12-13): counts per round,
 # rates 100 x sum(num) / sum(den), ratios sum(num) / sum(den), each under its key and its aliases. `<counter>_n` gives the
@@ -15,15 +16,16 @@ from ..db import rows, one
 
 
 def _registry():
-    """[(key, aliases, kind, num, den, per)] for the metrics computed from set_stats (per: a count's scaling, 'round' / 'game' /
-    'set'; T-181: it was dropped, so the per-game counts came out per round)."""
+    """[(key, aliases, kind, num, den, per, definition)] for the metrics computed from set_stats (per: a count's scaling, 'round' /
+    'game' / 'set'; T-181: it was dropped, so the per-game counts came out per round. The definition is for the kind 'gap' and the
+    min_n floor, T-313)."""
     from .. import metrics as MD
     seen, out = set(), []
     for k, d in MD.defs().items():
         if d["key"] != k or k in seen: continue
         seen.add(k)
-        if d["kind"] in ("count", "rate", "ratio", "base") and d.get("num"):
-            out.append((k, [a.strip() for a in (d.get("aliases") or "").split(",") if a.strip()], d["kind"], d["num"], d.get("den"), d.get("per")))
+        if d["kind"] in ("count", "rate", "ratio", "gap", "base") and d.get("num"):
+            out.append((k, [a.strip() for a in (d.get("aliases") or "").split(",") if a.strip()], d["kind"], d["num"], d.get("den"), d.get("per"), d))
     return out
 
 
@@ -97,6 +99,7 @@ def _metrics(s, res, R, games, sets=1):
     """The pooled metric dict from summed set_stats (s) and resources (res) over R rounds, `games` games and `sets` sets
     (internal metrics left out). Counts per round, per game or per set as the registry's `per` says; rates to 1 decimal,
     ratios to 2 (T-181: they were rounded to integers, which flattened small ratios such as seconds per install)."""
+    from .. import metrics as MD
     d = lambda a, b: round(a / b, 3) if b else None
     m = {}
     reg = _registry()
@@ -106,13 +109,17 @@ def _metrics(s, res, R, games, sets=1):
     for key, aliases, kind, num, den, *rest in reg:
         if key in hide: continue
         per = (rest[0] if rest else None) or "round"
+        full = rest[1] if len(rest) > 1 else {}
         if kind == "base": m[f"{num}_n"] = int(s[num]); continue   # base counters: the sample only
         if kind == "count":   # a count with den: per round of that base (T-61, 2026-12-16); else per round / game / set
             v = d(s[num], s[den] if den else {"round": R, "game": games, "set": sets}.get(per, R)); m[f"{num}_n"] = int(s[num])
+        elif kind == "gap" or full.get("min_n"):   # two rates, or a floor on the sample: the registry's own rule (T-313)
+            v = MD.value(full, s); v = None if v is None else round(v, 2 if kind == "ratio" else 1)
         elif kind == "rate": v = round(100 * s[num] / s[den], 1) if s[den] else None
         else: v = round(s[num] / s[den], 2) if s[den] else None
         for k in [key] + aliases: m.setdefault(k, v)
-        if den: m[f"{den}_n"] = int(s[den])
+        for x in (den, full.get("den2")):
+            if x: m[f"{x}_n"] = int(s[x])
     # resource splits the registry doesn't have yet (Drive Rush, Drive Impact, Drive Parry bars, Drive lost to hits); the
     # registry's drive_bars_spent / od_bars / super_bars_spent / drive_lost_blocking come from the stored counters (T-181)
     m["drive_rush_bars"] = d(res["drive_rush"], R)
@@ -1255,7 +1262,8 @@ def moves_page(slug):
     meta = {x["k"]: _j_loads(x["v"]) for x in rows("select k, v from move_frames_meta")}
     return {"character": ch, "patch": mv[0]["patch"] if mv else None, "patches": meta.get("patches"), "built": meta.get("built"),
             "thresholds": meta.get("thresholds"), "not_measured": meta.get("not_measured") or [], "moves": mv, "note": MOVE_NOTE,
-            "formula": meta.get("formula") or FORMULA, "damage_formula": meta.get("damage_formula") or DAMAGE_FORMULA}
+            "formula": meta.get("formula") or FORMULA, "damage_formula": meta.get("damage_formula") or DAMAGE_FORMULA,
+            "hit_confirm": confirms.windows(ch)}   # T-313; None in a snapshot from before 1.16
 
 
 def _j_loads(v):

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Query
 from ..util import wrap, not_found, paginate, loads, PER_PAGE
-from ..queries import players as Q
+from ..queries import players as Q, confirms as HC
 from ..db import meta_value
 
 router = APIRouter(tags=["players"])
@@ -43,6 +43,17 @@ def mr(pid: int, date_from: str | None = None, date_to: str | None = None, chara
     pts, chars = Q.mr_history(pid, date_from=date_from, date_to=date_to, character=character)
     phases = loads(meta_value("phases"), [])
     return wrap(pts, characters=chars, phases=phases)
+
+
+@router.get("/players/{pid}/hit-confirms")
+def hit_confirms(pid: int):
+    """Per character: how often the player follows up when the button hit and when it was blocked (cancels, Drive Rush cancels,
+    light strings, links), over every reviewed game that marks its punish counters; numbers from 25 hits and 25 blocks. `since`:
+    the first day of those captures."""
+    from ..db import one
+    if not one("select 1 from players where player_id=:p", p=pid):   # cheap check, as per_game()
+        not_found("player")
+    return wrap(HC.player(pid), since=HC.SINCE)
 
 
 @router.get("/players/{pid}/winrates")

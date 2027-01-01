@@ -59,7 +59,14 @@ KEEP_SETTINGS = ("me",)
 SOURCE_ONLY = {
     "capture_queue": ["replay_id", "list", "pos", "player", "uploaded_at", "battle_type", "priority", "status", "attempts",
                       "added_at", "updated_at"],
+    # hit confirm windows per button (tools shotokan/confirm.py, T-313, 2026-12-31): the window used and whether it was measured or
+    # calculated. Left out: measured_window and formula_window (the two numbers behind it), basis (quotes them) and block_adv.
+    # confirm_obs (what the windows are measured from) and confirm_chances (every chance of every player) aren't copied at all.
+    "confirm_windows": ["patch", "char", "button", "move_id", "kind", "follow_up", "confirm_window", "observation_window", "leniency",
+                        "press_window", "source", "n", "confirmable", "why"],
 }
+# tables that must never be in a snapshot, whatever SOURCE says; validate() refuses them
+NEVER = ("confirm_obs", "confirm_chances")
 # capture_queue lists that stay off the snapshot: IDs files for local-only coaching material (CLAUDE.md: E.X. Dojo, Coosco and
 # DoctaAfrikan sessions stay local). Case-insensitive substrings of the list (file) name; the config's capture_queue_private adds more.
 QUEUE_PRIVATE_LISTS = ("exdojo", "ex_dojo", "ex-dojo", "ex.dojo", "coosco", "docta")
@@ -341,6 +348,9 @@ def validate(path):
         extra = [r[1] for r in con.execute(f"pragma table_info({t})") if r[1] not in allowed]
         if extra:
             errs.append(f"private column(s) {t}.{', '.join(extra)} present")
+    for t in NEVER:
+        if con.execute("select 1 from sqlite_master where name=?", (t,)).fetchone():
+            errs.append(f"private table {t} present")
     if con.execute("select 1 from sqlite_master where type='table' and name='capture_queue'").fetchone():
         pats = QUEUE_PRIVATE_LISTS
         bad = [l for (l,) in con.execute("select distinct list from capture_queue where list is not null") if any(p in l.lower() for p in pats)]

@@ -40,12 +40,14 @@ def registry(con):
 
 def metric_value(d, t):
     """The tools' metrics.compute on pooled counters t ('rounds' / 'games' the bases): count per round (or its den), rate
-    100 x num / den, ratio num / den. None when the base is 0 or d is None."""
+    100 x num / den, ratio num / den. None when the base is 0, d is None, a base is under the
+    metric's min_n (T-313) or the kind isn't one of the three (a gap)."""
     if not d: return None
     g = lambda k: t.get(k) or 0
     if d["kind"] == "count":
         b = g(d["den"]) if d.get("den") else {"round": g("rounds"), "game": g("games"), "set": t.get("_sets", 1)}[d.get("per") or "round"]
         return g(d["num"]) / b if b else None
+    if d.get("min_n") and any(g(d[k]) < d["min_n"] for k in ("den", "den2") if d.get(k)): return None
     if d["kind"] in ("rate", "ratio"):
         return (100 if d["kind"] == "rate" else 1) * g(d["num"]) / g(d["den"]) if g(d["den"]) else None
     return None

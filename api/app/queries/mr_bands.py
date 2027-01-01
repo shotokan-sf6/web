@@ -133,7 +133,7 @@ def _cell(d, members, st, lensed=None):
     if d is None:
         return None
     base = M.base_of(d)
-    need = [x for x in (d.get("num"), d.get("den")) if x] + (["rounds"] if d["kind"] == "count" and not d.get("den") else [])
+    need = [x for x in (d.get("num"), d.get("den"), d.get("num2"), d.get("den2")) if x] + (["rounds"] if d["kind"] == "count" and not d.get("den") else [])
     tot, per = defaultdict(float), defaultdict(lambda: defaultdict(float))
     n = 0
     for pid, k in members:
