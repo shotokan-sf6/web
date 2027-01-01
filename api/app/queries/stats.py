@@ -304,6 +304,11 @@ def _char_usage(character):
 ANTI_AIRED = ("anti-air", "air-to-air", "trade")   # same as tools/shared_core_antiair.py and set_stats jump_ins_anti_aired
 
 
+def _not_ready(j):
+    """Whether a jump met nothing (T-321): its answer, as in _answers; on a row without one, no attack after the reaction time."""
+    return j["answer"] == "none" if j.get("answer") else not j["pressed"]
+
+
 def _aa_block(free):
     """Anti-air numbers for a list of free jump-ins at the defender."""
     if not free: return {"free": 0}
@@ -319,7 +324,7 @@ def _aa_block(free):
             "trades": sum(j["result"] == "trade" for j in free),
             "by_start_distance": {b: {"jump_ins": n, "anti_air_pct": round(100 * a / n, 1)} for b, (n, a) in sorted(by_d.items())},
             "missed": len(missed),
-            "missed_pressed_nothing_pct": round(100 * sum(1 for j in missed if not j["pressed"]) / len(missed), 1) if missed else None,
+            "missed_not_ready_pct": round(100 * sum(map(_not_ready, missed)) / len(missed), 1) if missed else None,
             "missed_pressed": dict(Counter(j["pressed"] for j in missed if j["pressed"]).most_common(6))}
 
 
@@ -380,11 +385,46 @@ def _ctx_jumper(ju):
     return out
 
 
+# What the defender did about a jump they were free for (T-321, 2026-12-31; tools shared_core_antiair.answer_of). "Not ready" is what the
+# inputs show (nothing came out), never why: no text may say a player didn't try.
+_ANSWERS = (("stopped", "stopped"), ("stopped early", "stopped_by_a_button_already_out"), ("parried", "parried"), ("anti-air lost", "anti_air_special_lost"), ("misinput", "misinput"),
+            ("other button", "other_button"), ("no move", "button_but_no_move"), ("moved", "jumped_dashed_or_walked_under"), ("none", "not_ready"))
+_SITUATIONS = (("out_of_pressure", "right out of the player's own pressure"), ("own_pressure", "in the jumper's pressure"), ("knockdown", "around a knockdown"),
+               ("throw", "after a throw or throw tech"), ("defender", "after the player's own whiffed normal"), ("jumper", "after the jumper's whiffed normal"),
+               ("neutral", "in neutral, no whiff before"))
+
+
+def _answers(pid, q, p):
+    """The split of the jumps the player was free for; None on a snapshot from before it."""
+    try:
+        js = rows(f"""select answer, aa_special, context, after_whiff from jump_ins where set_key in {q} and defender_id=:pid and defender_free=1
+                      and answer is not null and cancel_from is null and jump_type <> 'arc special'""", pid=pid, **p)
+    except Exception:
+        return None
+    if not js: return None
+    k = Counter(j["answer"] for j in js); special = sum(j["aa_special"] == 1 for j in js)
+    went = len(js) - k["none"] - k["moved"] - k["parried"] - k["stopped early"]   # pressed once they could react to the jump
+    share = lambda a, n, least=10: round(100 * a / n, 1) if n >= least else None
+    where = defaultdict(list)
+    for j in js: where[(j["after_whiff"] or "neutral") if j["context"] == "neutral" else j["context"]].append(j["answer"])
+    return {"jump_ins": len(js), "counts": {w: k[a] for a, w in _ANSWERS}, "ready_pct": share(len(js) - k["none"], len(js), 20),
+            "stopped_when_a_button_was_pressed_pct": share(k["stopped"], went), "anti_air_special_attempts": special,
+            "misinput_pct_of_attempts": share(k["misinput"], special),
+            "not_ready_by_situation": {w: {"jump_ins": len(where[c]), "not_ready": where[c].count("none"), "not_ready_pct": share(where[c].count("none"), len(where[c]))}
+                                       for c, w in _SITUATIONS if where[c]},
+            "meaning": "What the player did about the jumps they were free to anti-air, from the inputs. misinput = the anti-air special's motion and button, and "
+                       "another move or nothing came out (Classic controls and readable motions only, so attempts can be 0). not_ready = they stood, crouched, "
+                       "blocked or walked back (the same input as blocking), or a button from before the jump was still out and missed: the data doesn't say why, so never say the player didn't try; name the situation to get ready for instead. "
+                       "A percentage needs 10 jumps (ready_pct 20), else null."}
+
+
 def anti_airs(pid, sets, by_direction=False, by_context=False):
     keys = [x["set_key"] for x in sets]
     if not keys: return {"sets": 0}
     q, p = _in("k", keys)
     base = "jumper_id, defender_id, direction, jump_attack, result, defender_free, anti_air_with, opened, pressed, distance"
+    try: rows("select answer from jump_ins limit 1"); base += ", answer"
+    except Exception: pass   # a snapshot from before T-321
     try:   # cancel_from (2026-12-16): C. Viper's super jump cancels are combo / blockstring extensions, not jump-ins
         # jump_type 'arc special' (T-56, 2026-12-16): E. Honda Sumo Smash, M. Bison Devil Reverse, C. Viper Burn Kick ... are counted
         # apart (arc_specials below), as the set_stats jump-in counters do
@@ -422,6 +462,8 @@ def anti_airs(pid, sets, by_direction=False, by_context=False):
                                           "tatsus); left out of the jump-ins and anti-air rate above since 2026-12-16."}
     if by_direction:
         out["by_direction"] = {d: _aa_block([j for j in free if j["direction"] == d]) for d in ("forward", "neutral")}
+    answers = _answers(pid, q, p)
+    if answers: out["answers"] = answers
     jumper = {"jump_ins": len(ju), "results": dict(Counter(j["result"] for j in ju if j["defender_free"]).most_common())}
     defs = ("Forward and neutral jumps that made contact or landed within 0.9 squares (back jumps left out). Free = the defender "
             "could have anti-aired. anti_air_pct counts ground anti-airs, air-to-airs and trades (as the site and player_stats do). "

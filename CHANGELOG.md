@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2027-01-01 (Anti-airs: misinputs and not ready)
+- MCP `anti_airs`: an `answers` block: what the player did about the jumps they were free for (stopped, parried, anti-air special lost, misinput, other button, not ready) and the not-ready share by situation, with "after a whiffed normal" split out of neutral. A snapshot from before it has no block. Needs a rebuild. (T-321)
+- MCP `anti_airs`: `missed_pressed_nothing_pct` is now `missed_not_ready_pct` and follows the same rule as `answers`: a miss with a parry, a jump, a dash or a button that gave no move no longer counts in it. (T-321)
+
 ## 2026-12-31 (Hit confirms on character and player pages)
 - Character page, Frame data tab: a **Hit confirm** section under the normals. Per button that cancels: how many frames there are to see the hit, marked measured or calculated; under 15 frames, and every 2MK that cancels, it says "can't be confirmed reliably"; a button without a window says why. Per link (written with a comma, `5MP, 5LP`): frames to confirm, to see it and to press.
 - Player page, Summary: **Hit confirms** per character: cancels and Drive Rush cancels (buttons of 15 frames or more, and 2MK on its own) as the share on hit and on block side by side; light strings and links as the difference in points with both shares under it. Each from 25 hits and 25 blocks, "not enough yet" before that. Every reviewed game captured since 4 December 2026. No combined score.
