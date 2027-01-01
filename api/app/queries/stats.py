@@ -6,7 +6,7 @@ come from the same sets, so they describe what the player faced. Sample sizes co
 hints, not trends."""
 import math
 from collections import Counter, defaultdict
-from statistics import mean, pstdev
+from statistics import mean, median, pstdev
 from ..db import rows, one
 from . import confirms
 
@@ -388,10 +388,34 @@ def _ctx_jumper(ju):
 # What the defender did about a jump they were free for (T-321, 2026-12-31; tools shared_core_antiair.answer_of). "Not ready" is what the
 # inputs show (nothing came out), never why: no text may say a player didn't try.
 _ANSWERS = (("stopped", "stopped"), ("stopped early", "stopped_by_a_button_already_out"), ("parried", "parried"), ("anti-air lost", "anti_air_special_lost"), ("misinput", "misinput"),
-            ("other button", "other_button"), ("no move", "button_but_no_move"), ("moved", "jumped_dashed_or_walked_under"), ("none", "not_ready"))
+            ("throw", "throw_or_throw_tech"), ("other button", "other_button"), ("late", "late"), ("no move", "button_but_no_move"), ("moved", "jumped_dashed_or_walked_under"), ("none", "not_ready"))
 _SITUATIONS = (("out_of_pressure", "right out of the player's own pressure"), ("own_pressure", "in the jumper's pressure"), ("knockdown", "around a knockdown"),
                ("throw", "after a throw or throw tech"), ("defender", "after the player's own whiffed normal"), ("jumper", "after the jumper's whiffed normal"),
                ("neutral", "in neutral, no whiff before"))
+
+
+# Frames left from being free of their own ground normal or throw to the jump's usual arrival (T-326; tools shared_core_antiair.ZONES)
+_LEFT = (("no time", None, 0), ("1-6 frames", 1, 6), ("7-14 frames", 7, 14), ("15 frames or more", 15, None))
+
+
+def _frames_left(pid, q, p):
+    """Jumps that came during the player's own button or throw, by frames left, and how long their DPs took; None on a snapshot from before it."""
+    try:
+        js = rows(f"""select answer, defender_free, frames_left, dp_input from jump_ins where set_key in {q} and defender_id=:pid and (frames_left is not null or dp_input is not null)
+                      and cancel_from is null and jump_type <> 'arc special'""", pid=pid, **p)
+    except Exception:
+        return None
+    out = {}
+    for w, lo, hi in _LEFT:
+        xs = [j for j in js if j["frames_left"] is not None and (lo is None or j["frames_left"] >= lo) and (hi is None or j["frames_left"] <= hi)]
+        k = Counter(j["answer"] for j in xs if j["defender_free"] and j["answer"]); n = sum(k.values())
+        out[w] = {"jump_ins": len(xs), "free_for": n, "not_ready": k["none"], "not_ready_pct": round(100 * k["none"] / n, 1) if n >= 10 else None, "stopped": k["stopped"]}
+    out["no time"]["note"] = "Still in their own move when the jump usually arrives: answering these would take inhuman reaction time. Show them as that, never as missed anti-airs."
+    t = sorted(j["dp_input"] for j in js if j["dp_input"] is not None)
+    return {"zones": out, "dp_input_frames": {"dps": len(t), "median": median(t) if len(t) >= 10 else None, "average": round(sum(t) / len(t), 1) if len(t) >= 10 else None},
+            "meaning": "Jumps that started while the player's own ground normal or throw was out, by the frames between being free of it and the jump's usual arrival. no time = 0 or fewer. "
+                       "For a DP that takes N frames to input: N frames or more is time for all of it once free, 1 to N - 1 only when its motion begins during the recovery. dp_input_frames = first direction of a 623 to its button, both counted, on the DPs that came out against a jump (late DPs and DPs out of a held walk or crouch left out). "
+                       "Count a DP as 8 frames to input, or the player's own average (10-12 is fine while learning; drilling the input helps to react in time more often)."}
 
 
 def _answers(pid, q, p):
@@ -403,17 +427,21 @@ def _answers(pid, q, p):
         return None
     if not js: return None
     k = Counter(j["answer"] for j in js); special = sum(j["aa_special"] == 1 for j in js)
-    went = len(js) - k["none"] - k["moved"] - k["parried"] - k["stopped early"]   # pressed once they could react to the jump
+    went = len(js) - k["none"] - k["late"] - k["moved"] - k["parried"] - k["stopped early"]   # pressed once they could react to the jump
+    late_n = (rows(f"select sum(value) n from set_stats where set_key in {q} and player_id=:pid and metric='jump_ins_late_n'", pid=pid, **p) or [{}])[0].get("n")   # jumps a late one can be read for
     share = lambda a, n, least=10: round(100 * a / n, 1) if n >= least else None
     where = defaultdict(list)
     for j in js: where[(j["after_whiff"] or "neutral") if j["context"] == "neutral" else j["context"]].append(j["answer"])
-    return {"jump_ins": len(js), "counts": {w: k[a] for a, w in _ANSWERS}, "ready_pct": share(len(js) - k["none"], len(js), 20),
+    return {"jump_ins": len(js), "counts": {w: k[a] if a != "late" or late_n else None for a, w in _ANSWERS}, "late_pct": share(k["late"], late_n, 20) if late_n else None, "ready_pct": share(len(js) - k["none"], len(js), 20),
             "stopped_when_a_button_was_pressed_pct": share(k["stopped"], went), "anti_air_special_attempts": special,
             "misinput_pct_of_attempts": share(k["misinput"], special),
             "not_ready_by_situation": {w: {"jump_ins": len(where[c]), "not_ready": where[c].count("none"), "not_ready_pct": share(where[c].count("none"), len(where[c]))}
                                        for c, w in _SITUATIONS if where[c]},
+            "after_their_own_button": _frames_left(pid, q, p),
             "meaning": "What the player did about the jumps they were free to anti-air, from the inputs. misinput = the anti-air special's motion and button, and "
-                       "another move or nothing came out (Classic controls and readable motions only, so attempts can be 0). not_ready = they stood, crouched, "
+                       "another move or nothing came out (Classic controls and readable motions only, so attempts can be 0). late = the jump hit and the anti-air special's button came 1 to 3 frames after it: ready, but too late; not an attempt in time. It is null when it can't be read for this player "
+                       "(Modern controls, A.K.I., C. Viper, Rashid, or no readable anti-air special); late_pct is of the jumps where it can. "
+                       "throw_or_throw_tech = a throw input at the jump (a throw and a tech are the same buttons). not_ready = they stood, crouched, "
                        "blocked or walked back (the same input as blocking), or a button from before the jump was still out and missed: the data doesn't say why, so never say the player didn't try; name the situation to get ready for instead. "
                        "A percentage needs 10 jumps (ready_pct 20), else null."}
 

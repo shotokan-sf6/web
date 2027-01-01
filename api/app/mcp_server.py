@@ -375,7 +375,8 @@ def anti_airs(player_id: int, character: str | None = None, date_from: str | Non
     sides by what came right before the jump (out_of_pressure: the jumper had just left blockstun; own_pressure: the defender
     had, with the gap in frames; knockdown; throw or throw tech; neutral): use it when the question is when or why jumps get
     through, e.g. jumps out of a blocked string. answers says what the player did about the jumps they were free for (stopped, parried, misinput,
-    other button, not ready ...) and how often they were not ready by situation. Window filters (all optional): character, date_from / date_to (YYYY-MM-DD), context ('ranked' or 'other'), opponent_character, last_n_sets (the newest N after the other filters). Rates are per round unless the name ends in _pct."""
+    throw, other button, late, not ready ...), how often they were not ready by situation, and after_their_own_button: the jumps during the player's own button by the frames left
+    to answer them (no time, 1-6, 7-14, 15+; the no-time ones would take inhuman reaction time, so they are not missed anti-airs), with the time their DPs take to input. Window filters (all optional): character, date_from / date_to (YYYY-MM-DD), context ('ranked' or 'other'), opponent_character, last_n_sets (the newest N after the other filters). Rates are per round unless the name ends in _pct."""
     who, sets, win = _sets("anti_airs", player_id, character, date_from, date_to, context, opponent_character, last_n_sets)
     if who is None: return win
     return {"window": win, **ST.anti_airs(player_id, sets, by_direction, by_context)}

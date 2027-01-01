@@ -2,6 +2,9 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2027-01-01 (Anti-airs: late, throws and frames left)
+- MCP `anti_airs`: `answers` counts a late anti-air special and a throw at the jump apart from "not ready" and "other button", and has `after_their_own_button`: the jumps during the player's own button by the frames left to answer them (no time, 1-6, 7-14, 15 or more; no time would take inhuman reaction time, so those are not missed anti-airs), and how long the player's DPs take to input. `late` is null and has no share where it can't be read (Modern controls, A.K.I., C. Viper, Rashid, no readable anti-air special). A snapshot from before it has no such block. Needs a rebuild. (T-326)
+
 ## 2027-01-01 (Anti-airs: misinputs and not ready)
 - MCP `anti_airs`: an `answers` block: what the player did about the jumps they were free for (stopped, parried, anti-air special lost, misinput, other button, not ready) and the not-ready share by situation, with "after a whiffed normal" split out of neutral. A snapshot from before it has no block. Needs a rebuild. (T-321)
 - MCP `anti_airs`: `missed_pressed_nothing_pct` is now `missed_not_ready_pct` and follows the same rule as `answers`: a miss with a parry, a jump, a dash or a button that gave no move no longer counts in it. (T-321)

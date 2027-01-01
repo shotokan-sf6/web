@@ -3,7 +3,7 @@ import pytest
 
 
 def _rows(*xs):
-    return [dict(answer=a, aa_special=s, context=c, after_whiff=w) for a, s, c, w, n in xs for _ in range(n)]
+    return [dict(answer=a, aa_special=s, context=c, after_whiff=w, defender_free=1, frames_left=None, dp_input=None) for a, s, c, w, n in xs for _ in range(n)]
 
 
 @pytest.fixture
@@ -13,6 +13,7 @@ def answers(client, monkeypatch):
     def run(rows):
         def fake(sql, **p):
             if rows is None: raise RuntimeError("no such column: answer")
+            if "set_stats" in sql: return [{"n": 20}]   # jumps a late one can be read for (T-326)
             return rows
         monkeypatch.setattr(ST, "rows", fake)
         return ST._answers(1, "(:k0)", {"k0": "SET"})
