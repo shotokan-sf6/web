@@ -418,6 +418,32 @@ def _frames_left(pid, q, p):
                        "Count a DP as 8 frames to input, or the player's own average (10-12 is fine while learning; drilling the input helps to react in time more often)."}
 
 
+# Jumps at the player's own fireball (T-329, 2027-01-01; tools shared_core_antiair.fireball_before, FB_KINDS, FB_ZONES)
+_FB = (("neutral", "one_fireball", 10), ("trap", "fireball_trap", 20))   # no share under that many jumps
+_FB_LEFT = (("no time", None, 0), ("1-7 frames", 1, 7), ("8 frames or more", 8, None))
+
+
+def _own_fireballs(pid, q, p):
+    """Jumps at the player's own fireball by the time it left them, one fireball and a fireball trap apart, and the jumpers it hit; None on a snapshot from before it."""
+    try:
+        js = rows(f"""select result, fireball_situation, fireball_left from jump_ins where set_key in {q} and defender_id=:pid and fireball_hit is not null
+                      and cancel_from is null and jump_type <> 'arc special'""", pid=pid, **p)
+    except Exception:
+        return None
+    out = {"stopped_by_the_fireball_itself": sum(j["result"] == "fireball" for j in js)}
+    for sit, w, least in _FB:
+        ys = [j for j in js if j["fireball_situation"] == sit and j["result"] != "fireball" and j["fireball_left"] is not None]; z = {}
+        for lab, lo, hi in _FB_LEFT:
+            xs = [j for j in ys if (lo is None or j["fireball_left"] >= lo) and (hi is None or j["fireball_left"] <= hi)]; n = len(xs); aa = sum(j["result"] in ANTI_AIRED for j in xs)
+            z[lab] = {"jump_ins": n, "share_pct": round(100 * n / len(ys), 1) if len(ys) >= least else None, "anti_aired": aa, "anti_air_pct": round(100 * aa / n, 1) if n >= least else None}
+        z["no time"]["note"] = "Still in the throw when the jump usually arrives: answering these would take inhuman reaction time. Show them as that, never as missed anti-airs."; z["no time"].pop("anti_air_pct")
+        out[w] = {"jump_ins": len(ys), "by_time_left": z}
+    out["meaning"] = ("Jumps that started with the player's own fireball on its way, by the frames between being free of that throw and the jump's usual arrival. one_fireball = thrown on its own in neutral. fireball_trap = the opponent had blocked a fireball, "
+                      "the next one came right after it, and the opponent jumped (left out for A.K.I., whose fireballs linger). Other orders, and throws already started when the jump couldn't be seen yet, are in neither. 1-7 frames = enough for a DP only when its motion begins "
+                      "during the throw; 8 or more = the whole input once free. stopped_by_the_fireball_itself = the fireball hit the jumper: not an anti-air, and no anti-air was needed, so these jumps are in neither part of anti_air_pct. Shares need 10 jumps, 20 for a trap, else null.")
+    return out
+
+
 def _answers(pid, q, p):
     """The split of the jumps the player was free for; None on a snapshot from before it."""
     try:
@@ -492,9 +518,13 @@ def anti_airs(pid, sets, by_direction=False, by_context=False):
         out["by_direction"] = {d: _aa_block([j for j in free if j["direction"] == d]) for d in ("forward", "neutral")}
     answers = _answers(pid, q, p)
     if answers: out["answers"] = answers
-    jumper = {"jump_ins": len(ju), "results": dict(Counter(j["result"] for j in ju if j["defender_free"]).most_common())}
+    balls = _own_fireballs(pid, q, p)
+    if balls: out["at_their_own_fireball"] = balls
+    jumper = {"jump_ins": len(ju), "results": dict(Counter(j["result"] for j in ju if j["defender_free"]).most_common()),
+              "stopped_by_a_fireball": sum(j["result"] == "fireball" for j in ju)}
     defs = ("Forward and neutral jumps that made contact or landed within 0.9 squares (back jumps left out). Free = the defender "
-            "could have anti-aired. anti_air_pct counts ground anti-airs, air-to-airs and trades (as the site and player_stats do). "
+            "could have anti-aired. anti_air_pct counts ground anti-airs, air-to-airs and trades (as the site and player_stats do); a jumper the "
+            "defender's own fireball hit is counted apart, on neither side of the rate. "
             "Distances in training-room squares.")
     if by_context:
         cd, cj = _ctx_defender(de, free), _ctx_jumper(ju)

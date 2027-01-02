@@ -376,7 +376,9 @@ def anti_airs(player_id: int, character: str | None = None, date_from: str | Non
     had, with the gap in frames; knockdown; throw or throw tech; neutral): use it when the question is when or why jumps get
     through, e.g. jumps out of a blocked string. answers says what the player did about the jumps they were free for (stopped, parried, misinput,
     throw, other button, late, not ready ...), how often they were not ready by situation, and after_their_own_button: the jumps during the player's own button by the frames left
-    to answer them (no time, 1-6, 7-14, 15+; the no-time ones would take inhuman reaction time, so they are not missed anti-airs), with the time their DPs take to input. Window filters (all optional): character, date_from / date_to (YYYY-MM-DD), context ('ranked' or 'other'), opponent_character, last_n_sets (the newest N after the other filters). Rates are per round unless the name ends in _pct."""
+    to answer them (no time, 1-6, 7-14, 15+; the no-time ones would take inhuman reaction time, so they are not missed anti-airs), with the time their DPs take to input.
+    at_their_own_fireball: the jumps at the player's own fireball by the frames it left them (no time, 1-7, 8 or more; no time is again inhuman reaction time), one fireball in neutral and a fireball
+    trap apart, and the jumpers the fireball itself hit (not anti-airs: on neither side of anti_air_pct). Window filters (all optional): character, date_from / date_to (YYYY-MM-DD), context ('ranked' or 'other'), opponent_character, last_n_sets (the newest N after the other filters). Rates are per round unless the name ends in _pct."""
     who, sets, win = _sets("anti_airs", player_id, character, date_from, date_to, context, opponent_character, last_n_sets)
     if who is None: return win
     return {"window": win, **ST.anti_airs(player_id, sets, by_direction, by_context)}

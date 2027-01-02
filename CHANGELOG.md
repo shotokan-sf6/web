@@ -2,6 +2,10 @@
 
 Notable changes to SHOTOKAN Web, newest first. Every push adds its changes here.
 
+## 2027-01-01 (Anti-airs: jumps at your own fireball)
+- MCP `anti_airs`: an `at_their_own_fireball` block: the jumps at the player's own fireball by the frames between being free of the throw and the jump's arrival (no time, 1-7, 8 or more; no time would take inhuman reaction time, so those are not missed anti-airs), with one fireball in neutral and a fireball trap apart. Shares need 10 jumps, a trap 20. A snapshot from before it has no block. Needs a rebuild. (T-329)
+- A jumper hit by the player's own fireball is no longer an anti-air: it is counted apart (`stopped_by_the_fireball_itself`, for own jumps `stopped_by_a_fireball`), on neither side of the anti-air rate. The anti-air rates on the site move with the next snapshot, most for the fireball characters. (T-329)
+
 ## 2027-01-01 (Anti-airs: late, throws and frames left)
 - MCP `anti_airs`: `answers` counts a late anti-air special and a throw at the jump apart from "not ready" and "other button", and has `after_their_own_button`: the jumps during the player's own button by the frames left to answer them (no time, 1-6, 7-14, 15 or more; no time would take inhuman reaction time, so those are not missed anti-airs), and how long the player's DPs take to input. `late` is null and has no share where it can't be read (Modern controls, A.K.I., C. Viper, Rashid, no readable anti-air special). A snapshot from before it has no such block. Needs a rebuild. (T-326)
 
